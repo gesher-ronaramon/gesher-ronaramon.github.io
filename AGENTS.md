@@ -45,7 +45,7 @@
 - הקראה: `say(t)` ו-`webSay(t, lang)`. `webSay` בוחר קול לפי השפה.
 - חשבון: `renderAcct`, `acctMenu`, `loginModal`, `login`, `logout`, `switchAcct`.
 - סנכרון: `syncAll`.
-- מדיה: `procImg`, `procVideo`, `cloudUp`. Storage: עד 10MB לתמונה ועד 100MB לסרטון, ו-5GB לכל מורה.
+- מדיה: `procImg`, `procVideo`, `cloudUp`. Storage: עד 10MB לתמונה ועד 100MB לסרטון, ו-5GB משותפים לכל האתר (לא לכל מורה). הבדיקה לפני העלאה עדיין משווה רק את השימוש של המורה עצמה.
 - קהילה: `commOpen`, `commPublish`.
 
 ## עולמות למשחקים
@@ -94,7 +94,7 @@
 - גיבוי, שחזור ואיפוס של הלוח הכללי: הגדרות ← גיבוי ושחזור (`exportGeneral` ל-json, obz, csv; `generalRestoreModal`; `generalResetModal`). תמיד עם אישור, ועם ״ביטול״ אחרי.
 - **חלון תמונה אחד לכל האתר**: כל כפתור שמבקש תמונה פותח את אותו חלון, עם הלשוניות האחסון שלי (כולל העלאה מתוכו), אימוג׳י, סמלים (`PICK_TABS`). לא מוסיפים ליד זה כפתור "העלאה" או "אימוג׳י" נפרד. בחירת תמונה אחת: `pickMedia({...onPick})` (או `mediaModal(p)` לפריט במשחק). בחירת כמה יחד: `bulkLib()`. לחיצה על תמונה רק מסמנת, ורק הכפתור "ייבוא" למטה מכניס: ב-`pickMedia` לכל היותר אחת מסומנת, וב-`bulkLib` כל תמונה הופכת לשורה. הבחירה נשמרת במעבר בין לשוניות ותיקיות, ותמונה שהועלתה עכשיו כבר מסומנת. באחסון יש כפתור + אחד בשורת החיפוש, שפותח תפריט: העלאה, תיקייה חדשה, קישור. קובץ ותיקייה תופסים אותו גודל. לחיצה כפולה על קובץ פותחת `bigView` מעל החלון.
 - **משחק בתוך מצגת**: `?embed=1#play-<id>` בתוך iframe מציג רק את המשחק ושולח להורה `{mkgame:'done'|'exit', id}`. `?fordeck=1#games-new` פותח את אשף המשחק, ובסיום חוזר ל-`presentations/?gameadded=<id>` (בלי id אם ביטלו).
-- **קהילת המורים** היא המקום היחיד לכל מה ששותף: משחקים, לוחות, מצגות (`resourceType:'deck'`), קבצים. מצגת נפתחת ב-`presentations/?deck=<id>`, ו-`#community-deck` פותח את הקהילה מסוננת למצגות. מי רואה מצגות נקבע רק ב-`decksOpen()`. ב-`tabs:['mine']` מוצג רק האחסון (תמונת רקע), וב-`photo:true` אין סרטונים. העיצוב והאנימציה ב-`<style id="pick-window">`.
+- **קהילת המורים** היא המקום היחיד לכל מה ששותף: משחקים, לוחות, מצגות (`resourceType:'deck'`), קבצים. מצגת נפתחת ב-`presentations/?deck=<id>`, ו-`#community-deck` פותח את הקהילה מסוננת למצגות. המצגות פתוחות לכולם מ-23 בדצמבר 2026. ב-`tabs:['mine']` מוצג רק האחסון (תמונת רקע), וב-`photo:true` אין סרטונים. העיצוב והאנימציה ב-`<style id="pick-window">`.
 - Rounds for a game that shows everything at once (`stages`, now the shadow game): `runGame` splits the pictures and sets `S.next`; `win()` calls it instead of finishing. To give another such game rounds, add its type to `stagesOf` and `WZT`.
 - Wallpaper changes glide (`background .3s`): a preview that is redrawn with innerHTML must call `bgGlide(el,key)` after drawing.
 - חלון בחירת תמונה: מעבר בין לשוניות מחליף רק את התוכן (`mediaSwap`), וסמלים שמתאימים למילה של הכרטיס מוצעים בראש (`symLocal`, השוואת שורשים).
@@ -107,7 +107,7 @@
 - הדפסת לוח: `boardPrintModal`, `boardPrintHTML`. דף אחד לרוחב, או כרטיסים לגזירה.
 - מסך מלא של לוח מבוקש על כל הדף ולא על `#aac`, אחרת חלונות לא נראים מעליו.
 - בלי אינטרנט: `staging/sw.js` (`promote.sh` מעתיק ל-`sw.js`). דפים תמיד מהרשת קודם, ומהעותק השמור רק כשאין תשובה. הקול נשמר במטמון `mk-voice` על ידי האפליקציה: לוח פתוח נשמר לבד (`offKeepOpen`), וכל הלוחות יחד דרך `offSaveAll`. אם משנים את גרסת Firebase, מעדכנים גם את `FB` ב-`sw.js`.
-- **דף העדכונים: בכל העלאה לאתר החי מוסיפים שורה בראש `UPDATES`**, בשפה פשוטה, מה המורה מרוויחה.
+- **דף העדכונים (`UPDATES`): רק חידושים גדולים** (אזור חדש, סוג משחק חדש), לבקשת בעל האתר. תיקונים ושיפורים קטנים לא נכנסים. בשפה פשוטה, מה המורה מרוויחה. `big:1` = כרטיס רחב עם ציור.
 
 ## מקום בתמונה, מה יקרה אם, קניות, נוגעים ורואים
 - ארבעת הסוגים `spot`, `whatif`, `shop`, `touch` בפרק אחד (NEW GAMES) לפני `route`, וה-CSS ב-`<style id="new-games">`. `n4Wiz` = שלבי האשף, `n4Content` = לשונית התוכן, `n4Problem` = מה חסר, `n4Mini` = התמונה בכרטיס.

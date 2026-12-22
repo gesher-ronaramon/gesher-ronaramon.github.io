@@ -2251,7 +2251,7 @@ function kArt(k){ return '<svg viewBox="0 0 120 80" aria-hidden="true">' + KART[
 
 /* ============================= presentations area: tabs like the games area ============================= */
 /* shared decks move to the site's teachers' community page. Until that page is live, the live copy keeps its own tab */
-const COMM_TAB = !/\/staging\//.test(location.pathname) && !window.COMM_ON_SITE;
+const COMM_TAB = false; /* shared decks live on the site's community page */
 let HT = ({'#mine':'mine', '#tpl':'tpl', '#comm':COMM_TAB ? 'comm' : 'home'})[location.hash] || 'home';
 let TF = 'all', TT = '', TQ = '';
 const TGI = { all:['🖥️','#1cb0f6'], morning:['☀️','#ff9600'], routine:['🪥','#1cb0f6'], learn:['📚','#58cc02'], quiz:['❓','#ff4b4b'],
@@ -2607,7 +2607,7 @@ function walkSlides(slides, o){
         const h = document.createElement('div'); h.className = 'wkh wkcat c' + ci; h.innerHTML = '<span class="ci">' + ic(c.i) + '</span>' + c.n + '<em class="cnew">חדש</em>'; g.appendChild(h);
         const r = document.createElement('div'); r.className = 'wktrow wkgames';
         const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'wkt wkgnew';
-        const canNew = STG || window.GAME_FORDECK;
+        const canNew = true;
         nb.innerHTML = '<span class="mini gni2">' + ic('plus') + '</span><span class="wktx"><b>משחק חדש</b><small>' + (canNew ? 'בונים אותו עכשיו, וחוזרים לכאן עם המשחק' : 'בקרוב ישירות מכאן. בינתיים באזור המשחקים') + '</small></span>';
         nb.onclick = () => canNew ? onGame(null) : window.open('../#games-home', '_blank'); r.appendChild(nb);
         g.appendChild(r);
@@ -3752,9 +3752,7 @@ function gamePickGrid(grid, side, scrim, onGame){
   grid.classList.add('gpick');
   grid.innerHTML = '<button type="button" class="gpnew"><span class="gni">' + ic('plus') + '</span><b>ליצור משחק חדש</b><i>בונים אותו באזור המשחקים. הוא נשמר גם ב"המשחקים שלי", ונכנס לכאן לבד</i></button><div class="gload">טוענים את המשחקים שלכם…</div>';
   side.innerHTML = '<div class="gside"><div class="gsart">' + ic('game') + '</div><b>משחק באמצע המצגת</b><p>בוחרים משחק שכבר הכנתם, או יוצרים חדש. בזמן ההצגה לוחצים "לשחק", המשחק נפתח על כל המסך, ובסיום חוזרים לשקופית.</p></div>';
-  /* creating from here needs the games area's "for a deck" route, which is on staging first */
-  if (!STG && !window.GAME_FORDECK) { const n = grid.querySelector(".gpnew"); n.classList.add('soon'); n.querySelector('i').textContent = 'בקרוב: בונים משחק ישר מכאן. בינתיים יוצרים אותו באזור המשחקים, והוא יופיע כאן'; n.onclick = () => window.open('../#games-home', '_blank'); }
-  else grid.querySelector(".gpnew").onclick = () => shut(scrim, newGameForDeck);
+  grid.querySelector(".gpnew").onclick = () => shut(scrim, newGameForDeck);
   myGames().then(list => { const l = grid.querySelector('.gload'); if (!l) return;
     if (!list.length) { l.outerHTML = '<div class="gnone">עוד אין משחקים ב"המשחקים שלי" בדפדפן הזה. יוצרים משחק חדש, או פותחים פעם אחת את אזור המשחקים כשאתם מחוברים.</div>'; return; }
     l.remove();
