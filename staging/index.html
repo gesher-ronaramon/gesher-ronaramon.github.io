@@ -3997,12 +3997,12 @@ function renderBoard(){
  if(category&&general&&!wideTopic())aacTopic=topicOf(category);
  aac.classList.toggle('aac-in-category',!!category);const boardTitle=aacScope==='general'?'לוח כללי':'הלוח של '+aacScope;
  aac.innerHTML=`${!category?`<section class="page-banner aac-entry-banner aac-board-banner" style="--banner:${aacScope==='general'?'#d3f2e6':'#f1dfff'}"><div class="wrap"><div><h1 tabindex="-1">${esc(boardTitle)}</h1><p>${general?'בוחרים נושא, ואז לוח.':'בוחרים קטגוריה, ומוצאים את המילים.'}</p></div><div class="aac-banner-art aac-banner-svg" aria-hidden="true">${boardsArt()}</div></div></section>`:''}<div class="wrap surface-wrap">
- <div class="aac-board-toolbar"><nav class="aac-board-context"><button class="settings-back" data-aac-scope-back>${ic('back')}${aacScope==='general'?'כל הלוחות':'לוחות התלמידים'}</button><span>${esc(boardTitle)}</span></nav><div class="aac-board-actions">
- <details class="aac-language-switch"><summary aria-label="שפת הלוח וההקראה" title="שפת הלוח וההקראה">${LANGS[SLANG].n}${ic('dn')}</summary><div class="aac-language-popover">${Object.entries(LANGS).map(([key,language])=>`<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${SLANG===key}">${language.n}${SLANG===key?ic('chk'):''}</button>`).join('')}</div></details>
+ <div class="aac-board-toolbar"><nav class="aac-board-context"><button class="settings-back" data-aac-scope-back aria-label="${aacScope==='general'?'כל הלוחות':'לוחות התלמידים'}">${ic('back')}<span>${aacScope==='general'?'כל הלוחות':'<i>לוחות </i>התלמידים'}</span></button><span>${esc(boardTitle)}</span></nav><div class="aac-board-actions">
+ <details class="aac-language-switch"><summary aria-label="שפת הלוח וההקראה: ${LANGS[SLANG].n}" title="שפת הלוח וההקראה">${LANGS[SLANG].s}${ic('dn')}</summary><div class="aac-language-popover">${Object.entries(LANGS).map(([key,language])=>`<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${SLANG===key}">${language.n}${SLANG===key?ic('chk'):''}</button>`).join('')}</div></details>
  <button class="aac-tool" data-aac-mute aria-pressed="${!!aacBoard()?.muted}" aria-label="${aacBoard()?.muted?'הפעלת ההקראה':'השתקת ההקראה'}" title="${aacBoard()?.muted?'הפעלת ההקראה':'השתקת ההקראה'}">${ic(aacBoard()?.muted?'mute':'snd')}</button>
  <button class="aac-tool" data-aac-fullscreen aria-label="${aacPresenting?'הקטנת הלוח':'הצגת הלוח במסך מלא'}" title="${aacPresenting?'הקטנת הלוח':'הצגת הלוח במסך מלא'}">${ic(aacPresenting?'shrink':'full')}</button>
  <details class="aac-size-control"><summary title="גודל הכרטיסים" aria-label="גודל הכרטיסים">${ic('shape')}</summary><div><label>קטן <input type="range" min="70" max="160" step="10" value="${Math.round(aacScale*100)}" data-aac-scale aria-label="גודל הכרטיסים"> גדול</label><button class="flink" data-aac-fit>התאמה למסך</button></div></details>
- <button class="aac-tool ${aacEditing?'is-active':''}" data-aac-edit aria-pressed="${aacEditing}" aria-label="${aacEditing?'סיום עריכת הלוח':'עריכת הלוח'}" title="${aacEditing?'סיום עריכה':'עריכת הלוח'}">${ic(aacEditing?'chk':'edit')}<span>${aacEditing?'סיום':'עריכה'}</span></button></div></div>
+ <button class="aac-tool ${aacEditing?'is-active':''}" data-aac-edit aria-pressed="${aacEditing}" aria-label="${aacEditing?'סיום עריכת הלוח':'עריכת הלוח'}" title="${aacEditing?'סיום עריכה':'עריכת הלוח'}">${ic(aacEditing?'chk':'edit')}</button></div></div>
  <div class="aac-heading aac-current-heading ${category?'':'aac-root-heading'}"><div><h1 tabindex="-1">${category?boardLabel(category.text):esc(boardTitle)}</h1>${category?`<p>${aacEditing?'בחרו כרטיס כדי לערוך אותו.':'לחיצה על כרטיס משמיעה את המילים.'}</p>`:''}</div></div>
  ${category?`<div class="aac-category-tools"><button class="settings-back" data-aac-back>${ic('back')}${category.parentId?'חזרה ל'+esc(categories.find(c=>c.id===category.parentId)?.text||'קטגוריה'):general?'חזרה':'כל הקטגוריות'}</button>${general?`<button class="btn w sm" data-aac-to-student>${ic('people')}הוספה לתלמיד</button>`:''}<button class="btn w sm" data-aac-pin aria-label="קיצור דרך לגשר">${ic('plus')}${general?'קיצור דרך':'קיצור דרך לגשר'}</button></div>`:''}
  ${aacEditing?'<div class="aac-teacher-actions">'+(general?(category&&READY_BY.has(category.ready)&&category.id==='ready-'+category.ready&&!READY_CATS.includes(category)?'<button class="btn w sm" data-aac-original>'+ic('rst')+'החזרה למקור</button>':''):'<button class="btn w sm" data-aac-ready>'+ic('plus')+'לוחות מוכנים</button>')+(general&&!category?'<button class="flink" data-aac-backup>גיבוי ואיפוס</button>':'')+'<button class="flink aac-import-action" data-aac-import>ייבוא לוח קיים</button><button class="flink comm-only" data-aac-community-share>שיתוף בקהילה</button></div>':''}${!category?boardComposerHTML():''}
@@ -7740,6 +7740,9 @@ html body .wz-ty .art svg{width:auto;height:72px;fill:#fff}
 html[dir] .slots[dir=ltr]~.tray{direction:ltr}
 </style>
 <style id="ready-boards">
+html body #aac .aac-language-switch>summary{min-width:0;gap:5px;padding-inline:11px 9px}html body #aac .aac-language-switch>summary svg{margin-inline-start:0;width:15px;height:15px}
+html body #aac .aac-board-context .settings-back i{font-style:normal}
+html body #aac .aac-board-actions>[data-aac-edit]{order:2}html body #aac .aac-board-actions>:is([data-aac-mute],[data-aac-fullscreen],.aac-size-control){order:3}
 /* the search card stays in place; only the topics beside it scroll */
 .topic-strip{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}.topic-strip>.tcat{margin-top:6px}.topic-roll{position:relative;flex:1;min-width:0}
 .topics{display:flex;gap:12px;overflow-x:auto;padding:6px 4px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab;user-select:none;-webkit-user-select:none}.topics::-webkit-scrollbar{display:none}.topics.pulling{cursor:grabbing}.topics.pulling *{pointer-events:none}
@@ -7828,14 +7831,19 @@ html body #aac .aac-board-context .settings-back{margin:0}
 html body #aac .aac-board-banner h1{font-size:26px!important;margin:0}
 html body #aac .aac-board-banner p{display:none}
 html body #aac .aac-board-banner .aac-banner-svg{width:112px!important}
-html body #aac:not(.aac-presenting) .aac-board-toolbar{flex-flow:row wrap;align-items:center;gap:10px 8px;margin-bottom:14px}
+/* one row: back, language, edit, sound, full screen */
+html body #aac:not(.aac-presenting) .aac-board-toolbar{flex-flow:row nowrap;align-items:center;gap:8px;margin-bottom:14px}
 html body #aac:not(.aac-presenting) .aac-board-actions{display:contents}
-html body #aac:not(.aac-presenting) .aac-board-context{order:1;width:auto;flex:1 1 calc(100% - 130px);justify-content:flex-start}
+html body #aac:not(.aac-presenting) .aac-board-context{width:auto;flex:1 1 0;min-width:0;justify-content:flex-start}
+html body #aac:not(.aac-presenting) .aac-board-context .settings-back{white-space:nowrap}
 html body #aac:not(.aac-presenting) [data-aac-edit]{order:2}
-html body #aac:not(.aac-presenting) .aac-language-switch{order:3;margin-inline-end:auto}
-html body #aac:not(.aac-presenting) .aac-board-actions>:is([data-aac-mute],[data-aac-fullscreen]){order:4;width:48px}
+html body #aac:not(.aac-presenting) .aac-board-actions>:is([data-aac-mute],[data-aac-fullscreen]){order:3}
+html body #aac:not(.aac-presenting) .aac-board-actions>.aac-tool{width:46px;padding:0;flex:none}
+html body #aac:not(.aac-presenting) .aac-language-popover{inset-inline:auto 0}
+@media(max-width:430px){html body #aac .aac-board-context .settings-back i{display:none}}
+@media(max-width:374px){html body #aac:not(.aac-presenting) .aac-board-context .settings-back span{display:none}html body #aac:not(.aac-presenting) .aac-board-toolbar{gap:7px}}
+html body #aac.aac-in-category:not(.aac-presenting) .aac-language-switch{margin-inline-end:auto}html body #aac.aac-in-category:not(.aac-presenting) .aac-language-popover{inset-inline:0 auto}
 html body #aac.aac-in-category:not(.aac-presenting) .aac-board-context{display:none}
-html body #aac.aac-in-category:not(.aac-presenting) [data-aac-edit]{order:5}
 html body #aac.aac-in-category:not(.aac-presenting)>.surface-wrap{display:flex;flex-direction:column}
 html body #aac.aac-in-category:not(.aac-presenting) .aac-category-tools{order:-1;margin-bottom:12px;flex-wrap:nowrap}
 html body #aac .aac-category-tools .settings-back{min-width:0;text-align:start}
