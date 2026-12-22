@@ -940,6 +940,178 @@ button{font:inherit;color:inherit}
   .panel{order:4;width:auto;flex:none;overflow:visible;border:0;padding:14px 14px 40px}
   .panel .themes{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ---- going over the slides one by one ---- */
+.walk{width:min(1060px,100%);height:min(760px,94vh)}
+.walk .wkstrip{display:flex;gap:10px;padding:4px 22px 12px;overflow-x:auto;flex:none;scrollbar-width:thin}
+.walk .wkth{position:relative;flex:none;width:96px;height:54px;border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#eef3f6;box-shadow:0 0 0 2px var(--line);transition:opacity .2s,filter .2s,transform .2s,box-shadow .2s}
+.walk .wkth .mini{position:absolute;inset:0;display:block}
+.walk .wkth.later{opacity:.4;filter:grayscale(.9)}
+.walk .wkth.later:hover{opacity:.8;filter:none}
+.walk .wkth.on{box-shadow:0 0 0 4px var(--blue);transform:translateY(-2px)}
+.walk .wkth.done i{position:absolute;top:4px;inset-inline-start:4px;width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;z-index:2}
+.walk .wkth.fin{display:grid;place-items:center;background:#f2fde9;color:var(--green-d)}
+.walk .wkth.fin .ic{width:24px;height:24px}
+.walk .wkbody{gap:22px;padding:4px 22px 12px;overflow:hidden}
+.walk .wkpv{flex:1.3;min-width:0;display:flex;align-items:flex-start;justify-content:center}
+.walk .wkbig{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px var(--line),0 12px 28px rgba(20,40,55,.12)}
+.walk .wkside{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 4px 8px}
+.walk .wkchip{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;color:#14618c;background:var(--blue-l);border-radius:12px;padding:10px 12px}
+.walk .wkchip .ic{width:20px;height:20px}
+.walk .wkfields{display:flex;flex-direction:column;gap:8px}
+.walk .wkf{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13.5px;color:var(--mute)}
+.walk .wkh{font-weight:800;font-size:13.5px;color:var(--mute);margin-top:6px}
+.walk .wkrow{display:flex;gap:6px;align-items:center}
+.walk .wkrow .inp{flex:1;min-width:0}
+.walk .inp.wke{flex:none!important;width:58px;text-align:center;font-size:20px;padding-inline:4px}
+.walk .wkok{height:40px;padding:0 10px;font-size:13px;font-weight:800}
+.walk .wkok.on{background:#e3f7d3;color:#3a8a12;box-shadow:0 0 0 2px #58cc02}
+.walk .wkacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;padding-top:12px;border-top:2px dashed var(--line)}
+.walk .wkacts .b{height:44px;padding:0 12px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px}
+.walk .wkacts .wkdel{color:#c0392b}
+.walk .wktypes{display:flex;flex-direction:column;gap:4px}
+.walk .wktrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.walk .wkt{border:0;background:#fff;border-radius:12px;padding:6px;box-shadow:0 0 0 2px var(--line);cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:4px;text-align:center;transition:transform .15s,box-shadow .15s}
+.walk .wkt:hover{transform:translateY(-2px);box-shadow:0 0 0 3px var(--blue)}
+.walk .wkt .mini{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden}
+.walk .wkt b{font-size:12.5px}
+.walk .wkfoot>.b{height:48px;padding:0 16px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
+.walk .wkfoot .pri{height:52px;padding:0 22px;font-size:17px;display:flex;align-items:center;gap:8px}
+.walk .wkar{font-size:20px}
+.walk .wkdone{display:flex;align-items:center;gap:24px;margin:auto}
+.walk .wkdonepv{position:relative;width:380px;aspect-ratio:16/9;border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px var(--line)}
+.walk .wkdone b{display:block;font-size:26px}.walk .wkdone span{color:var(--mute);font-size:15px}
+@media (max-width:760px){.walk{height:100vh;max-height:none;border-radius:0}.walk .wkbody{flex-direction:column;overflow:auto}.walk .wkpv{flex:none}.walk .wkside{overflow:visible}.walk .wkdone{flex-direction:column}.walk .wkdonepv{width:100%}}
+
+/* ---- deep pass: one question per screen, honest words, calm eye ---- */
+.wz-count{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:#14618c;background:var(--blue-l);border-radius:99px;padding:6px 14px;margin:-4px 0 14px}
+.wz-count b{font-size:17px}
+.wz-ck{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid #c9d5dd;background:#fff;color:transparent;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.wz-ck .ic{width:18px;height:18px}
+.wz-part.on .wz-ck{background:var(--green);border-color:var(--green);color:#fff;transform:scale(1.04)}
+.wz-part:not(.on){background:#fafcfd;border-color:#e6edf1}
+.wz-part:not(.on) .tx{opacity:.6}
+.wz-part.fixed .wz-ck{background:#b8c6cf;border-color:#b8c6cf;color:#fff}
+.wz-part:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wz-more{margin-top:14px;height:46px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;font-weight:800}
+.walk .mhead .wkstage{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}
+.walk .wkpv{flex-direction:column;gap:12px;align-items:stretch;justify-content:flex-start}
+.walk .wkacts{margin-top:0;padding-top:0;border-top:0;justify-content:center}
+.walk .wkrow .inp.wkurl{flex:1.2;font-size:13px}
+.walk .wkdone{gap:32px}
+.walk .wkdonetx{display:flex;flex-direction:column;gap:12px;min-width:280px}
+.walk .wkdonetx .wz-ready{margin:0}
+.walk .wkname{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:20px;color:var(--ink)}
+.walk .wkname .inp{height:54px;font-size:19px;font-weight:700}
+.walk .wkmeta{color:var(--mute);font-size:14.5px}
+
+/* templates filter, copied from the games area */
+.tcw{position:relative;min-width:0;margin-bottom:6px}
+.tcats{display:flex;gap:12px;overflow-x:auto;padding:6px 4px 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tcats::-webkit-scrollbar{display:none}
+.tcat{flex:none;scroll-snap-align:start;width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 10px;font:inherit;cursor:pointer;background:#fff;border:2px solid #dbe8f1;border-bottom-width:5px;border-radius:22px;color:#2b4a60;transition:transform .15s,border-color .15s,background .15s}
+.tcat i{font-style:normal;font-size:36px;line-height:1;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--c) 22%,#fff));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 30%,#fff)}
+.tcat b{font-size:14px;line-height:1.2;text-align:center}
+.tcat:hover{transform:translateY(-3px);border-color:var(--c)}
+.tcat.on{background:color-mix(in srgb,var(--c) 14%,#fff);border-color:var(--c);transform:translateY(-2px)}
+.tcat:active{transform:translateY(2px);border-bottom-width:3px}
+.tcat:focus-visible{outline:3px solid #1cb0f6;outline-offset:2px}
+.tcw:not(.at-start) .tcats{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 46px);mask-image:linear-gradient(to left,transparent 0,#000 46px)}
+.tcw:not(.at-end) .tcats{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 46px);mask-image:linear-gradient(to right,transparent 0,#000 46px)}
+.tcw:not(.at-start):not(.at-end) .tcats{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 46px,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(to right,transparent 0,#000 46px,#000 calc(100% - 46px),transparent)}
+.tca{position:absolute;top:50%;z-index:3;width:46px;height:46px;margin-top:-30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid #ffffffb0;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 6px 18px #2a4a6030,inset 0 1px 0 #fff;color:#24485e;transition:opacity .2s,transform .15s}
+.tca svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tca:hover{transform:scale(1.08);background:rgba(255,255,255,.75)}
+.tca-r{right:-6px}.tca-l{left:-6px}
+.tcw.at-start .tca-r,.tcw.at-end .tca-l,.tcw.no-scroll .tca{opacity:0;pointer-events:none}
+@media(hover:none){.tca{display:none}}
+.tfilt{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:10px 0 22px}
+.tfilt .tq{position:relative;display:block}
+.tfilt .tq .ic{position:absolute;right:14px;top:50%;margin-top:-11px;width:22px;height:22px;color:#537b92;pointer-events:none}
+.tfilt #tq{width:100%;height:52px;box-sizing:border-box;border-radius:16px;font:inherit;font-size:16px;font-weight:700;padding:0 46px 0 14px;border:2px solid #dbe8f1;border-bottom-width:4px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s}
+.tfilt #tq:hover,.tfilt #tq:focus{border-color:#1cb0f6}
+.filter-pick{position:relative;display:block}
+.filter-pick>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;height:52px;box-sizing:border-box;padding:0 14px;background:#fff;border:2px solid #dbe8f1;border-bottom-width:4px;border-radius:16px;font-size:16px;font-weight:700;transition:border-color .15s}
+.filter-pick>summary::-webkit-details-marker{display:none}
+.filter-pick>summary::before{content:'מה יש בתוכה:';color:#6b8799;font-weight:700}
+.filter-pick>summary:hover,.filter-pick[open]>summary{border-color:#1cb0f6}
+.filter-pick>summary:focus-visible{outline:3px solid #1cb0f6;outline-offset:2px}
+.filter-pick summary::after,.filter-group>summary::after{content:'';width:18px;height:18px;flex:none;margin-inline-start:auto;background:#537b92;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+.filter-pick[open]>summary::after{transform:rotate(180deg)}
+.filter-group>summary::after{transform:rotate(90deg)}.filter-group[open]>summary::after{transform:none}
+.filter-options{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:30;max-height:300px;overflow:auto;padding:6px;background:#fff;border:2px solid #dbe8f1;border-radius:16px;box-shadow:0 14px 30px rgba(18,58,82,.16);transform-origin:top;animation:menuReveal .18s ease-out}
+@keyframes menuReveal{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.filter-options button{display:block;width:100%;text-align:start;background:none;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+.filter-options button:hover,.filter-options button:focus-visible{background:#eaf7ff;outline:none}
+.filter-options button[aria-pressed=true]{background:#eaf7ff;color:#1490cc;font-weight:800}
+.filter-group{border-top:1px solid #e1e7eb;margin-top:4px;padding-top:4px}
+.filter-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:10px;background:#f4f8fa;font-size:14px;font-weight:800}
+.filter-group>summary::-webkit-details-marker{display:none}
+.filter-group button{padding-inline-start:24px}
+.tnone{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 10px;text-align:center;color:var(--mute)}
+.tnone b{font-size:19px;color:var(--ink)}.tnone .b{margin-top:6px;height:44px;padding:0 18px}
+@media (max-width:700px){.tfilt{display:flex;gap:10px}.tfilt .tq{flex:1;min-width:0}
+ .filter-pick{position:static}.filter-pick>summary{width:56px;padding:0;justify-content:center;font-size:0;border-color:#1cb0f6;background:#eaf7ff}
+ .filter-pick>summary::before{content:'';width:24px;height:24px;background:#1cb0f6;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18l-7 8v6l-4 2v-8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18l-7 8v6l-4 2v-8z'/%3E%3C/svg%3E") center/contain no-repeat}
+ .filter-pick>summary::after{display:none}.tfilt{position:relative}}
+
+/* from zero: the chain */
+.wz-grp.wide .wz-tys{display:block}
+.wz-grp.wide .wz-ty{display:flex;align-items:center;gap:18px;width:min(640px,100%);margin:0 auto;text-align:right;padding:14px 18px}
+.wz-grp.wide .wz-ty .art{width:150px;flex:none}
+.wz-grp.wide .wz-ty b{font-size:20px}.wz-grp.wide .wz-ty small{font-size:14.5px}
+.ch-bar{display:flex;align-items:center;gap:12px;background:#f4f9fc;border:2px dashed #c9dfec;border-radius:20px;padding:12px;margin-bottom:16px;min-height:132px}
+.ch-row{flex:1;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin;min-width:0}
+.ch-empty{display:flex;align-items:center;gap:10px;color:#4f6b7c;font-weight:700;font-size:15px;margin:auto}
+.ch-empty .ic{width:24px;height:24px;color:var(--blue)}
+.ch-link{position:relative;flex:none;width:136px;background:#fff;border:2px solid #dbe8f1;border-bottom-width:4px;border-radius:16px;padding:6px 6px 6px;display:flex;flex-direction:column;gap:2px;cursor:grab;transition:transform .15s,box-shadow .15s,border-color .15s}
+.ch-link .pp{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden}
+.ch-link b{font-size:13.5px;line-height:1.25;padding:2px 2px 0}.ch-link small{font-size:12px;color:var(--mute);padding:0 2px}
+.ch-link .ch-n{position:absolute;top:-8px;right:-8px;z-index:2;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;font-size:12.5px;display:grid;place-items:center;box-shadow:0 2px 0 #1480b5}
+.ch-link .ch-tools{display:flex;gap:4px;justify-content:center;margin-top:4px;opacity:0;transition:opacity .15s}
+.ch-link:hover .ch-tools,.ch-link:focus-within .ch-tools{opacity:1}
+@media (hover:none){.ch-link .ch-tools{opacity:1}}
+.ch-link .ch-tools .b{width:30px;height:30px;padding:0;display:grid;place-items:center;font-size:14px}
+.ch-link .ch-tools .ic{width:15px;height:15px}
+.ch-link.drag{opacity:.4}.ch-link.over{border-color:var(--blue);transform:scale(1.03)}
+.ch-link.fresh{animation:chIn .45s cubic-bezier(.2,.9,.3,1.35)}
+@keyframes chIn{from{transform:translateY(16px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.ch-ar{flex:none;color:#9ab6c6;font-weight:900;font-size:18px}
+.ch-sum{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;background:#fff;border:2px solid #dbe8f1;color:#14618c;font-size:12.5px;font-weight:700}
+.ch-sum b{font-size:26px;line-height:1}
+.ch-seg{margin-bottom:12px}
+.ch-h{font-size:14px;color:var(--mute);margin:14px 0 8px}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ch-blk{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;background:#fff;padding:8px 10px 8px 12px;cursor:pointer;font:inherit;color:var(--ink);text-align:right;transition:transform .15s,border-color .15s,background .15s}
+.ch-blk:hover{transform:translateY(-2px);border-color:#9fd6f4;background:#fafdff}
+.ch-blk:active{transform:translateY(1px)}
+.ch-blk:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ch-blk .pp{position:relative;width:96px;aspect-ratio:16/9;border-radius:9px;overflow:hidden;flex:none;box-shadow:0 0 0 2px var(--line)}
+.ch-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ch-tx b{font-size:15px;display:flex;align-items:center;gap:6px}.ch-tx b i{font-style:normal}
+.ch-tx small{font-size:12.5px;color:var(--mute);line-height:1.35}
+.ch-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:#5b6b77;font-weight:700;margin-top:2px}
+.ch-meta .lv{font-style:normal;background:#fff3d6;color:#a86400;border-radius:99px;padding:1px 8px;font-weight:800}
+.ch-add{flex:none;width:34px;height:34px;border-radius:50%;background:#e9f8dd;color:#3a8a12;display:grid;place-items:center;font-weight:900;font-size:18px;transition:background .15s,color .15s,transform .15s}
+.ch-blk:hover .ch-add{background:var(--green);color:#fff;transform:scale(1.08)}
+@media (max-width:760px){.ch-bar{flex-direction:column;align-items:stretch}.ch-sum{width:auto;height:auto;border-radius:12px;flex-direction:row;gap:6px;padding:6px}.ch-sum b{font-size:18px}
+ .wz-grp.wide .wz-ty .art{width:96px}.ch-grid{grid-template-columns:1fr}}
+
+.edtop .edtype{display:none!important}
+.note.calm{background:var(--soft);border-color:transparent;color:var(--mute)}
+.laysec{margin:4px 0 14px}.laysec .dh{font-size:14px;margin:0 0 8px;color:var(--mute)}
+.pback{height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-weight:800;margin-bottom:10px}
+.fbar .fba{width:auto!important;padding:0 10px!important;gap:6px;display:flex!important;align-items:center}
+.fbar .fbl{font-size:13px;font-weight:800;white-space:nowrap}
+.dcard .gb{position:relative}
+.dplay{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);height:40px;padding:0 14px;border:0;border-radius:13px;background:var(--green);color:#fff;font:inherit;font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 4px 0 var(--green-d);transition:transform .14s,box-shadow .14s}
+.dplay .ic{width:17px;height:17px}
+.dplay:hover{transform:translateY(calc(-50% - 2px))}.dplay:active{transform:translateY(calc(-50% + 2px));box-shadow:0 1px 0 var(--green-d)}
+.dcard .gb b,.dcard .gb i{padding-inline-end:96px}
+.tpv .tdirect{margin-top:2px;align-self:center;font-size:14px}
+.ptop .w{width:auto!important;padding:0 12px!important;gap:6px;display:flex!important;align-items:center}
+.ptop .w .pl{font-size:13.5px;font-weight:800}
+@media (max-width:760px){.strip .sthumb .ins{display:none}.wz-kind{display:none!important}.ch-link{width:116px}}
 </style>
 </head>
 <body>
@@ -1001,7 +1173,7 @@ const IC = {
 };
 /* the same drawing rules as the rest of the site: 24x24, stroke 2.6, round ends */
 const SITE_IC = {
-  plus:'M12 5v14M5 12h14', close:'M6 6l12 12M18 6L6 18', back:'M9 5l7 7-7 7',
+  swap:'M4 8h14l-4-4M20 16H6l4 4', plus:'M12 5v14M5 12h14', close:'M6 6l12 12M18 6L6 18', back:'M9 5l7 7-7 7',
   trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', copy:'M8 8h12v12H8zM4 16V4h12',
   undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3', check:'M5 12l5 5 9-10',
   sound:'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12',
@@ -1065,7 +1237,9 @@ const TYPES = {
   change:{n:'היום לא יהיה', c:'daily', i:'nochange', d:'שינוי בתוכנית, ומה במקום'},
   remind:{n:'לא לשכוח', c:'daily', i:'check', d:'מה מביאים, מה לוקחים'},
   rules:{n:'מה עושים ומה לא', c:'daily', i:'rules', d:'כללים בכיתה, כן ולא'},
-  class:{n:'מי בכיתה היום', c:'daily', i:'person', d:'צוות ותלמידים עם תמונות, מסמנים מי הגיע'},
+  staffin:{n:'מי מהצוות כאן', c:'daily', i:'person', d:'המורים והצוות, עם תמונות'},
+  kidsin:{n:'מי מהתלמידים כאן', c:'daily', i:'person', d:'התלמידים, עם תמונות. מסמנים מי הגיע'},
+  class:{n:'מי בכיתה היום', c:'daily', i:'person', d:'צוות ותלמידים יחד'},
   guest:{n:'מי מגיע היום', c:'daily', i:'person', d:'מורה מחליפה, אורח, מטפלת'},
   quiet:{n:'רגע של שקט', c:'daily', i:'smile', d:'נושמים ונרגעים יחד'},
   done:{n:'כל הכבוד', c:'end', i:'trophy', d:'סיום חגיגי עם קונפטי'},
@@ -1275,7 +1449,7 @@ function renderSlide(s, mode, thKey, stArg){
       ws.map(w => '<div class="card wpick" data-wx="' + (w.w || '') + '" data-say="' + esc(w.t) + '" style="padding:16px 0 14px;width:128px"><div style="font-size:64px;line-height:1.1">' + w.e + '</div><div style="font-size:21px;margin-top:6px;white-space:nowrap">' + esc(w.t) + '</div></div>').join('') + '</div>';
   }
   else if (s.type === 'music') renderMusic(C, s, th, live, wrap);
-  else if (s.type === 'class') renderClass(C, s, th, live, wrap);
+  else if (s.type === 'class' || s.type === 'staffin' || s.type === 'kidsin') renderClass(C, s, th, live, wrap);
   else if (s.type === 'wheel' || s.type === 'dice') {
     C.innerHTML = '<div style="font-size:40px">'+esc(T || (s.type==='wheel'?'מי התורן?':'מה יצא?'))+'</div>';
     const face = document.createElement('div');
@@ -1602,7 +1776,8 @@ const TGRP = [['all','הכול'],['morning','בוקר וסוף יום'],['routin
 const TPL = [
   {n:'מפגש בוקר', g:'morning', d:'בוקר טוב, מוזיקה, איזה יום היום וסדר היום', i:'calendar', th:'sky', mk:() => [
      mk('title', {title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️'}),
-     mk('class', {title:'מי בכיתה היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'}]}),
+     mk('staffin', {title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}]}),
+     mk('kidsin', {title:'מי מהתלמידים כאן היום?', people:[{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'},{n:'נועה',r:'kid',e:'👧'},{n:'איתי',r:'kid',e:'👦'}]}),
      mk('music', {title:'מוזיקת בוקר', emoji:'🎵', songs:[{e:'☀️',t:'בוקר טוב',url:''},{e:'🎶',t:'שיר הימים',url:''}]}),
      mk('weather', {title:'איזה יום היום?'}),
      mk('outside', {title:'מה מזג האוויר בחוץ?'}),
@@ -1766,6 +1941,7 @@ const TPLC = { sky:'#1cb0f6', sand:'#ff9600', mint:'#2fb58f', calm:'#7a8f9d', ni
 
 /* ============================= kinds of presentation (like the kinds of game) ============================= */
 const KART = {
+  chain:'<rect x="6" y="24" width="30" height="32" rx="8" fill="#fff"/><rect x="45" y="24" width="30" height="32" rx="8" fill="#fff" fill-opacity=".8"/><rect x="84" y="24" width="30" height="32" rx="8" fill="#fff" fill-opacity=".6" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/><path d="M36 40h9M75 40h9" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M99 33v14M92 40h14" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>',
   morning:'<circle cx="48" cy="44" r="17" fill="#fff"/><g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M48 13v6M48 69v6M17 44h6M73 44h6M26 22l4 4M66 62l4 4M70 22l-4 4M30 62l-4 4"/></g><path d="M92 26v30" stroke="#fff" stroke-opacity=".65" stroke-width="6" stroke-linecap="round"/><path d="M92 26l14-4v10l-14 4" fill="#fff" fill-opacity=".65"/><circle cx="85" cy="58" r="8" fill="#fff" fill-opacity=".65"/>',
   routine:'<rect x="12" y="50" width="30" height="20" rx="6" fill="#fff" fill-opacity=".65"/><rect x="46" y="34" width="30" height="36" rx="6" fill="#fff" fill-opacity=".8"/><rect x="80" y="16" width="30" height="54" rx="6" fill="#fff"/><path d="M89 34l5 5 9-10" style="stroke:var(--c)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   words:'<rect x="16" y="12" width="56" height="58" rx="10" fill="#fff"/><circle cx="34" cy="30" r="7" style="fill:var(--c)" fill-opacity=".45"/><path d="M22 54l14-14 10 10 8-6 12 10z" style="fill:var(--c)" fill-opacity=".45"/><rect x="80" y="22" width="28" height="12" rx="6" fill="#fff" fill-opacity=".8"/><rect x="80" y="42" width="22" height="12" rx="6" fill="#fff" fill-opacity=".6"/>',
@@ -1781,19 +1957,37 @@ const KINDS = {
   story:{n:'סיפור חברתי', d:'משפט ותמונה בכל שקופית', c:'#a560e8', th:'calm'},
   lesson:{n:'שיעור', d:'פתיחה, הסבר, שאלה וסיכום', c:'#12a37f', th:'mint'},
   quiz:{n:'חידון', d:'שאלות עם משוב מיד', c:'#ff4b4b', th:'sky'},
-  blank:{n:'מצגת ריקה', d:'מתחילים משקופית שער ובונים לבד', c:'#7a8f9d', th:'sky'}
+  blank:{n:'מצגת ריקה', d:'מתחילים משקופית שער ובונים לבד', c:'#7a8f9d', th:'sky'},
+  chain:{n:'מאפס, חוליה אחרי חוליה', d:'בוחרים שקופיות וסטים מוכנים, והם מתחברים למצגת אחת', c:'#1cb0f6', th:'sky'}
 };
 const KGROUPS = [
-  {n:'בוקר ושגרה', c:'#e08600', k:['morning','routine']},
-  {n:'ללמוד ולהבין', c:'#46a302', k:['words','lesson','story']},
-  {n:'לשאול ולבדוק', c:'#e5454c', k:['quiz']},
-  {n:'בלי תבנית', c:'#5d7180', k:['blank']}
+  {n:'בונים בדרך שלי', c:'#1490cc', k:['chain'], wide:true},
+  {n:'או מתחילים ממסלול מוכן', c:'#e08600', k:['morning','routine','words','lesson','story','quiz']}
 ];
+/* building blocks for "from zero": a block is one slide or a ready set, and they chain into one deck */
+const LIVE = { weather:'לוחצים', outside:'אנימציה', feel:'לוחצים', day:'לוחצים', nownext:'לוחצים', staffin:'לוחצים', kidsin:'לוחצים', class:'לוחצים',
+  stars:'לוחצים', music:'מוזיקה', question:'משחק', truefalse:'משחק', reveal:'משחק', sort:'משחק', wheel:'משחק', dice:'משחק', timer:'אנימציה', quiet:'אנימציה', done:'אנימציה' };
+const SETS = [
+  { k:'hello', n:'בוקר טוב', d:'פתיחה חמה עם שמש עולה', e:'☀️', mk:() => [mk('title', { title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️' })] },
+  { k:'whoin', n:'מי כאן היום', d:'צוות ותלמידים, עם תמונות', e:'🙋', mk:() => [sample('staffin'), sample('kidsin')] },
+  { k:'dayout', n:'איזה יום ומה בחוץ', d:'ימי השבוע, ומזג אוויר שמשנה את השמיים', e:'🌦️', mk:() => [sample('weather'), sample('outside')] },
+  { k:'music', n:'מוזיקה', d:'שירים שמתנגנים בלחיצה', e:'🎵', mk:() => [mk('music', { title:'מוזיקת בוקר', emoji:'🎵', songs:[{e:'☀️',t:'בוקר טוב',url:''},{e:'🎶',t:'שיר הימים',url:''}] })] },
+  { k:'feel', n:'איך אני מרגיש', d:'כל ילד בוחר רגש', e:'😊', mk:() => [sample('feel')] },
+  { k:'sched', n:'סדר היום', d:'מסמנים מה עכשיו, ומה אחר כך', e:'🗓️', mk:() => [mk('day', { title:'סדר היום', items:EX.day.map(([t, e]) => ({ e, t })) }), sample('nownext')] },
+  { k:'steps', n:'שגרה בשלבים', d:'שלושה צעדים וטיימר', e:'🪥', mk:() => [1, 2, 3].map(i => mk('steps', { title:EX.steps[i - 1][0], emoji:EX.steps[i - 1][1], num:i, of:3 })).concat([sample('timer')]) },
+  { k:'check', n:'בודקים שהבנו', d:'שאלה ונכון או לא נכון, עם משוב', e:'❓', mk:() => [sample('question'), sample('truefalse')] },
+  { k:'play', n:'רגע של משחק', d:'גלגל, קובייה או מיון', e:'🎡', mk:() => [sample('wheel'), sample('sort')] },
+  { k:'calm', n:'רגע של שקט', d:'נושמים יחד עם עיגול', e:'🤫', mk:() => [sample('quiet')] },
+  { k:'bye', n:'סיום היום', d:'כוכבים, ו"יום טוב" עם קונפטי', e:'🌈', mk:() => [sample('stars'), mk('done', { title:'יום טוב לכולם!', emoji:'🌈' })] }
+];
+function blockOf(b){ if (b.set) { const x = SETS.find(z => z.k === b.set); return x ? x.mk() : []; } return [sample(b.one)]; }
 function kArt(k){ return '<svg viewBox="0 0 120 80" aria-hidden="true">' + KART[k] + '</svg>'; }
 
 /* ============================= presentations area: tabs like the games area ============================= */
 let HT = ({'#mine':'mine', '#tpl':'tpl'})[location.hash] || 'home';
-let TF = 'all';
+let TF = 'all', TT = '', TQ = '';
+const TGI = { all:['🖥️','#1cb0f6'], morning:['☀️','#ff9600'], routine:['🪥','#1cb0f6'], learn:['📚','#58cc02'], quiz:['❓','#ff4b4b'],
+  social:['💛','#e0a800'], event:['🎉','#ce82ff'], season:['🍂','#d98324'] };
 function goTab(k){
   HT = k; try{ history.replaceState(null, '', k === 'home' ? location.pathname : '#' + k); }catch(e){}
   view = 'home'; draw();
@@ -1815,11 +2009,14 @@ function deckCard(d, i){
   const gb = document.createElement('div'); gb.className = 'gb';
   const nm = document.createElement('b'); nm.textContent = d.name; gb.appendChild(nm);
   const sub = document.createElement('i'); sub.textContent = 'עודכן ' + when(d.updated); gb.appendChild(sub);
+  const pl = document.createElement('button'); pl.className = 'dplay'; pl.innerHTML = ic('play') + 'להציג'; pl.setAttribute('aria-label', 'להציג את ' + d.name);
+  pl.onclick = e => { e.stopPropagation(); openDeck(d); present = true; pIdx = 0; drawPresent(); };
+  gb.appendChild(pl);
   c.appendChild(gb);
   const mkA = (icon, title, fn, cls) => { const b = document.createElement('button');
     b.innerHTML = ic(icon); b.title = title; b.className = cls || ''; b.setAttribute('aria-label', title + ': ' + d.name);
     b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
-  acts.appendChild(mkA('play', 'להציג', () => { openDeck(d); present = true; pIdx = 0; drawPresent(); }, 'play'));
+  acts.appendChild(mkA('pen', 'לשנות', () => openDeck(d)));
   acts.appendChild(mkA('copy', 'לשכפל', () => {
     const n = JSON.parse(JSON.stringify(d)); n.id = uid(); n.updated = Date.now();
     n.name = d.name + ' – עותק'; LIB.unshift(fix(n)); persist(); draw(); toast('שוכפל'); }));
@@ -1951,7 +2148,7 @@ function homeEl(){
   if (HT === 'home') {
     const hero = document.createElement('div'); hero.className = 'hero';
     hero.innerHTML = '<div class="hwrap"><div class="hhead"><div><h1>מצגות</h1>' +
-      '<p>בונים מצגות לכיתה בכמה דקות, ומציגים על כל המסך.</p>' +
+      '<p>יש לכם שתי דקות? בוחרים תבנית ומציגים. יש לכם רבע שעה? בונים מצגת שמתאימה בדיוק לכיתה שלכם.</p>' +
       '<div class="hcta"><button class="pri hb" id="new"><span class="bigplus">＋</span>מצגת חדשה</button>' +
       '<button class="hb sec" id="totpl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>' +
@@ -1972,7 +2169,6 @@ function homeEl(){
     }
     w.appendChild(strip('מה בונים היום?', Object.keys(KINDS).map(kindTile), 'כל הסוגים', () => openWizard()));
     w.appendChild(strip('מצגות מוכנות', TPL.slice(0, 6).map(tplCard), 'לכל התבניות', () => goTab('tpl'), 'בנויות עד הסוף. מציגים כמו שהן, או משנים'));
-    w.appendChild(strip('סוגי שקופיות', Object.keys(TYPES).map(typeTile), '', null, 'כל אחד מהם אפשר להוסיף לכל מצגת'));
   }
   else if (HT === 'mine') {
     const hero = tabHero('המצגות שלי', LIB.length ? 'כל מה שיצרתם, מוכן לשיעור הבא. ' + LIB.length + ' מצגות.' : 'כאן יופיעו המצגות ששמרתם.', MINE_ART, '#d9f3be',
@@ -1992,18 +2188,46 @@ function homeEl(){
     if (ms) ms.oninput = () => g.querySelectorAll('.dcard').forEach(c => { c.hidden = !c.dataset.n.includes(ms.value.trim()); });
   }
   else {
-    h.appendChild(tabHero('תבניות מוכנות', 'מצגות שבנויות עד הסוף. מציגים כמו שהן, או לוקחים עותק ומשנים.', TPL_ART, '#e3d5ff',
+    h.appendChild(tabHero('תבניות מוכנות', 'מצגות שבנויות עד הסוף. מציגים כמו שהן, או מתאימים לכיתה שלכם.', TPL_ART, '#e3d5ff',
       '<button class="hb sec" id="own2"><span class="bigplus">＋</span>לבנות מצגת משלי</button>'));
     h.querySelector('#own2').onclick = () => openWizard();
-    const chips = document.createElement('div'); chips.className = 'tchips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'סינון לפי נושא');
-    TGRP.forEach(([k, n]) => { const c = document.createElement('button');
-      const count = k === 'all' ? TPL.length : TPL.filter(t => t.g === k).length;
-      c.className = 'tchip' + (TF === k ? ' on' : ''); c.setAttribute('aria-pressed', TF === k);
-      c.innerHTML = n + '<i>' + count + '</i>';
-      c.onclick = () => { TF = k; draw(); }; chips.appendChild(c); });
-    w.appendChild(chips);
+    /* the same filter as the games area: topic tiles, then search and "what's inside" */
+    const cw = document.createElement('div'); cw.className = 'tcw';
+    cw.innerHTML = '<button class="tca tca-r" data-tcs="260" aria-label="נושאים קודמים"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>' +
+      '<div class="tcats" role="list" aria-label="נושאי תבניות"></div>' +
+      '<button class="tca tca-l" data-tcs="-260" aria-label="עוד נושאים"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>';
+    const row = cw.querySelector('.tcats');
+    TGRP.forEach(([k, n]) => { const c = document.createElement('button'); const [e, col] = TGI[k] || ['✨', '#1cb0f6'];
+      c.className = 'tcat' + (TF === k ? ' on' : ''); c.setAttribute('role', 'listitem'); c.setAttribute('aria-pressed', TF === k); c.style.setProperty('--c', col);
+      c.innerHTML = '<i aria-hidden="true">' + e + '</i><b>' + n + '</b>';
+      c.onclick = () => { TF = k; draw(); }; row.appendChild(c); });
+    const edges = () => { const max = row.scrollWidth - row.clientWidth, x = Math.abs(row.scrollLeft);
+      cw.classList.toggle('no-scroll', max < 4); cw.classList.toggle('at-start', x < 4); cw.classList.toggle('at-end', x > max - 4); };
+    row.addEventListener('scroll', edges, { passive:true }); setTimeout(edges, 50); setTimeout(edges, 400); window.addEventListener('resize', edges);
+    cw.querySelectorAll('.tca').forEach(a => a.onclick = () => row.scrollBy({ left:+a.dataset.tcs, behavior:'smooth' }));
+    setTimeout(() => { const on = row.querySelector('.on'); if (on && on !== row.firstChild) on.scrollIntoView({ inline:'center', block:'nearest' }); }, 30);
+    w.appendChild(cw);
+    const filt = document.createElement('div'); filt.className = 'tfilt'; filt.setAttribute('aria-label', 'סינון תבניות'); filt.setAttribute('role', 'search');
+    const tn = TT ? (TYPES[TT] || {}).n : '';
+    filt.innerHTML = '<label class="tq">' + ic('search') + '<input type="search" id="tq" placeholder="חיפוש תבנית…" aria-label="חיפוש תבנית" value="' + esc(TQ) + '"></label>' +
+      '<details class="filter-pick"><summary aria-label="מה יש בתוכה: ' + (tn || 'הכול') + '">' + (tn || 'הכול') + '</summary><div class="filter-options">' +
+      '<button type="button" data-tt="" aria-pressed="' + !TT + '">הכול</button>' +
+      CATS.map(c => { const ks = Object.keys(TYPES).filter(k => TYPES[k].c === c.k && k !== 'class' && TPL.some(t => t.mk().some(x => x.type === k))); if (!ks.length) return '';
+        return '<details class="filter-group"' + (ks.includes(TT) ? ' open' : '') + '><summary>' + c.n + '</summary>' + ks.map(k => '<button type="button" data-tt="' + k + '" aria-pressed="' + (TT === k) + '">' + TYPES[k].n + '</button>').join('') + '</details>'; }).join('') +
+      '</div></details>';
+    w.appendChild(filt);
+    const pick = filt.querySelector('.filter-pick');
+    pick.addEventListener('toggle', () => { if (pick.open) { const away = e => { if (!pick.contains(e.target)) { pick.open = false; document.removeEventListener('pointerdown', away); } }; setTimeout(() => document.addEventListener('pointerdown', away), 0); } });
+    pick.onkeydown = e => { if (e.key === 'Escape') { pick.open = false; pick.querySelector('summary').focus(); e.stopPropagation(); } };
+    filt.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { TT = b.dataset.tt; draw(); });
     const g = document.createElement('div'); g.className = 'tplrow';
-    TPL.filter(t => TF === 'all' || t.g === TF).forEach((t, i) => g.appendChild(tplCard(t, i)));
+    const fitT = t => (TF === 'all' || t.g === TF) && (!TT || t.mk().some(x => x.type === TT)) &&
+      (!TQ.trim() || (t.n + ' ' + t.d).includes(TQ.trim()));
+    const paintT = () => { g.innerHTML = ''; const L = TPL.filter(fitT); L.forEach((t, i) => g.appendChild(tplCard(t, i)));
+      if (!L.length) { const e = document.createElement('div'); e.className = 'tnone'; e.innerHTML = '<b>לא מצאנו תבנית כזאת</b><span>אפשר לנקות את הסינון, או לבנות מצגת משלכם.</span><button class="b" id="tclr">ניקוי הסינון</button>';
+        e.querySelector('#tclr').onclick = () => { TF = 'all'; TT = ''; TQ = ''; draw(); }; g.appendChild(e); } };
+    paintT();
+    filt.querySelector('#tq').oninput = e => { TQ = e.target.value; paintT(); };
     w.appendChild(g);
     const more = document.createElement('div'); more.className = 'tmore';
     more.innerHTML = '<span>לא מצאתם מה שחיפשתם?</span><button class="hb sec" id="own"><span class="bigplus">＋</span>לבנות מצגת משלי</button>';
@@ -2030,9 +2254,10 @@ function openTemplate(t){
     '<div class="tpvb"><div class="tpvl"><div class="tbig"></div><div class="tthumbs" role="list"></div></div>' +
     '<div class="tpvr"><div class="tfact"><b>' + slides.length + '</b><span>שקופיות</span></div>' +
     '<div class="tlbl">מה יש במצגת</div><div class="tkinds">' + kinds.map(k => '<span>' + esc(k) + '</span>').join('') + '</div>' +
-    '<p class="tnote">אחרי שלוקחים עותק, אפשר לשנות כל מילה, תמונה וצבע. התבנית עצמה נשארת כמו שהיא.</p>' +
-    '<button class="pri" id="use">' + ic('copy') + 'לקחת עותק ולערוך</button>' +
-    '<button class="b" id="show">' + ic('play') + 'להציג עכשיו</button></div></div>';
+    '<button class="pri" id="show">' + ic('play') + 'להציג עכשיו</button>' +
+    '<button class="b" id="walk">' + ic('swap') + 'להתאים לכיתה שלי</button>' +
+    '<p class="tnote">"להתאים" עובר איתכם שקופית אחרי שקופית: משנים שמות, תמונות ומה שצריך, ושומרים. התבנית עצמה לא משתנה.</p>' +
+    '<button class="link tdirect" id="use">או לפתוח ישר בעורך</button></div></div>';
   const big = m.querySelector('.tbig'), th = m.querySelector('.tthumbs');
   function paint(){
     big.innerHTML = ''; miniInto(big, slides[at], t.th);
@@ -2044,15 +2269,127 @@ function openTemplate(t){
     b.onclick = () => { at = i; paint(); }; th.appendChild(b); miniInto(b, s, t.th); });
   paint();
   m.querySelector('#x').onclick = () => shut(scrim);
-  m.querySelector('#use').onclick = () => shut(scrim, () => { addDeck(t.n, t.mk(), t.th, ({morning:'morning',routine:'routine',learn:'words',quiz:'quiz',social:'story'})[t.g]); openDeck(D); toast('זה עותק שלכם. משנים מה שרוצים, ולוחצים "שמירה"'); });
+  m.querySelector('#use').onclick = () => shut(scrim, () => { addDeck(t.n, t.mk(), t.th, ({morning:'morning',routine:'routine',learn:'words',quiz:'quiz',social:'story'})[t.g]); openDeck(D); toast('משנים מה שרוצים, ולוחצים "שמירה"'); });
+  m.querySelector('#walk').onclick = () => shut(scrim, () => walkSlides(t.mk(), { name:t.n, theme:t.th, kind:({morning:'morning',routine:'routine',learn:'words',quiz:'quiz',social:'story'})[t.g] }));
   m.querySelector('#show').onclick = () => shut(scrim, () => presentTemp(fix({ name:t.n, slides:t.mk(), theme:t.th })));
+}
+
+
+/* ============================= going over the slides one by one: keep, change, replace, remove, add ============================= */
+function walkSlides(slides, o){
+  let at = 0, picking = null;   /* picking: null | 'swap' | 'after' */
+  const scrim = document.createElement('div'); scrim.className = 'scrim walkscrim';
+  const m = document.createElement('div'); m.className = 'modal walk';
+  scrim.appendChild(m); document.body.appendChild(scrim);
+  wireDialog(scrim, m, 'עוברים על השקופיות');
+  const ask = () => confirmBox({ title:'לצאת בלי ליצור את המצגת?', text:'מה שבחרתם כאן לא יישמר.', yes:'לצאת', no:'להמשיך', ok:() => shut(scrim) });
+  let name = o.name || 'מצגת חדשה';
+  const finish = show => shut(scrim, () => { const dk = addDeck(name.trim() || 'מצגת חדשה', slides, o.theme, o.kind || null); openDeck(dk); saveDeck(true);
+    if (show) { present = true; pIdx = 0; drawPresent(); } else { burst(); toast('נשמר ב"המצגות שלי". כאן משנים מה שרוצים'); } });
+  const tn = s => (TYPES[s.type] || {}).n || 'שקופית';
+  function fields(s, host, redraw){
+    const row = (lab, el) => { const r = document.createElement('label'); r.className = 'wkf'; r.innerHTML = '<span>' + lab + '</span>'; r.appendChild(el); host.appendChild(r); };
+    const inp = (v, on, ph, cls) => { const i = document.createElement('input'); i.className = 'inp' + (cls ? ' ' + cls : ''); i.value = v || ''; i.placeholder = ph || ''; i.oninput = () => { on(i.value); redraw(); }; return i; };
+    const emo = (v, on) => { const i = inp(v, on, '🙂', 'wke'); i.maxLength = 8; i.setAttribute('aria-label', 'תמונה'); return i; };
+    row(s.type === 'word' ? 'המילה' : s.type === 'sentence' ? 'המשפט' : 'כותרת', inp(s.title, v => s.title = v, tn(s)));
+    if ('sub' in s || s.type === 'title') row(s.type === 'guest' ? 'מי מגיע' : 'תת־כותרת', inp(s.sub, v => s.sub = v, 'לא חובה'));
+    if ('answer' in s) row(s.type === 'guest' ? 'מי זה' : 'התשובה', inp(s.answer, v => s.answer = v, ''));
+    if ('emoji' in s) row('תמונה', emo(s.emoji, v => s.emoji = v));
+    const list = (arr, lab, max, mkNew, ok) => { if (!arr) return; const h = document.createElement('div'); h.className = 'wkh'; h.textContent = lab; host.appendChild(h);
+      arr.forEach((it, i) => { const r = document.createElement('div'); r.className = 'wkrow';
+        r.appendChild(emo(it.e, v => it.e = v)); r.appendChild(inp(it.t || it.n, v => { if ('n' in it) it.n = v; else it.t = v; }, ''));
+        if ('url' in it) { const u = inp(it.url, v => it.url = v, 'קישור לשיר (לא חובה)', 'wkurl'); u.dir = 'ltr'; r.appendChild(u); }
+        if (ok) { const b = document.createElement('button'); b.className = 'b wkok' + (it.ok ? ' on' : ''); b.textContent = 'נכון'; b.title = 'זאת התשובה הנכונה';
+          b.onclick = () => { arr.forEach(x => delete x.ok); it.ok = true; draw2(); }; r.appendChild(b); }
+        const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרה'); x.disabled = arr.length <= 1;
+        x.onclick = () => { arr.splice(i, 1); draw2(); }; r.appendChild(x); host.appendChild(r); });
+      if (arr.length < max) { const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד אחד'; a.onclick = () => { arr.push(mkNew()); draw2(); }; host.appendChild(a); } };
+    list(s.items, s.type === 'day' ? 'הפעילויות, לפי הסדר' : 'הכרטיסים', s.type === 'day' ? 10 : 4, () => ({ e:'🙂', t:'' }));
+    list(s.opts, 'התשובות', 4, () => ({ e:'🙂', t:'' }), s.type === 'question');
+    list(s.people, 'האנשים', 16, () => ({ n:'', r:s.type === 'staffin' ? 'staff' : 'kid', e:'🙂' }));
+    list(s.songs, 'השירים', 4, () => ({ e:'🎶', t:'', url:'' }));
+    if (s.a && s.b) { const h = document.createElement('div'); h.className = 'wkh'; h.textContent = 'שני הצדדים'; host.appendChild(h);
+      [s.a, s.b].forEach(x => { const r = document.createElement('div'); r.className = 'wkrow'; r.appendChild(emo(x.e, v => x.e = v)); r.appendChild(inp(x.t, v => x.t = v, '')); host.appendChild(r); }); }
+  }
+  function typeGrid(host, onPick){
+    const g = document.createElement('div'); g.className = 'wktypes';
+    CATS.forEach(c => { const ks = Object.keys(TYPES).filter(k => TYPES[k].c === c.k && k !== 'class'); if (!ks.length) return;
+      const h = document.createElement('div'); h.className = 'wkh'; h.textContent = c.n; g.appendChild(h);
+      const r = document.createElement('div'); r.className = 'wktrow';
+      ks.forEach(k => { const b = document.createElement('button'); b.className = 'wkt'; b.innerHTML = '<span class="mini"></span><b>' + TYPES[k].n + '</b>';
+        miniInto(b.querySelector('.mini'), sample(k), o.theme); b.onclick = () => onPick(k); r.appendChild(b); });
+      g.appendChild(r); });
+    host.appendChild(g);
+  }
+  function draw2(){
+    const last = at >= slides.length;
+    const s = slides[at];
+    m.innerHTML = '<div class="mhead"><div><small class="wkstage">' + (o.fresh ? 'שלב ' + o.step + ' מתוך ' + o.step + ': בונים את השקופיות' : 'מתאימים את המצגת לכיתה') + '</small><h2>' + (last ? 'המצגת מוכנה' : 'שקופית ' + (at + 1) + ' מתוך ' + slides.length + ': ' + esc(tn(s))) + '</h2><p>' +
+      (last ? 'עברנו על כל השקופיות. נשאר לתת לה שם.' : picking ? 'בוחרים שקופית. רואים איך היא תיראה לפני שבוחרים.' : 'משנים מה שרוצים שיופיע כאן, ורואים את זה מיד בשקופית.') +
+      '</p></div><span style="flex-grow:1"></span><button class="b iconbtn" id="wx" aria-label="סגירה">' + ic('close') + '</button></div>' +
+      '<div class="wkstrip" role="list"></div><div class="mbody wkbody"></div><div class="mfoot wkfoot"></div>';
+    m.querySelector('#wx').onclick = ask;
+    const st = m.querySelector('.wkstrip');
+    slides.forEach((x, i) => { const b = document.createElement('button'); b.setAttribute('role', 'listitem');
+      b.className = 'wkth' + (i < at ? ' done' : i === at ? ' on' : ' later'); b.setAttribute('aria-label', 'שקופית ' + (i + 1) + ': ' + tn(x));
+      b.innerHTML = '<span class="mini"></span>' + (i < at ? '<i>\u2713</i>' : '') ; miniInto(b.querySelector('.mini'), x, o.theme);
+      b.onclick = () => { at = i; picking = null; draw2(); }; st.appendChild(b); });
+    const fin = document.createElement('button'); fin.className = 'wkth fin' + (last ? ' on' : ''); fin.innerHTML = '<span>' + ic('check') + '</span>'; fin.setAttribute('aria-label', 'סיום');
+    fin.onclick = () => { at = slides.length; picking = null; draw2(); }; st.appendChild(fin);
+    setTimeout(() => { const on = st.querySelector('.on'); if (on) on.scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' }); }, 30);
+    const body = m.querySelector('.wkbody'), foot = m.querySelector('.wkfoot');
+    if (last) {
+      body.innerHTML = '<div class="wkdone"><div class="wkdonepv"></div><div class="wkdonetx"><div class="wz-ready">' + ic('check') + '</div>' +
+        '<label class="wkname"><span>איך נקרא לה?</span><input class="inp" id="wkname" maxlength="60" value="' + esc(name) + '"></label>' +
+        '<span class="wkmeta">' + slides.length + ' שקופיות. כשלוחצים על כפתור, היא נשמרת ב"המצגות שלי".</span></div></div>';
+      miniInto(body.querySelector('.wkdonepv'), slides[0], o.theme);
+      const ni = body.querySelector('#wkname'); ni.oninput = () => { name = ni.value; };
+      ni.onkeydown = e => { if (e.key === 'Enter') finish(true); };
+      foot.innerHTML = '<button class="b" id="wb">' + ic('back') + 'חזרה</button><span style="flex-grow:1"></span><button class="b" id="wgo">' + ic('pen') + 'שמירה ופתיחה לשינויים</button><button class="pri" id="wshow">' + ic('play') + 'שמירה והצגה</button>';
+      foot.querySelector('#wb').onclick = () => { at = slides.length - 1; draw2(); };
+      foot.querySelector('#wshow').onclick = () => finish(true); foot.querySelector('#wgo').onclick = () => finish(false);
+      setTimeout(() => { ni.focus(); ni.select(); }, 60);
+      return;
+    }
+    const pv = document.createElement('div'); pv.className = 'wkpv';
+    const side = document.createElement('div'); side.className = 'wkside';
+    body.appendChild(pv); body.appendChild(side);
+    const big = document.createElement('div'); big.className = 'wkbig'; pv.appendChild(big);
+    const repaint = () => { big.innerHTML = ''; miniInto(big, s, o.theme);
+      const th = st.children[at] && st.children[at].querySelector('.mini'); if (th) { th.innerHTML = ''; miniInto(th, s, o.theme); } };
+    repaint();
+    if (picking) {
+      side.innerHTML = '<div class="wkchip">' + (picking === 'swap' ? 'במקום "' + esc(tn(s)) + '", איזו שקופית?' : 'איזו שקופית להוסיף אחרי זאת?') + '</div>';
+      typeGrid(side, k => { const ns = sample(k); if (picking === 'swap') { if (s.title && ns.type !== 'title') ns.title = ns.title || s.title; slides[at] = ns; } else { slides.splice(at + 1, 0, ns); at++; } picking = null; draw2(); });
+      foot.innerHTML = '<button class="b" id="wc">ביטול</button>';
+      foot.querySelector('#wc').onclick = () => { picking = null; draw2(); };
+      return;
+    }
+    const f = document.createElement('div'); f.className = 'wkfields'; side.appendChild(f);
+    fields(s, f, repaint);
+    const acts = document.createElement('div'); acts.className = 'wkacts';
+    acts.innerHTML = '<button class="b" data-a="swap">' + ic('swap') + 'להחליף בסוג אחר</button><button class="b" data-a="after"><span class="bigplus">＋</span>שקופית אחריה</button>' +
+      '<button class="b wkdel" data-a="del" ' + (slides.length <= 1 ? 'disabled' : '') + '>' + ic('trash') + 'להסיר</button>';
+    acts.querySelector('[data-a="swap"]').onclick = () => { picking = 'swap'; draw2(); };
+    acts.querySelector('[data-a="after"]').onclick = () => { picking = 'after'; draw2(); };
+    acts.querySelector('[data-a="del"]').onclick = () => { const gone = slides.splice(at, 1)[0]; toast('השקופית "' + tn(gone) + '" הוסרה');
+      const u = document.createElement('button'); u.className = 'link'; u.textContent = 'להחזיר'; draw2();
+      const tb = document.querySelector('.toast'); if (tb) { u.onclick = () => { slides.splice(at, 0, gone); draw2(); tb.remove(); }; tb.appendChild(u); } };
+    pv.appendChild(acts);
+    foot.innerHTML = (at ? '<button class="b" id="wb">' + ic('back') + 'הקודמת</button>' : '') + '<span style="flex-grow:1"></span>' +
+      '<button class="pri" id="wn">' + (at === slides.length - 1 ? 'זהו, לסיום' : 'השקופית הבאה') + '<span class="wkar">\u2190</span></button>';
+    if (at) foot.querySelector('#wb').onclick = () => { at--; draw2(); };
+    foot.querySelector('#wn').onclick = () => { at++; draw2(); };
+  }
+  draw2();
+  setTimeout(() => { const n = m.querySelector('#wn'); if (n) n.focus(); }, 60);
 }
 
 /* ============================= creation wizard, step by step like the game wizard ============================= */
 let W = null, wzFocus = null;
-const WZL = { kind:'סוג המצגת', parts:'מה יהיה במפגש', day:'סדר היום', music:'מוזיקת בוקר', topic:'הנושא', steps:'הצעדים',
+const WZL = { chain:'בונים את השרשרת', kind:'סוג המצגת', parts:'מה יהיה במפגש', day:'סדר היום', music:'מוזיקת בוקר', topic:'הנושא', steps:'הצעדים',
   extras:'עוד בסוף', words:'המילים', wshow:'איך מציגים', qs:'השאלות', sents:'המשפטים', points:'מה מסבירים', look:'עיצוב', name:'שם המצגת' };
-const MPARTS = [['class','מי בכיתה היום','צוות ותלמידים, עם תמונות'],['music','מוזיקת בוקר','שיר שפותחים בלחיצה'],['weather','איזה יום היום','ימי השבוע, היום מסומן'],['outside','מזג האוויר בחוץ','שמש, ענן, גשם או קור'],['feel','איך אני מרגיש','כל ילד בוחר רגש'],
+const MPARTS = [['class','מי כאן היום','שקופית לצוות ושקופית לתלמידים, עם תמונות'],['music','מוזיקת בוקר','שיר שפותחים בלחיצה'],['weather','איזה יום היום','ימי השבוע, היום מסומן'],['outside','מזג האוויר בחוץ','שמש, ענן, גשם או קור'],['feel','איך אני מרגיש','כל ילד בוחר רגש'],
   ['day','סדר היום','מסמנים מה עכשיו'],['nownext','עכשיו ואחר כך','מעבר רגוע בין פעילויות'],['stars','לוח כוכבים','מוסיפים כוכב בלחיצה'],['done','סיום','יום טוב לכולם']];
 const EX = {
   steps:[['פותחים את הברז','🚰'],['שמים סבון','🧼'],['משפשפים ידיים','👐']],
@@ -2069,16 +2406,22 @@ const TOPIC = {
   lesson:['מה נושא השיעור?','השם יופיע בשקופית הפתיחה. אחר כך נכתוב מה מסבירים.','איך צמח גדל']
 };
 const EMOJIS = ['✨','🧼','🍎','🐶','🌈','📚','🎨','⚽','🚌','🌧️','😀','🎵','🪥','👕','🌱','🧠'];
+/* the backgrounds that fit each kind come first; the rest wait behind "עוד רקעים" */
+const LOOKFIT = { morning:['sky','sun','yard','class','park','calm'], routine:['home','sky','calm','mint','sand','class'],
+  words:['kitchen','farm','sky','mint','grape','paper'], quiz:['class','grape','sky','space','sun','mint'],
+  story:['class','calm','sky','park','rose','home'], lesson:['class','paper','forest','sky','space','mint'],
+  blank:['sky','calm','class','sun','mint','grape'] };
 function wzSteps(){
   const k = W.kind;
   if (!k) return ['kind'];
-  if (k === 'morning') return ['kind','parts', ...(W.parts.day ? ['day'] : []), ...(W.parts.music ? ['music'] : []), 'look','name'];
-  if (k === 'routine') return ['kind','topic','steps','extras','look','name'];
-  if (k === 'words') return ['kind','topic','words','wshow','look','name'];
-  if (k === 'quiz') return ['kind','topic','qs','look','name'];
-  if (k === 'story') return ['kind','topic','sents','look','name'];
-  if (k === 'lesson') return ['kind','topic','points','qs','look','name'];
-  return ['kind','look','name'];
+  if (k === 'chain') return ['kind','chain','look'];
+  if (k === 'morning') return ['kind','parts','look'];
+  if (k === 'routine') return ['kind','topic','steps','extras','look'];
+  if (k === 'words') return ['kind','topic','words','wshow','look'];
+  if (k === 'quiz') return ['kind','topic','qs','look'];
+  if (k === 'story') return ['kind','topic','sents','look'];
+  if (k === 'lesson') return ['kind','topic','points','qs','look'];
+  return ['kind','look'];
 }
 function wzNew(kind){
   return { step:0, kind:null, title:'', emoji:'', pv:0, theme:'sky', name:'', named:false,
@@ -2086,7 +2429,7 @@ function wzNew(kind){
     rows:{ steps:[{e:'',t:''},{e:'',t:''},{e:'',t:''}], words:[{e:'',t:''},{e:'',t:''},{e:'',t:''}],
            sents:[{e:'',t:''},{e:'',t:''},{e:'',t:''}], points:[{e:'',t:''},{e:'',t:''}],
            day:EX.day.map(([t, e]) => ({e:e, t:t})) },
-    ex:{ timer:0, secs:30, question:1, stars:0, done:1 }, wshow:'each', wx:{ quiz:1, learned:1, done:1 },
+    ex:{ timer:0, secs:30, question:1, stars:0, done:1 }, chain:[], lib:'sets', wshow:'each', wx:{ quiz:1, learned:1, done:1 },
     qs:[{q:'', a:['','',''], ok:0}] };
 }
 function rowsOf(key, forPv){
@@ -2107,7 +2450,7 @@ function buildDeck(pv){
   if (k === 'morning') {
     S.push(mk('title', { title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️' }));
     const day = rowsOf('day', pv);
-    if (W.parts.class) S.push(mk('class', { title:'מי בכיתה היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'}] }));
+    if (W.parts.class) { S.push(mk('staffin', { title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}] })); S.push(mk('kidsin', { title:'מי מהתלמידים כאן היום?', people:[{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'},{n:'נועה',r:'kid',e:'👧'},{n:'איתי',r:'kid',e:'👦'}] })); }
     if (W.parts.music) S.push(mk('music', { title:W.music.title.trim() || 'מוזיקת בוקר', url:W.music.url.trim(), emoji:'🎵' }));
     if (W.parts.weather) S.push(mk('weather', { title:'איזה יום היום?' }));
     if (W.parts.outside) S.push(mk('outside', { title:'מה מזג האוויר בחוץ?' }));
@@ -2120,6 +2463,7 @@ function buildDeck(pv){
     return S;
   }
   if (k === 'blank') return [mk('title', { title:W.name.trim() || 'שם המצגת', sub:'', emoji:'✨' })];
+  if (k === 'chain') { const out = W.chain.flatMap(blockOf); return out.length || !pv ? out : [mk('title', { title:'המצגת שלי', sub:'', emoji:'✨' })]; }
   const sub = { routine:'שלב אחרי שלב', words:'מילים חדשות', quiz:'חידון', story:'סיפור חברתי', lesson:'שיעור' }[k];
   S.push(mk('title', { title:T0, sub:sub, emoji:em }));
   if (k === 'routine') {
@@ -2168,6 +2512,7 @@ function wzWhy(k){
   if (k === 'day' && !rowsOf('day').length) return 'צריך לפחות פעילות אחת';
   if (k === 'qs' && W.kind === 'quiz' && !qsOf().length) return 'צריך לפחות שאלה אחת עם תשובה נכונה';
   if (k === 'name' && !W.name.trim()) return 'כותבים שם למצגת';
+  if (k === 'chain' && !W.chain.length) return 'בוחרים מלמטה מה יהיה ראשון';
   return '';
 }
 
@@ -2200,14 +2545,14 @@ function wzRender(soft){
   const steps = wzSteps(), k = steps[W.step];
   const K = W.kind ? KINDS[W.kind] : null;
   const top = '<div class="wz-top"><button class="wz-x b" data-w="close" aria-label="סגירה">' + ic('close') + '</button>' +
-    '<div class="wz-prog"><b>' + (W.kind ? 'שלב ' + (W.step + 1) + ' מתוך ' + steps.length : 'מצגת חדשה') + '</b><span>' + WZL[k] + '</span></div>' +
+    '<div class="wz-prog"><b>' + (W.kind ? 'שלב ' + (W.step + 1) + ' מתוך ' + (steps.length + 1) : 'מצגת חדשה') + '</b><span>' + WZL[k] + '</span></div>' +
     (K ? '<span class="wz-kind" style="--c:' + K.c + '"><span class="kdot">' + kArt(W.kind) + '</span>' + K.n + '</span>' : '') + '</div>' +
-    '<div class="wz-note">' + ic('wand') + 'אל דאגה, כל מה שבוחרים כאן אפשר לשנות תמיד, גם אחרי שהמצגת מוכנה.</div>';
+    (k === 'kind' ? '<div class="wz-note">' + ic('wand') + 'כל מה שבוחרים כאן אפשר לשנות גם אחר כך.</div>' : '');
   let body = '', side = true;
   if (k === 'kind') {
     side = false;
-    body = '<h2 class="wz-h">איזו מצגת ניצור?</h2><p class="wz-p">בוחרים סוג, ואנחנו שואלים רק את מה שצריך בשבילו. בסוף מקבלים מצגת שלמה.</p>' +
-      KGROUPS.map(g => '<section class="wz-grp" style="--gc:' + g.c + '"><h3>' + g.n + '</h3><div class="wz-tys">' +
+    body = '<h2 class="wz-h">איך נבנה את המצגת?</h2><p class="wz-p">בונים מאפס, חוליה אחרי חוליה, או מתחילים ממסלול שכבר יודע מה לשאול.</p>' +
+      KGROUPS.map(g => '<section class="wz-grp' + (g.wide ? ' wide' : '') + '" style="--gc:' + g.c + '"><h3>' + g.n + '</h3><div class="wz-tys">' +
         g.k.map(x => '<button class="wz-ty" data-kind="' + x + '" style="--c:' + KINDS[x].c + '"><span class="art">' + kArt(x) + '</span><b>' + KINDS[x].n + '</b><small>' + KINDS[x].d + '</small></button>').join('') +
         '</div></section>').join('') +
       '<button class="wz-lk" data-w="tpl">' + ic('cards') + 'או לבחור מצגת מוכנה ובנויה</button>';
@@ -2237,10 +2582,38 @@ function wzRender(soft){
         '<button class="b sm" data-rm="' + i + '" ' + (rows.length > 1 ? '' : 'disabled') + ' aria-label="הסרה">' + ic('close') + '</button></span></div>').join('') +
       '</div>' + (rows.length < 12 ? '<button class="b wz-add" data-add="' + k + '"><span class="bigplus">＋</span>עוד ' + H[2] + '</button>' : '');
   }
+  else if (k === 'chain') {
+    side = false;
+    const total = buildDeck().length;
+    const chip = t => t ? '<em class="lv">' + t + '</em>' : '';
+    const links = W.chain.map((b, i) => { const sl = blockOf(b), x = b.set ? SETS.find(z => z.k === b.set) : null, nm = x ? x.n : TYPES[b.one].n;
+      return (i ? '<span class="ch-ar" aria-hidden="true">\u2190</span>' : '') +
+        '<div class="ch-link" draggable="true" data-ci="' + i + '" role="listitem" aria-label="' + (i + 1) + '. ' + esc(nm) + ', ' + sl.length + ' שקופיות">' +
+        '<span class="ch-n">' + (i + 1) + '</span><span class="pp" data-chi="' + i + '"></span><b>' + esc(nm) + '</b><small>' + (sl.length > 1 ? sl.length + ' שקופיות' : 'שקופית אחת') + '</small>' +
+        '<span class="ch-tools"><button class="b sm" data-cmv="' + i + '" data-d="-1" aria-label="להקדים" ' + (i ? '' : 'disabled') + '>\u2192</button>' +
+        '<button class="b sm" data-cx="' + i + '" aria-label="להסיר את ' + esc(nm) + '">' + ic('close') + '</button>' +
+        '<button class="b sm" data-cmv="' + i + '" data-d="1" aria-label="לדחות" ' + (i < W.chain.length - 1 ? '' : 'disabled') + '>\u2190</button></span></div>'; }).join('');
+    const tabs = '<div class="seg ch-seg" role="tablist"><button role="tab" data-lib="sets" aria-selected="' + (W.lib === 'sets') + '" class="' + (W.lib === 'sets' ? 'on' : '') + '">סטים מוכנים</button>' +
+      '<button role="tab" data-lib="one" aria-selected="' + (W.lib === 'one') + '" class="' + (W.lib === 'one' ? 'on' : '') + '">שקופית אחת</button></div>';
+    const card = (attr, nm, d, n, live, e) => '<button class="ch-blk" ' + attr + '><span class="pp"></span><span class="ch-tx"><b>' + (e ? '<i aria-hidden="true">' + e + '</i>' : '') + esc(nm) + '</b><small>' + esc(d) + '</small>' +
+      '<span class="ch-meta">' + (n > 1 ? n + ' שקופיות' : 'שקופית אחת') + chip(live) + '</span></span><span class="ch-add" aria-hidden="true">＋</span></button>';
+    const lib = W.lib === 'sets'
+      ? '<div class="ch-grid">' + SETS.map(x => { const sl = x.mk(); const lv = [...new Set(sl.map(z => LIVE[z.type]).filter(Boolean))][0];
+          return card('data-addset="' + x.k + '" aria-label="להוסיף ' + x.n + '"', x.n, x.d, sl.length, lv, x.e); }).join('') + '</div>'
+      : CATS.map(c => { const ks = Object.keys(TYPES).filter(t => TYPES[t].c === c.k && t !== 'class'); if (!ks.length) return '';
+          return '<h3 class="ch-h">' + c.n + '</h3><div class="ch-grid">' + ks.map(t => card('data-addone="' + t + '" aria-label="להוסיף ' + TYPES[t].n + '"', TYPES[t].n, TYPES[t].d, 1, LIVE[t])).join('') + '</div>'; }).join('');
+    body = '<h2 class="wz-h">מה יהיה במצגת, לפי הסדר?</h2><p class="wz-p">לוחצים על מה שרוצים, והוא מתחבר לסוף השרשרת. אפשר לגרור כדי לשנות סדר.</p>' +
+      '<div class="ch-bar"><div class="ch-row" role="list" aria-label="השרשרת שלי">' + (links || '<div class="ch-empty">' + ic('plus') + 'כאן תיבנה המצגת. בוחרים מלמטה מה יהיה ראשון, למשל "בוקר טוב".</div>') + '</div>' +
+      (W.chain.length ? '<div class="ch-sum" aria-live="polite"><b>' + total + '</b> שקופיות</div>' : '') + '</div>' +
+      tabs + '<div class="ch-lib">' + lib + '</div>';
+  }
   else if (k === 'parts') {
-    body = '<h2 class="wz-h">מה יהיה במפגש הבוקר?</h2><p class="wz-p">"בוקר טוב" פותח תמיד. מדליקים ומכבים את השאר, והמצגת נבנית מזה.</p><div class="wz-parts">' +
-      '<div class="wz-part on fixed"><span class="pp" data-pp="title"></span><span class="tx"><b>בוקר טוב</b><small>שקופית הפתיחה</small></span><span class="lock">' + ic('check') + '</span></div>' +
-      MPARTS.map(([p, n, d]) => '<button class="wz-part' + (W.parts[p] ? ' on' : '') + '" data-part="' + p + '" aria-pressed="' + !!W.parts[p] + '"><span class="pp" data-pp="' + p + '"></span><span class="tx"><b>' + n + '</b><small>' + d + '</small></span><span class="wz-sw"><i></i></span></button>').join('') + '</div>';
+    side = false;
+    const nOn = buildDeck(true).length;
+    body = '<h2 class="wz-h">מה יהיה במפגש הבוקר?</h2><p class="wz-p">מסמנים מה רוצים. כל כרטיס הוא שקופית, ובשלב הבא נעבור על כל אחת.</p>' +
+      '<div class="wz-count" aria-live="polite"><b>' + nOn + '</b> שקופיות במצגת</div><div class="wz-parts">' +
+      '<div class="wz-part on fixed"><span class="pp" data-pp="title"></span><span class="tx"><b>בוקר טוב</b><small>תמיד פותח</small></span><span class="wz-ck">' + ic('check') + '</span></div>' +
+      MPARTS.map(([p, n, d]) => '<button class="wz-part' + (W.parts[p] ? ' on' : '') + '" data-part="' + p + '" aria-pressed="' + !!W.parts[p] + '"><span class="pp" data-pp="' + p + '"></span><span class="tx"><b>' + n + '</b><small>' + d + '</small></span><span class="wz-ck">' + ic('check') + '</span></button>').join('') + '</div>';
   }
   else if (k === 'music') {
     body = '<h2 class="wz-h">איזו מוזיקה נשמע בבוקר?</h2><p class="wz-p">בזמן ההצגה לוחצים על השקופית והשיר נפתח. אפשר להשאיר את הקישור ריק ולהוסיף אחר כך.</p>' +
@@ -2273,8 +2646,12 @@ function wzRender(soft){
   }
   else if (k === 'look') {
     const s0 = buildDeck(true); const sl = s0[Math.min(1, s0.length - 1)] || s0[0];
-    body = '<h2 class="wz-h">איך המצגת תיראה?</h2><p class="wz-p">בוחרים רקע וצבעים. ניגודיות גבוהה מתאימה לתלמידים שקשה להם לראות.</p><div class="wz-themes">' +
-      Object.keys(THEMES).map(t => '<button class="wz-theme' + (W.theme === t ? ' on' : '') + '" data-th="' + t + '" aria-pressed="' + (W.theme === t) + '"><span class="pp" data-thp="' + t + '"></span><b>' + (t === 'hc' ? 'ניגודיות גבוהה' : THEMES[t].n) + '</b></button>').join('') + '</div>';
+    const fit = (LOOKFIT[W.kind] || LOOKFIT.blank).filter(t => THEMES[t]);
+    if (!fit.includes(W.theme) && !W.allLooks) fit.unshift(W.theme);
+    const list = W.allLooks ? Object.keys(THEMES) : fit.concat(fit.includes('hc') ? [] : ['hc']);
+    body = '<h2 class="wz-h">איך המצגת תיראה?</h2><p class="wz-p">' + (W.allLooks ? 'כל הרקעים.' : 'רקעים שמתאימים ל' + (K ? K.n : 'מצגת') + '.') + ' ניגודיות גבוהה מתאימה לתלמידים שקשה להם לראות.</p><div class="wz-themes">' +
+      list.map(t => '<button class="wz-theme' + (W.theme === t ? ' on' : '') + '" data-th="' + t + '" aria-pressed="' + (W.theme === t) + '"><span class="pp" data-thp="' + t + '"></span><b>' + (t === 'hc' ? 'ניגודיות גבוהה' : THEMES[t].n) + '</b></button>').join('') + '</div>' +
+      (W.allLooks ? '' : '<button class="b wz-more" data-w="alllooks">' + ic('palette') + 'עוד ' + (Object.keys(THEMES).length - list.length) + ' רקעים</button>');
     W._lookSlide = sl;
   }
   else if (k === 'name') {
@@ -2286,14 +2663,26 @@ function wzRender(soft){
   }
   const why = W.kind ? wzWhy(k) : '';
   const back = W.step > 0 ? '<button class="b wz-back" data-w="back">' + ic('back') + 'הקודם</button>' : '';
-  const next = k === 'name'
-    ? '<button class="b wz-show" data-w="show">' + ic('play') + 'להציג עכשיו</button><button class="pri wz-next" data-w="done" ' + (why ? 'disabled' : '') + '>' + ic('check') + 'סיום, לפתוח את המצגת</button>'
+  const lastStep = W.step === steps.length - 1 && W.kind;
+  const next = lastStep
+    ? '<button class="pri wz-next" data-w="done" ' + (why ? 'disabled' : '') + '>הבא: בונים את השקופיות<span class="wkar">\u2190</span></button>'
     : '<button class="pri wz-next" data-w="next" ' + (why ? 'disabled' : '') + '>הבא</button>';
   const foot = k === 'kind' ? '' : '<div class="wz-foot">' + back + '<span class="wz-why" aria-live="polite">' + why + '</span><span class="wz-sp"></span>' + next + '</div>';
   const main = side ? '<div class="wz-split"><div class="wz-main">' + body + '</div><aside class="wz-prev" aria-label="תצוגה מקדימה"></aside></div>' : body;
   card.innerHTML = top + '<div class="wz-body' + (soft ? '' : ' wz-in') + '" data-k="' + k + '">' + main + '</div>' + foot;
   card.querySelectorAll('.pp[data-pp]').forEach(b => miniInto(b, b.dataset.pp === 'title' ? mk('title', {title:'בוקר טוב', sub:'', emoji:'☀️'}) : sample(b.dataset.pp), W.theme));
   card.querySelectorAll('.pp[data-thp]').forEach(b => miniInto(b, W._lookSlide, b.dataset.thp));
+  card.querySelectorAll('.pp[data-chi]').forEach(b => miniInto(b, blockOf(W.chain[+b.dataset.chi])[0], W.theme));
+  card.querySelectorAll('[data-addset] .pp').forEach(b => miniInto(b, SETS.find(z => z.k === b.parentNode.dataset.addset).mk()[0], W.theme));
+  card.querySelectorAll('[data-addone] .pp').forEach(b => miniInto(b, sample(b.parentNode.dataset.addone), W.theme));
+  if (k === 'chain') { const row = card.querySelector('.ch-row'); let from = null;
+    row.querySelectorAll('.ch-link').forEach(l => {
+      l.ondragstart = e => { from = +l.dataset.ci; l.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; };
+      l.ondragend = () => l.classList.remove('drag');
+      l.ondragover = e => { e.preventDefault(); l.classList.add('over'); };
+      l.ondragleave = () => l.classList.remove('over');
+      l.ondrop = e => { e.preventDefault(); const to = +l.dataset.ci; if (from == null || from === to) return; const [x] = W.chain.splice(from, 1); W.chain.splice(to, 0, x); from = null; wzRender(true); }; });
+    if (W._chainAdded) { const last = row.querySelector('.ch-link:last-of-type'); if (last) { last.classList.add('fresh'); last.scrollIntoView({ inline:'end', block:'nearest', behavior:'smooth' }); } W._chainAdded = false; } }
   if (side) wzPrev();
   wzWire(card, k);
   const bd = card.querySelector('.wz-body');
@@ -2330,7 +2719,14 @@ function wzWire(card, k){
     if (d.w === 'tpl') { W = null; shut(document.getElementById('wiz'), () => goTab('tpl')); return; }
     if (d.w === 'back') { W.step--; if (wzSteps()[W.step] === 'kind') W.kind = null, W.step = 0; return wzRender(); }
     if (d.w === 'next') { W.step++; return wzRender(); }
+    if (d.w === 'alllooks') { W.allLooks = true; return wzRender(true); }
+    if (d.lib) { W.lib = d.lib; return wzRender(true); }
+    if (d.addset || d.addone) { W.chain.push(d.addset ? { set:d.addset } : { one:d.addone }); W._chainAdded = true; wzFocus = null; return wzRender(true); }
+    if (d.cx !== undefined) { W.chain.splice(+d.cx, 1); wzFocus = null; return wzRender(true); }
+    if (d.cmv !== undefined) { const i = +d.cmv, j = i + +d.d; [W.chain[i], W.chain[j]] = [W.chain[j], W.chain[i]]; wzFocus = null; return wzRender(true); }
     if (d.w === 'done' || d.w === 'show') {
+      if (d.w === 'done') { const o = { name:(W.name || W.title || '').trim() || (W.kind && W.kind !== 'blank' && W.kind !== 'chain' ? KINDS[W.kind].n : 'המצגת שלי'), theme:W.theme, kind:W.kind === 'blank' ? null : W.kind, fresh:true, step:W.step + 2 }, sl = buildDeck();
+        W = null; shut(document.getElementById('wiz'), () => walkSlides(sl, o)); return; }
       const dk = addDeck(W.name.trim() || 'מצגת חדשה', buildDeck(), W.theme, W.kind === 'blank' ? null : W.kind); const showNow = d.w === 'show';
       W = null; shut(document.getElementById('wiz'), () => { openDeck(dk); if (showNow) { present = true; pIdx = 0; drawPresent(); } else { burst(); toast('המצגת מוכנה. לוחצים על כל כיתוב כדי לשנות, ובסוף "שמירה"'); } });
       return;
@@ -2449,6 +2845,7 @@ function placeBar(){
     d.onclick = e => { e.stopPropagation(); el.color = c; up(); }; sw.appendChild(d); });
   bar.appendChild(sw);
   B(ic('sound'), () => say(el.text), 'להשמיע');
+  { const a = B(ic('cursor') + '<span class="fbl">מה קורה בלחיצה</span>', () => { panel = 'action'; panelAnim = true; draw(); }, 'מה קורה כשלוחצים על זה בהצגה'); a.classList.add('fba'); }
   B(ic('copy'), () => { const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 26; c.y += 26;
     slide().els.push(c); sel = c.id; up(); }, 'שכפול');
   const del = B(ic('trash'), () => { slide().els = slide().els.filter(e => e.id !== el.id); sel = null; up(); }, 'מחיקה');
@@ -2481,6 +2878,19 @@ function panelNext(p){
   p.appendChild(box);
 }
 function panelEl(){
+  const p = panelElRaw();
+  const s = slide();
+  if (panel === 'design' && s && ['word','sentence'].includes(s.type)) {
+    panel = 'layout'; const lp = panelElRaw(); panel = 'design';
+    const sec = document.createElement('div'); sec.className = 'laysec';
+    sec.innerHTML = '<h3 class="dh">סידור השקופית</h3>'; const lay = lp.querySelector('.lay'); if (lay) sec.appendChild(lay);
+    const h = p.querySelector('h2'); if (h && h.nextSibling) p.insertBefore(sec, h.nextSibling.nextSibling || null); else p.prepend(sec);
+  }
+  if (panel === 'action') { const bk = document.createElement('button'); bk.className = 'b pback'; bk.innerHTML = ic('back') + 'חזרה לתוכן השקופית';
+    bk.onclick = () => { panel = 'type'; panelAnim = true; draw(); }; p.prepend(bk); }
+  return p;
+}
+function panelElRaw(){
   const p = document.createElement('div'); p.className = 'panel' + (panelAnim ? ' anim' : '');
   p.setAttribute('role', 'region');
   panelAnim = false;
@@ -2564,7 +2974,7 @@ function panelEl(){
     em.innerHTML = '<div style="font-size:13.5px;font-weight:800;margin:14px 0 7px">תמונות מהירות</div>';
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
-    '🧼👐🚰🍎🥕🎒📚☀️🌧️🎉⭐😀😴🧺🎲🔔'.match(/./gu).forEach(e => {
+    ['🧼','👐','🚰','🍎','🥕','🎒','📚','☀️','🌧️','🎉','⭐','😀','😴','🧺','🎲','🔔'].forEach(e => {
       const b = document.createElement('button'); b.className = 'b';
       b.style.cssText = 'width:42px;height:42px;font-size:21px;display:grid;place-items:center';
       b.textContent = e; b.onclick = () => add('sticker', { text:e, size:30 }); row.appendChild(b); });
@@ -2595,7 +3005,7 @@ function panelEl(){
     const fields = typeFields(s); moreFields(s, fields);
     fields.forEach(f => p.appendChild(f));
     const note = document.createElement('div'); note.className = 'note';
-    note.textContent = 'הסוג קובע את המכניקה. גודל, צבע, מיקום וכל השאר נשארים בידיים שלכם, והמכניקה לא נשברת.';
+    note.className = 'note calm'; note.textContent = 'צבע, גודל ומקום משנים בחופשיות. מה שקורה בלחיצה בזמן ההצגה ימשיך לעבוד.';
     p.appendChild(note);
   }
   return p;
@@ -2762,6 +3172,8 @@ function sample(k){
     change:{title:'היום לא יהיה', a:{e:'⚽',t:'שיעור ספורט'}, b:{e:'🎨',t:'יצירה'}},
     remind:{title:'לא לשכוח!', items:[{e:'🧢',t:'כובע'},{e:'💧',t:'בקבוק מים'},{e:'🎒',t:'תיק'}]},
     rules:{title:'מה עושים ומה לא', items:[{e:'🙋',t:'מצביעים',ok:true},{e:'👂',t:'מקשיבים',ok:true},{e:'📢',t:'צועקים'},{e:'🏃',t:'רצים בכיתה'}]},
+    staffin:{title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}]},
+    kidsin:{title:'מי מהתלמידים כאן היום?', people:[{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'},{n:'נועה',r:'kid',e:'👧'},{n:'איתי',r:'kid',e:'👦'}]},
     class:{title:'מי בכיתה היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'}]},
     guest:{title:'מי מגיע היום?', emoji:'👩‍🏫', sub:'רונית', answer:'מורה מחליפה'},
     quiet:{title:'רגע של שקט', emoji:'🤫', sub:'נושמים יחד עם העיגול'}
@@ -2805,6 +3217,8 @@ const QUESTIONS = {
   remind:  [{label:'הכותרת', key:'title', ph:'לא לשכוח!'}, {label:'מה לא לשכוח, שורה לכל דבר', key:'lines', lines:true, ph:'כובע\nבקבוק מים\nתיק'}],
   rules:   [{label:'מה כן עושים, שורה לכל דבר', key:'lines', lines:true, ph:'מצביעים\nמקשיבים'}, {label:'מה לא עושים, שורה לכל דבר', key:'nos', lines:true, ph:'צועקים\nרצים בכיתה'}],
   class:   [{label:'הכותרת', key:'title', ph:'מי בכיתה היום?'}],
+  staffin: [{label:'הכותרת', key:'title', ph:'מי מהצוות כאן היום?'}],
+  kidsin:  [{label:'הכותרת', key:'title', ph:'מי מהתלמידים כאן היום?'}],
   guest:   [{label:'מי מגיע', key:'sub', ph:'רונית'}, {label:'מי זה', key:'answer', ph:'מורה מחליפה'}, {label:'תמונה', key:'emoji', ph:'👩‍🏫', emoji:true}],
   quiet:   [{label:'מה כתוב', key:'title', ph:'רגע של שקט'}]
 };
@@ -3042,7 +3456,7 @@ function drawPresent(){
    ['pen','\u05e2\u05d8 \u05dc\u05e1\u05d9\u05de\u05d5\u05df \u05e2\u05dc \u05d4\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea', () => tool('pen'), pTool === 'pen'],
    ['spot','\u05d6\u05e8\u05e7\u05d5\u05e8: \u05de\u05d0\u05d9\u05e8 \u05e8\u05e7 \u05d0\u05ea \u05de\u05d4 \u05e9\u05de\u05e8\u05d0\u05d9\u05dd', () => tool('spot'), pTool === 'spot']
   ].forEach(([i, a, fn, on]) => { const b = document.createElement('button'); b.className = 'w' + (on ? ' on' : '');
-    b.title = a; b.setAttribute('aria-label', a); b.innerHTML = ic(i); b.onclick = fn; top.appendChild(b); });
+    b.title = a; b.setAttribute('aria-label', a); b.innerHTML = ic(i) + '<span class="pl">' + ({close:'יציאה', pen:'עט', spot:'זרקור'})[i] + '</span>'; b.onclick = fn; top.appendChild(b); });
   if (pTool === 'pen') { const cl = document.createElement('button');
     cl.className = 'w'; cl.style.width = 'auto'; cl.style.padding = '0 14px'; cl.style.fontWeight = '800'; cl.style.fontSize = '15px';
     cl.textContent = '\u05dc\u05e0\u05e7\u05d5\u05ea'; cl.onclick = () => drawPresent(); top.appendChild(cl); }
@@ -3181,10 +3595,11 @@ function topBar(){
 
 function railEl(){
   const r = document.createElement('div'); r.className = 'rail';
-  [['type','תוכן','text'],['layout','סידור','layout'],['design','עיצוב','palette'],['add','הוספה','plus'],['action','פעולות','cursor']].forEach(([k, n, i]) => {
+  [['type','תוכן','text'],['design','עיצוב','palette'],['add','הוספה','plus']].forEach(([k, n, i]) => {
     const b = document.createElement('button');
-    b.className = 't' + (panel === k ? ' on' : '');
-    b.setAttribute('aria-pressed', panel === k);
+    const on = panel === k || (k === 'design' && panel === 'layout');
+    b.className = 't' + (on ? ' on' : '');
+    b.setAttribute('aria-pressed', on);
     b.innerHTML = '<span>' + ic(i) + '</span><b>' + n + '</b>';
     b.onclick = () => { panel = k; panelAnim = true; draw(); };
     r.appendChild(b);
@@ -3241,7 +3656,7 @@ function drawThumbs(host){
   let from = -1;
   D.slides.forEach((s, i) => {
     const row = document.createElement('div');
-    row.className = 'sthumb' + (i === cur ? ' on' : '') + (i > cur ? ' later' : '');
+    row.className = 'sthumb' + (i === cur ? ' on' : '');
     row.draggable = true;
     const n = document.createElement('div'); n.className = 'n'; n.textContent = i + 1;
     const box = document.createElement('button'); box.className = 'box';
@@ -3280,7 +3695,7 @@ function selectSlide(i){
   if (i === cur && !sel) return;
   cur = i; sel = null; document.querySelectorAll('.fbar,.menu,.hintb').forEach(n => n.remove());
   const main = document.querySelector('.main'); if (!main) return draw();
-  document.querySelectorAll('.sthumb').forEach((r, j) => { r.classList.toggle('on', j === i); r.classList.toggle('later', j > i); const b = r.querySelector('.box'); if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.sthumb').forEach((r, j) => { r.classList.toggle('on', j === i);  const b = r.querySelector('.box'); if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   const st = main.querySelector('.stage'), pn = main.querySelector('.panel');
   const ns = stageEl(), np = panelEl();
   st.replaceWith(ns); pn.replaceWith(np); fitStage();
@@ -3345,7 +3760,7 @@ function emojiPop(n, s, p){
 }
 /* a part that is not edited on the slide itself: say where it is changed, and open that place */
 function nudgeSide(s){
-  const fixed = { class:'את האנשים ואת התמונות מוסיפים בצד, בלשונית "תוכן".', weather:'היום של היום מסומן לבד. בזמן ההצגה לוחצים על יום והוא נאמר בקול.', outside:'בזמן ההצגה לוחצים על מזג האוויר והוא נאמר בקול.',
+  const fixed = { staffin:'את האנשים ואת התמונות מוסיפים בצד, בלשונית "תוכן".', kidsin:'את האנשים ואת התמונות מוסיפים בצד, בלשונית "תוכן".', class:'את האנשים ואת התמונות מוסיפים בצד, בלשונית "תוכן".', weather:'היום של היום מסומן לבד. בזמן ההצגה לוחצים על יום והוא נאמר בקול.', outside:'בזמן ההצגה לוחצים על מזג האוויר והוא נאמר בקול.',
     timer:'את מספר השניות משנים בצד, בלשונית "תוכן".', stars:'את מספר הכוכבים משנים בצד, בלשונית "תוכן".',
     wheel:'את השמות בגלגל משנים בצד, בלשונית "תוכן".', dice:'הקובייה עובדת לבד בזמן ההצגה.',
     music:'את הקישור לשיר משנים בצד, בלשונית "תוכן".', reveal:'את התשובה המוסתרת משנים בצד, בלשונית "תוכן".' };
@@ -3485,11 +3900,12 @@ function renderMusic(C, s, th, live, wrap){
 }
 /* who is in class today: staff and children, tap whoever arrived */
 function renderClass(C, s, th, live, wrap){
-  const ppl = s.people || [];
+  const only = s.type === 'staffin' ? 'staff' : s.type === 'kidsin' ? 'kid' : '';
+  const ppl = (s.people || []).filter(p => !only || (only === 'staff') === (p.r === 'staff'));
   const staff = ppl.filter(p => p.r === 'staff'), kids = ppl.filter(p => p.r !== 'staff');
   const big = ppl.length > 10 ? 74 : ppl.length > 6 ? 88 : 104;
   C.style.gap = '14px';
-  C.innerHTML = '<div style="font-size:40px">' + esc(s.title || 'מי בכיתה היום?') + '</div>';
+  C.innerHTML = '<div style="font-size:40px">' + esc(s.title || (only === 'staff' ? 'מי מהצוות כאן היום?' : only ? 'מי מהתלמידים כאן היום?' : 'מי בכיתה היום?')) + '</div>';
   const av = p => '<span class="avw" style="width:' + big + 'px;height:' + big + 'px">' + (p.img ? '<img src="' + p.img + '" alt="">' : '<span style="font-size:' + Math.round(big * .56) + 'px">' + (p.e || '🙂') + '</span>') +
     '<i class="ok" aria-hidden="true">\u2713</i></span>';
   const grp = (lab, list, col) => { if (!list.length) return; const g = document.createElement('div'); g.className = 'pgrp';
@@ -3502,7 +3918,8 @@ function renderClass(C, s, th, live, wrap){
         c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
       g.querySelector('.prow').appendChild(c); });
     C.appendChild(g); };
-  grp('הצוות', staff, th.acc); grp('התלמידים', kids, '#58a700');
+  if (only) { grp('', only === 'staff' ? staff : kids, th.acc); C.querySelectorAll('.plab').forEach(n => n.remove()); }
+  else { grp('הצוות', staff, th.acc); grp('התלמידים', kids, '#58a700'); }
   if (!ppl.length) C.insertAdjacentHTML('beforeend', '<div class="card" style="padding:22px 34px;font-size:24px">מוסיפים צוות ותלמידים בצד, בלשונית "תוכן"</div>');
   const n = document.createElement('div'); n.className = 'pcnt'; C.appendChild(n);
   const cnt = () => { const h = C.querySelectorAll('.pers.here').length;
@@ -3759,12 +4176,12 @@ function moreFields(s, out){
     if (s.songs.length >= 4) a.disabled = true;
     a.onclick = () => { s.songs.push({ e:'🎶', t:'', url:'' }); save(); draw(); }; out.push(a);
   }
-  if (s.type === 'class') {
+  if (s.type === 'class' || s.type === 'staffin' || s.type === 'kidsin') {
     s.people = s.people || [];
     const lock = document.createElement('div'); lock.className = 'note';
     lock.textContent = 'התמונות נשמרות רק במחשב הזה, בתוך המצגת. הן לא עולות לאינטרנט ולא נשלחות לשום מקום.';
     H('מי בכיתה', 'לוחצים על התמונה הקטנה כדי לבחור ציור, או על המצלמה כדי לשים תמונה אמיתית. בזמן ההצגה לוחצים על כל מי שהגיע.');
-    ['staff','kid'].forEach(role => {
+    (s.type === 'staffin' ? ['staff'] : s.type === 'kidsin' ? ['kid'] : ['staff','kid']).forEach(role => {
       const sub = document.createElement('div'); sub.className = 'fsub'; sub.textContent = role === 'staff' ? 'הצוות' : 'התלמידים'; out.push(sub);
       s.people.forEach((pp, i) => { if ((pp.r === 'staff') !== (role === 'staff')) return;
         const r = document.createElement('div'); r.className = 'row irow';
