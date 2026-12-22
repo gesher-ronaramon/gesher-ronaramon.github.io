@@ -142,7 +142,63 @@ button{font:inherit;color:inherit}
 .empty{text-align:center;color:var(--mute)}
 .drop{outline:3px dashed #bcd3e0;outline-offset:-3px}
 .drop.hot{outline-color:var(--green);background:#f2fde9}
+/* motion */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes inNext{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes inPrev{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.b,.tile,.tcard,.th,.opt,.act,.lay .l,.pri,.dcard{transition:transform .12s ease,border-color .14s ease,box-shadow .14s ease,background .14s ease}
+.tcard:hover,.tile:hover,.th:hover,.dcard:hover{transform:translateY(-3px)}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes popOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.96) translateY(8px)}}
+@keyframes sinkOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px)}}
+.scrim{animation:fadeIn .15s ease}
+.modal{animation:popIn .22s cubic-bezier(.2,.9,.3,1.15)}
+.scrim.closing{animation:fadeOut .16s ease forwards}
+.scrim.closing .modal{animation:popOut .16s ease forwards}
+.toast{animation:riseIn .18s ease}
+.toast.closing{animation:sinkOut .18s ease forwards}
+.present{animation:fadeIn .2s ease}
+.present.closing{animation:fadeOut .18s ease forwards}
+.fbar{animation:popIn .14s ease}
+.panel.anim{animation:fadeIn .18s ease}
+.stage .in{animation:popIn .2s cubic-bezier(.2,.9,.3,1.1)}
+.el.fresh{animation:popIn .24s cubic-bezier(.2,.9,.3,1.3)}
+.sthumb .box{transition:box-shadow .14s ease,transform .14s ease}
+.sthumb:hover .box{transform:translateY(-2px)}
+.pslide.next{animation:inNext .3s cubic-bezier(.2,.85,.25,1)}
+.pslide.prev{animation:inPrev .3s cubic-bezier(.2,.85,.25,1)}
+.ptop .w.on{background:var(--blue);color:#fff}
+
+/* presentations home */
+.home{height:100%;overflow:auto;background:var(--soft)}
+.hbar{background:#fff;border-bottom:2px solid var(--line);padding:0 20px;height:66px;display:flex;align-items:center;gap:10px}
+.hbar .nm{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.hwrap{max-width:1080px;margin:0 auto;padding:28px 22px 60px}
+.hhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.hhead h1{margin:0;font-size:31px;font-weight:800}
+.hhead p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.hnew{height:58px;padding:0 26px;font-size:17.5px;display:flex;align-items:center;gap:9px}
+.hsec{margin:30px 0 11px;font-size:19.5px;font-weight:800;display:flex;align-items:center;gap:9px}
+.hsec i{font-style:normal;font-size:14px;font-weight:600;color:var(--mute)}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(244px,1fr));gap:15px}
+.dcard{border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;background:#fff;padding:10px;text-align:right;cursor:pointer;animation:riseIn .22s ease both}
+.dcard:hover{border-color:var(--blue)}
+.dcard .pv{position:relative;width:100%;aspect-ratio:16/9;border-radius:13px;overflow:hidden;background:#eef4f7;box-shadow:inset 0 0 0 2px var(--line)}
+.dcard b{display:block;font-size:16.5px;font-weight:800;margin:10px 4px 1px}
+.dcard i{font-style:normal;display:block;font-size:12.5px;color:var(--mute);margin:0 4px}
+.dcard .acts{display:flex;gap:6px;margin:8px 2px 0}
+.dcard .acts button{border:0;background:#f3f7f9;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;color:#53697a}
+.dcard .acts button:hover{background:#e7eef2;color:var(--ink)}
+.tplrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(244px,1fr));gap:15px}
+.tpl{border:2px dashed #c9d9e3;border-radius:20px;background:#fff;padding:16px 16px 14px;text-align:right;cursor:pointer}
+.tpl:hover{border-color:var(--blue);border-style:solid}
+.tpl span{font-size:26px;color:#3a4c58;display:flex}
+.tpl b{display:block;font-size:16.5px;font-weight:800;margin-top:8px}
+.tpl i{font-style:normal;display:block;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.45}
 @media (max-width:1100px){.panel{width:260px}.strip{width:140px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -256,13 +312,36 @@ const PALETTE = ['#22323c','#1c89c4','#e2574c','#3e8e00','#7b4fd6','#d98324'];
 
 /* ============================= state ============================= */
 const KEY = (location.pathname.indexOf('/staging/') === 0 ? 'stg:' : '') + 'gesher-proto-v1';
+const LKEY = KEY + ':lib';
 const SW = 960, SH = 540;                 // slide design size
-let D = load() || demo();
-let cur = 0, panel = 'layout', sel = null, present = false, pIdx = 0;
+let LIB = loadLib();                      // all the teacher's presentations
+let D = null;                             // the one being edited
+let view = 'home';                        // 'home' | 'studio'
+let cur = 0, panel = 'layout', sel = null, present = false, pIdx = 0, pDir = 'next', pTool = null;
 
 function uid(){ return Math.random().toString(36).slice(2,9); }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} }
+function save(){ if (D) D.updated = Date.now(); try{ localStorage.setItem(LKEY, JSON.stringify(LIB)); }catch(e){} }
 function load(){ try{ const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function loadLib(){
+  try{ const r = localStorage.getItem(LKEY); const a = r ? JSON.parse(r) : null;
+       if (Array.isArray(a) && a.length) return a.map(fix); }catch(e){}
+  return [fix(load() || demo())];            // carries over a deck from the earlier version
+}
+function fix(d){ d = d || {}; if (!d.id) d.id = uid(); if (!d.slides || !d.slides.length) d.slides = [mk('title', {title:'\u05e9\u05dd \u05d4\u05de\u05e6\u05d2\u05ea', emoji:'\u2728'})];
+  if (!d.theme) d.theme = 'sky'; if (!d.name) d.name = '\u05de\u05e6\u05d2\u05d4'; if (!d.updated) d.updated = Date.now(); return d; }
+function openDeck(d){ D = d; cur = 0; sel = null; panel = 'layout'; view = 'studio'; draw(); }
+function addDeck(name, slides, theme){
+  const d = fix({ name:name, slides:slides, theme:theme });
+  LIB.unshift(d); D = d; save(); return d;
+}
+function when(ts){
+  const m = Math.round((Date.now() - ts) / 60000);
+  if (m < 2) return '\u05e2\u05db\u05e9\u05d9\u05d5';
+  if (m < 60) return '\u05dc\u05e4\u05e0\u05d9 ' + m + ' \u05d3\u05e7\u05d5\u05ea';
+  const h = Math.round(m / 60);
+  if (h < 24) return '\u05dc\u05e4\u05e0\u05d9 ' + h + ' \u05e9\u05e2\u05d5\u05ea';
+  return new Date(ts).toLocaleDateString('he-IL');
+}
 function demo(){
   return { name:'שוטפים ידיים', theme:'sky', slides:[
     mk('title', {title:'שוטפים ידיים', sub:'כיתה ב׳', emoji:'🧼'}),
@@ -283,8 +362,8 @@ function slide(){ return D.slides[cur]; }
 
 /* ============================= slide rendering ============================= */
 /* one renderer for canvas, thumbnails and presenting */
-function renderSlide(s, mode){
-  const th = THEMES[D.theme] || THEMES.sky;
+function renderSlide(s, mode, thKey){
+  const th = THEMES[thKey || (D && D.theme)] || THEMES.sky;
   const wrap = document.createElement('div');
   wrap.className = 'slide';
   wrap.style.cssText = 'width:'+SW+'px;height:'+SH+'px;background:'+th.bg+';color:'+th.ink+
@@ -487,9 +566,12 @@ function renderSlide(s, mode){
   return wrap;
 }
 
+let justAdded = null;
 function renderEl(s, el, mode){
   const d = document.createElement('div');
-  d.className = 'el' + (sel === el.id && mode === 'edit' ? ' sel' : '');
+  d.className = 'el' + (sel === el.id && mode === 'edit' ? ' sel' : '') +
+    (justAdded === el.id && mode === 'edit' ? ' fresh' : '');
+  if (justAdded === el.id && mode === 'edit') justAdded = null;
   d.style.left = el.x + 'px'; d.style.top = el.y + 'px';
   d.dataset.id = el.id;
   const live = mode === 'present';
@@ -559,6 +641,11 @@ window.addEventListener('pointerup', () => {
 });
 
 /* ============================= helpers ============================= */
+function shut(scrim, after){
+  if (!scrim || scrim.classList.contains('closing')) return;
+  scrim.classList.add('closing');
+  setTimeout(() => { scrim.remove(); if (after) after(); }, 165);
+}
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 function say(t){
   try{ if (!t || !window.speechSynthesis) return;
@@ -569,7 +656,8 @@ function say(t){
 }
 function toast(t){
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
-  document.body.appendChild(d); setTimeout(() => d.remove(), 1800);
+  document.body.appendChild(d);
+  setTimeout(() => { d.classList.add('closing'); setTimeout(() => d.remove(), 190); }, 1700);
 }
 function burst(){
   const n = 26, host = document.body;
@@ -589,6 +677,7 @@ function burst(){
 function draw(){
   const app = document.getElementById('app');
   app.innerHTML = '';
+  if (view === 'home' || !D) { app.appendChild(homeEl()); return; }
   app.appendChild(topBar());
   const main = document.createElement('div'); main.className = 'main';
   main.appendChild(stripEl());
@@ -599,10 +688,107 @@ function draw(){
   placeBar();
 }
 
+/* ============================= presentations home ============================= */
+const TPL = [
+  {n:'\u05e9\u05d2\u05e8\u05d4 \u05d1\u05e6\u05e2\u05d3\u05d9\u05dd', d:'\u05e9\u05d5\u05d8\u05e4\u05d9\u05dd \u05d9\u05d3\u05d9\u05d9\u05dd: \u05e6\u05e2\u05d3\u05d9\u05dd, \u05d8\u05d9\u05d9\u05de\u05e8, \u05e9\u05d0\u05dc\u05d4 \u05d5\u05de\u05d9\u05d5\u05df', i:'steps', th:'sky',
+   mk:() => demo().slides},
+  {n:'\u05de\u05e4\u05d2\u05e9 \u05d1\u05d5\u05e7\u05e8', d:'\u05d9\u05d5\u05dd \u05d5\u05de\u05d6\u05d2 \u05d0\u05d5\u05d5\u05d9\u05e8, \u05d0\u05d9\u05da \u05d0\u05e0\u05d9 \u05de\u05e8\u05d2\u05d9\u05e9, \u05e2\u05db\u05e9\u05d9\u05d5 \u05d5\u05d0\u05d7\u05e8 \u05db\u05da', i:'calendar', th:'sand',
+   mk:() => [
+     mk('title', {title:'\u05d1\u05d5\u05e7\u05e8 \u05d8\u05d5\u05d1', sub:'\u05de\u05e4\u05d2\u05e9 \u05d1\u05d5\u05e7\u05e8', emoji:'\u2600\ufe0f'}),
+     mk('weather', {title:'\u05d0\u05d9\u05d6\u05d4 \u05d9\u05d5\u05dd \u05d4\u05d9\u05d5\u05dd?'}),
+     mk('feel', {title:'\u05d0\u05d9\u05da \u05d0\u05e0\u05d9 \u05de\u05e8\u05d2\u05d9\u05e9 \u05d4\u05d9\u05d5\u05dd?'}),
+     mk('nownext', {title:'\u05e2\u05db\u05e9\u05d9\u05d5 \u05d5\u05d0\u05d7\u05e8 \u05db\u05da', a:{e:'\ud83e\uddfa', t:'\u05de\u05e4\u05d2\u05e9'}, b:{e:'\ud83d\udcda', t:'\u05e9\u05d9\u05e2\u05d5\u05e8'}}),
+     mk('day', {title:'\u05e1\u05d3\u05e8 \u05d4\u05d9\u05d5\u05dd'}),
+     mk('done', {title:'\u05d9\u05d5\u05dd \u05d8\u05d5\u05d1 \u05dc\u05db\u05d5\u05dc\u05dd!', emoji:'\ud83c\udf08'})]},
+  {n:'\u05d7\u05d9\u05d3\u05d5\u05df \u05e7\u05e6\u05e8', d:'\u05e9\u05d0\u05dc\u05d5\u05ea \u05e2\u05dd \u05de\u05e9\u05d5\u05d1 \u05de\u05d9\u05d3, \u05d7\u05e9\u05d9\u05e4\u05d4 \u05d5\u05e1\u05d9\u05d5\u05dd \u05d7\u05d2\u05d9\u05d2\u05d9', i:'help', th:'mint',
+   mk:() => [
+     mk('title', {title:'\u05d7\u05d9\u05d3\u05d5\u05df \u05e7\u05e6\u05e8', sub:'\u05e9\u05dc\u05d5\u05e9 \u05e9\u05d0\u05dc\u05d5\u05ea', emoji:'\ud83e\udde0'}),
+     mk('question', {title:'\u05de\u05d4 \u05e6\u05d1\u05e2 \u05d4\u05e2\u05d2\u05d1\u05e0\u05d9\u05d9\u05d4?', opts:[{t:'\u05d0\u05d3\u05d5\u05dd', e:'\ud83c\udf45', ok:true},{t:'\u05db\u05d7\u05d5\u05dc', e:'\ud83e\uded0'},{t:'\u05e9\u05d7\u05d5\u05e8', e:'\u2b1b'}]}),
+     mk('truefalse', {title:'\u05dc\u05d3\u05d2 \u05d9\u05e9 \u05e8\u05d2\u05dc\u05d9\u05d9\u05dd'}),
+     mk('reveal', {title:'\u05db\u05de\u05d4 \u05d9\u05de\u05d9\u05dd \u05d9\u05e9 \u05d1\u05e9\u05d1\u05d5\u05e2?', answer:'\u05e9\u05d1\u05e2\u05d4'}),
+     mk('done', {title:'\u05db\u05dc \u05d4\u05db\u05d1\u05d5\u05d3!', emoji:'\ud83c\udfc6'})]}
+];
+
+function pvInto(box, d){
+  const inner = renderSlide(d.slides[0], 'thumb', d.theme);
+  inner.style.position = 'absolute'; inner.style.top = '0'; inner.style.right = '0';
+  inner.style.transformOrigin = 'top right';
+  box.appendChild(inner);
+  requestAnimationFrame(() => { const sc = box.clientWidth / SW; inner.style.transform = 'scale(' + sc + ')'; });
+}
+
+function homeEl(){
+  const h = document.createElement('div'); h.className = 'home';
+  const bar = document.createElement('div'); bar.className = 'hbar';
+  bar.innerHTML = '<span class="nm">' + ic('monitor') + '\u05de\u05e6\u05d2\u05d5\u05ea</span><span style="flex-grow:1"></span>' +
+    '<button class="b" id="site" style="height:42px;padding:0 14px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px">' + ic('back') + '\u05dc\u05d0\u05ea\u05e8 \u05d4\u05d2\u05e9\u05e8</button>';
+  bar.querySelector('#site').onclick = () => { location.href = '../'; };
+  h.appendChild(bar);
+
+  const w = document.createElement('div'); w.className = 'hwrap';
+  const head = document.createElement('div'); head.className = 'hhead';
+  head.innerHTML = '<div><h1>\u05d4\u05de\u05e6\u05d2\u05d5\u05ea \u05e9\u05dc\u05d9</h1>' +
+    '<p>\u05d1\u05d5\u05e0\u05d9\u05dd \u05de\u05e6\u05d2\u05d4 \u05dc\u05db\u05d9\u05ea\u05d4 \u05d1\u05db\u05de\u05d4 \u05e9\u05dc\u05d1\u05d9\u05dd, \u05d5\u05de\u05e6\u05d9\u05d2\u05d9\u05dd \u05d0\u05d5\u05ea\u05d4 \u05de\u05e1\u05da \u05de\u05dc\u05d0</p></div>' +
+    '<span style="flex-grow:1"></span>' +
+    '<button class="pri hnew" id="new">' + ic('plus') + '\u05de\u05e6\u05d2\u05d4 \u05d7\u05d3\u05e9\u05d4</button>';
+  head.querySelector('#new').onclick = () => {
+    addDeck('\u05de\u05e6\u05d2\u05d4 \u05d7\u05d3\u05e9\u05d4', [mk('title', {title:'\u05e9\u05dd \u05d4\u05de\u05e6\u05d2\u05d4', sub:'', emoji:'\u2728'})], 'sky');
+    openDeck(D); openCatalogue();
+  };
+  w.appendChild(head);
+
+  const s1 = document.createElement('div'); s1.className = 'hsec';
+  s1.innerHTML = ic('cards') + '\u05d4\u05de\u05e6\u05d2\u05d5\u05ea \u05e9\u05dc\u05d9 <i>' + LIB.length + '</i>';
+  w.appendChild(s1);
+
+  const g = document.createElement('div'); g.className = 'decks';
+  LIB.slice().sort((a, b) => b.updated - a.updated).forEach((d, i) => {
+    const c = document.createElement('div'); c.className = 'dcard';
+    c.style.animationDelay = (i * 35) + 'ms';
+    const pv = document.createElement('div'); pv.className = 'pv';
+    c.appendChild(pv);
+    const nm = document.createElement('b'); nm.textContent = d.name; c.appendChild(nm);
+    const sub = document.createElement('i');
+    sub.textContent = d.slides.length + ' \u05e9\u05e7\u05d5\u05e4\u05d9\u05d5\u05ea \u00b7 ' + when(d.updated);
+    c.appendChild(sub);
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const mkA = (icon, title, fn) => { const b = document.createElement('button');
+      b.innerHTML = ic(icon); b.title = title; b.setAttribute('aria-label', title);
+      b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
+    acts.appendChild(mkA('play', '\u05dc\u05d4\u05e6\u05d9\u05d2', () => { openDeck(d); present = true; pIdx = 0; drawPresent(); }));
+    acts.appendChild(mkA('copy', '\u05dc\u05e9\u05db\u05e4\u05dc', () => {
+      const n = JSON.parse(JSON.stringify(d)); n.id = uid(); n.updated = Date.now();
+      n.name = d.name + ' \u2013 \u05e2\u05d5\u05ea\u05e7'; LIB.unshift(fix(n)); save(); draw();
+      toast('\u05e9\u05d5\u05db\u05e4\u05dc'); }));
+    acts.appendChild(mkA('trash', '\u05dc\u05de\u05d7\u05d5\u05e7', () => {
+      if (LIB.length === 1) { toast('\u05e6\u05e8\u05d9\u05da \u05dc\u05d4\u05d9\u05e9\u05d0\u05e8 \u05dc\u05e4\u05d7\u05d5\u05ea \u05de\u05e6\u05d2\u05d4 \u05d0\u05d7\u05ea'); return; }
+      LIB = LIB.filter(x => x !== d); if (D === d) D = null; save(); draw(); }));
+    c.appendChild(acts);
+    c.onclick = () => openDeck(d);
+    g.appendChild(c);
+    pvInto(pv, d);
+  });
+  w.appendChild(g);
+
+  const s2 = document.createElement('div'); s2.className = 'hsec';
+  s2.innerHTML = ic('wand') + '\u05dc\u05d4\u05ea\u05d7\u05d9\u05dc \u05de\u05ea\u05d1\u05e0\u05d9\u05ea \u05de\u05d5\u05db\u05e0\u05d4';
+  w.appendChild(s2);
+  const tr = document.createElement('div'); tr.className = 'tplrow';
+  TPL.forEach(t => {
+    const b = document.createElement('button'); b.className = 'tpl';
+    b.innerHTML = '<span>' + ic(t.i) + '</span><b>' + t.n + '</b><i>' + t.d + '</i>';
+    b.onclick = () => { addDeck(t.n, t.mk(), t.th); openDeck(D); };
+    tr.appendChild(b);
+  });
+  w.appendChild(tr);
+  h.appendChild(w);
+  return h;
+}
+
 function topBar(){
   const t = document.createElement('div'); t.className = 'top';
   t.innerHTML =
-    '<button class="b iconbtn" title="חזרה">'+ic('back')+'</button>' +
+    '<button class="b iconbtn" id="home" title="\u05d7\u05d6\u05e8\u05d4 \u05dc\u05de\u05e6\u05d2\u05d5\u05ea \u05e9\u05dc\u05d9">'+ic('back')+'</button>' +
     '<h1 contenteditable="true" spellcheck="false" id="deckName">'+esc(D.name)+'</h1>' +
     '<span class="saved">'+ic('check')+'נשמר</span>' +
     '<span style="flex-grow:1"></span>' +
@@ -610,6 +796,7 @@ function topBar(){
     '<button class="b" style="height:48px;padding:0 16px;font-weight:800;display:flex;align-items:center;gap:8px" id="share">'+ic('share')+'שיתוף והורדה</button>' +
     '<button class="pri" style="height:48px;padding:0 24px;font-size:17px;display:flex;align-items:center;gap:9px" id="play">'+ic('play')+'הצגה</button>';
   t.querySelector('#deckName').onblur = e => { D.name = e.target.textContent.trim() || 'מצגת'; save(); };
+  t.querySelector('#home').onclick = () => { save(); view = 'home'; sel = null; draw(); };
   t.querySelector('#play').onclick = () => { present = true; pIdx = cur; drawPresent(); };
   t.querySelector('#share').onclick = () => toast('באב הטיפוס ההורדה עוד לא פעילה');
   t.querySelector('#undo').onclick = () => toast('ביטול: בגרסה המלאה');
@@ -623,7 +810,7 @@ function railEl(){
     const b = document.createElement('button');
     b.className = 't' + (panel === k ? ' on' : '');
     b.innerHTML = '<span>'+ic(i)+'</span><b>'+n+'</b>';
-    b.onclick = () => { panel = k; draw(); };
+    b.onclick = () => { panel = k; panelAnim = true; draw(); };
     r.appendChild(b);
   });
   return r;
@@ -651,12 +838,26 @@ function drawThumbs(host){
     inner.style.position = 'absolute'; inner.style.top = '0'; inner.style.right = '0';
     box.appendChild(inner);
     box.onclick = () => { cur = i; sel = null; draw(); };
+    const col = document.createElement('div');
+    col.style.cssText = 'display:flex;flex-direction:column;gap:3px';
+    const mv = (dir, label, arrow) => { const b = document.createElement('button');
+      b.className = 'x'; b.textContent = arrow; b.title = label;
+      b.style.height = '19px'; b.style.fontSize = '11px';
+      b.onclick = e => { e.stopPropagation(); const j = i + dir;
+        if (j < 0 || j >= D.slides.length) return;
+        const a = D.slides.splice(i, 1)[0]; D.slides.splice(j, 0, a);
+        if (cur === i) cur = j; else if (cur === j) cur = i;
+        save(); draw(); };
+      return b; };
+    if (i > 0) col.appendChild(mv(-1, '\u05dc\u05d4\u05e2\u05dc\u05d5\u05ea', '\u25b2'));
+    if (i < D.slides.length - 1) col.appendChild(mv(1, '\u05dc\u05d4\u05d5\u05e8\u05d9\u05d3', '\u25bc'));
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕';
     x.title = 'מחיקת השקופית';
     x.onclick = e => { e.stopPropagation();
       if (D.slides.length === 1) { toast('צריך להישאר לפחות שקופית אחת'); return; }
       D.slides.splice(i, 1); cur = Math.max(0, cur - (i <= cur ? 1 : 0)); save(); draw(); };
-    row.appendChild(n); row.appendChild(box); row.appendChild(x);
+    col.appendChild(x);
+    row.appendChild(n); row.appendChild(box); row.appendChild(col);
     w.appendChild(row);
   });
   const add = document.createElement('button');
@@ -673,6 +874,7 @@ function stageEl(){
   wrap.id = 'canvasWrap';
   wrap.style.cssText = 'position:relative;box-shadow:0 7px 0 #c9d6de,0 0 0 2px var(--line);border-radius:20px';
   const s = slide();
+  if (lastSlideId !== s.id) { wrap.classList.add('in'); lastSlideId = s.id; }
   const node = renderSlide(s, 'edit');
   wrap.appendChild(node);
   st.appendChild(wrap);
@@ -737,8 +939,10 @@ function placeBar(){
 }
 
 /* ============================= panels ============================= */
+let panelAnim = false, lastSlideId = null;
 function panelEl(){
-  const p = document.createElement('div'); p.className = 'panel';
+  const p = document.createElement('div'); p.className = 'panel' + (panelAnim ? ' anim' : '');
+  panelAnim = false;
   const s = slide();
   if (panel === 'layout') {
     p.innerHTML = '<h2>סידור השקופית</h2><p class="sub">בוחרים איפה יושבים התמונה והכיתוב. התוכן נשאר.</p>';
@@ -768,7 +972,7 @@ function panelEl(){
     const g = document.createElement('div'); g.className = 'tiles';
     const add = (kind, extra) => {
       const el = Object.assign({ id:uid(), kind, x:120, y:120, size:34, color:'#22323c', bold:true, text:'' }, extra);
-      s.els = s.els || []; s.els.push(el); sel = el.id; save(); draw();
+      s.els = s.els || []; s.els.push(el); sel = el.id; justAdded = el.id; save(); draw();
     };
     [['כיתוב','text',() => add('text',{text:'כיתוב חדש', size:34})],
      ['כפתור','cursor',() => add('button',{text:'לחצו כאן', color:'#7b4fd6', size:22, action:'say'})],
@@ -887,7 +1091,7 @@ function openCatalogue(){
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const m = document.createElement('div'); m.className = 'modal';
   scrim.appendChild(m); document.body.appendChild(scrim);
-  scrim.onclick = e => { if (e.target === scrim) scrim.remove(); };
+  scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
 
   function render(){
     m.innerHTML =
@@ -897,7 +1101,7 @@ function openCatalogue(){
       '<div class="search">' + ic('search') + '<input id="q" placeholder="חיפוש: צעדים, שאלה, טיימר, מזג אוויר…" value="' + esc(q) + '"></div>' +
       '<div class="mbody"><div class="cats" id="cats"></div><div class="grid" id="grid"></div>' +
       '<div class="mside" id="side"></div></div>';
-    m.querySelector('#x').onclick = () => scrim.remove();
+    m.querySelector('#x').onclick = () => shut(scrim);
     const qi = m.querySelector('#q');
     qi.oninput = () => { q = qi.value; render(); m.querySelector('#q').focus(); };
 
@@ -944,7 +1148,7 @@ function openCatalogue(){
     const go = document.createElement('button');
     go.className = 'pri'; go.id = 'add'; go.style.cssText = 'height:54px;margin-top:auto;font-size:17px';
     go.textContent = 'להוסיף שקופית ' + t.n;
-    go.onclick = () => { scrim.remove(); askQuestions(pick); };
+    go.onclick = () => shut(scrim, () => askQuestions(pick));
     side.appendChild(go);
   }
   render();
@@ -1038,7 +1242,7 @@ function askQuestions(type){
       '<div class="mfoot"><button class="pri" id="go" style="height:54px;padding:0 26px;font-size:17px"></button>' +
       '<button class="b" id="skip" style="height:50px;padding:0 18px;font-weight:800">לדלג ולסדר בעצמי</button>' +
       '<span style="flex-grow:1"></span><span style="font-size:13.5px;color:var(--mute)">אפשר לשנות הכול אחר כך</span></div>';
-    m.querySelector('#x').onclick = () => scrim.remove();
+    m.querySelector('#x').onclick = () => shut(scrim);
     const host = m.querySelector('#qs');
 
     qs.forEach((qq, i) => {
@@ -1105,7 +1309,7 @@ function askQuestions(type){
   function commit(){
     const made = makeSlides(type, ans);
     D.slides.splice(cur + 1, 0, ...made);
-    cur = cur + 1; sel = null; panel = 'type'; save(); scrim.remove(); draw();
+    cur = cur + 1; sel = null; panel = 'type'; save(); shut(scrim, draw);
     toast(made.length > 1 ? (made.length + ' שקופיות נוספו') : 'השקופית נוספה');
   }
   render();
@@ -1175,6 +1379,13 @@ function guessEmoji(t){
 }
 
 /* ============================= present ============================= */
+function closePresent(){
+  present = false; pTool = null;
+  const p = document.querySelector('.present');
+  if (!p) { draw(); return; }
+  p.classList.add('closing');
+  setTimeout(() => { p.remove(); draw(); }, 190);
+}
 function drawPresent(){
   document.querySelectorAll('.present').forEach(n => n.remove());
   document.querySelectorAll('.fbar').forEach(n => n.remove());
@@ -1182,6 +1393,7 @@ function drawPresent(){
   const p = document.createElement('div'); p.className = 'present';
   const s = D.slides[pIdx];
   const holder = document.createElement('div');
+  holder.className = 'pslide ' + pDir;
   holder.style.cssText = 'position:relative;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)';
   const node = renderSlide(s, 'present');
   const sc = Math.min((window.innerWidth - 60) / SW, (window.innerHeight - 190) / SH);
@@ -1190,43 +1402,78 @@ function drawPresent(){
   node.style.transform = 'scale(' + sc + ')'; node.style.transformOrigin = 'top right';
   node.style.position = 'absolute'; node.style.top = 0; node.style.right = 0;
   holder.appendChild(node);
+
+  /* spotlight: everything dims except where the teacher points */
+  if (pTool === 'spot') {
+    const sp = document.createElement('div');
+    const paint = (x, y) => sp.style.background = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, rgba(8,18,24,0) 0, rgba(8,18,24,0) 115px, rgba(8,18,24,.82) 215px)';
+    sp.style.cssText = 'position:absolute;inset:0;pointer-events:none;transition:background .06s linear';
+    paint(holder.clientWidth / 2 || 400, holder.clientHeight / 2 || 240);
+    holder.appendChild(sp);
+    holder.addEventListener('pointermove', e => { const r = holder.getBoundingClientRect(); paint(e.clientX - r.left, e.clientY - r.top); });
+  }
+  /* pen: drawing straight on the slide */
+  let penCv = null;
+  if (pTool === 'pen') {
+    penCv = document.createElement('canvas');
+    penCv.width = Math.round(SW * sc); penCv.height = Math.round(SH * sc);
+    penCv.style.cssText = 'position:absolute;inset:0;cursor:crosshair;touch-action:none';
+    const ctx = penCv.getContext('2d');
+    ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#e2574c';
+    let down = false;
+    const at = e => { const r = penCv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    penCv.onpointerdown = e => { down = true; penCv.setPointerCapture(e.pointerId);
+      const [x, y] = at(e); ctx.beginPath(); ctx.moveTo(x, y); };
+    penCv.onpointermove = e => { if (!down) return; const [x, y] = at(e); ctx.lineTo(x, y); ctx.stroke(); };
+    penCv.onpointerup = penCv.onpointercancel = () => { down = false; };
+    holder.appendChild(penCv);
+  }
   p.appendChild(holder);
 
   const top = document.createElement('div'); top.className = 'ptop';
-  [['close','יציאה', () => { present = false; drawPresent(); }],
-   ['pen','עט', () => toast('עט: בגרסה המלאה')],
-   ['spot','זרקור', () => toast('זרקור: בגרסה המלאה')],
-   ['wheel','בחירת תלמיד', () => toast('בחירת תלמיד: בגרסה המלאה')]
-  ].forEach(([i, a, fn]) => { const b = document.createElement('button'); b.className = 'w';
+  const tool = k => { pTool = (pTool === k) ? null : k; drawPresent(); };
+  [['close','\u05d9\u05e6\u05d9\u05d0\u05d4', closePresent, false],
+   ['pen','\u05e2\u05d8 \u05dc\u05e1\u05d9\u05de\u05d5\u05df \u05e2\u05dc \u05d4\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea', () => tool('pen'), pTool === 'pen'],
+   ['spot','\u05d6\u05e8\u05e7\u05d5\u05e8: \u05de\u05d0\u05d9\u05e8 \u05e8\u05e7 \u05d0\u05ea \u05de\u05d4 \u05e9\u05de\u05e8\u05d0\u05d9\u05dd', () => tool('spot'), pTool === 'spot']
+  ].forEach(([i, a, fn, on]) => { const b = document.createElement('button'); b.className = 'w' + (on ? ' on' : '');
     b.title = a; b.setAttribute('aria-label', a); b.innerHTML = ic(i); b.onclick = fn; top.appendChild(b); });
+  if (pTool === 'pen') { const cl = document.createElement('button');
+    cl.className = 'w'; cl.style.width = 'auto'; cl.style.padding = '0 14px'; cl.style.fontWeight = '800'; cl.style.fontSize = '15px';
+    cl.textContent = '\u05dc\u05e0\u05e7\u05d5\u05ea'; cl.onclick = () => drawPresent(); top.appendChild(cl); }
   const dots = document.createElement('div'); dots.className = 'dots';
-  D.slides.forEach((_, i) => { const d = document.createElement('i'); if (i === pIdx) d.className = 'on'; dots.appendChild(d); });
+  D.slides.forEach((_, i) => { const d = document.createElement('i'); if (i === pIdx) d.className = 'on';
+    d.style.cursor = 'pointer'; d.title = '\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea ' + (i + 1);
+    d.onclick = () => { if (i === pIdx) return; pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent(); };
+    dots.appendChild(d); });
   top.appendChild(dots);
   p.appendChild(top);
 
   const bar = document.createElement('div'); bar.className = 'pbar';
+  const go = d => { const n = Math.min(Math.max(pIdx + d, 0), D.slides.length - 1);
+    if (n === pIdx) return; pDir = d > 0 ? 'next' : 'prev'; pIdx = n; drawPresent(); };
   const mkb = (html, fn, label, cls) => { const b = document.createElement('button');
     b.className = 'w' + (cls || ''); b.innerHTML = html;
     if (label) { b.title = label; b.setAttribute('aria-label', label); } b.onclick = fn; return b; };
   // in Hebrew the deck moves leftwards: the big green button is at the far left
-  const next = mkb('<span style="font-size:26px">\u2190</span>', () => { pIdx = Math.min(pIdx + 1, D.slides.length - 1); drawPresent(); }, '\u05d4\u05d1\u05d0\u05d4');
+  const next = mkb('<span style="font-size:26px">\u2190</span>', () => go(1), '\u05d4\u05d1\u05d0\u05d4');
   next.style.cssText = 'background:var(--green);color:#fff;box-shadow:0 5px 0 var(--green-d);height:66px;min-width:104px';
   bar.appendChild(next);
   ['\u05db\u05df \ud83d\udc4d','\u05dc\u05d0 \ud83d\udc4e','\u05e2\u05d6\u05e8\u05d4 \u270b','\u05e2\u05d5\u05d3 \u2795'].forEach(x =>
     bar.appendChild(mkb(x, () => say(x.replace(/[^\u0590-\u05FF ]/g, '').trim()))));
   bar.appendChild(mkb(ic('sound', 2.2), () => say(s.title || ''), '\u05d4\u05e7\u05e8\u05d0\u05d4'));
-  bar.appendChild(mkb('<span style="font-size:24px">\u2192</span>', () => { pIdx = Math.max(0, pIdx - 1); drawPresent(); }, '\u05d4\u05e7\u05d5\u05d3\u05dd'));
+  bar.appendChild(mkb('<span style="font-size:24px">\u2192</span>', () => go(-1), '\u05d4\u05e7\u05d5\u05d3\u05dd'));
   p.appendChild(bar);
 
   document.body.appendChild(p);
 }
 window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !present) { const sc = document.querySelector('.scrim'); if (sc) { shut(sc); return; } }
   if (!present) return;
-  if (e.key === 'Escape') { present = false; drawPresent(); }
-  if (e.key === 'ArrowLeft' || e.key === ' ') { pIdx = Math.min(pIdx + 1, D.slides.length - 1); drawPresent(); }
-  if (e.key === 'ArrowRight') { pIdx = Math.max(0, pIdx - 1); drawPresent(); }
+  if (e.key === 'Escape') { closePresent(); }
+  if (e.key === 'ArrowLeft' || e.key === ' ') { if (pIdx < D.slides.length - 1) { pDir = 'next'; pIdx++; drawPresent(); } }
+  if (e.key === 'ArrowRight') { if (pIdx > 0) { pDir = 'prev'; pIdx--; drawPresent(); } }
 });
-window.addEventListener('resize', () => { if (present) drawPresent(); });
+window.addEventListener('resize', () => { if (present) { const d = pDir; pDir = ''; drawPresent(); pDir = d; } });
 
 draw();
 </script>
