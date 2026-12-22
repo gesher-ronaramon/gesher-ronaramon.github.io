@@ -1210,9 +1210,9 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 .sort-mv{transition:transform .22s cubic-bezier(.2,.8,.3,1)}
 .sort-src{opacity:0!important}
 .sorting{user-select:none;-webkit-user-select:none}
-.sort-ghost{transition:box-shadow .2s;will-change:transform;border-radius:16px;box-shadow:0 18px 40px rgba(20,40,55,.28)!important;cursor:grabbing;background:#fff}
+.sort-ghost{transition:box-shadow .2s!important;animation:none!important;will-change:transform;border-radius:16px;box-shadow:0 18px 40px rgba(20,40,55,.28)!important;cursor:grabbing;background:#fff}
 .sort-ghost.up{box-shadow:0 22px 46px rgba(20,40,55,.3)!important}
-.sort-ghost.drop{transition:transform .19s cubic-bezier(.2,.8,.3,1),box-shadow .19s;box-shadow:0 4px 10px rgba(20,40,55,.12)!important}
+.sort-ghost.drop{transition:transform .19s cubic-bezier(.2,.8,.3,1),box-shadow .19s!important;box-shadow:0 4px 10px rgba(20,40,55,.12)!important}
 .sthumb .box,.ch-link{cursor:grab}
 @media (prefers-reduced-motion:reduce){.sort-mv,.sort-ghost,.sort-ghost.drop{transition:none}}
 /* new things arrive softly: they drop in from above and fade, one after another */
@@ -2780,7 +2780,7 @@ function wzPick(k, first){
 }
 function wzClose(force){
   const sc = document.getElementById('wiz'); if (!sc) return;
-  if (!force && W && W.step > 1) {
+  if (!force && W && (W.step >= 1 || (W.chain && W.chain.length))) {
     confirmBox({ title:'לצאת מיצירת המצגת?', text:'מה שבחרתם וכתבתם עד עכשיו לא יישמר.', yes:'לצאת', no:'להמשיך ליצור',
       ok: () => { W = null; shut(sc); } });
     return;
@@ -3503,6 +3503,14 @@ function askQuestions(type){
   scrim.appendChild(m); document.body.appendChild(scrim);
   wireDialog(scrim, m, TYPES[type] ? TYPES[type].n : '\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea \u05d7\u05d3\u05e9\u05d4');
 
+  /* closing in the middle asks first, so a slip of the hand doesn't lose the new slide */
+  function leave(){
+    if (scrim._asking) return; scrim._asking = true;
+    confirmBox({ title:'לצאת בלי להוסיף את השקופית?', text:'מה שכתבתם כאן לא יישמר.', yes:'לצאת', no:'להמשיך',
+      ok: () => shut(scrim), cancel: () => {} });
+    setTimeout(() => { scrim._asking = false; }, 400);
+  }
+  scrim._esc = leave;
   function preview(){
     const s = buildSlide(type, ans, true);
     const box = document.createElement('div');
@@ -3514,14 +3522,14 @@ function askQuestions(type){
     m.innerHTML =
       '<div class="mhead"><div><h2>' + TYPES[type].n + '</h2>' +
       '<p>' + (step >= qs.length ? 'הכול מוכן' : (qs.length - step === 1 ? 'שאלה אחרונה, ואז השקופית מוכנה' : 'עוד ' + (qs.length - step) + ' שאלות קצרות')) + '</p></div>' +
-      '<span style="flex-grow:1"></span><button class="b iconbtn" id="x">' + ic('close') + '</button></div>' +
+      '<span style="flex-grow:1"></span><button class="b iconbtn" id="x" aria-label="סגירה">' + ic('close') + '</button></div>' +
       '<div class="mbody" style="padding:0 22px 6px;gap:26px">' +
       '<div style="width:430px;flex:none;overflow:auto" id="qs"></div>' +
       '<div style="flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px" id="pv"></div></div>' +
       '<div class="mfoot"><button class="pri" id="go" style="height:54px;padding:0 26px;font-size:17px"></button>' +
       '<button class="b" id="skip" style="height:50px;padding:0 18px;font-weight:800">לדלג ולסדר בעצמי</button>' +
       '<span style="flex-grow:1"></span><span style="font-size:13.5px;color:var(--mute)">אפשר לשנות הכול אחר כך</span></div>';
-    m.querySelector('#x').onclick = () => shut(scrim);
+    m.querySelector('#x').onclick = leave;
     const host = m.querySelector('#qs');
 
     qs.forEach((qq, i) => {
@@ -3923,7 +3931,8 @@ function sortable(list, sel, onMove, o){
       on = true; items = [...list.querySelectorAll(sel)]; from = to = items.indexOf(it);
       rects = items.map(n => n.getBoundingClientRect()); sl0 = sc.scrollLeft; st0 = sc.scrollTop;
       const r = rects[from];
-      ghost = it.cloneNode(true); ghost.classList.add('sort-ghost'); ghost.removeAttribute('id');
+      ghost = it.cloneNode(true); ghost.classList.remove('fresh', 'over', 'drag', 'open'); ghost.classList.add('sort-ghost'); ghost.removeAttribute('id');
+      ghost.querySelectorAll('*').forEach(n => { n.style.animation = 'none'; });
       Object.assign(ghost.style, { position:'fixed', left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', margin:0, zIndex:9999, pointerEvents:'none' });
       ghost.style.transform = 'translate(' + (px - x0) + 'px,' + (py - y0) + 'px) scale(1.05) rotate(' + (o.tilt === false ? 0 : -1.5) + 'deg)';
       document.body.appendChild(ghost);
@@ -5346,6 +5355,12 @@ draw();
 .ch-blk.many .ppw{margin-top:0!important}
 .ch-blk.many .ch-add{top:16px!important}
 .ch-link>.ch-cnt{position:static;align-self:flex-start;margin-inline-start:28px;margin-top:-4px;background:none;color:#5f7886;font-size:11.5px;font-weight:700;padding:0}
+</style>
+<style id="xred">
+/* every close X turns red under the pointer, so it's clear it closes */
+button[aria-label="סגירה"],.wz-x{transition:background .15s,color .15s,border-color .15s,transform .14s}
+button[aria-label="סגירה"]:hover,.wz-x:hover{background:#ffeceb!important;border-color:#f3b4af!important;color:#d64538!important}
+button[aria-label="סגירה"]:hover .ic,.wz-x:hover .ic{stroke:#d64538;color:#d64538}
 </style>
 </body>
 </html>
