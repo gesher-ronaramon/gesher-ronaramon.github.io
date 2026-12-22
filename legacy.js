@@ -903,7 +903,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       captionShow3(t);
     } catch (e) {
     }
-    if (CLOUD && navigator.onLine !== false) return cloudSay(t, raw);
+    if (CLOUD) return cloudSay(t, raw);
     if (!raw && SLANG !== "he") {
       const sequence = ++CSEQ, language = SLANG;
       translateContent2(t, language).then((text) => {
@@ -1055,7 +1055,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     m.setAttribute("role", "menu");
     m.innerHTML = `${AUTH ? `<div class="amh">${avHTML("acm-av")}<div><b>${esc(ME && ME.name || "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05D9")}</b><span>${esc(AUTH.email || "")}</span></div></div>` : `<div class="amh"><span class="av gw">${GLOGO}</span><div><b>\u05D0\u05D5\u05E8\u05D7</b><span>\u05D4\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA \u05E9\u05D5\u05DE\u05E8\u05EA \u05D0\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05E2\u05E0\u05DF</span></div></div><button role="menuitem" class="ami" data-amli><span class="aoi">${GLOGO}</span>\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA \u05E2\u05DD Google</button>`}
  ${others.length ? `<div class="aml">${others.map((a) => `<button role="menuitem" data-asw="${esc(a.e)}">${/^https:\/\//.test(a.p) ? `<img src="${esc(a.p)}" alt="" referrerpolicy="no-referrer">` : `<span class="aav">${esc((a.n || a.e || "?")[0])}</span>`}<span><b>${esc(a.n || a.e)}</b><small>${esc(a.e)}</small></span></button>`).join("")}</div>` : ""}
- <div class="amsec"><button role="menuitem" class="ami" data-amset><span class="aoi">${document.getElementById("b-set").innerHTML}</span>\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA</button><button role="menuitem" class="ami" data-ama11y><span class="aoi">${document.getElementById("b-a11y").innerHTML}</span>\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA</button>${AUTH ? '<button role="menuitem" class="ami" data-aadd><span>\uFF0B</span>\u05D4\u05D5\u05E1\u05E4\u05EA \u05D7\u05E9\u05D1\u05D5\u05DF</button>' : ""}</div>
+ <div class="amsec"><button role="menuitem" class="ami" data-amset><span class="aoi">${document.getElementById("b-set").innerHTML}</span>\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA</button><button role="menuitem" class="ami" data-amhelp><span class="aoi">${ic("chat")}</span>\u05E2\u05D6\u05E8\u05D4 \u05D5\u05D9\u05E6\u05D9\u05E8\u05EA \u05E7\u05E9\u05E8</button>${AUTH ? '<button role="menuitem" class="ami" data-aadd><span>\uFF0B</span>\u05D4\u05D5\u05E1\u05E4\u05EA \u05D7\u05E9\u05D1\u05D5\u05DF</button>' : ""}</div>
  ${AUTH ? `<button role="menuitem" class="ami aout" data-aout><span class="aoi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16l-4-4 4-4"/><path d="M5 12h10"/></svg></span>\u05D4\u05EA\u05E0\u05EA\u05E7\u05D5\u05EA</button>` : ""}`;
     document.body.append(m);
     const r = $("#acct").getBoundingClientRect();
@@ -1070,9 +1070,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         m.remove();
         return settingsModal2();
       }
-      if (e.target.closest("[data-ama11y]")) {
+      if (e.target.closest("[data-amhelp]")) {
         m.remove();
-        return a11yModal2();
+        setTabK = "fb";
+        stuEdit = null;
+        return settingsModal2();
       }
       if (e.target.closest("[data-aadd],[data-asw]")) {
         m.remove();
@@ -1160,6 +1162,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } else if (setTabK === "sound") {
       body = `<h3>\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D5\u05E6\u05DC\u05D9\u05DC\u05D9\u05DD</h3><p class="slead">\u05D1\u05D7\u05E8\u05D5 \u05DE\u05D4 \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05D9\u05E9\u05DE\u05E2\u05D5 \u05D1\u05D6\u05DE\u05DF \u05D4\u05DE\u05E9\u05D7\u05E7.</p>
   ${tgl("speak", "\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D1\u05E7\u05D5\u05DC", "\u05D4\u05D5\u05E8\u05D0\u05D5\u05EA \u05D5\u05DE\u05D9\u05DC\u05D9\u05DD \u05DE\u05D5\u05E7\u05E8\u05D0\u05D5\u05EA \u05D1\u05D6\u05DE\u05DF \u05D4\u05DE\u05E9\u05D7\u05E7.")}
+  ${val("speak") ? tgl("optSay", "\u05E8\u05DE\u05E7\u05D5\u05DC \u05DC\u05D9\u05D3 \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05DB\u05EA\u05D5\u05D1\u05D5\u05EA", "\u05D4\u05D9\u05DC\u05D3 \u05E9\u05D5\u05DE\u05E2 \u05D0\u05EA \u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D1\u05DC\u05D9 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D1\u05D4.") : ""}
   ${val("speak") ? `<div class="setting-rates"><h4>\u05E7\u05E6\u05D1 \u05D4\u05D4\u05E7\u05E8\u05D0\u05D4</h4><div class="setting-rates-grid">${[[0.75, "\u05D0\u05D9\u05D8\u05D9 \u05D5\u05D1\u05E8\u05D5\u05E8"], [1, "\u05E8\u05D2\u05D9\u05DC"]].map(([v, l]) => `<div class="rate-choice"><button class="rate-pick ${+val("rate") === v ? "on" : ""}" data-def="rate" data-v="${v}" aria-pressed="${+val("rate") === v}">${l}</button><button class="rate-listen" data-sample="${v}" aria-label="\u05D4\u05E9\u05DE\u05E2\u05EA \u05D3\u05D5\u05D2\u05DE\u05D4 \u05D1\u05E7\u05E6\u05D1 ${l}" title="\u05D4\u05E9\u05DE\u05E2\u05EA \u05D3\u05D5\u05D2\u05DE\u05D4 \u05D1\u05E7\u05E6\u05D1 ${l}">${ic("snd")}</button></div>`).join("")}</div><p class="snote">\u05D0\u05D5\u05EA\u05D5 \u05DE\u05E9\u05E4\u05D8 \u05D1\u05E9\u05E0\u05D9 \u05D4\u05E7\u05E6\u05D1\u05D9\u05DD. \u05D4\u05D0\u05D6\u05E0\u05D4 \u05DC\u05D3\u05D5\u05D2\u05DE\u05D4 \u05D0\u05D9\u05E0\u05D4 \u05DE\u05E9\u05E0\u05D4 \u05D0\u05EA \u05D4\u05D1\u05D7\u05D9\u05E8\u05D4.</p><p id="sample-status" class="snote" role="status"></p></div>` : ""}
   <div class="setting-divider"></div>${tgl("sound", "\u05E6\u05DC\u05D9\u05DC\u05D9 \u05D4\u05E6\u05DC\u05D7\u05D4 \u05D5\u05DE\u05E9\u05D5\u05D1", "\u05E6\u05DC\u05D9\u05DC \u05E7\u05E6\u05E8 \u05D0\u05D7\u05E8\u05D9 \u05EA\u05E9\u05D5\u05D1\u05D4.")}
   ${tgl("music", "\u05DE\u05D5\u05D6\u05D9\u05E7\u05EA \u05E8\u05E7\u05E2 \u05E2\u05D3\u05D9\u05E0\u05D4", "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D1\u05E0\u05E4\u05E8\u05D3 \u05DE\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D5\u05DE\u05D4\u05E6\u05DC\u05D9\u05DC\u05D9\u05DD.")}`;
@@ -1822,8 +1825,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  ${SEC("view", "\u05EA\u05E6\u05D5\u05D2\u05D4", `<div class="wz-opts">${T_("contrast", "\u05E0\u05D9\u05D2\u05D5\u05D3\u05D9\u05D5\u05EA \u05D2\u05D1\u05D5\u05D4\u05D4", "\u05D8\u05E7\u05E1\u05D8 \u05E9\u05D7\u05D5\u05E8, \u05DE\u05E1\u05D2\u05E8\u05D5\u05EA \u05E2\u05D1\u05D5\u05EA \u05D5\u05E8\u05E7\u05E2 \u05DC\u05D1\u05DF")}${T_("font", "\u05D2\u05D5\u05E4\u05DF \u05E7\u05E8\u05D9\u05D0", "\u05D2\u05D5\u05E4\u05DF \u05E4\u05E9\u05D5\u05D8 \u05E2\u05DD \u05E8\u05D9\u05D5\u05D5\u05D7 \u05D2\u05D3\u05D5\u05DC \u05D9\u05D5\u05EA\u05E8")}${T_("motion", "\u05D1\u05DC\u05D9 \u05D0\u05E0\u05D9\u05DE\u05E6\u05D9\u05D5\u05EA", "\u05DE\u05D1\u05D8\u05DC \u05EA\u05E0\u05D5\u05E2\u05D4 \u05D5\u05D4\u05D1\u05D4\u05D5\u05D1\u05D9\u05DD")}${T_("links", "\u05E7\u05D5 \u05EA\u05D7\u05EA\u05D5\u05DF \u05DC\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD \u05D5\u05DE\u05E1\u05D2\u05E8\u05EA \u05E4\u05D5\u05E7\u05D5\u05E1 \u05D1\u05D5\u05DC\u05D8\u05EA", "\u05E7\u05DC \u05D9\u05D5\u05EA\u05E8 \u05DC\u05E8\u05D0\u05D5\u05EA \u05E2\u05DC \u05DE\u05D4 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05DC\u05D7\u05D5\u05E5")}${T_("cursor", "\u05E1\u05DE\u05DF \u05E2\u05DB\u05D1\u05E8 \u05D2\u05D3\u05D5\u05DC", "")}</div>`)}
  ${SEC("read", "\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D5\u05DB\u05EA\u05D5\u05D1\u05D9\u05D5\u05EA", `<div class="wz-opts">${T_("endRead", "\u05DC\u05D4\u05E7\u05E8\u05D9\u05D0 \u05D0\u05EA \u05D4\u05DE\u05E9\u05E4\u05D8 \u05D1\u05E1\u05D9\u05D5\u05DD \u05DE\u05E9\u05D7\u05E7 \u05D4\u05E8\u05DB\u05D1\u05EA \u05DE\u05E9\u05E4\u05D8", "\u05D0\u05D7\u05E8\u05D9 \u05E9\u05DE\u05E6\u05DC\u05D9\u05D7\u05D9\u05DD, \u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05E7\u05E8\u05D9\u05D0 \u05D0\u05EA \u05D4\u05DE\u05E9\u05E4\u05D8 \u05D4\u05DE\u05DC\u05D0")}${T_("captions", "\u05DB\u05EA\u05D5\u05D1\u05D9\u05D5\u05EA \u05DC\u05DB\u05DC \u05DE\u05D4 \u05E9\u05DE\u05D5\u05E7\u05E8\u05D0", "\u05DB\u05DC \u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8 \u05E9\u05DE\u05D5\u05E9\u05DE\u05E2\u05D9\u05DD \u05DE\u05D5\u05E4\u05D9\u05E2\u05D9\u05DD \u05D2\u05DD \u05D1\u05DB\u05EA\u05D1 \u05E2\u05DC \u05D4\u05DE\u05E1\u05DA")}</div>`)}
  ${SEC("ctrl", "\u05E9\u05DC\u05D9\u05D8\u05D4", `<div class="wz-opts">${T_("bigTargets", "\u05DB\u05E4\u05EA\u05D5\u05E8\u05D9\u05DD \u05D2\u05D3\u05D5\u05DC\u05D9\u05DD \u05D9\u05D5\u05EA\u05E8", "\u05D0\u05D6\u05D5\u05E8\u05D9 \u05DC\u05D7\u05D9\u05E6\u05D4 \u05D2\u05D3\u05D5\u05DC\u05D9\u05DD, \u05E0\u05D5\u05D7 \u05DC\u05DE\u05D9 \u05E9\u05E7\u05E9\u05D4 \u05DC\u05D5 \u05DC\u05D3\u05D9\u05D9\u05E7")}${T_("scan", "\u05E1\u05E8\u05D9\u05E7\u05D4 \u05D1\u05DB\u05E4\u05EA\u05D5\u05E8 \u05D0\u05D7\u05D3", "\u05D4\u05D4\u05D3\u05D2\u05E9\u05D4 \u05E2\u05D5\u05D1\u05E8\u05EA \u05DC\u05D1\u05D3 \u05D1\u05D9\u05DF \u05D4\u05DB\u05E4\u05EA\u05D5\u05E8\u05D9\u05DD. \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05E8\u05D5\u05D5\u05D7, Enter \u05D0\u05D5 \u05E2\u05DC \u05DB\u05E4\u05EA\u05D5\u05E8 \u05D4\u05D1\u05D7\u05D9\u05E8\u05D4 \u05D4\u05D2\u05D3\u05D5\u05DC \u05DB\u05D3\u05D9 \u05DC\u05D1\u05D7\u05D5\u05E8")}${T_("scanSpeak", "\u05DC\u05D4\u05E7\u05E8\u05D9\u05D0 \u05DB\u05DC \u05D0\u05E4\u05E9\u05E8\u05D5\u05EA \u05D1\u05E1\u05E8\u05D9\u05E7\u05D4", "\u05DB\u05E9\u05D4\u05D4\u05D3\u05D2\u05E9\u05D4 \u05DE\u05D2\u05D9\u05E2\u05D4 \u05DC\u05DB\u05E4\u05EA\u05D5\u05E8, \u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05D0\u05EA \u05E9\u05DE\u05D5 \u05D1\u05E7\u05D5\u05DC")}</div><div class="az-seg az-seg3">${[[1500, "\u05E1\u05E8\u05D9\u05E7\u05D4 \u05DE\u05D4\u05D9\u05E8\u05D4"], [2500, "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9\u05EA"], [4e3, "\u05D0\u05D9\u05D8\u05D9\u05EA"]].map(([v, l]) => `<button class="${+A11Y.scanMs === v ? "on" : ""}" data-azms="${v}"><span>${l}</span></button>`).join("")}</div>`)}
- ${SEC("words", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA", `<p class="hint" style="margin:0 0 8px">\u05E9\u05D5\u05E8\u05D4 \u05E9\u05E0\u05E9\u05D0\u05E8\u05EA \u05EA\u05DE\u05D9\u05D3 \u05D1\u05D0\u05D5\u05EA\u05D5 \u05DE\u05E7\u05D5\u05DD \u05D1\u05E8\u05D0\u05E9 \u05D4\u05DC\u05D5\u05D7, \u05DB\u05D3\u05D9 \u05E9\u05D4\u05D9\u05DC\u05D3 \u05D9\u05D9\u05D3\u05E2 \u05D0\u05D9\u05E4\u05D4 \u05DC\u05DE\u05E6\u05D5\u05D0 "\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4" \u05D0\u05D5 "\u05E2\u05D6\u05E8\u05D4".</p>
- <div class="wz-opts">${T_("qw", "\u05DC\u05D4\u05E6\u05D9\u05D2 \u05D0\u05EA \u05D4\u05E9\u05D5\u05E8\u05D4 \u05D1\u05DC\u05D5\u05D7\u05D5\u05EA", "")}${T_("qwSound", "\u05E2\u05DD \u05E6\u05DC\u05D9\u05DC (\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D1\u05E7\u05D5\u05DC)", "\u05DB\u05D1\u05D5\u05D9: \u05D4\u05DE\u05D9\u05DC\u05D4 \u05DE\u05D5\u05E4\u05D9\u05E2\u05D4 \u05E2\u05DC \u05D4\u05DE\u05E1\u05DA \u05D1\u05DC\u05D9 \u05E7\u05D5\u05DC")}${T_("qwFab", "\u05DB\u05E4\u05EA\u05D5\u05E8 \u05DE\u05D9\u05DC\u05D9\u05DD \u05E6\u05E3 \u05D1\u05DB\u05DC \u05DE\u05E1\u05DA", "\u05DB\u05E4\u05EA\u05D5\u05E8 \u{1F4AC} \u05D1\u05E4\u05D9\u05E0\u05D4 \u05E9\u05E4\u05D5\u05EA\u05D7 \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA \u05D1\u05DB\u05DC \u05DE\u05E7\u05D5\u05DD \u05D1\u05D0\u05EA\u05E8 \u05D5\u05D1\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD")}</div>
+ ${SEC("words", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA", `<p class="hint" style="margin:0 0 8px">\u05DE\u05D9\u05DC\u05D9\u05DD \u05E9\u05EA\u05DE\u05D9\u05D3 \u05E0\u05DE\u05E6\u05D0\u05D5\u05EA \u05D1\u05D0\u05D5\u05EA\u05D5 \u05DE\u05E7\u05D5\u05DD, \u05DB\u05D3\u05D9 \u05E9\u05D4\u05D9\u05DC\u05D3 \u05D9\u05D9\u05D3\u05E2 \u05D0\u05D9\u05E4\u05D4 \u05DC\u05DE\u05E6\u05D5\u05D0 "\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4" \u05D0\u05D5 "\u05E2\u05D6\u05E8\u05D4".</p>
+ <div class="wz-opts">${T_("qwSound", "\u05E2\u05DD \u05E6\u05DC\u05D9\u05DC (\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D1\u05E7\u05D5\u05DC)", "\u05DB\u05D1\u05D5\u05D9: \u05D4\u05DE\u05D9\u05DC\u05D4 \u05DE\u05D5\u05E4\u05D9\u05E2\u05D4 \u05E2\u05DC \u05D4\u05DE\u05E1\u05DA \u05D1\u05DC\u05D9 \u05E7\u05D5\u05DC")}${T_("qwFab", "\u05DB\u05E4\u05EA\u05D5\u05E8 \u05DE\u05D9\u05DC\u05D9\u05DD \u05D1\u05E8\u05D0\u05E9 \u05D4\u05DE\u05E1\u05DA", "\u05D4\u05DB\u05E4\u05EA\u05D5\u05E8 \u05E2\u05DD \u05D1\u05D5\u05E2\u05EA \u05D4\u05D3\u05D9\u05D1\u05D5\u05E8, \u05DC\u05D9\u05D3 \u05D4\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA. \u05E4\u05D5\u05EA\u05D7 \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D1\u05DB\u05DC \u05DE\u05E7\u05D5\u05DD \u05D1\u05D0\u05EA\u05E8 \u05D5\u05D1\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD")}</div>
  <div class="a11y-qw">${QW.map((q, i) => `<span class="a11y-chip"><span>${qwFace(q)}</span>${esc(q.t)}<button data-azdel="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(q.t)}">\u2715</button></span>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DC\u05DE\u05D8\u05D4.</small>'}</div>
  <div class="a11y-add"><button class="qw-eb" data-azface aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05DE\u05D9\u05DC\u05D4" title="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4">${qwFace({ e: QWD.emoji, img: QWD.img })}</button><input class="inp" id="az-t" maxlength="30" value="${esc(QWD.text || "")}" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8 \u05E7\u05E6\u05E8" aria-label="\u05DE\u05D9\u05DC\u05D4 \u05DC\u05D4\u05D5\u05E1\u05E4\u05D4"><button class="btn g sm" data-azadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>`)}
  <div class="row" style="margin-top:12px"><button class="btn w sm" data-azreset>\u05D0\u05D9\u05E4\u05D5\u05E1 \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</button><button class="btn w sm" data-azall>\u05D0\u05D9\u05E4\u05D5\u05E1 \u05DB\u05DC \u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA</button><button class="btn w sm" data-azstmt>\u05D4\u05E6\u05D4\u05E8\u05EA \u05E0\u05D2\u05D9\u05E9\u05D5\u05EA</button></div></div>`, (e) => {
@@ -1837,6 +1840,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const t = e.target.closest("[data-azt]");
       if (t) {
         A11Y[t.dataset.azt] = !A11Y[t.dataset.azt];
+        if (t.dataset.azt === "qwFab") A11Y.qw = A11Y.qwFab;
         a11ySave2();
         a11yApply2();
         scanApply2();
@@ -1893,6 +1897,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         a11ySave2();
         a11yApply2();
         scanApply2();
+        qwFab2();
         a11yModal2();
         return;
       }
@@ -1910,9 +1915,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         return;
       }
     });
-  }, qwBar2 = function() {
-    if (!A11Y.qw || !QW.length) return `<div class="qwbar off"><button class="qwcfg" data-a11y>${"\u2699\uFE0F"} \u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</button></div>`;
-    return `<div class="qwbar" role="group" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA">${QW.map((q, i) => `<button class="qwb" data-qw="${i}"><span aria-hidden="true">${qwFace(q)}</span><b>${esc(q.t)}</b></button>`).join("")}<button class="qwcfg" data-a11y aria-label="\u05D4\u05EA\u05D0\u05DE\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA" title="\u05D4\u05EA\u05D0\u05DE\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA">\u2699\uFE0F</button></div>`;
   }, captionShow3 = function(t) {
     if (!A11Y.captions || !t) return;
     let c = $("#caption");
@@ -1938,7 +1940,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return document.body;
   }, scanItems2 = function() {
     const r = scanRoot2();
-    return [...r.querySelectorAll('button:not([disabled]),a[href],[data-phrase],[tabindex="0"],.dr,.slot')].filter((el) => el.offsetParent !== null && el.getClientRects().length && !el.closest("#scanbar") && !el.closest("[hidden]") && !el.closest(".qwbar.off") && !el.classList.contains("off") && el.getAttribute("aria-disabled") !== "true" && el.getBoundingClientRect().width > 8);
+    return [...r.querySelectorAll('button:not([disabled]),a[href],[data-phrase],[tabindex="0"],.dr,.slot')].filter((el) => el.offsetParent !== null && el.getClientRects().length && !el.closest("#scanbar") && !el.closest("[hidden]") && !el.classList.contains("optsay") && !el.classList.contains("off") && el.getAttribute("aria-disabled") !== "true" && el.getBoundingClientRect().width > 8);
   }, scanLabel2 = function(el) {
     return (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60);
   }, scanMark2 = function(el) {
@@ -1994,40 +1996,34 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     SCANT = setInterval(scanTick2, A11Y.scanMs || 2500);
   }, qwFab2 = function() {
-    var _a2;
-    let f = $("#qwfab");
-    let inFrame = false;
-    try {
-      inFrame = window.top !== window;
-    } catch (e) {
-      inFrame = true;
-    }
-    const on = !inFrame && A11Y.qw && A11Y.qwFab !== false;
-    if (!on) {
-      f && f.remove();
-      (_a2 = $("#qwsheet")) == null ? void 0 : _a2.remove();
-      return;
-    }
-    if (!f) {
-      f = document.createElement("button");
-      f.id = "qwfab";
-      f.setAttribute("aria-label", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA");
-      f.innerHTML = '<span aria-hidden="true">\u{1F4AC}</span><b>\u05DE\u05D9\u05DC\u05D9\u05DD</b>';
-      document.body.append(f);
-    }
+    const on = A11Y.qw && A11Y.qwFab !== false;
+    document.documentElement.classList.toggle("no-qw", !on);
+    if (!on) qwClose2();
+  }, qwPlace2 = function() {
+    const sh = $("#qwsheet:not(.out)");
+    if (!sh || !QWBTN || !QWBTN.isConnected || !QWBTN.offsetWidth) return qwClose2();
+    const r = QWBTN.getBoundingClientRect(), z = r.width / QWBTN.offsetWidth || 1, W = innerWidth / z, w = sh.offsetWidth, mid = (r.left + r.width / 2) / z, left = Math.max(12, Math.min(W - w - 12, mid - w / 2));
+    sh.style.left = left + "px";
+    sh.style.top = r.bottom / z + 10 + "px";
+    sh.style.setProperty("--qx", mid - left + "px");
   }, qwClose2 = function() {
-    var _a2;
-    const sh = $("#qwsheet");
+    const sh = $("#qwsheet:not(.out)");
     QWEDIT = false;
-    (_a2 = $("#qwfab")) == null ? void 0 : _a2.classList.remove("open");
-    if (!sh) return;
+    if (QWBTN) {
+      QWBTN.classList.remove("open");
+      QWBTN.setAttribute("aria-expanded", "false");
+    }
+    if (!sh || sh.classList.contains("out")) return;
     sh.classList.add("out");
     setTimeout(() => sh.remove(), 230);
   }, qwSheet2 = function() {
-    let sh = $("#qwsheet");
+    let sh = $("#qwsheet:not(.out)");
     if (!sh) {
       sh = document.createElement("div");
       sh.id = "qwsheet";
+      sh.setAttribute("role", "dialog");
+      sh.setAttribute("aria-label", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA");
+      sh.tabIndex = -1;
       document.body.append(sh);
     }
     sh.innerHTML = `<div class="qws-h"><b>\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</b><span><button data-qwsnd class="${A11Y.qwSound ? "" : "off"}" aria-label="${A11Y.qwSound ? "\u05DB\u05D9\u05D1\u05D5\u05D9 \u05E7\u05D5\u05DC" : "\u05D4\u05E4\u05E2\u05DC\u05EA \u05E7\u05D5\u05DC"}" title="${A11Y.qwSound ? "\u05DB\u05D9\u05D1\u05D5\u05D9 \u05E7\u05D5\u05DC" : "\u05D4\u05E4\u05E2\u05DC\u05EA \u05E7\u05D5\u05DC"}">${ic(A11Y.qwSound ? "snd" : "mute")}</button><button data-qwedit aria-label="${QWEDIT ? "\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05D4" : "\u05E2\u05E8\u05D9\u05DB\u05D4"}" class="${QWEDIT ? "on" : ""}">${ic(QWEDIT ? "chk" : "edit")}</button><button data-qwclose aria-label="\u05E1\u05D2\u05D9\u05E8\u05D4">${ic("x")}</button></span></div><div class="qws-g">${QW.map((q, i) => `<div class="qwc"><button class="qwb" data-qwf="${i}"><span aria-hidden="true">${qwFace(q)}</span><b>${esc(q.t)}</b></button>${QWEDIT ? `<button class="qwe" data-qwface="${i}" aria-label="\u05D4\u05D7\u05DC\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4">${ic("edit")}</button><button class="qwx" data-qwdel="${i}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05D4">${ic("x")}</button>` : ""}</div>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u270F\uFE0F \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3.</small>'}</div>${QWEDIT ? `<div class="qws-add"><button class="qw-eb" data-qwface="new" aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05D0\u05D9\u05DE\u05D5\u05D2'\u05D9 \u05D0\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D4">${qwFace({ e: QWD.emoji, img: QWD.img })}</button><input id="qw-t" maxlength="30" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8" aria-label="\u05DE\u05D9\u05DC\u05D4"><button class="btn" data-qwadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>` : ""}`;
@@ -2135,7 +2131,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, renderUpdates2 = function() {
     const seen = updSeen2();
     updatesPage.innerHTML = `<section class="page-banner upd-banner" style="--banner:#ffe9bf"><div class="wrap"><div><h1 tabindex="-1">\u05E2\u05D3\u05DB\u05D5\u05E0\u05D9\u05DD</h1><p>\u05DE\u05D4 \u05D7\u05D3\u05E9 \u05D1\u05D0\u05EA\u05E8, \u05DE\u05D4\u05D7\u05D3\u05E9 \u05DC\u05D9\u05E9\u05DF.</p></div><span class="banner-art" aria-hidden="true"><svg class="upd-art" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="ush" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#7a4a00" flood-opacity=".18"/></filter></defs><g filter="url(#ush)"><g class="ua-card1"><rect x="40" y="70" width="120" height="88" rx="18" fill="#fff"/><rect x="58" y="90" width="52" height="12" rx="6" fill="#1cb0f6"/><rect x="58" y="112" width="84" height="9" rx="4.5" fill="#d9e6ee"/><rect x="58" y="128" width="66" height="9" rx="4.5" fill="#d9e6ee"/></g><g class="ua-card2"><rect x="232" y="96" width="98" height="74" rx="16" fill="#fff"/><rect x="248" y="113" width="42" height="11" rx="5.5" fill="#58cc02"/><rect x="248" y="132" width="66" height="8" rx="4" fill="#d9e6ee"/><rect x="248" y="146" width="50" height="8" rx="4" fill="#d9e6ee"/></g><g class="ua-bell"><path d="M150 140V104a46 46 0 0 1 92 0v36l14 18H136Z" fill="#ffb020"/><path d="M162 104a34 34 0 0 1 26-33" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".45"/><rect x="186" y="44" width="20" height="16" rx="8" fill="#ff9600"/><path d="M180 160a16 16 0 0 0 32 0Z" fill="#1cb0f6"/></g><circle class="ua-dot" cx="236" cy="66" r="15" fill="#ff4b4b"/></g><g class="ua-spark" fill="#ffc800"><path d="M300 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/><path d="M74 36l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#1cb0f6"/><circle cx="118" cy="190" r="5" fill="#ce82ff"/><circle cx="318" cy="196" r="4" fill="#58cc02"/></g></svg></span></div></section>
- <div class="surface-wrap upd-wrap">${UPDATES.length ? "" : `<div class="upd-empty"><span aria-hidden="true">\u{1F514}</span><b>\u05E2\u05D3\u05D9\u05D9\u05DF \u05D0\u05D9\u05DF \u05E2\u05D3\u05DB\u05D5\u05E0\u05D9\u05DD</b><p>\u05DB\u05D0\u05DF \u05D9\u05E2\u05DC\u05D5 \u05D4\u05D7\u05D9\u05D3\u05D5\u05E9\u05D9\u05DD \u05D5\u05D4\u05E9\u05D9\u05E4\u05D5\u05E8\u05D9\u05DD \u05D1\u05D0\u05EA\u05E8. \u05DB\u05E9\u05D9\u05D4\u05D9\u05D4 \u05DE\u05E9\u05D4\u05D5 \u05D7\u05D3\u05E9, \u05EA\u05D5\u05E4\u05D9\u05E2 \u05E0\u05E7\u05D5\u05D3\u05D4 \u05D0\u05D3\u05D5\u05DE\u05D4 \u05E2\u05DC \u05D4\u05E4\u05E2\u05DE\u05D5\u05DF \u05DC\u05DE\u05E2\u05DC\u05D4.</p></div>`}<ol class="upd-list">${[...UPDATES].sort((a, b) => b.d.localeCompare(a.d)).map((u) => `<li class="upd-card" style="--uc:${u.c}"><div class="upd-top"><span class="upd-tag">${esc(u.tag)}</span><time datetime="${u.d}">${updDate2(u.d)}</time>${u.d > seen ? '<i class="upd-new">\u05D7\u05D3\u05E9</i>' : ""}</div><h3>${esc(u.t)}</h3><p>${esc(u.b)}</p></li>`).join("")}</ol></div>`;
+ <div class="surface-wrap upd-wrap">${UPDATES.length ? "" : `<div class="upd-empty"><span aria-hidden="true">\u{1F514}</span><b>\u05E2\u05D3\u05D9\u05D9\u05DF \u05D0\u05D9\u05DF \u05E2\u05D3\u05DB\u05D5\u05E0\u05D9\u05DD</b><p>\u05DB\u05D0\u05DF \u05D9\u05E2\u05DC\u05D5 \u05D4\u05D7\u05D9\u05D3\u05D5\u05E9\u05D9\u05DD \u05D5\u05D4\u05E9\u05D9\u05E4\u05D5\u05E8\u05D9\u05DD \u05D1\u05D0\u05EA\u05E8. \u05DB\u05E9\u05D9\u05D4\u05D9\u05D4 \u05DE\u05E9\u05D4\u05D5 \u05D7\u05D3\u05E9, \u05EA\u05D5\u05E4\u05D9\u05E2 \u05E0\u05E7\u05D5\u05D3\u05D4 \u05D0\u05D3\u05D5\u05DE\u05D4 \u05E2\u05DC \u05D4\u05E4\u05E2\u05DE\u05D5\u05DF \u05DC\u05DE\u05E2\u05DC\u05D4.</p></div>`}<ol class="upd-list">${[...UPDATES].sort((a, b) => b.d.localeCompare(a.d)).map((u) => `<li class="upd-card" style="--uc:${u.c}">${updIcon(u)}<div class="upd-tx"><div class="upd-top"><span class="upd-tag">${esc(u.tag)}</span><time datetime="${u.d}">${updDate2(u.d)}</time>${u.d > seen ? '<i class="upd-new">\u05D7\u05D3\u05E9</i>' : ""}</div><h3>${esc(u.t)}</h3><p>${esc(u.b)}</p>${UPD_GO[u.go] ? `<button class="upd-go" data-upd-go="${u.go}">${UPD_GO[u.go]}${ic("back")}</button>` : ""}</div></li>`).join("")}</ol></div>`;
   }, openUpdates2 = function() {
     renderUpdates2();
     show2("updates");
@@ -2635,6 +2631,74 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         readTypedBoardText2();
       }
     });
+  }, sentHTML2 = function() {
+    if (!sentOn() || aacEditing) return "";
+    const n = aacSent.length;
+    if (!n && !aacCategory) return '<section class="sent" id="aac-sent" hidden></section>';
+    return `<section class="sent ${n ? "" : "is-empty"}" id="aac-sent" aria-label="\u05D4\u05DE\u05E9\u05E4\u05D8 \u05E9\u05D1\u05E0\u05D9\u05EA\u05DD"><button class="sent-btn sent-play" data-sent-play aria-label="\u05D4\u05E9\u05DE\u05E2\u05EA \u05D4\u05DE\u05E9\u05E4\u05D8" title="\u05D4\u05E9\u05DE\u05E2\u05EA \u05D4\u05DE\u05E9\u05E4\u05D8" ${n ? "" : "disabled"}>${ic("snd")}</button><ul class="sent-row">${n ? aacSent.map((w, i) => `<li class="sent-w" data-sent="${i}"><span class="sent-v">${boardVisual2(w)}</span><b>${boardLabel2(w.text)}</b><button class="sent-x" data-sent-x="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(w.text)}" title="\u05D4\u05E1\u05E8\u05D4">${ic("x")}</button></li>`).join("") : `<li class="sent-hint">${boardLabel2("\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD, \u05D5\u05D4\u05DD \u05E0\u05D0\u05E1\u05E4\u05D9\u05DD \u05DB\u05D0\u05DF \u05DC\u05DE\u05E9\u05E4\u05D8")}</li>`}</ul><button class="sent-btn sent-del" data-sent-clear aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05DE\u05E9\u05E4\u05D8" title="\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05DE\u05E9\u05E4\u05D8" ${n ? "" : "disabled"}>${TRASH_IC}</button></section>`;
+  }, sentDraw2 = function(end) {
+    var _a2;
+    const old = $("#aac-sent");
+    if (!old) return;
+    const was = old.hidden, at = ((_a2 = old.querySelector(".sent-row")) == null ? void 0 : _a2.scrollLeft) || 0;
+    old.outerHTML = sentHTML2();
+    const now = $("#aac-sent"), row = now.querySelector(".sent-row");
+    sentTop2();
+    if (row) {
+      row.scrollLeft = at;
+      if (end) {
+        row.lastElementChild.classList.add("in");
+        row.scrollTo({ left: -row.scrollWidth, behavior: A11Y.motion ? "auto" : "smooth" });
+      }
+    }
+    if (was !== now.hidden) fitBoard2();
+  }, sentTop2 = function() {
+    const n = $("#aac-sent");
+    if (n) n.style.top = (aacPresenting ? 6 : document.querySelector(".top").offsetHeight + 6) + "px";
+  }, sentAdd2 = function(item) {
+    if (!sentOn()) return;
+    if (aacSent.length >= SENT_MAX) {
+      toast2("\u05D4\u05DE\u05E9\u05E4\u05D8 \u05DE\u05DC\u05D0. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E1\u05D9\u05E8 \u05DE\u05D9\u05DC\u05D4, \u05D0\u05D5 \u05DC\u05D4\u05EA\u05D7\u05D9\u05DC \u05DE\u05E9\u05E4\u05D8 \u05D7\u05D3\u05E9.");
+      return;
+    }
+    aacSent.push({ text: item.text, say: item.speech || item.text, img: item.img || "", emoji: item.emoji || "", plain: item.plain });
+    sentRun++;
+    sentDraw2(true);
+  }, sentClick2 = function(e) {
+    var _a2;
+    const x = e.target.closest("[data-sent-x]");
+    if (x) {
+      const i = +x.dataset.sentX;
+      sentRun++;
+      hush2();
+      aacSent.splice(i, 1);
+      sentDraw2();
+      const s = $("#aac-sent");
+      (_a2 = s.querySelectorAll(".sent-x")[Math.min(i, aacSent.length - 1)] || s.querySelector(".sent-play")) == null ? void 0 : _a2.focus({ preventScroll: true });
+      return true;
+    }
+    if (e.target.closest("[data-sent-play]")) {
+      sentPlay();
+      return true;
+    }
+    if (e.target.closest("[data-sent-clear]")) {
+      ask2("\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05DB\u05DC \u05D4\u05DE\u05E9\u05E4\u05D8?", "\u05DE\u05D7\u05D9\u05E7\u05D4", () => {
+        sentRun++;
+        hush2();
+        aacSent = [];
+        sentDraw2();
+      }, true);
+      return true;
+    }
+    if (e.target.closest("[data-aac-strip]")) {
+      writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { version: 1, strip: !sentOn() }));
+      aacSent = [];
+      renderBoard2();
+      aac.querySelector(".aac-menu").open = true;
+      aac.querySelector("[data-aac-strip]").focus({ preventScroll: true });
+      return true;
+    }
+    return false;
   }, readTypedBoardText2 = function() {
     var _a2, _b2;
     const text = (((_a2 = $("#aac-typing")) == null ? void 0 : _a2.value) || aacTypingDrafts.get(aacScope) || "").trim();
@@ -2642,6 +2706,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if ((_b2 = aacBoard2()) == null ? void 0 : _b2.muted) toast2("\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4 \u05DE\u05D5\u05E9\u05EA\u05E7\u05EA. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E4\u05E2\u05D9\u05DC \u05D0\u05D5\u05EA\u05D4 \u05D1\u05DB\u05E4\u05EA\u05D5\u05E8 \u05D4\u05E8\u05DE\u05E7\u05D5\u05DC \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7.");
     speakBoard(text);
   }, openBoards2 = function() {
+    aacSent = [];
     aacStep = "choose";
     aacCategory = "";
     aacEditing = false;
@@ -2650,6 +2715,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     show2("aac");
   }, enterBoard2 = function(scope) {
     cancelBoardTypingQueue2();
+    aacSent = [];
     aacScope = scope;
     aacStep = "board";
     aacCategory = "";
@@ -2658,6 +2724,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (!aacBoard2()) writeBoard2({ version: 1, defaultsVersion: 3, language: SLANG, categories: clone(AAC_DEFAULTS) });
     renderBoard2();
     show2("aac");
+    offNote2();
   }, boardsArt2 = function() {
     const u = "bb" + ++BAN;
     return BOARDS_ART.replace('id="bb"', 'id="' + u + '"').replaceAll("url(#bb)", "url(#" + u + ")");
@@ -2805,22 +2872,30 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (category && general && !wideTopic2()) aacTopic = topicOf2(category);
     aac.classList.toggle("aac-in-category", !!category);
     const boardTitle = aacScope === "general" ? "\u05DC\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9" : "\u05D4\u05DC\u05D5\u05D7 \u05E9\u05DC " + aacScope;
-    aac.innerHTML = `${!category ? `<section class="page-banner aac-entry-banner aac-board-banner" style="--banner:${aacScope === "general" ? "#d3f2e6" : "#f1dfff"}"><div class="wrap"><div><h1 tabindex="-1">${esc(boardTitle)}</h1><p>${general ? "\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E0\u05D5\u05E9\u05D0, \u05D5\u05D0\u05D6 \u05DC\u05D5\u05D7." : "\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4, \u05D5\u05DE\u05D5\u05E6\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD."}</p></div><div class="aac-banner-art aac-banner-svg" aria-hidden="true">${boardsArt2()}</div></div></section>` : ""}<div class="wrap surface-wrap">
- <div class="aac-board-toolbar"><nav class="aac-board-context"><button class="settings-back" data-aac-scope-back>${ic("back")}${aacScope === "general" ? "\u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA" : "\u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD"}</button><span>${esc(boardTitle)}</span></nav><div class="aac-board-actions">
- <details class="aac-language-switch"><summary aria-label="\u05E9\u05E4\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D5\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4" title="\u05E9\u05E4\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D5\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4">${LANGS[SLANG].n}${ic("dn")}</summary><div class="aac-language-popover">${Object.entries(LANGS).map(([key, language]) => `<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${SLANG === key}">${language.n}${SLANG === key ? ic("chk") : ""}</button>`).join("")}</div></details>
- <button class="aac-tool" data-aac-mute aria-pressed="${!!((_b2 = aacBoard2()) == null ? void 0 : _b2.muted)}" aria-label="${((_c2 = aacBoard2()) == null ? void 0 : _c2.muted) ? "\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05D4\u05E7\u05E8\u05D0\u05D4" : "\u05D4\u05E9\u05EA\u05E7\u05EA \u05D4\u05D4\u05E7\u05E8\u05D0\u05D4"}" title="${((_d2 = aacBoard2()) == null ? void 0 : _d2.muted) ? "\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05D4\u05E7\u05E8\u05D0\u05D4" : "\u05D4\u05E9\u05EA\u05E7\u05EA \u05D4\u05D4\u05E7\u05E8\u05D0\u05D4"}">${ic(((_e2 = aacBoard2()) == null ? void 0 : _e2.muted) ? "mute" : "snd")}</button>
- <button class="aac-tool" data-aac-fullscreen aria-label="${aacPresenting ? "\u05D4\u05E7\u05D8\u05E0\u05EA \u05D4\u05DC\u05D5\u05D7" : "\u05D4\u05E6\u05D2\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D1\u05DE\u05E1\u05DA \u05DE\u05DC\u05D0"}" title="${aacPresenting ? "\u05D4\u05E7\u05D8\u05E0\u05EA \u05D4\u05DC\u05D5\u05D7" : "\u05D4\u05E6\u05D2\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D1\u05DE\u05E1\u05DA \u05DE\u05DC\u05D0"}">${ic(aacPresenting ? "shrink" : "full")}</button>
+    aac.innerHTML = `<div class="wrap surface-wrap">
+ <div class="aac-board-toolbar"><nav class="aac-board-context">${category ? `<button class="settings-back" data-aac-back aria-label="${category.parentId ? "\u05D7\u05D6\u05E8\u05D4 \u05DC" + esc(((_b2 = categories.find((c) => c.id === category.parentId)) == null ? void 0 : _b2.text) || "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4") : general ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9" : "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA"}">${ic("back")}<span>\u05D7\u05D6\u05E8\u05D4</span></button>` : `<button class="settings-back" data-aac-scope-back aria-label="${general ? "\u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA" : "\u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD"}">${ic("back")}<span>${general ? "\u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA" : "<i>\u05DC\u05D5\u05D7\u05D5\u05EA </i>\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD"}</span></button>`}<h1 class="aac-bar-title" tabindex="-1">${category ? boardLabel2(category.text) : esc(boardTitle)}</h1></nav><div class="aac-board-actions">
+ ${category || aacEditing ? "" : `<button class="aac-tool ${aacWriting ? "is-active" : ""}" data-aac-write aria-expanded="${aacWriting}" aria-label="\u05DB\u05EA\u05D9\u05D1\u05D4 \u05D5\u05D4\u05E7\u05E8\u05D0\u05D4" title="\u05DB\u05EA\u05D9\u05D1\u05D4 \u05D5\u05D4\u05E7\u05E8\u05D0\u05D4">${KBD_IC}<span>\u05DB\u05EA\u05D9\u05D1\u05D4</span></button>`}
+ ${aacEditing ? `<button class="aac-tool is-active" data-aac-edit aria-label="\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7">${ic("chk")}<span>\u05E1\u05D9\u05D5\u05DD</span></button>` : ""}
+ <details class="aac-menu"><summary aria-label="\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA \u05D4\u05DC\u05D5\u05D7: \u05E2\u05E8\u05D9\u05DB\u05D4, \u05E9\u05E4\u05D4 \u05D5\u05D4\u05E7\u05E8\u05D0\u05D4${((_c2 = aacBoard2()) == null ? void 0 : _c2.muted) ? " (\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4 \u05DB\u05D1\u05D5\u05D9\u05D4)" : ""}" title="\u05E2\u05E8\u05D9\u05DB\u05D4, \u05E9\u05E4\u05D4 \u05D5\u05D4\u05E7\u05E8\u05D0\u05D4">${((_d2 = aacBoard2()) == null ? void 0 : _d2.muted) ? ic("mute") : '<svg class="i" viewBox="0 0 24 24"><path d="M4 7.5h7M18 7.5h2M4 16.5h2M13 16.5h7M14.5 7.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M9.5 16.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg>'}<span>\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA</span>${ic("dn")}</summary><div class="aac-menu-box">
+ ${aacEditing || aacPresenting ? "" : `<button type="button" class="aac-menu-row" data-aac-edit>${ic("edit")}<b>\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7</b></button>${category && general ? `<button type="button" class="aac-menu-row" data-aac-to-student>${ic("people")}<b>\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DC\u05D5\u05D7 \u05E9\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3</b></button>` : ""}`}
+ <button type="button" class="aac-menu-row" data-aac-mute role="switch" aria-checked="${!((_e2 = aacBoard2()) == null ? void 0 : _e2.muted)}">${ic(((_f2 = aacBoard2()) == null ? void 0 : _f2.muted) ? "mute" : "snd")}<b>\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D1\u05E7\u05D5\u05DC</b><i class="aac-menu-switch" aria-hidden="true"></i></button>
+ <button type="button" class="aac-menu-row" data-aac-strip role="switch" aria-checked="${sentOn()}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15A1.5 1.5 0 0 1 21 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7ZM9 7v10M15 7v10"/></svg><b>\u05E9\u05D5\u05E8\u05EA \u05DE\u05E9\u05E4\u05D8</b><i class="aac-menu-switch" aria-hidden="true"></i></button>
+ ${aacEditing || aacPresenting ? "" : `<button type="button" class="aac-menu-row" data-aac-print><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v6.5H7Z"/></svg><b>\u05D4\u05D3\u05E4\u05E1\u05EA \u05DC\u05D5\u05D7</b></button>`}
+ ${aacEditing || aacPresenting || !offCan() ? "" : `<button type="button" class="aac-menu-row" data-aac-offline><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M4.5 15.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3.5"/></svg><b>\u05E9\u05DE\u05D9\u05E8\u05D4 \u05DC\u05E9\u05D9\u05DE\u05D5\u05E9 \u05D1\u05DC\u05D9 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8</b></button>`}
+ <div class="aac-menu-langs" role="group" aria-label="\u05E9\u05E4\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D5\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4">${Object.entries(LANGS).map(([key, language]) => `<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${SLANG === key}">${language.n}</button>`).join("")}</div></div></details>
  <details class="aac-size-control"><summary title="\u05D2\u05D5\u05D3\u05DC \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD" aria-label="\u05D2\u05D5\u05D3\u05DC \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD">${ic("shape")}</summary><div><label>\u05E7\u05D8\u05DF <input type="range" min="70" max="160" step="10" value="${Math.round(aacScale * 100)}" data-aac-scale aria-label="\u05D2\u05D5\u05D3\u05DC \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD"> \u05D2\u05D3\u05D5\u05DC</label><button class="flink" data-aac-fit>\u05D4\u05EA\u05D0\u05DE\u05D4 \u05DC\u05DE\u05E1\u05DA</button></div></details>
- <button class="aac-tool ${aacEditing ? "is-active" : ""}" data-aac-edit aria-pressed="${aacEditing}" aria-label="${aacEditing ? "\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7" : "\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7"}" title="${aacEditing ? "\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05D4" : "\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7"}">${ic(aacEditing ? "chk" : "edit")}<span>${aacEditing ? "\u05E1\u05D9\u05D5\u05DD" : "\u05E2\u05E8\u05D9\u05DB\u05D4"}</span></button></div></div>
- <div class="aac-heading aac-current-heading ${category ? "" : "aac-root-heading"}"><div><h1 tabindex="-1">${category ? boardLabel2(category.text) : esc(boardTitle)}</h1>${category ? `<p>${aacEditing ? "\u05D1\u05D7\u05E8\u05D5 \u05DB\u05E8\u05D8\u05D9\u05E1 \u05DB\u05D3\u05D9 \u05DC\u05E2\u05E8\u05D5\u05DA \u05D0\u05D5\u05EA\u05D5." : "\u05DC\u05D7\u05D9\u05E6\u05D4 \u05E2\u05DC \u05DB\u05E8\u05D8\u05D9\u05E1 \u05DE\u05E9\u05DE\u05D9\u05E2\u05D4 \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD."}</p>` : ""}</div></div>
- ${category ? `<div class="aac-category-tools"><button class="settings-back" data-aac-back>${ic("back")}${category.parentId ? "\u05D7\u05D6\u05E8\u05D4 \u05DC" + esc(((_f2 = categories.find((c) => c.id === category.parentId)) == null ? void 0 : _f2.text) || "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4") : general ? "\u05D7\u05D6\u05E8\u05D4" : "\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA"}</button>${general ? `<button class="btn w sm" data-aac-to-student>${ic("people")}\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3</button>` : ""}<button class="btn w sm" data-aac-pin aria-label="\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA \u05DC\u05D2\u05E9\u05E8">${ic("plus")}${general ? "\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA" : "\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA \u05DC\u05D2\u05E9\u05E8"}</button></div>` : ""}
- ${aacEditing ? '<div class="aac-teacher-actions">' + (general ? category && READY_BY.has(category.ready) && category.id === "ready-" + category.ready && !READY_CATS.includes(category) ? '<button class="btn w sm" data-aac-original>' + ic("rst") + "\u05D4\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E7\u05D5\u05E8</button>" : "" : '<button class="btn w sm" data-aac-ready>' + ic("plus") + "\u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD</button>") + (general && !category ? '<button class="flink" data-aac-backup>\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05D0\u05D9\u05E4\u05D5\u05E1</button>' : "") + '<button class="flink aac-import-action" data-aac-import>\u05D9\u05D9\u05D1\u05D5\u05D0 \u05DC\u05D5\u05D7 \u05E7\u05D9\u05D9\u05DD</button><button class="flink comm-only" data-aac-community-share>\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4</button></div>' : ""}${!category ? boardComposerHTML2() : ""}
+ <button class="aac-tool is-bare" data-aac-fullscreen aria-label="${aacPresenting ? "\u05D4\u05E7\u05D8\u05E0\u05EA \u05D4\u05DC\u05D5\u05D7" : "\u05D4\u05E6\u05D2\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D1\u05DE\u05E1\u05DA \u05DE\u05DC\u05D0"}" title="${aacPresenting ? "\u05D4\u05E7\u05D8\u05E0\u05EA \u05D4\u05DC\u05D5\u05D7" : "\u05D4\u05E6\u05D2\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D1\u05DE\u05E1\u05DA \u05DE\u05DC\u05D0"}">${ic(aacPresenting ? "shrink" : "full")}</button>${aacPresenting ? HPILL() : ""}</div></div>
+ ${category && aacEditing ? `<div class="aac-category-tools"><p class="hint">\u05D1\u05D7\u05E8\u05D5 \u05DB\u05E8\u05D8\u05D9\u05E1 \u05DB\u05D3\u05D9 \u05DC\u05E2\u05E8\u05D5\u05DA \u05D0\u05D5\u05EA\u05D5.</p><button class="btn w sm" data-aac-pin aria-label="\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA \u05DC\u05D2\u05E9\u05E8">${ic("plus")}${general ? "\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA" : "\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA \u05DC\u05D2\u05E9\u05E8"}</button></div>` : ""}
+ ${aacEditing ? '<div class="aac-teacher-actions">' + (general ? category && READY_BY.has(category.ready) && category.id === "ready-" + category.ready && !READY_CATS.includes(category) ? '<button class="btn w sm" data-aac-original>' + ic("rst") + "\u05D4\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E7\u05D5\u05E8</button>" : "" : '<button class="btn w sm" data-aac-ready>' + ic("plus") + "\u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD</button>") + (general && !category ? '<button class="flink" data-aac-backup>\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05D0\u05D9\u05E4\u05D5\u05E1</button>' : "") + '<button class="flink aac-import-action" data-aac-import>\u05D9\u05D9\u05D1\u05D5\u05D0 \u05DC\u05D5\u05D7 \u05E7\u05D9\u05D9\u05DD</button><button class="flink comm-only" data-aac-community-share>\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4</button></div>' : ""}${!category && aacWriting ? boardComposerHTML2() : ""}
 
- <div class="aac-spoken" role="status" aria-live="polite" lang="${LANGS[((_g = aacBoard2()) == null ? void 0 : _g.language) || "he"].v}" dir="${(((_h = aacBoard2()) == null ? void 0 : _h.language) || "he") === "he" ? "rtl" : "ltr"}">${esc(aacLast)}</div>
+ ${sentHTML2()}<div class="aac-spoken${sentOn() ? " sr" : ""}" role="status" aria-live="polite" lang="${LANGS[((_g = aacBoard2()) == null ? void 0 : _g.language) || "he"].v}" dir="${(((_h = aacBoard2()) == null ? void 0 : _h.language) || "he") === "he" ? "rtl" : "ltr"}">${esc(aacLast)}</div>
  ${category && categories.some((c) => c.parentId === category.id && !category.items.some((item) => item.targetCategory === c.id)) ? `<div class="aac-grid aac-categories aac-child-categories">${categories.filter((c) => c.parentId === category.id && !category.items.some((item) => item.targetCategory === c.id)).map(aacCategoryTile2).join("")}</div>` : ""}${general && !category ? topicStripHTML2() + `<div id="aac-topic">${topicHTML2()}</div>` : ""}<div class="aac-grid ${category ? "aac-phrases" : "aac-categories"}" ${general && !category ? "hidden" : ""}>${(general && !category ? [] : category ? boardDisplayItems2(category) : categories.filter((c) => !c.parentId)).map((item, index) => item.blank ? '<div class="aac-empty-cell" aria-hidden="true"></div>' : `<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing && category ? "\u05E2\u05E8\u05D9\u05DB\u05EA " : "") + item.text)}" ${category ? `data-phrase="${esc(item.id)}"` : `data-aac-category="${esc(item.id)}"`}>${category ? boardVisual2(item) + `<b>${boardLabel2(item.text)}</b>` : categoryBanner2(item, index)}</button>${aacEditing ? `<button class="aac-drag" data-aac-drag="${esc(item.id)}" aria-label="\u05E1\u05D9\u05D3\u05D5\u05E8 ${esc(item.text)}. \u05D4\u05E9\u05EA\u05DE\u05E9\u05D5 \u05D1\u05D7\u05E6\u05D9\u05DD \u05D1\u05DE\u05E7\u05DC\u05D3\u05EA \u05D0\u05D5 \u05D2\u05E8\u05E8\u05D5." title="\u05D2\u05E8\u05D9\u05E8\u05D4 \u05DC\u05E9\u05D9\u05E0\u05D5\u05D9 \u05D4\u05E1\u05D3\u05E8"><svg viewBox="0 0 16 24" aria-hidden="true">${[5, 12, 19].map((y) => `<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join("")}</svg></button>` : ""}${aacEditing && !category ? `<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4 ${esc(item.text)}">${ic("edit")}</button>` : ""}</div>`).join("")}</div>
  ${aacEditing ? `<div class="aac-add-bar"><button class="btn g aac-add" data-aac-add>${ic("plus")}${category ? "\u05D4\u05D5\u05E1\u05E4\u05EA \u05DB\u05E4\u05EA\u05D5\u05E8" : general ? "\u05D4\u05D5\u05E1\u05E4\u05EA \u05DC\u05D5\u05D7" : "\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4"}</button>${category ? `<button class="btn w aac-add-subcategory" data-aac-add-subcategory>${ic("plus")}\u05EA\u05EA\u05BE\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4</button>` : ""}</div>` : ""}
  ${category && !category.items.length && !categories.some((c) => c.parentId === category.id) ? `<p class="hint">\u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4 \u05E8\u05D9\u05E7\u05D4. \u05D1\u05D7\u05E8\u05D5 \u05F4\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7\u05F4 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DB\u05E4\u05EA\u05D5\u05E8\u05D9\u05DD.</p>` : ""}
  </div>`;
+    sentTop2();
+    clearTimeout(offT);
+    if (category && !aacEditing) offKeepOpen2();
     if (category) cancelBoardTypingQueue2();
     bindBoardComposer2();
     if (general && !category) bindTopics2();
@@ -3014,6 +3089,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         aacLast = item.text;
         aac.querySelector(".aac-spoken").textContent = item.text;
         speakBoard(item.speech || item.text);
+        sentAdd2(item);
       }
       return true;
     }
@@ -3494,16 +3570,149 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       g.style.setProperty("--aac-cell", Math.max(aacPresenting ? 80 : 64, size) + "px");
       g.style.setProperty("--aac-scale", aacScale);
     }
+  }, offKeepOpen2 = function() {
+    var _a2;
+    clearTimeout(offT);
+    if (!offCan() || navigator.onLine === false || ((_a2 = navigator.connection) == null ? void 0 : _a2.saveData)) return;
+    const id = aacCategory, scope = aacScope;
+    offT = setTimeout(() => __async(null, null, function* () {
+      var _a3;
+      const c = boardData2().find((x) => x.id === id), lang = SLANG;
+      if (!c || aacCategory !== id || aacScope !== scope || view !== "aac" || ((_a3 = aacBoard2()) == null ? void 0 : _a3.muted)) return;
+      for (const t of new Set(cardWords(c))) {
+        if (aacCategory !== id || view !== "aac") return;
+        try {
+          yield voiceSave(yield translateContent2(t, lang), lang, 0.95);
+        } catch (e) {
+          return;
+        }
+      }
+      for (const i of c.items) if (isSym(i.img)) fetch(i.img).catch(() => {
+      });
+    }), 2500);
+  }, offNote2 = function() {
+    if (view === "aac" && navigator.onLine === false) toast2("\u05D0\u05D9\u05DF \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05DB\u05E8\u05D2\u05E2. \u05D4\u05DC\u05D5\u05D7 \u05DE\u05DE\u05E9\u05D9\u05DA \u05DC\u05E2\u05D1\u05D5\u05D3 \u05E2\u05DD \u05DE\u05D4 \u05E9\u05E9\u05DE\u05D5\u05E8 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8.");
+  }, boardPrintModal2 = function() {
+    const data = boardData2(), cardsOf = (c) => boardDisplayItems2(c).filter((i) => !i.blank && !i.targetCategory && (i.text || i.img || i.emoji)), boards = data.filter((c) => cardsOf(c).length);
+    if (!boards.length) return toast2("\u05D0\u05D9\u05DF \u05E2\u05D3\u05D9\u05D9\u05DF \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05DC\u05D4\u05D3\u05E4\u05E1\u05D4");
+    const start2 = aacCategory && boards.find((c) => c.id === aacCategory) || aacScope === "general" && !wideTopic2() && boards.find((c) => topicOf2(c) === aacTopic) || boards[0];
+    let id = start2.id, mode = "page", per = 3, run = 0;
+    const L2 = (t) => knownTranslation2(t, SLANG) || t;
+    const groups = aacScope === "general" ? shownTopics2().map((t) => [t.text, boards.filter((c) => topicOf2(c) === t.id)]).filter((g) => g[1].length) : [["", boards]];
+    const opts = (l) => l.map((c) => `<option value="${esc(c.id)}">${esc(L2(c.text))}</option>`).join("");
+    modal2(`<h3>\u05D4\u05D3\u05E4\u05E1\u05EA \u05DC\u05D5\u05D7</h3><div class="print-options board-print"><label>\u05DC\u05D5\u05D7 <select class="inp" id="bp-board">${groups.map(([n, l]) => n ? `<optgroup label="${esc(L2(n))}">${opts(l)}</optgroup>` : opts(l)).join("")}</select></label><div class="chips" role="group" aria-label="\u05D0\u05D9\u05DA \u05DC\u05D4\u05D3\u05E4\u05D9\u05E1"><button class="chip" data-bpm="page">\u05DC\u05D5\u05D7 \u05D1\u05D3\u05E3 \u05D0\u05D7\u05D3</button><button class="chip" data-bpm="cards">\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05DC\u05D2\u05D6\u05D9\u05E8\u05D4</button></div><div class="chips" id="bp-per" role="group" aria-label="\u05DB\u05DE\u05D4 \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05D1\u05E9\u05D5\u05E8\u05D4">${[[2, "\u05D2\u05D3\u05D5\u05DC\u05D9\u05DD"], [3, "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9\u05D9\u05DD"], [4, "\u05E7\u05D8\u05E0\u05D9\u05DD"]].map(([v, l]) => `<button class="chip" data-bpp="${v}">${l}</button>`).join("")}</div></div>
+ <div class="print-preview" aria-busy="true"><p class="print-loading" role="status">\u05DE\u05DB\u05D9\u05DF \u05EA\u05E6\u05D5\u05D2\u05D4\u2026</p><div class="print-paper"><iframe id="print-frame" title="\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05E7\u05D3\u05D9\u05DE\u05D4 \u05E9\u05DC \u05D4\u05D3\u05E3" sandbox="allow-same-origin allow-modals"></iframe></div></div>
+ <div class="print-export board-print-go"><span class="print-note">\u05DC\u05E9\u05DE\u05D9\u05E8\u05D4 \u05DB\u05E7\u05D5\u05D1\u05E5 PDF: \u05F4\u05D4\u05D3\u05E4\u05E1\u05D4\u05F4, \u05D5\u05D0\u05D6 \u05D1\u05D5\u05D7\u05E8\u05D9\u05DD PDF \u05D1\u05DE\u05E7\u05D5\u05DD \u05DE\u05D3\u05E4\u05E1\u05EA.</span><button class="btn g" data-bpgo disabled>${PRINT_IC}\u05D4\u05D3\u05E4\u05E1\u05D4</button></div>`, (e) => {
+      var _a2;
+      const m = e.target.closest("[data-bpm]");
+      if (m) {
+        mode = m.dataset.bpm;
+        return draw();
+      }
+      const n = e.target.closest("[data-bpp]");
+      if (n) {
+        per = +n.dataset.bpp;
+        return draw();
+      }
+      if (e.target.closest("[data-bpgo]")) {
+        const w = (_a2 = $("#print-frame")) == null ? void 0 : _a2.contentWindow;
+        if (w) {
+          w.focus();
+          w.print();
+        }
+      }
+    });
+    const sheet = $("#modal .sheet");
+    sheet.classList.add("print-sheet");
+    $("#bp-board").value = id;
+    $("#bp-board").onchange = (e) => {
+      id = e.target.value;
+      draw();
+    };
+    function draw() {
+      const my = ++run, wide = mode === "page", c = boards.find((b) => b.id === id), frame = $("#print-frame"), go = sheet.querySelector("[data-bpgo]");
+      go.disabled = true;
+      sheet.querySelectorAll("[data-bpm]").forEach((b) => {
+        const on = b.dataset.bpm === mode;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on);
+      });
+      sheet.querySelectorAll("[data-bpp]").forEach((b) => {
+        const on = +b.dataset.bpp === per;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on);
+      });
+      $("#bp-per").hidden = wide;
+      frame.onload = () => __async(null, null, function* () {
+        const doc = frame.contentDocument;
+        yield Promise.all([...doc.images].map((i) => i.complete ? 0 : new Promise((r) => {
+          i.onload = i.onerror = r;
+        })));
+        if (my !== run || !sheet.isConnected) return;
+        const width = wide ? 1123 : 794, fit = () => {
+          if (!frame.isConnected) return;
+          const box = frame.parentElement, k = Math.min(1, (box.parentElement.clientWidth - 20) / width), h = doc.body.scrollHeight;
+          frame.style.width = width + "px";
+          frame.style.height = h + "px";
+          frame.style.transform = "scale(" + k + ")";
+          box.style.height = h * k + "px";
+          box.style.width = width * k + "px";
+        };
+        fit();
+        printObserver == null ? void 0 : printObserver.disconnect();
+        printObserver = new ResizeObserver(fit);
+        printObserver.observe(frame.parentElement.parentElement);
+        sheet.querySelector(".print-loading").hidden = true;
+        sheet.querySelector(".print-preview").setAttribute("aria-busy", "false");
+        go.disabled = false;
+      });
+      frame.srcdoc = boardPrintHTML2(L2(c.text), cardsOf(c).map((i) => __spreadProps(__spreadValues({}, i), { text: L2(i.text) })), mode, per);
+    }
+    draw();
+  }, boardPrintHTML2 = function(title, items, mode, per) {
+    const card3 = (i) => {
+      const src = safeSrc(i.img);
+      return `<div class="c">${src ? `<img src="${esc(src)}" alt="">` : i.emoji && !i.plain ? `<span class="e">${esc(i.emoji)}</span>` : ""}<b>${esc(i.text)}</b></div>`;
+    }, credit = items.some((i) => isSym(i.img)) ? SYM_CREDIT : "", page = mode === "page", W = 277, H2 = credit ? 166 : 172, GAP = 4;
+    let body;
+    if (page) {
+      const most = Math.floor((W + GAP) / (34 + GAP)) * Math.floor((H2 + GAP) / (34 + GAP)), pages = Math.ceil(items.length / most), each = Math.ceil(items.length / pages);
+      body = "";
+      for (let p = 0; p < pages; p++) {
+        const part = items.slice(p * each, (p + 1) * each);
+        let best = { s: 0 };
+        for (let c = 1; c <= part.length; c++) {
+          const r = Math.ceil(part.length / c), s = Math.min((W - (c - 1) * GAP) / c * 0.92, (H2 - (r - 1) * GAP) / r);
+          if (s > best.s) best = { c, r, s };
+        }
+        const h = (H2 - (best.r - 1) * GAP) / best.r;
+        body += `<section class="pg"><h1>${esc(title)}</h1><div class="g" style="grid-template-columns:repeat(${best.c},1fr);--h:${h.toFixed(1)}mm;--f:${Math.max(4, Math.min(11, best.s * 0.14)).toFixed(1)}mm">${part.map(card3).join("")}</div>${credit}</section>`;
+      }
+    } else {
+      const h = per === 2 ? 84 : per === 3 ? 60 : 46;
+      let rows = "";
+      for (let i = 0; i < items.length; i += per) rows += `<div class="r">${items.slice(i, i + per).map(card3).join("")}</div>`;
+      body = `<section class="cut" style="--per:${per};--h:${h}mm;--f:${per === 2 ? 9 : per === 3 ? 6.5 : 5}mm"><h1>${esc(title)}</h1>${rows}${credit}</section>`;
+    }
+    return `<!DOCTYPE html><html lang="${LANGS[SLANG].v}" dir="${SLANG === "he" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+ @page{size:A4 ${page ? "landscape" : "portrait"};margin:10mm}*{box-sizing:border-box}html,body{margin:0;background:#fff}body{font-family:Rubik,Arial,"Segoe UI Emoji",sans-serif;color:#1d2b34;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ h1{margin:0;height:14mm;line-height:12mm;font-size:8mm;text-align:center;overflow:hidden}
+ .c{height:var(--h);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5mm;padding:2mm;break-inside:avoid;overflow:hidden}.c img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}.c b{flex:none;font-size:var(--f);line-height:1.12;text-align:center;overflow-wrap:anywhere}.c .e{font-size:calc(var(--h)*.5);line-height:1.1}
+ .pg{height:190mm;overflow:hidden;break-after:page}.pg:last-child{break-after:auto}.g{display:grid;gap:4mm}.g .c{border:.7mm solid #b9c9d3;border-radius:4mm}
+ .r{display:grid;grid-template-columns:repeat(var(--per),1fr);break-inside:avoid}.cut .c{border:.4mm dashed #8a9aa4;margin:0 0 -.4mm -.4mm}
+ .sym-credit{margin:2mm 0 0;font-size:2.6mm;color:#667;text-align:center}.sym-credit a{color:inherit}
+ @media screen{body{padding:10mm}.pg+.pg{margin-top:12mm}}</style></head><body>${body}</body></html>`;
   }, exitBoardFullscreen2 = function() {
     var _a2;
     aacPresenting = false;
     aac.classList.remove("aac-presenting");
     document.body.style.overflow = "";
-    if (document.fullscreenElement === aac) (_a2 = document.exitFullscreen) == null ? void 0 : _a2.call(document).catch(() => {
+    if (document.fullscreenElement) (_a2 = document.exitFullscreen) == null ? void 0 : _a2.call(document).catch(() => {
     });
     fitBoard2();
   }, show2 = function(v) {
     if (view === "aac" && v !== "aac") {
+      aacSent = [];
       cancelBoardTypingQueue2();
       aacSpeechSequence++;
       hush2();
@@ -6227,6 +6436,27 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     void t.offsetWidth;
     t.classList.add("show");
     if (S.g && S.g.speak !== false) setTimeout(() => say2("\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC " + n), 150);
+  }, optSpeakers2 = function() {
+    const g = S.g;
+    if (!g || !g.speak || g.optSay === false) return;
+    for (const b of document.querySelectorAll("#play .opts:not(.nums)>.opt")) {
+      if (!b.querySelector(".fc.only .tx")) continue;
+      const w = document.createElement("span"), sp = document.createElement("button");
+      w.className = "optw";
+      sp.className = "optsay";
+      sp.type = "button";
+      sp.innerHTML = ic("snd");
+      sp.setAttribute("aria-label", "\u05D4\u05E9\u05DE\u05E2\u05EA " + b.textContent.trim());
+      sp.onclick = (e) => {
+        e.stopPropagation();
+        document.querySelectorAll(".optsay.on").forEach((x) => x.classList.remove("on"));
+        sp.classList.add("on");
+        setTimeout(() => sp.classList.remove("on"), 1200);
+        say2(b.textContent.trim(), true);
+      };
+      b.replaceWith(w);
+      w.append(b, sp);
+    }
   }, flashHint2 = function(h) {
     if (!h) return;
     h.classList.remove("hint-on");
@@ -6281,7 +6511,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const pl = $("#play");
     pl.lang = LANGS[g._contentLang || "he"].v;
     applyLook2(pl, g);
-    pl.innerHTML = `<div class="ph"><button class="pb" id="p-x" aria-label="\u05D9\u05E6\u05D9\u05D0\u05D4">${ic("x")}<span class="hold"></span></button><div class="pt">${esc(g.title || T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="\u05DE\u05D4\u05D4\u05EA\u05D7\u05DC\u05D4">${ic("rst")}</button><button class="pb plang" id="p-l" aria-label="\u05E9\u05E4\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05E9\u05E4\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${LANGS[SLANG].s}</button><button class="pb" id="p-f" aria-label="\u05DE\u05E1\u05DA \u05DE\u05DC\u05D0">${ic("full")}</button></div>
+    pl.innerHTML = `<div class="ph"><button class="pb" id="p-x" aria-label="\u05D9\u05E6\u05D9\u05D0\u05D4">${ic("x")}<span class="hold"></span></button><div class="pt">${esc(g.title || T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="\u05DE\u05D4\u05D4\u05EA\u05D7\u05DC\u05D4">${ic("rst")}</button><button class="pb plang" id="p-l" aria-label="\u05E9\u05E4\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05E9\u05E4\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${LANGS[SLANG].s}</button>${HPILL()}<button class="pb" id="p-f" aria-label="\u05DE\u05E1\u05DA \u05DE\u05DC\u05D0">${ic("full")}</button></div>
  ${g.focus ? `<div class="pfocus">${esc(g.focus)}</div>` : ""}
  <div class="pin" id="pinw"><button class="pb" id="p-s" aria-label="\u05D4\u05E9\u05DE\u05E2\u05EA \u05D4\u05D4\u05D5\u05E8\u05D0\u05D4">${ic("snd")}</button><span id="pin">${esc(g.instr)}</span></div>
  <div id="stage"></div>`;
@@ -7257,7 +7487,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, 6e3);
     }
   };
-  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, slidesSoon = slidesSoon2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, qwBar = qwBar2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, exportGeneral = exportGeneral2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, bindSym = bindSym2, pickMedia = pickMedia2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, fitTray = fitTray2, board = board2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, sortWorld = sortWorld2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
+  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, slidesSoon = slidesSoon2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, exportGeneral = exportGeneral2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, bindSym = bindSym2, pickMedia = pickMedia2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, fitTray = fitTray2, board = board2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, sortWorld = sortWorld2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
   const SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -7358,7 +7588,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     meal: '<svg viewBox="0 0 120 80"><circle cx="60" cy="40" r="34"/><path d="M60 8v64M26 40h68" stroke="#fff" stroke-width="4" opacity=".8"/><circle cx="44" cy="26" r="6" fill="var(--c)"/><circle cx="76" cy="54" r="6" fill="var(--c)" opacity=".7"/><circle cx="76" cy="26" r="6" fill="var(--c)" opacity=".45"/></svg>',
     snakes: '<svg viewBox="0 0 120 80"><rect x="12" y="6" width="96" height="68" rx="9" opacity=".3"/><path d="M34 66L56 16M47 70L69 20M39 55l13 5M44 44l13 5M49 33l13 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M88 16c-12 8 12 14 0 23s12 14 0 23" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="88" cy="14" r="6"/></svg>'
   };
-  const DEF = { design: "", pick: 0, stages: 1, pzPeek: 0, type: "memory", kind: "game", title: "", folder: "", instr: "", focus: "", endMsg: "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", theme: "fun", bgArt: "", colorMode: "item", color: "#1cb0f6", size: 2, font: "rubik", feedback: "instant", shuffle: true, speak: true, rate: 1, sound: true, music: false, confetti: true, hints: true, autoSolve: 0, levels: false, startScreen: true, showText: true, starsByMist: false, lockExit: false, sticker: "", praise: "\u05D9\u05D5\u05E4\u05D9!, \u05DE\u05E6\u05D5\u05D9\u05DF!, \u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!, \u05E0\u05D4\u05D3\u05E8!", tryMsg: "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1", preview: 0, memPair: "same", countOpts: 3, showNums: true, extraLetters: 0, ghost: false, removeAfter: false, pub: false, cBg: "", cCard: "", cInk: "", cGood: "", pattern: "", bgImg: "", shape: "", depth: "", scale: 0, imgScale: 1, showTitle: true, showBar: true, coins: [1, 2, 5, 10], showSum: true, op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", mathVis: true, pieces: 4, board: 30, players: 2, pnames: "", ladders: "both", dice: 6, pkinds: ["AB", "AAB", "ABC"], pmiss: "last", vshow: 4, vsec: 5, bspeed: "slow", cmode: "more", fav: false, wait: 0, rep: 1, oddN: 4, plateBad: 3, plateN: 6, mealPer: 2 };
+  const DEF = { design: "", pick: 0, stages: 1, pzPeek: 0, type: "memory", kind: "game", title: "", folder: "", instr: "", focus: "", endMsg: "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", theme: "fun", bgArt: "", colorMode: "item", color: "#1cb0f6", size: 2, font: "rubik", feedback: "instant", shuffle: true, speak: true, rate: 1, sound: true, music: false, confetti: true, hints: true, autoSolve: 0, levels: false, startScreen: true, showText: true, starsByMist: false, lockExit: false, sticker: "", praise: "\u05D9\u05D5\u05E4\u05D9!, \u05DE\u05E6\u05D5\u05D9\u05DF!, \u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!, \u05E0\u05D4\u05D3\u05E8!", tryMsg: "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1", preview: 0, memPair: "same", countOpts: 3, showNums: true, extraLetters: 0, ghost: false, removeAfter: false, pub: false, cBg: "", cCard: "", cInk: "", cGood: "", pattern: "", bgImg: "", shape: "", depth: "", scale: 0, imgScale: 1, showTitle: true, showBar: true, coins: [1, 2, 5, 10], showSum: true, op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", mathVis: true, pieces: 4, board: 30, players: 2, pnames: "", ladders: "both", dice: 6, pkinds: ["AB", "AAB", "ABC"], pmiss: "last", vshow: 4, vsec: 5, bspeed: "slow", cmode: "more", fav: false, wait: 0, rep: 1, oddN: 4, plateBad: 3, plateN: 6, mealPer: 2, optSay: true };
   const mkI = (e, t, x) => __spreadValues({ emoji: e, text: t }, x);
   const TLOOK = { "b-mem": ["garden", "forest"], "b-sort": ["garden", "forest"], "b-ord": ["sky", "sun"], "b-sent2": ["rainbow", "fun"], "b-match": ["jungle", "forest"], "b-quiz": ["rainbow", "fun"], "b-sent": ["classroom", "sun"], "b-tf": ["city", "sun"], "b-find": ["garden", "forest"], "b-spell": ["classroom", "fun"], "b-count": ["garden", "forest"], "b-flash": ["rainbow", "fun"], "b-wheel": ["party", "fun"], "b-move": ["party", "fun"], "b-money": ["party", "fun"], "b-math": ["rainbow", "sun"], "b-math2": ["rainbow", "sun"], "b-clock": ["sky", "sun"], "b-puzzle": ["garden", "forest"], "b-snakes": ["rainbow", "fun"], "b-colors": ["rainbow", "fun"], "b-habitat": ["jungle", "forest"], "b-hands": ["sea", "sea"], "b-days": ["sky", "sun"], "b-opp": ["snow", "calm"], "b-help": ["home", "candy"], "b-school": ["classroom", "sun"], "b-trans": ["city", "sun"], "b-weather": ["snow", "calm"], "b-feelmem": ["party", "fun"], "b-body": ["beach", "sea"], "b-sounds": ["farm", "forest"], "b-safe": ["city", "sun"], "b-nums": ["rainbow", "sun"], "b-veg": ["garden", "forest"], "b-family": ["home", "candy"], "b-count2": ["garden", "forest"], "b-money2": ["party", "fun"], "b-money3": ["party", "fun"], "b-clock2": ["rainbow", "sun"], "b-race": ["rainbow", "fun"], "b-transpz": ["city", "sun"], "b-shadow": ["jungle", "forest"], "b-shadow2": ["home", "candy"], "b-listen": ["garden", "forest"], "b-listen2": ["home", "candy"], "b-pattern": ["rainbow", "fun"], "b-pattern2": ["farm", "forest"], "b-odd": ["garden", "forest"], "b-odd2": ["snow", "calm"], "b-vanish": ["rainbow", "sun"], "b-balloon": ["sky", "sun"], "b-balloon2": ["party", "fun"], "b-more": ["farm", "forest"], "b-less": ["beach", "sea"], "b-seasons": ["snow", "calm"], "b-dayparts": ["sky", "sun"], "b-calm": ["sea", "sea"], "b-feeltf": ["home", "candy"], "b-bag": ["classroom", "sun"], "b-sandwich": ["kitchen", "sun"], "b-emerg": ["city", "sun"], "b-letters": ["classroom", "candy"], "b-animoves": ["jungle", "forest"], "b-animem": ["farm", "forest"], "b-shapes": ["rainbow", "fun"], "b-plate": ["garden", "forest"], "b-plate2": ["kitchen", "sun"], "b-plate3": ["garden", "forest"], "b-meal": ["farm", "forest"], "b-meal2": ["kitchen", "sun"], "b-ndrink": ["beach", "sea"], "b-nmatch": ["garden", "forest"], "b-nquiz": ["farm", "forest"], "b-ntf": ["sky", "sun"], "b-nodd": ["garden", "forest"], "b-nballoon": ["sky", "sun"], "b-nmem": ["garden", "forest"], "b-nfind": ["farm", "forest"], "b-nord": ["sea", "sea"], "b-ncount": ["garden", "forest"], "b-nlisten": ["farm", "forest"] };
   const SYM_OWN = "https://gesher-ronaramon.github.io/vendor/sym/", symURL = (id) => typeof id === "string" ? SYM_OWN + id + ".png" : "https://static.arasaac.org/pictograms/" + id + "/" + id + "_300.png", isSym = (u) => typeof u === "string" && (u.startsWith("https://static.arasaac.org/") || u.startsWith(SYM_OWN));
@@ -8290,11 +8520,23 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return o;
     });
   }
+  const voiceKey = (t, lang, rt) => "https://tts.cache/" + encodeURIComponent(lang + "|" + rt + "|" + t);
+  function voiceFetch(t, lang, rt) {
+    return __async(this, null, function* () {
+      const L2 = LANGS[lang];
+      const r = yield fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + CKEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: { text: t }, voice: { languageCode: L2.v, name: L2.name }, audioConfig: { audioEncoding: "MP3", speakingRate: rt } }) });
+      if (!r.ok) throw new Error("tts " + r.status);
+      const j = yield r.json();
+      const bin = atob(j.audioContent), a = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      return new Blob([a], { type: "audio/mpeg" });
+    });
+  }
   function cloudAudio(t, lang, rt) {
     return __async(this, null, function* () {
-      const L2 = LANGS[lang], k = lang + "|" + rt + "|" + t;
+      const k = lang + "|" + rt + "|" + t;
       if (CMEM.has(k)) return CMEM.get(k);
-      const ck = "https://tts.cache/" + encodeURIComponent(k);
+      const ck = voiceKey(t, lang, rt);
       let c = null;
       try {
         c = yield caches.open("mk-voice");
@@ -8306,12 +8548,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         }
       } catch (e) {
       }
-      const r = yield fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + CKEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: { text: t }, voice: { languageCode: L2.v, name: L2.name }, audioConfig: { audioEncoding: "MP3", speakingRate: rt } }) });
-      if (!r.ok) throw new Error("tts " + r.status);
-      const j = yield r.json();
-      const bin = atob(j.audioContent), a = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
-      const blob = new Blob([a], { type: "audio/mpeg" });
+      const blob = yield voiceFetch(t, lang, rt);
       try {
         c && (yield c.put(ck, new Response(blob)));
       } catch (e) {
@@ -8319,6 +8556,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const u = URL.createObjectURL(blob);
       CMEM.set(k, u);
       return u;
+    });
+  }
+  function voiceSave(t, lang, rt) {
+    return __async(this, null, function* () {
+      const c = yield caches.open("mk-voice"), ck = voiceKey(t, lang, rt);
+      if (yield c.match(ck)) return true;
+      yield c.put(ck, new Response(yield voiceFetch(t, lang, rt)));
+      return true;
     });
   }
   const HEFIX = [["\u05E0\u05E9\u05D7\u05E7", "\u05E0\u05B0\u05E9\u05B7\u05C2\u05D7\u05B5\u05E7"], ["\u05E9\u05D7\u05E7\u05D5", "\u05E9\u05B7\u05C2\u05D7\u05B2\u05E7\u05D5\u05BC"], ["\u05DC\u05E9\u05D7\u05E7", "\u05DC\u05B0\u05E9\u05B7\u05C2\u05D7\u05B5\u05E7"], ["\u05EA\u05E9\u05D7\u05E7\u05D5", "\u05EA\u05B0\u05BC\u05E9\u05B7\u05C2\u05D7\u05B2\u05E7\u05D5\u05BC"], ["\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", "\u05DE\u05B4\u05E9\u05B0\u05C2\u05D7\u05B8\u05E7\u05B4\u05D9\u05DD"], ["\u05E1\u05E4\u05E8\u05D5", "\u05E1\u05B4\u05E4\u05B0\u05E8\u05D5\u05BC"], ["\u05D2\u05E8\u05E8\u05D5", "\u05D2\u05B4\u05BC\u05E8\u05B0\u05E8\u05D5\u05BC"], ["\u05D4\u05EA\u05D0\u05D9\u05DE\u05D5", "\u05D4\u05B7\u05EA\u05B0\u05D0\u05B4\u05D9\u05DE\u05D5\u05BC"], ["\u05D1\u05D7\u05E8\u05D5", "\u05D1\u05B7\u05BC\u05D7\u05B2\u05E8\u05D5\u05BC"], ["\u05DE\u05E6\u05D0\u05D5", "\u05DE\u05B4\u05E6\u05B0\u05D0\u05D5\u05BC"], ["\u05DC\u05D7\u05E6\u05D5", "\u05DC\u05B7\u05D7\u05B2\u05E6\u05D5\u05BC"], ["\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3", "\u05DB\u05C7\u05BC\u05DC \u05D4\u05B7\u05DB\u05B8\u05BC\u05D1\u05D5\u05B9\u05D3"], ["\u05D3\u05D9", "\u05D3\u05B7\u05BC\u05D9"], ["\u05E2\u05D5\u05D3", "\u05E2\u05D5\u05B9\u05D3"], ["\u05E2\u05D6\u05E8\u05D4", "\u05E2\u05B6\u05D6\u05B0\u05E8\u05B8\u05D4"], ["\u05DB\u05DF", "\u05DB\u05B5\u05BC\u05DF"], ["\u05DC\u05D0", "\u05DC\u05B9\u05D0"]];
@@ -8625,7 +8870,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   });
   document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-a11y]")) a11yModal2();
+    if (e.target.closest("[data-a11y]")) {
+      qwClose2();
+      a11yModal2();
+    }
   });
   let CAPT = 0;
   let SCANT = 0, SCANI = -1, SCANEL = null;
@@ -8652,19 +8900,37 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   }, true);
   scanApply2();
+  const HPILL = () => `<div class="hpill" role="group" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA"><button data-qwopen aria-haspopup="dialog" aria-expanded="false" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA" title="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 9h8M8 13h5"/></svg><b>\u05DE\u05D9\u05DC\u05D9\u05DD</b></button><button data-a11y aria-label="\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA" title="\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA">${$("#b-a11y").innerHTML}</button></div>`;
+  let QWBTN = null;
+  window.addEventListener("resize", () => {
+    if ($("#qwsheet")) qwPlace2();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("#qwsheet") && $("#modal").hidden) {
+      e.stopPropagation();
+      const b = QWBTN;
+      qwClose2();
+      b && b.isConnected && b.focus({ preventScroll: true });
+    }
+  }, true);
   let QWEDIT = false, QWD = { emoji: "\u{1F642}", img: "", text: "" };
   const qwFace = (q) => q.img && safeSrc(q.img) ? `<img class="qwimg" src="${esc(safeSrc(q.img))}" alt="">` : esc(q.e || "");
   document.addEventListener("click", (e) => {
     var _a2;
-    if (e.target.closest("#qwfab")) {
-      if ($("#qwsheet")) {
-        qwClose2();
-      } else {
+    const op = e.target.closest("[data-qwopen]");
+    if (op) {
+      if ($("#qwsheet:not(.out)")) qwClose2();
+      else {
+        QWBTN = op;
         qwSheet2();
-        $("#qwfab").classList.add("open");
+        op.classList.add("open");
+        op.setAttribute("aria-expanded", "true");
+        qwPlace2();
+        $("#qwsheet:not(.out)").focus({ preventScroll: true });
       }
       return;
     }
+    if ($("#qwsheet") && e.target.isConnected && !e.target.closest("#qwsheet,#modal,#toast")) qwClose2();
     if (e.target.closest("[data-qwclose]")) {
       qwClose2();
       return;
@@ -8735,6 +9001,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   });
   qwFab2();
+  $(".tact").insertAdjacentHTML("beforeend", HPILL());
   $("#b-set").onclick = settingsModal2;
   $("#b-media").onclick = () => mediaManager2();
   let view = "home", curFolder = "", tplType = "";
@@ -9049,7 +9316,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           speechFail2("\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D1\u05DC\u05D5\u05D7 \u05D4\u05D6\u05D4 \u05DE\u05D5\u05E9\u05EA\u05E7\u05EA. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E4\u05E2\u05D9\u05DC \u05D0\u05D5\u05EA\u05D4 \u05D1\u05DB\u05E4\u05EA\u05D5\u05E8 \u05D4\u05E8\u05DE\u05E7\u05D5\u05DC");
           return;
         }
-        if (CLOUD && navigator.onLine !== false) {
+        if (CLOUD) {
           try {
             const url = yield cloudAudio(translated, language, 0.95);
             if (sequence !== aacSpeechSequence || view !== "aac") return;
@@ -9088,7 +9355,31 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   updatesPage.id = "updates";
   updatesPage.hidden = true;
   document.body.append(updatesPage);
-  const UPDATES = [];
+  const UPDATES = [
+    { d: "2026-12-22", c: "#1899d6", i: "strip", tag: "\u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", t: "\u05D1\u05D5\u05E0\u05D9\u05DD \u05DE\u05E9\u05E4\u05D8 \u05E9\u05DC\u05DD \u05D1\u05DC\u05D5\u05D7", b: "\u05DB\u05DC \u05DB\u05E8\u05D8\u05D9\u05E1 \u05E9\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC\u05D9\u05D5 \u05E0\u05D0\u05E1\u05E3 \u05DC\u05E9\u05D5\u05E8\u05D4 \u05DC\u05DE\u05E2\u05DC\u05D4. \u05DC\u05D7\u05D9\u05E6\u05D4 \u05E2\u05DC \u05D4\u05E8\u05DE\u05E7\u05D5\u05DC \u05DE\u05E9\u05DE\u05D9\u05E2\u05D4 \u05D0\u05EA \u05DB\u05DC \u05D4\u05DE\u05E9\u05E4\u05D8, \u05D5\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E1\u05D9\u05E8 \u05DE\u05D9\u05DC\u05D4 \u05D0\u05D7\u05EA \u05D0\u05D5 \u05DC\u05E0\u05E7\u05D5\u05EA \u05D4\u05DB\u05D5\u05DC.", go: "boards" },
+    { d: "2026-12-22", c: "#58a700", i: "print", tag: "\u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", t: "\u05DE\u05D3\u05E4\u05D9\u05E1\u05D9\u05DD \u05DC\u05D5\u05D7 \u05DC\u05E9\u05D5\u05DC\u05D7\u05DF \u05D0\u05D5 \u05DC\u05E7\u05D9\u05E8", b: "\u05DC\u05D5\u05D7 \u05E9\u05DC\u05DD \u05D1\u05D3\u05E3 \u05D0\u05D7\u05D3, \u05D0\u05D5 \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05DC\u05D2\u05D6\u05D9\u05E8\u05D4 \u05D1\u05E9\u05DC\u05D5\u05E9\u05D4 \u05D2\u05D3\u05DC\u05D9\u05DD. \u05E0\u05DE\u05E6\u05D0 \u05D1\u05EA\u05D5\u05DA \u05D4\u05DC\u05D5\u05D7, \u05EA\u05D7\u05EA \u05F4\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA\u05F4.", go: "boards" },
+    { d: "2026-12-22", c: "#0f9d8a", i: "off", tag: "\u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", t: "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D2\u05DD \u05D1\u05DC\u05D9 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8", b: "\u05DC\u05D5\u05D7 \u05E9\u05DB\u05D1\u05E8 \u05E4\u05EA\u05D7\u05EA\u05DD \u05DE\u05DE\u05E9\u05D9\u05DA \u05DC\u05E2\u05D1\u05D5\u05D3 \u05D5\u05DC\u05D3\u05D1\u05E8. \u05DC\u05E4\u05E0\u05D9 \u05D8\u05D9\u05D5\u05DC \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05DE\u05D5\u05E8 \u05D0\u05EA \u05DB\u05D5\u05DC\u05DD \u05D9\u05D7\u05D3, \u05EA\u05D7\u05EA \u05F4\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA\u05F4.", go: "boards" },
+    { d: "2026-12-22", c: "#a560e8", i: "help", tag: "\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA", t: "\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA \u05D5\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA \u05D1\u05DB\u05E4\u05EA\u05D5\u05E8 \u05D0\u05D7\u05D3", b: "\u05D4\u05DB\u05E4\u05EA\u05D5\u05E8 \u05E2\u05D1\u05E8 \u05DC\u05E8\u05D0\u05E9 \u05D4\u05DE\u05E1\u05DA, \u05D5\u05E0\u05DE\u05E6\u05D0 \u05E9\u05DD \u05D2\u05DD \u05D1\u05EA\u05D5\u05DA \u05DE\u05E9\u05D7\u05E7. \u05D4\u05D5\u05D0 \u05DB\u05D1\u05E8 \u05DC\u05D0 \u05DE\u05E1\u05EA\u05D9\u05E8 \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA." },
+    { d: "2026-12-22", c: "#ff9600", i: "snd", tag: "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", t: "\u05E8\u05DE\u05E7\u05D5\u05DC \u05DC\u05D9\u05D3 \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05DB\u05EA\u05D5\u05D1\u05D5\u05EA", b: "\u05D4\u05D9\u05DC\u05D3 \u05E9\u05D5\u05DE\u05E2 \u05DB\u05DC \u05EA\u05E9\u05D5\u05D1\u05D4 \u05DC\u05E4\u05E0\u05D9 \u05E9\u05D4\u05D5\u05D0 \u05D1\u05D5\u05D7\u05E8. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05DB\u05D1\u05D5\u05EA \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7.", go: "games" },
+    { d: "2026-12-22", c: "#1899d6", i: "boards", tag: "\u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", t: "94 \u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD, \u05E2\u05DD \u05E1\u05DE\u05DC\u05D9 \u05EA\u05EA\u05F4\u05D7", b: "\u05DC\u05D5\u05D7 \u05DC\u05DB\u05DC \u05DE\u05E6\u05D1: \u05E8\u05D5\u05E4\u05D0, \u05D4\u05E4\u05E1\u05E7\u05D4, \u05E8\u05D2\u05E9\u05D5\u05EA, \u05D0\u05D5\u05DB\u05DC \u05D5\u05E2\u05D5\u05D3. \u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E0\u05D5\u05E9\u05D0 \u05D5\u05E4\u05D5\u05EA\u05D7\u05D9\u05DD, \u05D5\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E2\u05EA\u05D9\u05E7 \u05DC\u05D5\u05D7 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3.", go: "boards" },
+    { d: "2026-12-22", c: "#e2574c", i: "timer", tag: "\u05D8\u05D9\u05D9\u05DE\u05E8", t: "\u05D8\u05D9\u05D9\u05DE\u05E8 \u05DC\u05DB\u05D9\u05EA\u05D4", b: "\u05E9\u05E2\u05D5\u05DF \u05D2\u05D3\u05D5\u05DC \u05E9\u05DE\u05E8\u05D0\u05D4 \u05DB\u05DE\u05D4 \u05D6\u05DE\u05DF \u05E0\u05E9\u05D0\u05E8, \u05E2\u05DD \u05E6\u05DC\u05E6\u05D5\u05DC \u05D1\u05E1\u05D5\u05E3.", go: "timer" },
+    { d: "2026-12-22", c: "#d1429b", i: "pic", tag: "\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA", t: "\u05D7\u05DC\u05D5\u05DF \u05D0\u05D7\u05D3 \u05DC\u05DB\u05DC \u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA", b: "\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD, \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05D5\u05E1\u05DE\u05DC\u05D9\u05DD, \u05D1\u05D0\u05D5\u05EA\u05D5 \u05DE\u05E7\u05D5\u05DD \u05D1\u05DB\u05DC \u05D4\u05D0\u05EA\u05E8." }
+  ];
+  const UPD_IC = {
+    strip: '<rect x="4" y="22" width="56" height="26" rx="9" fill="#fff"/><rect x="9" y="27" width="13" height="16" rx="4" fill="CC" opacity=".35"/><rect x="25.5" y="27" width="13" height="16" rx="4" fill="CC" opacity=".6"/><rect x="42" y="27" width="13" height="16" rx="4" fill="CC"/><path d="M22 14c0-3 4-3 4 0M30 14c0-3 4-3 4 0M38 14c0-3 4-3 4 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    print: '<rect x="18" y="8" width="28" height="18" rx="3" fill="#fff"/><rect x="8" y="22" width="48" height="24" rx="8" fill="#fff" opacity=".75"/><rect x="17" y="34" width="30" height="22" rx="3" fill="#fff"/><rect x="21" y="38" width="9" height="9" rx="2" fill="CC"/><rect x="33" y="38" width="9" height="9" rx="2" fill="CC" opacity=".5"/><path d="M22 51.5h20" stroke="CC" stroke-width="2.5" stroke-linecap="round"/>',
+    off: '<path d="M12 28a29 29 0 0 1 40 0M20 37a17.5 17.5 0 0 1 24 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/><circle cx="32" cy="47" r="5" fill="#fff"/><path d="M14 12l36 42" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+    help: '<rect x="5" y="17" width="54" height="30" rx="11" fill="#fff"/><path d="M32 17v30" stroke="CC" stroke-width="2.5" opacity=".4"/><path d="M12 26a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-4l-4 4v-4a3 3 0 0 1-3-3Z" fill="CC"/><circle cx="45.5" cy="24" r="3" fill="CC"/><path d="M38 29l7.5 1.5L53 29M45.5 30.5V35l-3.5 6.5M45.5 35l3.5 6.5" stroke="CC" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    snd: '<rect x="6" y="18" width="52" height="28" rx="10" fill="#fff"/><path d="M14 28.5h4l6-5v17l-6-5h-4Z" fill="CC"/><path d="M28.5 27.5a6.5 6.5 0 0 1 0 9" stroke="CC" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 28h13M38 36h8" stroke="CC" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    boards: '<rect x="8" y="8" width="22" height="22" rx="7" fill="#fff"/><rect x="34" y="8" width="22" height="22" rx="7" fill="#fff" opacity=".8"/><rect x="8" y="34" width="22" height="22" rx="7" fill="#fff" opacity=".8"/><rect x="34" y="34" width="22" height="22" rx="7" fill="#fff"/><circle cx="19" cy="19" r="6" fill="CC"/><path d="M45 13l6 11H39Z" fill="CC" opacity=".6"/><rect x="14" y="40" width="10" height="10" rx="3" fill="CC" opacity=".6"/><path d="M45 51s-7-4-7-8.5a3.700 3.700 0 0 1 7-1.700 3.700 3.700 0 0 1 7 1.700C52 47 45 51 45 51Z" fill="CC"/>',
+    timer: '<path d="M27 7h10M32 7v6" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="35" r="21" fill="#fff"/><path d="M32 35V19a16 16 0 1 1-13.900 24Z" fill="CC" opacity=".45"/><path d="M32 35V23M32 35l7 5" stroke="CC" stroke-width="4" stroke-linecap="round"/>',
+    pic: '<rect x="7" y="12" width="50" height="40" rx="10" fill="#fff"/><circle cx="21" cy="25" r="5" fill="CC" opacity=".6"/><path d="M12 46l13-13 8 8 7-7 12 12Z" fill="CC"/>'
+  };
+  const updIcon = (u) => `<span class="upd-ic" aria-hidden="true"><svg viewBox="0 0 64 64">${(UPD_IC[u.i] || UPD_IC.boards).replace(/CC/g, u.c)}</svg></span>`, UPD_GO = { boards: "\u05DC\u05DC\u05D5\u05D7\u05D5\u05EA", games: "\u05DC\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", timer: "\u05DC\u05D8\u05D9\u05D9\u05DE\u05E8" };
+  updatesPage.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-upd-go]");
+    if (b) siteAreaGo2(b.dataset.updGo);
+  });
   const SITE_PAGES = [["home", "\u05D1\u05D9\u05EA", "home", "#site-home"], ["games", "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", "gamepad", "#games"], ["boards", "\u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", "chat", "#boards"], ["community", "\u05E7\u05D4\u05D9\u05DC\u05D4", "people", "#community"], ["updates", "\u05E2\u05D3\u05DB\u05D5\u05E0\u05D9\u05DD", "bell", "#updates"], ["admin", "\u05E0\u05D9\u05D4\u05D5\u05DC", "flag", "#admin"]];
   {
     const snap = () => {
@@ -9120,43 +9411,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   document.querySelector(".game-navigation").addEventListener("click", (e) => {
     if (e.target.closest("[data-game-create]")) newGameModal2();
   });
-  const siteFeedback = document.createElement("button");
-  siteFeedback.className = "site-feedback";
-  siteFeedback.setAttribute("aria-label", "\u05DE\u05E9\u05D5\u05D1, \u05EA\u05E7\u05DC\u05D4 \u05D0\u05D5 \u05E8\u05E2\u05D9\u05D5\u05DF");
-  siteFeedback.title = "\u05DE\u05E9\u05D5\u05D1, \u05EA\u05E7\u05DC\u05D4 \u05D0\u05D5 \u05E8\u05E2\u05D9\u05D5\u05DF";
-  siteFeedback.innerHTML = ic("chat");
-  siteFeedback.onclick = () => {
-    setTabK = "fb";
-    stuEdit = null;
-    settingsModal2();
-  };
-  document.body.append(siteFeedback);
-  {
-    const tip = document.createElement("div");
-    tip.className = "fb-tip";
-    tip.setAttribute("aria-hidden", "true");
-    document.body.append(tip);
-    const MSG = ["\u05DE\u05E9\u05D4\u05D5 \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3? \u05E1\u05E4\u05E8\u05D5 \u05DC\u05E0\u05D5!", "\u05D9\u05E9 \u05DC\u05DB\u05DD \u05E8\u05E2\u05D9\u05D5\u05DF \u05DC\u05E9\u05D9\u05E4\u05D5\u05E8?", "\u05D7\u05E1\u05E8 \u05DE\u05E9\u05D4\u05D5? \u05E0\u05E9\u05DE\u05D7 \u05DC\u05E9\u05DE\u05D5\u05E2!"];
-    let mi = 0;
-    const flash = () => {
-      if (document.hidden || document.querySelector(".modal,#play:not([hidden])")) return;
-      tip.textContent = MSG[mi++ % MSG.length];
-      tip.classList.add("on");
-      document.documentElement.style.setProperty("--qwlift", tip.offsetHeight + 10 + "px");
-      setTimeout(() => {
-        tip.classList.remove("on");
-        document.documentElement.style.setProperty("--qwlift", "0px");
-      }, 5e3);
-    };
-    setTimeout(() => {
-      flash();
-      setInterval(flash, 45e3);
-    }, 9e3);
-    siteFeedback.addEventListener("click", () => {
-      tip.classList.remove("on");
-      document.documentElement.style.setProperty("--qwlift", "0px");
-    });
-  }
   const surfaceBack = document.createElement("button");
   surfaceBack.id = "surface-back";
   surfaceBack.className = "surface-return";
@@ -9281,6 +9535,79 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   try {
     aacTypingAuto = localStorage.getItem("mk_aac_typing_words") === "true";
   } catch (error) {
+  }
+  let aacWriting = false;
+  try {
+    aacWriting = localStorage.getItem("mk_aac_write") === "1";
+  } catch (e) {
+  }
+  const KBD_IC = '<svg class="i" viewBox="0 0 24 24"><path d="M4 6h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 18H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 6ZM6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14.2h8"/></svg>';
+  let aacSent = [], sentRun = 0;
+  const SENT_MAX = 24;
+  const sentOn = () => {
+    var _a2;
+    return ((_a2 = aacBoard2()) == null ? void 0 : _a2.strip) !== false;
+  };
+  const TRASH_IC = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></svg>';
+  function sentPlay() {
+    return __async(this, null, function* () {
+      var _a2, _b2;
+      const run = ++sentRun, words = aacSent.slice(), btn = () => {
+        var _a3;
+        return (_a3 = $("#aac-sent")) == null ? void 0 : _a3.querySelector(".sent-play");
+      };
+      if (!words.length) return;
+      (_a2 = btn()) == null ? void 0 : _a2.classList.add("on");
+      if (CLOUD && navigator.onLine === false && !((_b2 = aacBoard2()) == null ? void 0 : _b2.muted)) return sentPlaySaved(run, words, btn);
+      yield speakBoard(words.map((w) => w.say).join(" "));
+      const sizes = words.map((w) => w.say.length + 2), all = sizes.reduce((a, b) => a + b, 0), audio = CAUD;
+      let last = -1;
+      const mark = (i) => {
+        var _a3;
+        if (i === last) return;
+        last = i;
+        (_a3 = $("#aac-sent")) == null ? void 0 : _a3.querySelectorAll(".sent-w").forEach((n, k) => n.classList.toggle("on", k === i));
+      };
+      const step = () => {
+        var _a3;
+        const live = run === sentRun && audio === CAUD && audio && !audio.paused && !audio.ended;
+        if (!live) {
+          if (run === sentRun) (_a3 = btn()) == null ? void 0 : _a3.classList.remove("on");
+          mark(-1);
+          return;
+        }
+        let at = audio.currentTime / (audio.duration || 1) * all, i = 0;
+        while (i < sizes.length - 1 && at > sizes[i]) {
+          at -= sizes[i];
+          i++;
+        }
+        mark(i);
+        requestAnimationFrame(step);
+      };
+      step();
+    });
+  }
+  function sentPlaySaved(run, words, btn) {
+    return __async(this, null, function* () {
+      var _a2;
+      const chips = () => {
+        var _a3;
+        return [...((_a3 = $("#aac-sent")) == null ? void 0 : _a3.querySelectorAll(".sent-w")) || []];
+      };
+      for (let i = 0; i < words.length && run === sentRun && view === "aac"; i++) {
+        chips().forEach((n, k) => n.classList.toggle("on", k === i));
+        yield speakBoard(words[i].say);
+        const a = CAUD;
+        if (a && !a.paused) yield new Promise((r) => {
+          a.onended = a.onpause = r;
+        });
+        else yield new Promise((r) => setTimeout(r, 900));
+      }
+      if (run === sentRun) {
+        chips().forEach((n) => n.classList.remove("on"));
+        (_a2 = btn()) == null ? void 0 : _a2.classList.remove("on");
+      }
+    });
   }
   const BOARDS_ART = `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="bb" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#123a52" flood-opacity=".17"/></filter></defs><circle cx="200" cy="104" r="86" fill="#fff" opacity=".55"/><g filter="url(#bb)"><rect x="128" y="34" width="176" height="136" rx="24" fill="#fff"/><rect x="142" y="48" width="70" height="52" rx="14" fill="#fff1c2"/><circle cx="177" cy="74" r="15" fill="#ffc93c"/><circle cx="172" cy="70" r="2" fill="#3b2d12"/><circle cx="182" cy="70" r="2" fill="#3b2d12"/><path d="M170 78q7 6 14 0" fill="none" stroke="#3b2d12" stroke-width="2.4" stroke-linecap="round"/><rect x="220" y="48" width="70" height="52" rx="14" fill="#dff1ff"/><path d="M255 58c7 10 11 15 11 20a11 11 0 0 1-22 0c0-5 4-10 11-20Z" fill="#1cb0f6"/><rect x="142" y="106" width="70" height="52" rx="14" fill="#e4f7d8"/><path d="M162 134l15-13 15 13v13h-30Z" fill="#58a700"/><rect x="173" y="137" width="8" height="10" rx="2" fill="#e4f7d8"/><rect x="220" y="106" width="70" height="52" rx="14" fill="#ffe1e8"/><path d="M255 147s-14-8-14-17a7.5 7.5 0 0 1 14-3.5 7.5 7.5 0 0 1 14 3.5c0 9-14 17-14 17Z" fill="#ff4b6e"/></g><g filter="url(#bb)" transform="translate(-30 18)"><path d="M66 112h74a22 22 0 0 1 22 22v6a22 22 0 0 1-22 22H98l-18 14v-14H66a22 22 0 0 1-22-22v-6a22 22 0 0 1 22-22Z" fill="#1cb0f6"/><circle cx="82" cy="137" r="5" fill="#fff"/><circle cx="103" cy="137" r="5" fill="#fff"/><circle cx="124" cy="137" r="5" fill="#fff"/></g><path d="M320 40l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#ffc800"/><circle cx="96" cy="64" r="6" fill="#1cb0f6" opacity=".55"/><circle cx="330" cy="150" r="5" fill="#ff9600" opacity=".7"/></svg>`;
   let BAN = 0;
@@ -9873,9 +10200,63 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       reorderBoardItem2(handle.dataset.aacDrag, index + delta);
     }
   });
+  const offCan = () => CLOUD && "caches" in window;
+  const cardWords = (c) => c.items.filter((i) => !i.targetCategory && (i.speech || i.text)).map((i) => i.speech || i.text);
+  let offT = 0;
+  function offSaveAll() {
+    return __async(this, null, function* () {
+      if (navigator.onLine === false) return toast2("\u05DB\u05D3\u05D9 \u05DC\u05E9\u05DE\u05D5\u05E8 \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA \u05DE\u05D7\u05D5\u05D1\u05E8\u05D9\u05DD \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8");
+      const lang = SLANG, list = boardData2(), words = [...new Set(list.flatMap(cardWords))], pics = [...new Set(list.flatMap((c) => [c.img, ...c.items.map((i) => i.img)]).filter(isSym))], all = words.length + pics.length;
+      let done = 0, bad = 0, stop = false;
+      modal2(`<div class="off-save"><h3>\u05E9\u05DE\u05D9\u05E8\u05D4 \u05DC\u05E9\u05D9\u05DE\u05D5\u05E9 \u05D1\u05DC\u05D9 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8</h3><p>\u05E9\u05D5\u05DE\u05E8\u05D9\u05DD \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D6\u05D4 \u05D0\u05EA \u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA, \u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05D4\u05E7\u05D5\u05DC. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05DE\u05E9\u05D9\u05DA \u05DC\u05E2\u05D1\u05D5\u05D3, \u05E8\u05E7 \u05DC\u05D0 \u05DC\u05E1\u05D2\u05D5\u05E8 \u05D0\u05EA \u05D4\u05D0\u05EA\u05E8.</p><div class="off-bar" role="progressbar" aria-label="\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA \u05D4\u05E9\u05DE\u05D9\u05E8\u05D4" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><b class="off-n" role="status">0%</b><div class="row"><button class="btn w" data-off-stop>\u05E2\u05E6\u05D9\u05E8\u05D4</button></div></div>`, (e) => {
+        if (e.target.closest("[data-off-stop]")) {
+          stop = true;
+          closeM2();
+        }
+      });
+      const box = $("#modal .off-save"), show3 = () => {
+        const n = Math.floor(done / all * 100);
+        if (!box.isConnected) return;
+        box.querySelector("i").style.width = n + "%";
+        box.querySelector(".off-n").textContent = n + "%";
+        box.querySelector(".off-bar").setAttribute("aria-valuenow", n);
+      };
+      const jobs = [...words.map((t) => () => __async(null, null, function* () {
+        return voiceSave(yield translateContent2(t, lang), lang, 0.95);
+      })), ...pics.map((u) => () => __async(null, null, function* () {
+        const r = yield fetch(u);
+        if (!r.ok) throw 0;
+        yield r.blob();
+      }))];
+      let at = 0;
+      yield Promise.all([1, 2, 3, 4].map(() => __async(null, null, function* () {
+        while (at < jobs.length && !stop && bad < 25) {
+          const job = jobs[at++];
+          try {
+            yield job();
+          } catch (e) {
+            bad++;
+          }
+          done++;
+          show3();
+        }
+      })));
+      if (stop) return toast2("\u05D4\u05E9\u05DE\u05D9\u05E8\u05D4 \u05E0\u05E2\u05E6\u05E8\u05D4. \u05DE\u05D4 \u05E9\u05DB\u05D1\u05E8 \u05E0\u05E9\u05DE\u05E8 \u05D9\u05D9\u05E9\u05D0\u05E8 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8.");
+      const ok = bad < Math.max(3, all * 0.02);
+      if (ok) try {
+        localStorage.setItem("mk_off_" + aacScope, lang);
+      } catch (e) {
+      }
+      if (box.isConnected) {
+        box.innerHTML = ok ? '<h3>\u05D4\u05DB\u05D5\u05DC \u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8</h3><p>\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05D9\u05E2\u05D1\u05D3\u05D5 \u05D5\u05D9\u05D3\u05D1\u05E8\u05D5 \u05D2\u05DD \u05D1\u05DC\u05D9 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.</p><div class="row"><button class="btn g" data-close>\u05DE\u05E2\u05D5\u05DC\u05D4</button></div>' : '<h3>\u05D7\u05DC\u05E7 \u05DE\u05D4\u05D3\u05D1\u05E8\u05D9\u05DD \u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8\u05D5</h3><p>\u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05E0\u05E7\u05D8\u05E2 \u05D1\u05D0\u05DE\u05E6\u05E2. \u05DE\u05D4 \u05E9\u05DB\u05D1\u05E8 \u05E0\u05E9\u05DE\u05E8 \u05D9\u05D9\u05E9\u05D0\u05E8, \u05D5\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1 \u05DC\u05D4\u05E9\u05DC\u05D9\u05DD.</p><div class="row"><button class="btn w" data-close>\u05E1\u05D2\u05D9\u05E8\u05D4</button></div>';
+      } else toast2(ok ? "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E0\u05E9\u05DE\u05E8\u05D5 \u05DC\u05E9\u05D9\u05DE\u05D5\u05E9 \u05D1\u05DC\u05D9 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8" : "\u05D7\u05DC\u05E7 \u05DE\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8\u05D5. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1.");
+    });
+  }
+  window.addEventListener("offline", offNote2);
+  const PRINT_IC = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v6.5H7Z"/></svg>';
   function toggleBoardFullscreen() {
     return __async(this, null, function* () {
-      var _a2;
+      var _a2, _b2;
       if (aacPresenting) {
         exitBoardFullscreen2();
         renderBoard2();
@@ -9885,7 +10266,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       aac.classList.add("aac-presenting");
       document.body.style.overflow = "hidden";
       try {
-        yield (_a2 = aac.requestFullscreen) == null ? void 0 : _a2.call(aac);
+        yield (_b2 = (_a2 = document.documentElement).requestFullscreen) == null ? void 0 : _b2.call(_a2);
       } catch (error) {
       }
       renderBoard2();
@@ -9893,13 +10274,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }
   document.addEventListener("click", (e) => {
-    document.querySelectorAll(".aac-language-switch[open],.aac-size-control[open],.community-filter[open]").forEach((menu) => {
+    if (!e.target.isConnected) return;
+    document.querySelectorAll(".aac-menu[open],.aac-size-control[open],.community-filter[open]").forEach((menu) => {
       if (!menu.contains(e.target)) menu.open = false;
     });
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      const menu = document.querySelector(".aac-language-switch[open],.aac-size-control[open],.community-filter[open]");
+      const menu = document.querySelector(".aac-menu[open],.aac-size-control[open],.community-filter[open]");
       if (menu) {
         menu.open = false;
         menu.querySelector("summary").focus();
@@ -9932,7 +10314,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   });
   document.addEventListener("fullscreenchange", () => {
-    if (aacPresenting && document.fullscreenElement !== aac) {
+    if (aacPresenting && !document.fullscreenElement) {
       exitBoardFullscreen2();
       renderBoard2();
     }
@@ -9952,7 +10334,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   } catch (e) {
   }
   aac.addEventListener("click", (e) => {
-    var _a2, _b2, _c2, _d2;
+    var _a2, _b2, _c2, _d2, _e2;
     if (e.target.closest("[data-aac-drag]") || Date.now() < aacSuppressClick) return;
     if (e.target.closest("[data-aac-type-speak]")) return readTypedBoardText2();
     if (e.target.closest("[data-aac-type-clear]")) {
@@ -9968,6 +10350,25 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (output) output.textContent = "";
       hush2();
       return;
+    }
+    if (e.target.closest("[data-aac-write]")) {
+      aacWriting = !aacWriting;
+      try {
+        localStorage.setItem("mk_aac_write", aacWriting ? "1" : "");
+      } catch (x) {
+      }
+      renderBoard2();
+      (_a2 = aacWriting ? $("#aac-typing") : aac.querySelector("[data-aac-write]")) == null ? void 0 : _a2.focus({ preventScroll: true });
+      return;
+    }
+    if (sentClick2(e)) return;
+    if (e.target.closest("[data-aac-offline]")) {
+      aac.querySelector(".aac-menu").open = false;
+      return offSaveAll();
+    }
+    if (e.target.closest("[data-aac-print]")) {
+      aac.querySelector(".aac-menu").open = false;
+      return boardPrintModal2();
     }
     if (e.target.closest("[data-aac-ready]")) return openReady2(aacScope);
     if (aacStep === "ready" && readyClick2(e)) return;
@@ -10007,8 +10408,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (e.target.closest("[data-aac-import]")) return boardImportDialog2();
     if (e.target.closest("[data-aac-mute]")) {
       cancelBoardTypingQueue2();
-      writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { version: 1, muted: !((_a2 = aacBoard2()) == null ? void 0 : _a2.muted) }));
+      writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { version: 1, muted: !((_b2 = aacBoard2()) == null ? void 0 : _b2.muted) }));
       renderBoard2();
+      aac.querySelector(".aac-menu").open = true;
       aac.querySelector("[data-aac-mute]").focus({ preventScroll: true });
       return;
     }
@@ -10017,7 +10419,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const key = language.dataset.aacLanguage;
       if (!LANGS[key]) return;
       setSlang2(key);
-      (_b2 = aac.querySelector(".aac-language-switch summary")) == null ? void 0 : _b2.focus({ preventScroll: true });
+      (_c2 = aac.querySelector(".aac-menu>summary")) == null ? void 0 : _c2.focus({ preventScroll: true });
       return;
     }
     if (e.target.closest("[data-aac-pin]")) {
@@ -10030,7 +10432,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return;
     }
     if (e.target.closest("[data-aac-back]")) {
-      aacCategory = ((_c2 = boardData2().find((c) => c.id === aacCategory)) == null ? void 0 : _c2.parentId) || "";
+      aacCategory = ((_d2 = boardData2().find((c) => c.id === aacCategory)) == null ? void 0 : _d2.parentId) || "";
       aacLast = "";
       renderBoard2();
       const all = !aacCategory && aacScope === "general" && aacTopic === "all";
@@ -10068,7 +10470,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const phrase = e.target.closest("[data-phrase]");
     if (phrase) {
       if (aacEditing) return aacForm2(aacCategory, phrase.dataset.phrase);
-      const item = (_d2 = boardData2().find((c) => c.id === aacCategory)) == null ? void 0 : _d2.items.find((i) => i.id === phrase.dataset.phrase);
+      const item = (_e2 = boardData2().find((c) => c.id === aacCategory)) == null ? void 0 : _e2.items.find((i) => i.id === phrase.dataset.phrase);
       if ((item == null ? void 0 : item.targetCategory) && boardData2().some((c) => c.id === item.targetCategory)) {
         aacCategory = item.targetCategory;
         aacLast = "";
@@ -10078,6 +10480,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         aacLast = item.text;
         aac.querySelector(".aac-spoken").textContent = item.text;
         speakBoard(item.speech || item.text);
+        sentAdd2(item);
       }
     }
   });
@@ -10998,6 +11401,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     mealPer: WZH.mealPer,
     players: WZH.players,
     speak: "\u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05E7\u05E8\u05D9\u05D0 \u05D1\u05E7\u05D5\u05DC \u05D0\u05EA \u05D4\u05D4\u05D5\u05E8\u05D0\u05D4, \u05D0\u05EA \u05D4\u05E9\u05D0\u05DC\u05D5\u05EA \u05D5\u05D0\u05EA \u05DE\u05D4 \u05E9\u05D4\u05D9\u05DC\u05D3 \u05DC\u05D5\u05D7\u05E5 \u05E2\u05DC\u05D9\u05D5. \u05E2\u05D5\u05D6\u05E8 \u05DC\u05D9\u05DC\u05D3\u05D9\u05DD \u05E9\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E7\u05D5\u05E8\u05D0\u05D9\u05DD.<br><b>\u05E9\u05D9\u05DE\u05D5 \u05DC\u05D1:</b> \u05D6\u05D5 \u05D4\u05D2\u05D3\u05E8\u05D4 \u05E9\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7 \u05E2\u05E6\u05DE\u05D5. \u05D1\u05EA\u05E6\u05D5\u05D2\u05D4 \u05D4\u05DE\u05E7\u05D3\u05D9\u05DE\u05D4 \u05D4\u05E7\u05D5\u05DC \u05DB\u05D1\u05D5\u05D9, \u05D0\u05DC\u05D0 \u05D0\u05DD \u05DE\u05D3\u05DC\u05D9\u05E7\u05D9\u05DD \u05D0\u05D5\u05EA\u05D5 \u05E9\u05DD.",
+    optSay: "\u05DC\u05D9\u05D3 \u05DB\u05DC \u05EA\u05E9\u05D5\u05D1\u05D4 \u05E9\u05DB\u05EA\u05D5\u05D1\u05D4 \u05D1\u05DE\u05D9\u05DC\u05D9\u05DD \u05DE\u05D5\u05E4\u05D9\u05E2 \u05E8\u05DE\u05E7\u05D5\u05DC \u05E7\u05D8\u05DF. \u05D4\u05D9\u05DC\u05D3 \u05E9\u05D5\u05DE\u05E2 \u05D0\u05EA \u05D4\u05EA\u05E9\u05D5\u05D1\u05D4, \u05D5\u05E8\u05E7 \u05D0\u05D6 \u05D1\u05D5\u05D7\u05E8. \u05DC\u05D7\u05D9\u05E6\u05D4 \u05E2\u05DC \u05D4\u05E8\u05DE\u05E7\u05D5\u05DC \u05DC\u05D0 \u05E0\u05D7\u05E9\u05D1\u05EA \u05EA\u05E9\u05D5\u05D1\u05D4.",
     wait: "\u05D4\u05D9\u05DC\u05D3 \u05DC\u05D0 \u05D9\u05DB\u05D5\u05DC \u05DC\u05E2\u05E0\u05D5\u05EA \u05E2\u05D3 \u05E9\u05D4\u05D8\u05D9\u05D9\u05DE\u05E8 \u05D1\u05E8\u05D0\u05E9 \u05D4\u05DE\u05E1\u05DA \u05E0\u05D2\u05DE\u05E8. \u05E2\u05D5\u05D6\u05E8 \u05DC\u05D9\u05DC\u05D3\u05D9\u05DD \u05E9\u05DE\u05DE\u05D4\u05E8\u05D9\u05DD \u05D5\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05DC\u05E4\u05E0\u05D9 \u05E9\u05D7\u05D5\u05E9\u05D1\u05D9\u05DD. \u05D1\u05DB\u05DC \u05E9\u05D0\u05DC\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D4\u05D8\u05D9\u05D9\u05DE\u05E8 \u05DE\u05EA\u05D7\u05D9\u05DC \u05DE\u05D7\u05D3\u05E9.",
     pick: "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05D4\u05E8\u05D1\u05D4 \u05D9\u05D5\u05EA\u05E8 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05DE\u05DE\u05D4 \u05E9\u05E6\u05E8\u05D9\u05DA. \u05D1\u05DB\u05DC \u05DE\u05E9\u05D7\u05E7 \u05D9\u05D5\u05D2\u05E8\u05DC\u05D5 \u05DE\u05D4\u05DD \u05E8\u05E7 \u05DB\u05DE\u05D4 \u05E9\u05D1\u05D7\u05E8\u05EA\u05DD, \u05D0\u05D7\u05E8\u05D9\u05DD \u05D1\u05DB\u05DC \u05E4\u05E2\u05DD, \u05DB\u05DA \u05E9\u05D4\u05DE\u05E9\u05D7\u05E7 \u05DC\u05D0 \u05D7\u05D5\u05D6\u05E8 \u05E2\u05DC \u05E2\u05E6\u05DE\u05D5.",
     rep: "\u05D4\u05DE\u05E9\u05D7\u05E7 \u05E2\u05D5\u05D1\u05E8 \u05E2\u05DC \u05DB\u05DC \u05D4\u05EA\u05D5\u05DB\u05DF \u05DB\u05DE\u05D4 \u05E4\u05E2\u05DE\u05D9\u05DD, \u05D1\u05E1\u05D3\u05E8 \u05D0\u05D7\u05E8 \u05D1\u05DB\u05DC \u05E4\u05E2\u05DD, \u05D1\u05DC\u05D9 \u05D0\u05D5\u05EA\u05D4 \u05E9\u05D0\u05DC\u05D4 \u05E4\u05E2\u05DE\u05D9\u05D9\u05DD \u05D1\u05E8\u05E6\u05E3. \u05DB\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D0\u05E8\u05D5\u05DA \u05D9\u05D5\u05EA\u05E8 \u05D1\u05DC\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05EA\u05D5\u05DB\u05DF.",
@@ -11140,6 +11544,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return `
   <h3 class="editor-section-title">\u05DE\u05D4 \u05D9\u05E9\u05DE\u05E2\u05D5 \u05D1\u05DE\u05E9\u05D7\u05E7?</h3><div class="tlist">
   ${tog("speak", "\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D1\u05E7\u05D5\u05DC \u05D1\u05DE\u05E9\u05D7\u05E7", "speak")}
+  ${g.speak && ["quiz", "snakes", "odd", "pattern", "vanish"].includes(g.type) ? tog("optSay", "\u05E8\u05DE\u05E7\u05D5\u05DC \u05DC\u05D9\u05D3 \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05DB\u05EA\u05D5\u05D1\u05D5\u05EA", "optSay") : ""}
   ${g.speak ? `<div class="hrow sub">${chipSet("rate", [[0.75, "\u05E7\u05E6\u05D1 \u05D0\u05D9\u05D8\u05D9"], [1, "\u05E7\u05E6\u05D1 \u05E8\u05D2\u05D9\u05DC"]])}${hp("rate")}</div>${tipw("rate")}` : ""}
   ${tog("sound", "\u05E6\u05DC\u05D9\u05DC\u05D9\u05DD \u05D1\u05DE\u05E9\u05D7\u05E7", "sound")}
   ${g.sound !== false ? tog("music", "\u05DE\u05D5\u05D6\u05D9\u05E7\u05EA \u05E8\u05E7\u05E2 \u05E2\u05D3\u05D9\u05E0\u05D4", "music") + '<button class="wz-spk" data-musamp aria-label="\u05E9\u05DE\u05E2\u05D5 \u05D3\u05D5\u05D2\u05DE\u05D4 \u05E9\u05DC \u05DE\u05D5\u05D6\u05D9\u05E7\u05EA \u05D4\u05E8\u05E7\u05E2"><span>\u{1F50A}</span>\u05E9\u05DE\u05E2\u05D5 \u05D3\u05D5\u05D2\u05DE\u05D4<i class="wz-eq"><u></u><u></u><u></u><u></u></i></button>' : ""}
@@ -12453,6 +12858,7 @@ ${printCSS}</style>
     const l = String(S.g.praise || "").split(/[,،]/).map((s) => s.trim()).filter(Boolean);
     return l.length ? l[Math.floor(Math.random() * l.length)] : ["\u05D9\u05D5\u05E4\u05D9!", "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", "\u05DE\u05E6\u05D5\u05D9\u05DF!", "\u05E0\u05DB\u05D5\u05DF!", "\u05D1\u05D3\u05D9\u05D5\u05E7!", "\u05D0\u05D9\u05D6\u05D4 \u05D9\u05D5\u05E4\u05D9!"][Math.floor(Math.random() * 6)];
   };
+  new MutationObserver(optSpeakers2).observe($("#play"), { childList: true, subtree: true });
   let waitObs = null, waitTimer = 0;
   const PICK_T = ["sort", "match", "find", "balloon", "quiz", "tf", "count", "listen"];
   WZC.stages = ["\u05DB\u05DE\u05D4 \u05E1\u05D9\u05D1\u05D5\u05D1\u05D9\u05DD", [[1, "\u05D4\u05DB\u05D5\u05DC \u05D9\u05D7\u05D3"], [2, "2"], [3, "3"], [4, "4"], [5, "5"]]];

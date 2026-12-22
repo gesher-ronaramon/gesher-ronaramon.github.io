@@ -34,11 +34,10 @@
     /* titles, buttons and cards cannot be marked. Only what people type or copy: fields, links, names and mails in the admin page */
     'html body,html body .ami,html body .scard b,html body .student-workspace-heading h3{-webkit-user-select:none;user-select:none}',
     'html body input,html body textarea,html body [contenteditable],html body [contenteditable] *,html body code,html body pre,html body .selectable,html body .selectable *,html body #adm small{-webkit-user-select:text;user-select:text}',
-    /* three items always have room for their names, on phones too */
+    /* names next to the icons in a top bar; the bottom bar (phones, tablets) is icons only, names stay for screen readers */
     'html body .site-nav.sm-nav .site-nav-label{position:static!important;display:inline!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;overflow:visible!important;clip:auto!important;white-space:nowrap!important}',
-    'html body #site-nav.sm-nav .site-nav-label{position:static!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;clip:auto!important;font-size:12px;line-height:1.1}',
     '@media(min-width:1001px){html body #site-nav.sm-nav .site-nav-label{font-size:14px}html body .site-nav.sm-nav{gap:8px}}',
-    '@media(max-width:700px){html body #site-nav.sm-nav svg{width:24px!important;height:24px!important}}',
+    '@media(max-width:1000px){html body #site-nav.sm-nav .site-nav-label{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important}html body #site-nav.sm-nav a{justify-content:center!important}html body #site-nav.sm-nav svg{width:28px!important;height:28px!important}}',
     '@media(max-width:520px){html body .shead .snav.sm-nav a{gap:5px;padding:8px;font-size:13px;min-width:0}html body .shead .snav.sm-nav{gap:2px}}',
     '.sm-nav [data-site=menu]{cursor:pointer;-webkit-user-select:none;user-select:none}',
     /* two even steps: the lines meet in the middle, then open into an X (and back the same way) */

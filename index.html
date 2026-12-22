@@ -207,8 +207,6 @@ body.guest [data-newgame],body.guest #b-new{opacity:.92}
 </style>
 <link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="icon" type="image/png" sizes="192x192" href="logo-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1cb0f6">
 
-
-
 <style id="early">mark.pw-hl{background:none!important;color:inherit!important;padding:0 2px}mark.pw-hl.a{text-decoration:underline;text-decoration-color:#f5a800;text-decoration-thickness:5px;text-underline-offset:7px;text-decoration-skip-ink:none}</style>
 </head>
 <body>
@@ -1799,7 +1797,7 @@ body[data-surface=portal] header.top #htabs,body[data-surface=aac] header.top #h
 <style>html.mopen #transfer-progress{z-index:350}html.mopen:has(.storage-transfer:not([hidden])) #transfer-progress{display:none}.storage-transfer{background:#edf7fb;border:1px solid #d3e8f1;border-radius:12px;padding:12px;margin:0 0 14px;font-size:13px}.storage-transfer p{margin:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.storage-transfer progress{width:100%;height:8px;accent-color:#2488ad}.storage-transfer b{font-size:14px}.storage-toolbar [data-library-link] svg{width:18px;height:18px}</style>
 <style>
 .aac-students{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}.aac-students>button{font:inherit;display:flex;align-items:center;gap:12px;text-align:start;padding:18px;background:white;border:1px solid var(--line);border-radius:18px;cursor:pointer}.aac-students small{display:block;font-size:13px;color:var(--mut)}.aac-students>button>span:last-child{margin-inline-start:auto}.aac-no-students{text-align:center;padding:45px 12px}.aac-board-context{display:flex;align-items:center;gap:16px;font-size:14px;color:var(--mut);margin-bottom:12px}.aac-presentation-tools{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-bottom:14px}.aac-size-control{position:relative;font-size:14px}.aac-size-control summary{cursor:pointer;padding:8px}.aac-size-control label{display:flex;align-items:center;gap:8px;margin-block:8px}.aac-size-control input{width:130px}.aac-drag{position:absolute;z-index:2;inset-inline-start:8px;top:8px;width:32px;height:38px;border:0;border-radius:8px;background:#ffffffdb;display:grid;place-items:center;cursor:grab;touch-action:none;color:#50758a}.aac-drag svg{width:16px;height:24px;fill:currentColor}.aac-drag:focus-visible{outline:3px solid #1777a1}.aac-dragging{opacity:.5}.aac-drop-target{outline:3px dashed #249bc6;outline-offset:4px;border-radius:20px}.aac-phrases{grid-template-columns:repeat(var(--aac-columns,4),minmax(0,1fr))!important}.aac-phrases .aac-tile{min-height:var(--aac-cell,150px)}.aac-phrases .aac-tile>b{font-size:calc(20px * var(--aac-scale,1))}.aac-phrases .aac-tile>span{font-size:calc(52px * var(--aac-scale,1))}
-#aac.aac-presenting{position:fixed;inset:0;z-index:200;background:var(--bg);overflow:auto;padding:0}#aac.aac-presenting>.surface-wrap{padding:16px 24px;max-width:none}#aac.aac-presenting .surface-return-row,#aac.aac-presenting .aac-board-context,#aac.aac-presenting .aac-heading p,#aac.aac-presenting .aac-heading>button,#aac.aac-presenting .aac-language,#aac.aac-presenting .aac-category-tools,#aac.aac-presenting [data-aac-import]{display:none}#aac.aac-presenting .aac-heading{padding:0;min-height:0}#aac.aac-presenting h1{font-size:24px;margin:0 0 12px}#aac.aac-presenting .aac-presentation-tools{margin:0 0 8px}#aac.aac-presenting .aac-spoken{min-height:0;margin-bottom:10px}#aac.aac-presenting .aac-categories{grid-template-columns:repeat(var(--aac-columns,3),minmax(0,1fr))!important}#aac.aac-presenting .category-banner-art{height:calc(var(--aac-cell)*.7);min-height:46px}#aac.aac-presenting .category-main-icon{width:calc(var(--aac-cell)*.4);height:calc(var(--aac-cell)*.4);min-width:35px;min-height:35px}#aac.aac-presenting .category-main-icon>span{font-size:clamp(24px,calc(var(--aac-cell)*.25),54px)}#aac.aac-presenting .category-mini-icons{display:none}#aac.aac-presenting .category-banner-label{min-height:32px;padding:8px}#aac.aac-presenting .aac-category-tools{display:flex}#aac.aac-presenting [data-aac-pin]{display:none}#aac.aac-presenting .aac-phrases .aac-tile{height:var(--aac-cell);min-height:64px;padding:8px;gap:4px}#aac.aac-presenting .aac-phrases .aac-tile>span{font-size:clamp(24px,calc(var(--aac-cell)*.36),70px)}#aac.aac-presenting .aac-phrases .aac-tile>b{font-size:clamp(12px,calc(var(--aac-cell)*.13),23px);line-height:1.25}
+#aac.aac-presenting{position:fixed;inset:0;z-index:110;background:var(--bg);overflow:auto;padding:0}#aac.aac-presenting>.surface-wrap{padding:16px 24px;max-width:none}#aac.aac-presenting .surface-return-row,#aac.aac-presenting .aac-board-context,#aac.aac-presenting .aac-heading p,#aac.aac-presenting .aac-heading>button,#aac.aac-presenting .aac-language,#aac.aac-presenting .aac-category-tools,#aac.aac-presenting [data-aac-import]{display:none}#aac.aac-presenting .aac-heading{padding:0;min-height:0}#aac.aac-presenting h1{font-size:24px;margin:0 0 12px}#aac.aac-presenting .aac-presentation-tools{margin:0 0 8px}#aac.aac-presenting .aac-spoken{min-height:0;margin-bottom:10px}#aac.aac-presenting .aac-categories{grid-template-columns:repeat(var(--aac-columns,3),minmax(0,1fr))!important}#aac.aac-presenting .category-banner-art{height:calc(var(--aac-cell)*.7);min-height:46px}#aac.aac-presenting .category-main-icon{width:calc(var(--aac-cell)*.4);height:calc(var(--aac-cell)*.4);min-width:35px;min-height:35px}#aac.aac-presenting .category-main-icon>span{font-size:clamp(24px,calc(var(--aac-cell)*.25),54px)}#aac.aac-presenting .category-mini-icons{display:none}#aac.aac-presenting .category-banner-label{min-height:32px;padding:8px}#aac.aac-presenting .aac-category-tools{display:flex}#aac.aac-presenting [data-aac-pin]{display:none}#aac.aac-presenting .aac-phrases .aac-tile{height:var(--aac-cell);min-height:64px;padding:8px;gap:4px}#aac.aac-presenting .aac-phrases .aac-tile>span{font-size:clamp(24px,calc(var(--aac-cell)*.36),70px)}#aac.aac-presenting .aac-phrases .aac-tile>b{font-size:clamp(12px,calc(var(--aac-cell)*.13),23px);line-height:1.25}
 @media(max-width:700px){.aac-students{grid-template-columns:1fr}.aac-presentation-tools{gap:6px;flex-wrap:wrap}.aac-presenting .aac-categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style>
@@ -1852,7 +1850,7 @@ body{--site-nav-height:0px;--site-header-height:64px}.site-nav{display:flex;alig
 @media(max-width:600px){.aac-entry-banner>.wrap{gap:8px}.aac-entry-banner h1{font-size:30px!important}.aac-banner-art{width:110px}.aac-banner-art>.aac-entry-art{height:100px;padding:10px;gap:5px;flex-wrap:wrap;max-width:90px}.aac-banner-art .aac-entry-art i{width:29px;height:31px;border-radius:9px;font-size:20px}.aac-banner-art>span:last-child{font-size:44px}.aac-entry-question{font-size:22px;margin-bottom:18px}.aac-scope-options{grid-template-columns:1fr;gap:20px}.aac-scope-options>button{grid-template-columns:100px minmax(0,1fr) 30px;align-items:center;border-radius:21px;min-height:145px}.aac-scope-options .aac-entry-art{grid-column:auto;align-self:stretch;height:auto;flex-wrap:wrap;gap:7px;padding:13px}.aac-scope-options .aac-entry-art i{width:31px;height:37px;font-size:24px;border-radius:9px;box-shadow:0 3px 0 #c8dfed}.aac-scope-options .aac-entry-art.personal i{width:38px;height:38px;font-size:27px}.aac-entry-copy{padding:18px 12px;gap:7px}.aac-entry-copy b{font-size:20px;line-height:1.4}.aac-entry-copy small{font-size:14px;line-height:1.6}.aac-entry-arrow{margin-inline-end:10px}.aac-entry-arrow svg{width:20px}.community-toolbar{gap:6px}.community-filter summary,.community-add{width:40px;height:44px}.community-toolbar .search{font-size:15px;padding-inline:12px}.community-refresh{width:28px}.community-types{width:100%}.sgrid{gap:14px!important}.aac-student-manage.is-empty{padding:28px 18px}}
 @media(prefers-reduced-motion:reduce){.aac-scope-options>button,.community-filter-panel{animation:none;transition:none}}
 
-.site-feedback{position:fixed;right:16px;bottom:calc(18px + var(--site-nav-height));z-index:90;width:40px;height:40px;display:grid;place-items:center;border:1px solid #d6e3eb;border-radius:50%;background:#fff;color:#71909f;box-shadow:0 3px 10px #26455610;cursor:pointer}.site-feedback svg{width:21px;height:21px}.site-feedback:hover{color:#167aa6;border-color:#93c6dd}.site-feedback:focus-visible{outline:3px solid #1686b5;outline-offset:3px}body:not([data-surface=portal]):not([data-surface=home]):not([data-surface=aac]):not([data-surface=community]) .site-feedback,body:has(#play:not([hidden])) .site-feedback,body:has(#aac.aac-presenting) .site-feedback,html.mopen .site-feedback{display:none}body[data-surface=aac]:has(.aac-composer) .site-feedback{bottom:calc(18px + var(--site-nav-height) + var(--aac-composer-height,80px))}
+
 </style>
 
 <style>
@@ -1863,7 +1861,7 @@ button,a,input,select,summary{touch-action:manipulation}button:focus-visible,a:f
 #aac input:not([type=range]):not([type=checkbox]),.community-toolbar .search,.storage-search{font-size:16px!important;min-height:var(--control-height);border-radius:var(--control-radius)}#aac input.inp{box-sizing:border-box}#aac .settings-back{display:inline-flex;align-items:center;justify-content:center;gap:6px}.aac-tool,.aac-language-switch summary,.aac-size-control summary{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-width:44px;height:44px;padding:10px;border:0;border-radius:12px;background:transparent;color:#557788;cursor:pointer;list-style:none}.aac-tool svg,.aac-language-switch summary svg,.aac-size-control summary svg{width:22px;height:22px;flex:none;display:block}.aac-tool:hover,.aac-language-switch summary:hover,.aac-size-control summary:hover{background:#e9f2f7}.aac-tool.is-active{background:#e3f3fc;color:#137da9}.aac-tool[aria-pressed=true][data-aac-mute]{background:#fff0e5;color:#ac6f37}
 .aac-board-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 24px;position:relative}.aac-board-context{margin:0;gap:12px;min-width:0}.aac-board-actions{display:flex;align-items:center;gap:4px;flex:none}.aac-board-context>span{font-size:13px;color:#7f939e}.aac-language-switch,.aac-board-actions .aac-size-control{position:relative;flex:none}.aac-language-switch summary{font-size:14px;background:white;border:1px solid #dce6ed;padding-inline:12px;min-width:105px}.aac-language-switch summary svg{width:15px;height:15px;transition:transform .2s}.aac-language-switch[open] summary svg{transform:rotate(180deg)}.aac-language-switch summary::-webkit-details-marker{display:none}.aac-language-popover,.aac-board-actions .aac-size-control>div{position:absolute;z-index:25;top:calc(100% + 8px);inset-inline-end:0;min-width:160px;padding:6px;background:white;border:1px solid #dce6ed;border-radius:14px;box-shadow:0 10px 26px #29475b1c;animation:settings-in .16s ease-out}.aac-language-popover button{font:inherit;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:9px;background:none;text-align:start;padding:11px 12px;min-height:44px;color:#547184;cursor:pointer}.aac-language-popover button[aria-pressed=true]{background:#eaf5fc;color:#157ca7}.aac-language-popover button:hover{background:#f0f6fa}.aac-language-popover svg{width:18px;height:18px}.aac-board-actions .aac-size-control>div{width:260px;box-sizing:border-box;padding:16px}.aac-board-actions .aac-size-control label{justify-content:space-between}.aac-board-actions .aac-size-control input{width:135px}.aac-board-actions .aac-size-control .flink{margin-top:8px}
 .aac-board-banner-art{position:relative;display:flex;gap:12px;padding:24px;flex:none}.aac-board-banner-art i{font-style:normal;display:grid;place-items:center;width:70px;height:78px;border-radius:20px;background:#fff;box-shadow:0 6px 0 #c7dfe9;font-size:43px;transform:rotate(-8deg)}.aac-board-banner-art i:nth-child(2){transform:translateY(-16px) rotate(7deg);background:#fff5d9}.aac-board-banner p{max-width:550px}.aac-root-heading{display:none!important}.aac-current-heading{padding:0!important;min-height:0;margin-bottom:22px}.aac-current-heading h1{font-size:30px}.aac-board-context .settings-back,.aac-category-tools .settings-back{min-height:40px;padding:5px 0}.aac-board-context .settings-back svg{width:18px;height:18px}
-#aac .aac-composer{position:static;inset:auto;z-index:auto;background:#fff;border:1px solid #dce6ed;border-radius:18px;margin:0 0 24px;padding:12px;box-shadow:0 3px 0 #e1e9ee}.aac-compose-inner{max-width:none}.aac-compose-row{gap:10px}.aac-compose-row input{border:0!important;background:#f3f7fa;min-height:48px}.aac-compose-row>.btn{display:grid;place-items:center;width:48px;height:48px;padding:0;flex:none}.aac-compose-row>.btn svg{display:block;width:23px;height:23px}.aac-type-options{padding:12px 4px 0}#aac:has(.aac-composer)>.surface-wrap{padding-bottom:32px}body[data-surface=aac]:has(.aac-composer) .site-feedback{bottom:calc(18px + var(--site-nav-height))}
+#aac .aac-composer{position:static;inset:auto;z-index:auto;background:#fff;border:1px solid #dce6ed;border-radius:18px;margin:0 0 24px;padding:12px;box-shadow:0 3px 0 #e1e9ee}.aac-compose-inner{max-width:none}.aac-compose-row{gap:10px}.aac-compose-row input{border:0!important;background:#f3f7fa;min-height:48px}.aac-compose-row>.btn{display:grid;place-items:center;width:48px;height:48px;padding:0;flex:none}.aac-compose-row>.btn svg{display:block;width:23px;height:23px}.aac-type-options{padding:12px 4px 0}#aac:has(.aac-composer)>.surface-wrap{padding-bottom:32px}
 #aac.aac-presenting>.aac-board-banner{display:none}#aac.aac-presenting .aac-root-heading{display:block!important}#aac.aac-presenting .aac-board-toolbar{margin-bottom:16px}#aac.aac-presenting .aac-board-context{display:none}#aac.aac-presenting .aac-board-actions{margin-inline-start:auto}#aac.aac-presenting .aac-root-heading h1{font-size:24px;margin:0}#aac.aac-presenting .aac-composer{margin-bottom:18px}#aac.aac-presenting .aac-board-actions>[data-aac-edit]{display:none}
 .site-nav{position:relative}.site-nav a,.community-types button{z-index:1}.site-nav a.on,.site-nav a.on:hover{background:transparent}.selection-marker{position:absolute;left:0;top:0;pointer-events:none;border-radius:12px;background:#e7f4fc;z-index:0;will-change:transform}.selection-ready>.selection-marker{transition:transform .3s cubic-bezier(.2,.8,.25,1),width .3s,height .3s}.community-types{position:relative;isolation:isolate}.community-types button{position:relative}.community-types button.on{background:transparent;box-shadow:none}.community-types>.selection-marker{background:#fff;border-radius:9px;box-shadow:0 1px 4px #1d3d5010}
 @media(max-width:700px){.aac-board-toolbar{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:18px}.aac-board-context{width:100%;justify-content:space-between}.aac-board-actions{width:100%;justify-content:flex-end;gap:6px}.aac-board-actions>.aac-language-switch{margin-inline-end:auto}.aac-board-banner>.wrap{min-height:160px!important;padding-block:24px!important}.aac-board-banner h1{font-size:30px!important}.aac-board-banner-art{width:110px;padding:8px;box-sizing:border-box;gap:6px;flex-wrap:wrap;justify-content:center}.aac-board-banner-art i{width:40px;height:44px;border-radius:12px;font-size:26px}.aac-board-banner-art i:nth-child(2){transform:rotate(7deg)}.aac-board-banner-art i:last-child{display:none}.aac-board-banner p{font-size:15px!important;line-height:1.6}.aac-compose-row input{font-size:17px!important}.aac-type-options{font-size:12px;gap:8px}.aac-current-heading h1{font-size:27px}.aac-board-actions .aac-size-control>div{inset-inline-end:-44px}#aac.aac-presenting .aac-board-actions{justify-content:flex-end}#aac.aac-presenting .aac-board-toolbar{gap:0}.aac-language-popover{min-width:150px;inset-inline-start:0;inset-inline-end:auto}}
@@ -1874,7 +1872,7 @@ button,a,input,select,summary{touch-action:manipulation}button:focus-visible,a:f
 
 <style>
 /* One responsive banner scale across home, games, boards and community. */
-.site-feedback{width:56px;height:56px;color:#587c8e}.site-feedback svg{width:28px;height:28px}@media(max-width:1000px){.site-feedback{width:52px;height:52px}.site-feedback svg{width:27px;height:27px}}
+
 :root{--page-banner-height:250px;--page-banner-padding:28px;--page-banner-gap:32px}
 :is(#home,#aac,#community,#updates) .page-banner>.wrap{box-sizing:border-box;min-height:var(--page-banner-height)!important;padding:var(--page-banner-padding) max(16px,calc(4vw / var(--az,1)))!important;gap:var(--page-banner-gap)!important}
 :is(#home,#aac,#community,#updates) .page-banner .banner-art{height:calc(var(--page-banner-height) - 2 * var(--page-banner-padding))!important;display:flex!important;align-items:center;justify-content:center;aspect-ratio:auto}.page-banner .banner-art svg{width:100%;height:100%!important;object-fit:contain}
@@ -2038,11 +2036,8 @@ html[data-az="115"] body{zoom:1.15}html[data-az="130"] body{zoom:1.3}html[data-a
 .a11y-qw{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.a11y-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:#eef6fb;border:2px solid #dbe8f1;font-weight:700}
 .a11y-chip button{border:0;background:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;color:#c33;font-size:12px}
 .a11y-add{display:flex;gap:8px;align-items:center}.a11y-add .inp{flex:1;min-width:0}
-.qwbar{display:flex;gap:8px;overflow-x:auto;padding:10px 4px;margin:6px 0;align-items:center;position:sticky;top:0;z-index:5;background:linear-gradient(#f2f7fb 70%,transparent)}
 .qwb{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:8px 18px;border-radius:18px;border:2px solid #dbe8f1;border-bottom-width:5px;background:#fff;font:800 18px Rubik,Arial;cursor:pointer}.qwb span{font-size:26px}
 .qwb:active{transform:translateY(2px);border-bottom-width:3px}.qwb:hover{border-color:#1cb0f6}
-.qwcfg{flex:none;border:0;background:none;font:700 14px Rubik,Arial;color:#537b92;cursor:pointer;padding:8px}
-.qwbar.off{position:static;background:none;padding:0}
 #b-a11y{margin-inline-end:6px}
 #modal .wz-opts{max-width:none;width:100%}#modal .wz-opts .wz-opt{width:100%}
 
@@ -2055,11 +2050,25 @@ html[data-az="115"] body{zoom:1.15}html[data-az="130"] body{zoom:1.3}html[data-a
 html.a11y-big button,html.a11y-big .btn,html.a11y-big .chip,html.a11y-big .inp{min-height:56px}
 html.a11y-big .btn.ic{min-width:56px}
 
-#qwfab{position:fixed;left:14px;bottom:86px;z-index:8800;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border-radius:999px;border:2px solid #fff;background:#1cb0f6;color:#fff;font:800 16px Rubik,Arial;box-shadow:0 5px 0 #1790c6,0 10px 24px rgba(0,0,0,.18);cursor:pointer}
-#qwfab span{font-size:22px}
-@media(min-width:900px){#qwfab{bottom:24px}}
-#qwsheet{position:fixed;inset-inline:12px;bottom:150px;z-index:8900;max-width:560px;margin-inline:auto;background:#fff;border:2px solid #dbe8f1;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:14px;animation:sheetpop .25s ease-out}
-@media(min-width:900px){#qwsheet{bottom:90px;margin-inline:0;inset-inline:14px auto}}
+/* ---------- one help pill: fixed words | accessibility. In the header, in a game and in a full-screen board ---------- */
+body:has(#play:not([hidden]),#aac.aac-presenting) #stg-ribbon{display:none}
+.hpill{display:inline-flex;flex:none;height:46px;border:2px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--line);direction:rtl}
+.hpill button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:46px;min-height:0!important;height:100%;padding:0 11px;border:0;background:none;color:#0f6f9c;font:800 15px Rubik,Arial;cursor:pointer;transition:background .15s,color .15s}
+.hpill button:first-child{border-start-start-radius:13px;border-end-start-radius:13px}.hpill button:last-child{border-start-end-radius:13px;border-end-end-radius:13px;color:#3f6a80}
+.hpill button+button{border-inline-start:2px solid var(--line)}
+.hpill svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.hpill button:hover{background:#eaf6fd}}.hpill button:active{background:#d9effb}.hpill button.open{background:#1cb0f6;color:#fff}
+.hpill button:focus-visible{outline:3px solid #17739c;outline-offset:2px}
+html.no-qw .hpill [data-qwopen]{display:none}html.no-qw .hpill button:last-child{border:0;border-radius:13px}
+@media(max-width:1180px){.top .hpill b{display:none}}
+#play .hpill{height:52px;border-color:var(--pl);background:var(--pc);box-shadow:var(--psh);--line:var(--pl)}#play .hpill b{display:none}#play .hpill button{color:var(--pink)}#play .hpill button.open{color:#fff}
+@media(max-width:700px){.top .wrap>.tact{gap:7px}.hpill button{min-width:42px;padding:0 8px}#play .ph{gap:6px;padding-inline:8px}#play .ph .pb{width:44px;height:44px;border-radius:13px}#play .hpill{height:44px}#play .hpill button{min-width:40px;padding:0 6px}}
+html[data-az="130"] #play .hpill,html[data-az="150"] #play .hpill{height:calc(46px / var(--az,1))}html[data-az="130"] #play .hpill button,html[data-az="150"] #play .hpill button{min-width:calc(42px / var(--az,1));padding:0}html[data-az="130"] .hpill svg,html[data-az="150"] .hpill svg{width:calc(25px / var(--az,1));height:calc(25px / var(--az,1))}
+#qwsheet{position:fixed;z-index:8900;width:min(380px,calc(100vw / var(--az,1) - 24px));box-sizing:border-box;padding:14px;background:#fff;color:#22313b;border:2px solid #dbe8f1;border-bottom-width:6px;border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.25);transform-origin:var(--qx,50%) 0;animation:qwpop .32s cubic-bezier(.2,1.3,.4,1) both}
+/* ---------- a speaker beside a written answer: hears it without choosing it ---------- */
+.optw{position:relative;display:grid}.optw>.opt{width:100%;padding-inline:52px}
+.optsay{position:absolute;inset-inline-start:8px;top:50%;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;padding:0;border:2px solid color-mix(in srgb,#1cb0f6 35%,#fff);border-radius:50%;background:#fff;color:#1583b5;cursor:pointer;transition:transform .12s,background .15s,color .15s}
+.optsay svg{width:22px;height:22px}.optsay:active{transform:scale(.9)}.optsay.on{background:#1cb0f6;border-color:#1cb0f6;color:#fff}.optsay:focus-visible{outline:3px solid #17739c;outline-offset:2px}
 .qws-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.qws-h button{width:40px;height:40px;border:0;border-radius:50%;background:#eef3f6;font-size:16px;cursor:pointer}
 .qws-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:46vh;overflow:auto}
 #qwsay{position:fixed;inset-inline:0;top:70px;margin-inline:auto;width:max-content;max-width:90vw;z-index:9100;background:#111;color:#fff;font:800 clamp(24px,5vw,40px) Rubik,Arial;padding:14px 26px;border-radius:20px;opacity:0;transform:translateY(-8px);transition:.2s;pointer-events:none}#qwsay.on{opacity:1;transform:none}
@@ -2124,15 +2133,13 @@ html[data-az="130"] #play .pt,html[data-az="150"] #play .pt{min-width:0;font-siz
 .az .a11y-add .btn{height:44px;box-shadow:none;border:0;border-radius:12px;padding:0 18px}
 .az>.row{margin-top:24px;padding-top:14px;border-top:1px solid #e8eef2;justify-content:center}
 .az>.row .btn{background:transparent;border:0;box-shadow:none;color:#5f7686;font-size:13px;font-weight:600;text-decoration:underline;min-height:36px;padding:0 8px}
-#qwfab{left:auto;right:16px;bottom:calc(18px + var(--site-nav-height,0px) + 68px);min-height:52px;padding:0 16px 0 12px;transition:transform .2s}
-#qwfab:active{transform:scale(.94)}#qwfab.open{background:#fff;color:#1790c6;border-color:#1cb0f6}
-#qwsheet{left:auto;right:16px;bottom:calc(18px + var(--site-nav-height,0px) + 68px + 62px);margin:0;width:min(380px,calc(100vw - 32px));max-width:none;transform-origin:bottom right;animation:qwpop .42s cubic-bezier(.2,1.5,.4,1) both}
+
 #qwsheet .qwc{animation:qwtile .38s cubic-bezier(.2,1.4,.4,1) both}
 #qwsheet .qwc:nth-child(1){animation-delay:.06s}#qwsheet .qwc:nth-child(2){animation-delay:.1s}#qwsheet .qwc:nth-child(3){animation-delay:.14s}#qwsheet .qwc:nth-child(4){animation-delay:.18s}#qwsheet .qwc:nth-child(5){animation-delay:.22s}#qwsheet .qwc:nth-child(n+6){animation-delay:.26s}
-@keyframes qwpop{0%{opacity:0;transform:translateY(24px) scale(.2)}100%{opacity:1;transform:none}}
+@keyframes qwpop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
 @keyframes qwtile{0%{opacity:0;transform:scale(.4) translateY(10px)}100%{opacity:1;transform:none}}
-@media(min-width:900px){#qwfab{bottom:calc(18px + 68px)}#qwsheet{bottom:calc(18px + 68px + 62px)}}
-html[data-az] #qwfab,html[data-az] #qwsheet{zoom:1}
+
+
 html:not(.signed) .comm-only{display:none!important}
 .hp.show{animation:none}
 #htabs [data-ht="prog"]{display:none!important}
@@ -2167,24 +2174,17 @@ html:not(.signed) .comm-only{display:none!important}
 .qws-h button.off{background:#ffe9e9;color:#d33}
 .wz-prevcards{padding:12px;border-radius:22px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(60,80,110,.10);flex-wrap:wrap;justify-content:center}.wz-prevcards span{width:var(--csz,70px)!important;height:var(--csz,70px)!important;font-size:calc(var(--csz,70px)*.5)}
 .wz-prevbox{height:auto!important;min-height:190px;padding-bottom:18px!important;overflow:visible}.wz-note{background:none!important;border:0!important;padding:0!important}
-#qwfab{bottom:calc(18px + var(--site-nav-height,0px) + 64px + 16px + var(--qwlift,0px));transition:bottom .35s cubic-bezier(.3,1.2,.5,1),transform .2s}
-#qwsheet{bottom:calc(18px + var(--site-nav-height,0px) + 64px + 16px + 62px + var(--qwlift,0px));transition:bottom .35s cubic-bezier(.3,1.2,.5,1)}
-body:has(#play:not([hidden])) #qwfab{bottom:calc(18px + var(--site-nav-height,0px))}body:has(#play:not([hidden])) #qwsheet{bottom:calc(18px + var(--site-nav-height,0px) + 62px)}
-@media(min-width:900px){#qwfab{bottom:calc(18px + 64px + 16px + var(--qwlift,0px))}#qwsheet{bottom:calc(18px + 64px + 16px + 62px + var(--qwlift,0px))}body:has(#play:not([hidden])) #qwfab{bottom:18px}body:has(#play:not([hidden])) #qwsheet{bottom:80px}}
-#qwsheet.out{animation:qwout .22s ease-in both;pointer-events:none}@keyframes qwout{to{opacity:0;transform:translateY(20px) scale(.3)}}
+
+#qwsheet.out{animation:qwout .22s ease-in both;pointer-events:none}@keyframes qwout{to{opacity:0;transform:scale(.8)}}
 .qwimg{width:100%;max-width:56px;height:44px;object-fit:contain;border-radius:10px}#qwsheet .qwb span .qwimg{max-width:64px;height:48px}
 .qw-eb{flex:none;width:56px;height:44px;border:2px solid #dbe8f1;border-radius:12px;background:#fff;font-size:24px;cursor:pointer;display:grid;place-items:center;padding:0}.qw-eb .qwimg{height:34px;width:44px}.qw-eb:hover{border-color:#1cb0f6}
 .qwe{position:absolute;top:2px;inset-inline-end:2px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#1cb0f6;color:#fff;padding:0;display:grid;place-items:center;cursor:pointer}.qwe svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .qws-add #qw-e{display:none}
-html.mopen #qwsheet,html.mopen #qwfab{visibility:hidden}
+html.mopen #qwsheet{visibility:hidden}
 .wz-vis .shape-example{width:46px!important;height:46px!important}.wz-vis .shape-example.shz{background:#e9f6ff;border-color:#8cc4e4}
 .wz-swap{animation:wzswap .28s ease-out both}@keyframes wzswap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .wz-chip,.wz-col,.wz-art,.wz-opt,.wz-size,.wz-sw,.wz-sw i,.wz-prevbox,.wz-prevcards span,.wz-seg2 button{transition:background-color .25s,border-color .25s,color .25s,box-shadow .25s,transform .2s,border-radius .25s}
-html.wzopen .site-feedback{z-index:8790;bottom:104px!important}html.wzopen .fb-tip{z-index:8791;bottom:calc(104px + 74px)!important}
-html.wzopen #qwfab{bottom:calc(104px + 64px + 16px + var(--qwlift,0px))}html.wzopen #qwsheet{bottom:calc(104px + 64px + 16px + 62px + var(--qwlift,0px))}
-html body[data-surface=editor]:not(.playing) .site-feedback{display:grid!important;z-index:8790}
-html.mopen body[data-surface=editor] .site-feedback{display:none!important}
-html body[data-surface=editor] .site-feedback{bottom:calc(18px + var(--site-nav-height,0px))}
+
 .aac-scope-options>.pcard.aacp{width:100%;max-width:none;display:flex;grid-template-columns:none;padding:0;border-radius:28px;border:2px solid #e3edf3;border-bottom-width:6px;box-shadow:none}.aacp .pcard-art{height:200px}.aacp .pcard-t{padding:18px 20px 22px}
 #aac [data-aac-category]{transition:transform .2s,box-shadow .2s}#aac [data-aac-category]:hover{transform:translateY(-5px) rotate(-.6deg);box-shadow:0 14px 30px rgba(40,90,130,.16)}#aac [data-aac-category]:active{transform:translateY(0) scale(.98)}
 #aac [data-aac-category],#aac [data-phrase]{animation:aacin .4s cubic-bezier(.2,1.3,.4,1) both}@keyframes aacin{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
@@ -2211,7 +2211,7 @@ html body #aac .aac-categories .aac-tile{border-color:color-mix(in srgb,var(--pc
 html body #aac .aac-categories .aac-tile .category-banner-label b{color:var(--pc)}
 html body #aac .aac-phrases .aac-tile{background:color-mix(in srgb,var(--pc,#1cb0f6) 7%,#fff);border-color:color-mix(in srgb,var(--pc,#1cb0f6) 65%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc,#1cb0f6) 10%,transparent),0 8px 20px color-mix(in srgb,var(--pc,#1cb0f6) 18%,transparent)}
 html body #aac .aac-phrases .aac-tile:hover,html body #aac .aac-categories .aac-tile:hover{border-color:var(--pc);box-shadow:0 0 0 5px color-mix(in srgb,var(--pc) 20%,transparent),0 18px 38px color-mix(in srgb,var(--pc) 34%,transparent)}
-html body[data-surface=editor] #qwfab,html body[data-surface=editor] #qwsheet{display:none!important}
+
 #modal.inst,#modal.inst *{display:none!important}
 html body #pinw{width:fit-content;max-width:min(94%,760px);margin:0 auto 10px;padding:10px 18px;border-radius:20px;background:color-mix(in srgb,var(--bg,#fff) 90%,transparent);color:var(--ink,#1f2a33);border:2px solid color-mix(in srgb,var(--ink,#1f2a33) 14%,transparent);box-shadow:0 4px 14px rgba(20,40,60,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:1.15em;line-height:1.4}
 html body #play .pfocus{box-shadow:0 4px 14px rgba(20,40,60,.14);border:2px solid rgba(0,0,0,.08)}
@@ -2220,7 +2220,7 @@ html body #play .start .pin{font-size:1.2em}
 .sp-block{margin-top:22px}.sp-h{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-size:1em}.sp-h em{font-style:normal;width:44px;height:44px;border-radius:14px;background:#e9f7ff;display:grid;place-items:center;font-size:24px;flex:none}.sp-h b{display:block;font-size:19px}.sp-h small{color:#5b7a8c;font-weight:600}.sp-block .sp-panel{margin-top:0;animation:none}
 .upd-wrap{max-width:760px;margin:0 auto;padding:8px 16px 90px}.upd-list{list-style:none;margin:0;padding:0;display:grid;gap:16px}.upd-card{background:#fff;border:2px solid color-mix(in srgb,var(--uc) 35%,#fff);border-bottom-width:6px;border-radius:24px;padding:18px 22px 20px;box-shadow:0 8px 22px color-mix(in srgb,var(--uc) 12%,transparent)}.upd-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.upd-tag{background:color-mix(in srgb,var(--uc) 16%,#fff);color:var(--uc);font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px}.upd-top time{color:#5b7a8c;font-weight:700;font-size:14px}.upd-new{margin-inline-start:auto;background:#ff4b4b;color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:3px 10px;border-radius:99px}.upd-card h3{margin:0 0 4px;font-size:20px}.upd-card p{margin:0;color:#41515c;line-height:1.55}
 .upd-banner .banner-art svg{width:120px;height:120px;color:#ff9600}
-#site-nav a.has-new::after{content:'';position:absolute;top:6px;inset-inline-start:8px;width:10px;height:10px;border-radius:50%;background:#ff4b4b;border:2px solid #fff}#site-nav a{position:relative}
+#site-nav .site-nav-icon{position:relative}#site-nav a.has-new .site-nav-icon::after{content:'';position:absolute;top:-4px;inset-inline-start:-4px;width:10px;height:10px;border-radius:50%;background:#ff4b4b;border:2px solid #fff}#site-nav a{position:relative}
 #amenu .amsec{display:flex;flex-direction:column;border-top:1px solid #e3edf3;margin-top:6px;padding-top:6px}#amenu .ami svg{flex:none}
 #b-set,#b-a11y{display:none!important}#amenu .aoi{width:32px;height:32px;display:grid;place-items:center;flex:none}#amenu .aoi svg{width:20px;height:20px}#amenu .amh .av.gw{width:40px;height:40px}
 #amenu .amh .av.gw{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #e3edf3;flex:none}#amenu .amh .av.gw svg{width:26px;height:26px}#amenu .aoi svg{max-width:22px;max-height:22px}
@@ -2366,7 +2366,7 @@ const ART={
 };
 
 /* ---------- data ---------- */
-const DEF={design:'',pick:0,stages:1,pzPeek:0,type:'memory',kind:'game',title:'',folder:'',instr:'',focus:'',endMsg:'כל הכבוד!',theme:'fun',bgArt:'',colorMode:'item',color:'#1cb0f6',size:2,font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,music:false,confetti:true,hints:true,autoSolve:0,levels:false,startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pub:false,cBg:'',cCard:'',cInk:'',cGood:'',pattern:'',bgImg:'',shape:'',depth:'',scale:0,imgScale:1,showTitle:true,showBar:true,coins:[1,2,5,10],showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pkinds:['AB','AAB','ABC'],pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',fav:false,wait:0,rep:1,oddN:4,plateBad:3,plateN:6,mealPer:2};
+const DEF={design:'',pick:0,stages:1,pzPeek:0,type:'memory',kind:'game',title:'',folder:'',instr:'',focus:'',endMsg:'כל הכבוד!',theme:'fun',bgArt:'',colorMode:'item',color:'#1cb0f6',size:2,font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,music:false,confetti:true,hints:true,autoSolve:0,levels:false,startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pub:false,cBg:'',cCard:'',cInk:'',cGood:'',pattern:'',bgImg:'',shape:'',depth:'',scale:0,imgScale:1,showTitle:true,showBar:true,coins:[1,2,5,10],showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pkinds:['AB','AAB','ABC'],pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',fav:false,wait:0,rep:1,oddN:4,plateBad:3,plateN:6,mealPer:2,optSay:true};
 function norm(g){
  g=Object.assign({id:uid()},clone(DEF),{updated:Date.now()},g||{});
  if(!T[g.type])g.type='memory';
@@ -2967,11 +2967,16 @@ async function trText(t,to){const k=to+'|'+t;if(TRC[k])return TRC[k];
  const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,target:to,format:'text'})});
  if(!r.ok)throw new Error('tr '+r.status);const j=await r.json();const o=(j.data&&j.data.translations[0].translatedText)||t;
  TRC[k]=o;try{const ks=Object.keys(TRC);if(ks.length>800)ks.slice(0,200).forEach(x=>delete TRC[x]);localStorage.setItem('mk_tr',JSON.stringify(TRC))}catch(e){}return o}
-async function cloudAudio(t,lang,rt){const L=LANGS[lang],k=lang+'|'+rt+'|'+t;if(CMEM.has(k))return CMEM.get(k);
- const ck='https://tts.cache/'+encodeURIComponent(k);let c=null;try{c=await caches.open('mk-voice');const hit=await c.match(ck);if(hit){const u=URL.createObjectURL(await hit.blob());CMEM.set(k,u);return u}}catch(e){}
+const voiceKey=(t,lang,rt)=>'https://tts.cache/'+encodeURIComponent(lang+'|'+rt+'|'+t);
+async function voiceFetch(t,lang,rt){const L=LANGS[lang];
  const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:t},voice:{languageCode:L.v,name:L.name},audioConfig:{audioEncoding:'MP3',speakingRate:rt}})});
  if(!r.ok)throw new Error('tts '+r.status);const j=await r.json();const bin=atob(j.audioContent),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
- const blob=new Blob([a],{type:'audio/mpeg'});try{c&&await c.put(ck,new Response(blob))}catch(e){}const u=URL.createObjectURL(blob);CMEM.set(k,u);return u}
+ return new Blob([a],{type:'audio/mpeg'})}
+async function cloudAudio(t,lang,rt){const k=lang+'|'+rt+'|'+t;if(CMEM.has(k))return CMEM.get(k);
+ const ck=voiceKey(t,lang,rt);let c=null;try{c=await caches.open('mk-voice');const hit=await c.match(ck);if(hit){const u=URL.createObjectURL(await hit.blob());CMEM.set(k,u);return u}}catch(e){}
+ const blob=await voiceFetch(t,lang,rt);try{c&&await c.put(ck,new Response(blob))}catch(e){}const u=URL.createObjectURL(blob);CMEM.set(k,u);return u}
+/* keeps a word for later without playing it; true when it is on the device */
+async function voiceSave(t,lang,rt){const c=await caches.open('mk-voice'),ck=voiceKey(t,lang,rt);if(await c.match(ck))return true;await c.put(ck,new Response(await voiceFetch(t,lang,rt)));return true}
 /* words the voice tends to misread; niqqud is added for the voice only, the screen text stays as is */
 const HEFIX=[['נשחק','נְשַׂחֵק'],['שחקו','שַׂחֲקוּ'],['לשחק','לְשַׂחֵק'],['תשחקו','תְּשַׂחֲקוּ'],['משחקים','מִשְׂחָקִים'],['ספרו','סִפְרוּ'],['גררו','גִּרְרוּ'],['התאימו','הַתְאִימוּ'],['בחרו','בַּחֲרוּ'],['מצאו','מִצְאוּ'],['לחצו','לַחֲצוּ'],['כל הכבוד','כׇּל הַכָּבוֹד'],['די','דַּי'],['עוד','עוֹד'],['עזרה','עֶזְרָה'],['כן','כֵּן'],['לא','לֹא']];
 function heFix(t){HEFIX.forEach(([w,r])=>{t=t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])'+w+'(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])','g'),'$1'+r)});return t}
@@ -3001,7 +3006,7 @@ function say(t,force,raw){
  t=String(t||'').replace(/_{2,}/g,' ... ').trim();if(!t||MUTE)return;
  if(!force&&S.g&&!S.g.speak)return;
  t=t.slice(0,600);try{captionShow(t)}catch(e){}
- if(CLOUD&&navigator.onLine!==false)return cloudSay(t,raw);
+ if(CLOUD)return cloudSay(t,raw);
  if(!raw&&SLANG!=='he'){
   const sequence=++CSEQ,language=SLANG;translateContent(t,language).then(text=>{if(sequence===CSEQ)webSay(text,language)}).catch(()=>toast('התרגום להקראה לא נטען'));return;
  }
@@ -3122,11 +3127,11 @@ function acctMenu(){
  m=document.createElement('div');m.id='amenu';m.setAttribute('role','menu');
  m.innerHTML=`${AUTH?`<div class="amh">${avHTML('acm-av')}<div><b>${esc((ME&&ME.name)||'החשבון שלי')}</b><span>${esc(AUTH.email||'')}</span></div></div>`:`<div class="amh"><span class="av gw">${GLOGO}</span><div><b>אורח</b><span>ההתחברות שומרת את המשחקים בענן</span></div></div><button role="menuitem" class="ami" data-amli><span class="aoi">${GLOGO}</span>התחברות עם Google</button>`}
  ${others.length?`<div class="aml">${others.map(a=>`<button role="menuitem" data-asw="${esc(a.e)}">${/^https:\/\//.test(a.p)?`<img src="${esc(a.p)}" alt="" referrerpolicy="no-referrer">`:`<span class="aav">${esc((a.n||a.e||'?')[0])}</span>`}<span><b>${esc(a.n||a.e)}</b><small>${esc(a.e)}</small></span></button>`).join('')}</div>`:''}
- <div class="amsec"><button role="menuitem" class="ami" data-amset><span class="aoi">${document.getElementById('b-set').innerHTML}</span>הגדרות</button><button role="menuitem" class="ami" data-ama11y><span class="aoi">${document.getElementById('b-a11y').innerHTML}</span>נגישות</button>${AUTH?'<button role="menuitem" class="ami" data-aadd><span>＋</span>הוספת חשבון</button>':''}</div>
+ <div class="amsec"><button role="menuitem" class="ami" data-amset><span class="aoi">${document.getElementById('b-set').innerHTML}</span>הגדרות</button><button role="menuitem" class="ami" data-amhelp><span class="aoi">${ic('chat')}</span>עזרה ויצירת קשר</button>${AUTH?'<button role="menuitem" class="ami" data-aadd><span>＋</span>הוספת חשבון</button>':''}</div>
  ${AUTH?`<button role="menuitem" class="ami aout" data-aout><span class="aoi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16l-4-4 4-4"/><path d="M5 12h10"/></svg></span>התנתקות</button>`:''}`;
  document.body.append(m);
  const r=$('#acct').getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(12,Math.min(r.left,innerWidth-312))+'px';
- m.addEventListener('click',e=>{if(e.target.closest("[data-amli]")){m.remove();return login(true)}if(e.target.closest('[data-amset]')){m.remove();return settingsModal()}if(e.target.closest('[data-ama11y]')){m.remove();return a11yModal()}if(e.target.closest('[data-aadd],[data-asw]')){m.remove();return switchAcct()}if(e.target.closest('[data-aout]')){m.remove();return logout()}});
+ m.addEventListener('click',e=>{if(e.target.closest("[data-amli]")){m.remove();return login(true)}if(e.target.closest('[data-amset]')){m.remove();return settingsModal()}if(e.target.closest('[data-amhelp]')){m.remove();setTabK='fb';stuEdit=null;return settingsModal()}if(e.target.closest('[data-aadd],[data-asw]')){m.remove();return switchAcct()}if(e.target.closest('[data-aout]')){m.remove();return logout()}});
  setTimeout(()=>{const off=e=>{if(!e.target.closest('#amenu,#acct')){m.remove();document.removeEventListener('click',off)}};document.addEventListener('click',off)},0);
 }
 $('#acct').onclick=()=>acctMenu();
@@ -3180,6 +3185,7 @@ function settingsModal(){
  }else if(setTabK==='sound'){
   body=`<h3>הקראה וצלילים</h3><p class="slead">בחרו מה התלמידים ישמעו בזמן המשחק.</p>
   ${tgl('speak','הקראה בקול','הוראות ומילים מוקראות בזמן המשחק.')}
+  ${val('speak')?tgl('optSay','רמקול ליד תשובות כתובות','הילד שומע את התשובה בלי לבחור בה.'):''}
   ${val('speak')?`<div class="setting-rates"><h4>קצב ההקראה</h4><div class="setting-rates-grid">${[[.75,'איטי וברור'],[1,'רגיל']].map(([v,l])=>`<div class="rate-choice"><button class="rate-pick ${+val('rate')===v?'on':''}" data-def="rate" data-v="${v}" aria-pressed="${+val('rate')===v}">${l}</button><button class="rate-listen" data-sample="${v}" aria-label="השמעת דוגמה בקצב ${l}" title="השמעת דוגמה בקצב ${l}">${ic('snd')}</button></div>`).join('')}</div><p class="snote">אותו משפט בשני הקצבים. האזנה לדוגמה אינה משנה את הבחירה.</p><p id="sample-status" class="snote" role="status"></p></div>`:''}
   <div class="setting-divider"></div>${tgl('sound','צלילי הצלחה ומשוב','צליל קצר אחרי תשובה.')}
   ${tgl('music','מוזיקת רקע עדינה','אפשר לבחור בנפרד מההקראה ומהצלילים.')}`;
@@ -3314,33 +3320,32 @@ function a11yModal(){
  ${SEC('view','תצוגה',`<div class="wz-opts">${T_('contrast','ניגודיות גבוהה','טקסט שחור, מסגרות עבות ורקע לבן')}${T_('font','גופן קריא','גופן פשוט עם ריווח גדול יותר')}${T_('motion','בלי אנימציות','מבטל תנועה והבהובים')}${T_('links','קו תחתון לקישורים ומסגרת פוקוס בולטת','קל יותר לראות על מה אפשר ללחוץ')}${T_('cursor','סמן עכבר גדול','')}</div>`)}
  ${SEC('read','הקראה וכתוביות',`<div class="wz-opts">${T_('endRead','להקריא את המשפט בסיום משחק הרכבת משפט','אחרי שמצליחים, המשחק מקריא את המשפט המלא')}${T_('captions','כתוביות לכל מה שמוקרא','כל מילה או משפט שמושמעים מופיעים גם בכתב על המסך')}</div>`)}
  ${SEC('ctrl','שליטה',`<div class="wz-opts">${T_('bigTargets','כפתורים גדולים יותר','אזורי לחיצה גדולים, נוח למי שקשה לו לדייק')}${T_('scan','סריקה בכפתור אחד','ההדגשה עוברת לבד בין הכפתורים. לוחצים על רווח, Enter או על כפתור הבחירה הגדול כדי לבחור')}${T_('scanSpeak','להקריא כל אפשרות בסריקה','כשההדגשה מגיעה לכפתור, קוראים את שמו בקול')}</div><div class="az-seg az-seg3">${[[1500,'סריקה מהירה'],[2500,'בינונית'],[4000,'איטית']].map(([v,l])=>`<button class="${+A11Y.scanMs===v?'on':''}" data-azms="${v}"><span>${l}</span></button>`).join('')}</div>`)}
- ${SEC('words','מילים קבועות',`<p class="hint" style="margin:0 0 8px">שורה שנשארת תמיד באותו מקום בראש הלוח, כדי שהילד יידע איפה למצוא "אני רוצה" או "עזרה".</p>
- <div class="wz-opts">${T_('qw','להציג את השורה בלוחות','')}${T_('qwSound','עם צליל (הקראה בקול)','כבוי: המילה מופיעה על המסך בלי קול')}${T_('qwFab','כפתור מילים צף בכל מסך','כפתור 💬 בפינה שפותח את המילים הקבועות בכל מקום באתר ובמשחקים')}</div>
+ ${SEC('words','מילים קבועות',`<p class="hint" style="margin:0 0 8px">מילים שתמיד נמצאות באותו מקום, כדי שהילד יידע איפה למצוא "אני רוצה" או "עזרה".</p>
+ <div class="wz-opts">${T_('qwSound','עם צליל (הקראה בקול)','כבוי: המילה מופיעה על המסך בלי קול')}${T_('qwFab','כפתור מילים בראש המסך','הכפתור עם בועת הדיבור, ליד הנגישות. פותח את המילים בכל מקום באתר ובמשחקים')}</div>
  <div class="a11y-qw">${QW.map((q,i)=>`<span class="a11y-chip"><span>${qwFace(q)}</span>${esc(q.t)}<button data-azdel="${i}" aria-label="הסרת ${esc(q.t)}">✕</button></span>`).join('')||'<small class="hint">אין מילים. אפשר להוסיף למטה.</small>'}</div>
  <div class="a11y-add"><button class="qw-eb" data-azface aria-label="בחירת תמונה למילה" title="בחירת תמונה">${qwFace({e:QWD.emoji,img:QWD.img})}</button><input class="inp" id="az-t" maxlength="30" value="${esc(QWD.text||'')}" placeholder="מילה או משפט קצר" aria-label="מילה להוספה"><button class="btn g sm" data-azadd>הוספה</button></div>`)}
  <div class="row" style="margin-top:12px"><button class="btn w sm" data-azreset>איפוס המילים הקבועות</button><button class="btn w sm" data-azall>איפוס כל הגדרות הנגישות</button><button class="btn w sm" data-azstmt>הצהרת נגישות</button></div></div>`,e=>{
   const ii=e.target.closest('[data-azi]');if(ii){e.stopPropagation();const row=ii.closest('.wz-opt');row.classList.toggle('showinfo');return}
-  const t=e.target.closest('[data-azt]');if(t){A11Y[t.dataset.azt]=!A11Y[t.dataset.azt];a11ySave();a11yApply();scanApply();qwFab();a11yModal();if(typeof view!=='undefined'&&view==='aac')renderBoard();return}
+  const t=e.target.closest('[data-azt]');if(t){A11Y[t.dataset.azt]=!A11Y[t.dataset.azt];if(t.dataset.azt==='qwFab')A11Y.qw=A11Y.qwFab;a11ySave();a11yApply();scanApply();qwFab();a11yModal();if(typeof view!=='undefined'&&view==='aac')renderBoard();return}
   const sm=e.target.closest('[data-azms]');if(sm){A11Y.scanMs=+sm.dataset.azms;a11ySave();scanApply();a11yModal();return}
   const sz=e.target.closest('[data-azs]');if(sz){A11Y.size=+sz.dataset.azs;a11ySave();a11yApply();a11yModal();return}
   const d=e.target.closest('[data-azdel]');if(d){QW.splice(+d.dataset.azdel,1);a11ySave();qwFab();a11yModal();if(view==='aac')renderBoard();return}
   if(e.target.closest('[data-azface]')){QWD.text=$('#az-t').value;const typed=QWD.text;return pickMedia({tab:pickTabOf(QWD),word:typed,back:a11yModal,onPick:x=>{QWD={emoji:x.emoji||'',img:x.img||'',text:typed||x.n||''};a11yModal()}})}
   if(e.target.closest('[data-azadd]')){const tx=($('#az-t').value||'').trim();if(!tx)return toast('כתבו מילה להוספה');QW.push({e:QWD.img?'':QWD.emoji,img:QWD.img||'',t:tx});QWD={emoji:'🙂',img:'',text:''};a11ySave();a11yModal();if(view==='aac')renderBoard();return}
-  if(e.target.closest('[data-azall]')){A11Y={...A11Y_DEF};a11ySave();a11yApply();scanApply();a11yModal();return}
+  if(e.target.closest('[data-azall]')){A11Y={...A11Y_DEF};a11ySave();a11yApply();scanApply();qwFab();a11yModal();return}
   if(e.target.closest('[data-azstmt]')){modal(`<h3>הצהרת נגישות</h3><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר. האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר, וכולל: שינוי גודל טקסט, ניגודיות גבוהה, גופן קריא, ביטול אנימציות, סמן גדול, כתוביות למה שמוקרא, סריקה בכפתור אחד, ניווט מלא במקלדת, הקראה בקול ותמיכה בקוראי מסך.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. אם נתקלתם בבעיה, פנו אלינו דרך אזור העזרה באתר ונתקן.</p><div class="row"><button class="btn w" data-azback>חזרה</button></div>`,e2=>{if(e2.target.closest('[data-azback]'))a11yModal()});return}
   if(e.target.closest('[data-azreset]')){QW=QW_DEF.map(([e,t])=>({e,t}));a11ySave();a11yModal();if(view==='aac')renderBoard();return}
  })}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details.az-sec'))AZOPEN[d.dataset.azsec]=d.open},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-azi]')){e.preventDefault();e.target.click()}});
-function qwBar(){if(!A11Y.qw||!QW.length)return `<div class="qwbar off"><button class="qwcfg" data-a11y>${'⚙️'} מילים קבועות</button></div>`;return `<div class="qwbar" role="group" aria-label="מילים קבועות">${QW.map((q,i)=>`<button class="qwb" data-qw="${i}"><span aria-hidden="true">${qwFace(q)}</span><b>${esc(q.t)}</b></button>`).join('')}<button class="qwcfg" data-a11y aria-label="התאמת המילים הקבועות" title="התאמת המילים הקבועות">⚙️</button></div>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-a11y]'))a11yModal()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-a11y]')){qwClose();a11yModal()}});
 
 /* captions + one-button scanning */
 let CAPT=0;
 function captionShow(t){if(!A11Y.captions||!t)return;let c=$('#caption');if(!c){c=document.createElement('div');c.id='caption';c.setAttribute('role','status');c.setAttribute('aria-live','off');document.body.append(c)}c.textContent=t;c.classList.add('on');clearTimeout(CAPT);CAPT=setTimeout(()=>c.classList.remove('on'),Math.max(2800,t.length*90))}
 let SCANT=0,SCANI=-1,SCANEL=null;
 function scanRoot(){const m=$('#modal');if(m&&!m.hidden)return m;const pl=$('#play');if(pl&&!pl.hidden)return pl;const w=$('#wiz');if(w&&!w.hidden)return w;if(typeof view!=='undefined'&&view==='aac'&&!aac.hidden)return aac;return document.body}
-function scanItems(){const r=scanRoot();return [...r.querySelectorAll('button:not([disabled]),a[href],[data-phrase],[tabindex="0"],.dr,.slot')].filter(el=>el.offsetParent!==null&&el.getClientRects().length&&!el.closest('#scanbar')&&!el.closest('[hidden]')&&!el.closest('.qwbar.off')&&!el.classList.contains('off')&&el.getAttribute('aria-disabled')!=='true'&&el.getBoundingClientRect().width>8)}
+function scanItems(){const r=scanRoot();return [...r.querySelectorAll('button:not([disabled]),a[href],[data-phrase],[tabindex="0"],.dr,.slot')].filter(el=>el.offsetParent!==null&&el.getClientRects().length&&!el.closest('#scanbar')&&!el.closest('[hidden]')&&!el.classList.contains('optsay')&&!el.classList.contains('off')&&el.getAttribute('aria-disabled')!=='true'&&el.getBoundingClientRect().width>8)}
 function scanLabel(el){return (el.getAttribute('aria-label')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,60)}
 function scanMark(el){SCANEL?.classList.remove('scan-cur');SCANEL=el;if(el){el.classList.add('scan-cur');el.scrollIntoView({block:'nearest',inline:'nearest'});if(A11Y.scanSpeak){const t=scanLabel(el);if(t)try{webSay(t,'he')}catch(e){}}}}
 function scanTick(){let it=scanItems();const st=$('#stage');if(st&&!$('#play').hidden&&scanRoot()===$('#play')){it=[...it.filter(e=>st.contains(e)),...it.filter(e=>!st.contains(e))]}if(!it.length)return scanMark(null);SCANI=(SCANI+1)%it.length;scanMark(it[SCANI])}
@@ -3352,12 +3357,18 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-scango]')){e.st
 document.addEventListener('keydown',e=>{if(!A11Y.scan)return;if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();scanSelect()}},true);
 scanApply();
 
-function qwFab(){let f=$('#qwfab');let inFrame=false;try{inFrame=window.top!==window}catch(e){inFrame=true}const on=!inFrame&&A11Y.qw&&A11Y.qwFab!==false;if(!on){f&&f.remove();$('#qwsheet')?.remove();return}
- if(!f){f=document.createElement('button');f.id='qwfab';f.setAttribute('aria-label','מילים קבועות');f.innerHTML='<span aria-hidden="true">💬</span><b>מילים</b>';document.body.append(f)}}
-let QWEDIT=false,QWD={emoji:'🙂',img:'',text:''};const qwFace=q=>q.img&&safeSrc(q.img)?`<img class="qwimg" src="${esc(safeSrc(q.img))}" alt="">`:esc(q.e||'');function qwClose(){const sh=$('#qwsheet');QWEDIT=false;$('#qwfab')?.classList.remove('open');if(!sh)return;sh.classList.add('out');setTimeout(()=>sh.remove(),230)}
-function qwSheet(){let sh=$('#qwsheet');if(!sh){sh=document.createElement('div');sh.id='qwsheet';document.body.append(sh)}
+/* one pill for both helpers. Words can be switched off in the accessibility window; then only the accessibility half stays */
+const HPILL=()=>`<div class="hpill" role="group" aria-label="מילים ונגישות"><button data-qwopen aria-haspopup="dialog" aria-expanded="false" aria-label="מילים קבועות" title="מילים קבועות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 9h8M8 13h5"/></svg><b>מילים</b></button><button data-a11y aria-label="נגישות" title="נגישות">${$('#b-a11y').innerHTML}</button></div>`;
+function qwFab(){const on=A11Y.qw&&A11Y.qwFab!==false;document.documentElement.classList.toggle('no-qw',!on);if(!on)qwClose()}
+let QWBTN=null;
+function qwPlace(){const sh=$('#qwsheet:not(.out)');if(!sh||!QWBTN||!QWBTN.isConnected||!QWBTN.offsetWidth)return qwClose();const r=QWBTN.getBoundingClientRect(),z=r.width/QWBTN.offsetWidth||1,W=innerWidth/z,w=sh.offsetWidth,mid=(r.left+r.width/2)/z,left=Math.max(12,Math.min(W-w-12,mid-w/2));sh.style.left=left+'px';sh.style.top=(r.bottom/z+10)+'px';sh.style.setProperty('--qx',(mid-left)+'px')}
+window.addEventListener('resize',()=>{if($('#qwsheet'))qwPlace()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qwsheet')&&$('#modal').hidden){e.stopPropagation();const b=QWBTN;qwClose();b&&b.isConnected&&b.focus({preventScroll:true})}},true);
+let QWEDIT=false,QWD={emoji:'🙂',img:'',text:''};const qwFace=q=>q.img&&safeSrc(q.img)?`<img class="qwimg" src="${esc(safeSrc(q.img))}" alt="">`:esc(q.e||'');function qwClose(){const sh=$('#qwsheet:not(.out)');QWEDIT=false;if(QWBTN){QWBTN.classList.remove('open');QWBTN.setAttribute('aria-expanded','false')}if(!sh||sh.classList.contains('out'))return;sh.classList.add('out');setTimeout(()=>sh.remove(),230)}
+function qwSheet(){let sh=$('#qwsheet:not(.out)');if(!sh){sh=document.createElement('div');sh.id='qwsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','מילים קבועות');sh.tabIndex=-1;document.body.append(sh)}
  sh.innerHTML=`<div class="qws-h"><b>מילים קבועות</b><span><button data-qwsnd class="${A11Y.qwSound?'':'off'}" aria-label="${A11Y.qwSound?'כיבוי קול':'הפעלת קול'}" title="${A11Y.qwSound?'כיבוי קול':'הפעלת קול'}">${ic(A11Y.qwSound?'snd':'mute')}</button><button data-qwedit aria-label="${QWEDIT?'סיום עריכה':'עריכה'}" class="${QWEDIT?'on':''}">${ic(QWEDIT?'chk':'edit')}</button><button data-qwclose aria-label="סגירה">${ic('x')}</button></span></div><div class="qws-g">${QW.map((q,i)=>`<div class="qwc"><button class="qwb" data-qwf="${i}"><span aria-hidden="true">${qwFace(q)}</span><b>${esc(q.t)}</b></button>${QWEDIT?`<button class="qwe" data-qwface="${i}" aria-label="החלפת תמונה">${ic('edit')}</button><button class="qwx" data-qwdel="${i}" aria-label="מחיקה">${ic('x')}</button>`:''}</div>`).join('')||'<small class="hint">אין עדיין מילים. לחצו על ✏️ כדי להוסיף.</small>'}</div>${QWEDIT?`<div class="qws-add"><button class="qw-eb" data-qwface="new" aria-label="בחירת אימוג'י או תמונה">${qwFace({e:QWD.emoji,img:QWD.img})}</button><input id="qw-t" maxlength="30" placeholder="מילה או משפט" aria-label="מילה"><button class="btn" data-qwadd>הוספה</button></div>`:''}`}
-document.addEventListener('click',e=>{if(e.target.closest('#qwfab')){if($('#qwsheet')){qwClose()}else{qwSheet();$('#qwfab').classList.add('open')}return}
+document.addEventListener('click',e=>{const op=e.target.closest('[data-qwopen]');if(op){if($('#qwsheet:not(.out)'))qwClose();else{QWBTN=op;qwSheet();op.classList.add('open');op.setAttribute('aria-expanded','true');qwPlace();$('#qwsheet:not(.out)').focus({preventScroll:true})}return}
+ if($('#qwsheet')&&e.target.isConnected&&!e.target.closest('#qwsheet,#modal,#toast'))qwClose();
  if(e.target.closest('[data-qwclose]')){qwClose();return}
  if(e.target.closest('[data-qwsnd]')){A11Y.qwSound=!A11Y.qwSound;a11ySave();qwSheet();return}
  if(e.target.closest('[data-qwedit]')){QWEDIT=!QWEDIT;qwSheet();return}
@@ -3366,7 +3377,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#qwfab')){if($('#qwsh
  if(e.target.closest('[data-qwadd]')){const tx=($('#qw-t').value||'').trim();if(!tx)return toast('כתבו מילה להוספה');if(QW.length>=36)return toast('אפשר עד 36 מילים');QW.push({e:QWD.img?'':QWD.emoji,img:QWD.img||'',t:tx});QWD={emoji:'🙂',img:'',text:''};a11ySave();qwSheet();if(view==='aac')renderBoard();return}
  const q=e.target.closest('[data-qwf]');if(q){const w=QW[+q.dataset.qwf];if(w){captionShow2(w.t);if(A11Y.qwSound){try{hush();say(w.t,true,SLANG!=='he')}catch(er){}}}}});
 function captionShow2(t){let c=$('#qwsay');if(!c){c=document.createElement('div');c.id='qwsay';document.body.append(c)}c.textContent=t;c.classList.add('on');clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove('on'),3000)}
-qwFab();
+qwFab();$('.tact').insertAdjacentHTML('beforeend',HPILL());
 
 $('#b-set').onclick=settingsModal;
 $('#b-media').onclick=()=>mediaManager();
@@ -3630,7 +3641,7 @@ async function speakBoard(text,typing=false){
   if(sequence!==aacSpeechSequence||view!=='aac')return;
   const output=aac.querySelector('.aac-spoken');output.textContent=translated;try{captionShow(translated)}catch(e){}output.lang=LANGS[language].v;output.dir=language==='he'?'rtl':'ltr';aacLast=translated;
   if(aacBoard()?.muted){speechFail('ההקראה בלוח הזה מושתקת. אפשר להפעיל אותה בכפתור הרמקול');return}
-  if(CLOUD&&navigator.onLine!==false){
+  if(CLOUD){
    try{
     const url=await cloudAudio(translated,language,0.95);
     if(sequence!==aacSpeechSequence||view!=='aac')return;
@@ -3645,7 +3656,27 @@ const portal=document.createElement('main');portal.id='portal';portal.hidden=tru
 const aac=document.createElement('main');aac.id='aac';aac.hidden=true;document.body.append(aac);
 const communityPage=document.createElement('main');communityPage.id='community';communityPage.hidden=true;const legacyCommunity=$('#home .hp[data-hp="comm"]');if(legacyCommunity){legacyCommunity.classList.add('show');communityPage.append(legacyCommunity)}document.body.append(communityPage);
 const updatesPage=document.createElement('main');updatesPage.id='updates';updatesPage.hidden=true;document.body.append(updatesPage);
-const UPDATES=[];
+/* what is new, newest first. Every release to the live site adds its lines here: d date, c colour, i picture (UPD_IC), t title, b one or two short sentences, go where the button leads */
+const UPDATES=[
+ {d:'2026-12-22',c:'#1899d6',i:'strip',tag:'לוחות תקשורת',t:'בונים משפט שלם בלוח',b:'כל כרטיס שלוחצים עליו נאסף לשורה למעלה. לחיצה על הרמקול משמיעה את כל המשפט, ואפשר להסיר מילה אחת או לנקות הכול.',go:'boards'},
+ {d:'2026-12-22',c:'#58a700',i:'print',tag:'לוחות תקשורת',t:'מדפיסים לוח לשולחן או לקיר',b:'לוח שלם בדף אחד, או כרטיסים לגזירה בשלושה גדלים. נמצא בתוך הלוח, תחת ״אפשרויות״.',go:'boards'},
+ {d:'2026-12-22',c:'#0f9d8a',i:'off',tag:'לוחות תקשורת',t:'הלוחות עובדים גם בלי אינטרנט',b:'לוח שכבר פתחתם ממשיך לעבוד ולדבר. לפני טיול אפשר לשמור את כולם יחד, תחת ״אפשרויות״.',go:'boards'},
+ {d:'2026-12-22',c:'#a560e8',i:'help',tag:'נגישות',t:'מילים קבועות ונגישות בכפתור אחד',b:'הכפתור עבר לראש המסך, ונמצא שם גם בתוך משחק. הוא כבר לא מסתיר תשובות.'},
+ {d:'2026-12-22',c:'#ff9600',i:'snd',tag:'משחקים',t:'רמקול ליד תשובות כתובות',b:'הילד שומע כל תשובה לפני שהוא בוחר. אפשר לכבות בהגדרות המשחק.',go:'games'},
+ {d:'2026-12-22',c:'#1899d6',i:'boards',tag:'לוחות תקשורת',t:'94 לוחות מוכנים, עם סמלי תת״ח',b:'לוח לכל מצב: רופא, הפסקה, רגשות, אוכל ועוד. בוחרים נושא ופותחים, ואפשר להעתיק לוח לתלמיד.',go:'boards'},
+ {d:'2026-12-22',c:'#e2574c',i:'timer',tag:'טיימר',t:'טיימר לכיתה',b:'שעון גדול שמראה כמה זמן נשאר, עם צלצול בסוף.',go:'timer'},
+ {d:'2026-12-22',c:'#d1429b',i:'pic',tag:'תמונות',t:'חלון אחד לכל התמונות',b:'האחסון שלכם, אימוג׳י וסמלים, באותו מקום בכל האתר.'}
+];
+const UPD_IC={strip:'<rect x="4" y="22" width="56" height="26" rx="9" fill="#fff"/><rect x="9" y="27" width="13" height="16" rx="4" fill="CC" opacity=".35"/><rect x="25.5" y="27" width="13" height="16" rx="4" fill="CC" opacity=".6"/><rect x="42" y="27" width="13" height="16" rx="4" fill="CC"/><path d="M22 14c0-3 4-3 4 0M30 14c0-3 4-3 4 0M38 14c0-3 4-3 4 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ print:'<rect x="18" y="8" width="28" height="18" rx="3" fill="#fff"/><rect x="8" y="22" width="48" height="24" rx="8" fill="#fff" opacity=".75"/><rect x="17" y="34" width="30" height="22" rx="3" fill="#fff"/><rect x="21" y="38" width="9" height="9" rx="2" fill="CC"/><rect x="33" y="38" width="9" height="9" rx="2" fill="CC" opacity=".5"/><path d="M22 51.5h20" stroke="CC" stroke-width="2.5" stroke-linecap="round"/>',
+ off:'<path d="M12 28a29 29 0 0 1 40 0M20 37a17.5 17.5 0 0 1 24 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/><circle cx="32" cy="47" r="5" fill="#fff"/><path d="M14 12l36 42" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+ help:'<rect x="5" y="17" width="54" height="30" rx="11" fill="#fff"/><path d="M32 17v30" stroke="CC" stroke-width="2.5" opacity=".4"/><path d="M12 26a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-4l-4 4v-4a3 3 0 0 1-3-3Z" fill="CC"/><circle cx="45.5" cy="24" r="3" fill="CC"/><path d="M38 29l7.5 1.5L53 29M45.5 30.5V35l-3.5 6.5M45.5 35l3.5 6.5" stroke="CC" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ snd:'<rect x="6" y="18" width="52" height="28" rx="10" fill="#fff"/><path d="M14 28.5h4l6-5v17l-6-5h-4Z" fill="CC"/><path d="M28.5 27.5a6.5 6.5 0 0 1 0 9" stroke="CC" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 28h13M38 36h8" stroke="CC" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+ boards:'<rect x="8" y="8" width="22" height="22" rx="7" fill="#fff"/><rect x="34" y="8" width="22" height="22" rx="7" fill="#fff" opacity=".8"/><rect x="8" y="34" width="22" height="22" rx="7" fill="#fff" opacity=".8"/><rect x="34" y="34" width="22" height="22" rx="7" fill="#fff"/><circle cx="19" cy="19" r="6" fill="CC"/><path d="M45 13l6 11H39Z" fill="CC" opacity=".6"/><rect x="14" y="40" width="10" height="10" rx="3" fill="CC" opacity=".6"/><path d="M45 51s-7-4-7-8.5a3.700 3.700 0 0 1 7-1.700 3.700 3.700 0 0 1 7 1.700C52 47 45 51 45 51Z" fill="CC"/>',
+ timer:'<path d="M27 7h10M32 7v6" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="35" r="21" fill="#fff"/><path d="M32 35V19a16 16 0 1 1-13.900 24Z" fill="CC" opacity=".45"/><path d="M32 35V23M32 35l7 5" stroke="CC" stroke-width="4" stroke-linecap="round"/>',
+ pic:'<rect x="7" y="12" width="50" height="40" rx="10" fill="#fff"/><circle cx="21" cy="25" r="5" fill="CC" opacity=".6"/><path d="M12 46l13-13 8 8 7-7 12 12Z" fill="CC"/>'};
+const updIcon=u=>`<span class="upd-ic" aria-hidden="true"><svg viewBox="0 0 64 64">${(UPD_IC[u.i]||UPD_IC.boards).replace(/CC/g,u.c)}</svg></span>`,UPD_GO={boards:'ללוחות',games:'למשחקים',timer:'לטיימר'};
+updatesPage.addEventListener('click',e=>{const b=e.target.closest('[data-upd-go]');if(b)siteAreaGo(b.dataset.updGo)});
 function updDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
 function updNewest(){return UPDATES.reduce((m,u)=>u.d>m?u.d:m,'')}
 function updSeen(){try{return localStorage.getItem('mk_upd_seen')||''}catch(e){return''}}
@@ -3653,7 +3684,7 @@ function updBadge(){const on=updNewest()>updSeen()&&view!=='updates';document.qu
 function renderUpdates(){
  const seen=updSeen();
  updatesPage.innerHTML=`<section class="page-banner upd-banner" style="--banner:#ffe9bf"><div class="wrap"><div><h1 tabindex="-1">עדכונים</h1><p>מה חדש באתר, מהחדש לישן.</p></div><span class="banner-art" aria-hidden="true"><svg class="upd-art" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="ush" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#7a4a00" flood-opacity=".18"/></filter></defs><g filter="url(#ush)"><g class="ua-card1"><rect x="40" y="70" width="120" height="88" rx="18" fill="#fff"/><rect x="58" y="90" width="52" height="12" rx="6" fill="#1cb0f6"/><rect x="58" y="112" width="84" height="9" rx="4.5" fill="#d9e6ee"/><rect x="58" y="128" width="66" height="9" rx="4.5" fill="#d9e6ee"/></g><g class="ua-card2"><rect x="232" y="96" width="98" height="74" rx="16" fill="#fff"/><rect x="248" y="113" width="42" height="11" rx="5.5" fill="#58cc02"/><rect x="248" y="132" width="66" height="8" rx="4" fill="#d9e6ee"/><rect x="248" y="146" width="50" height="8" rx="4" fill="#d9e6ee"/></g><g class="ua-bell"><path d="M150 140V104a46 46 0 0 1 92 0v36l14 18H136Z" fill="#ffb020"/><path d="M162 104a34 34 0 0 1 26-33" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".45"/><rect x="186" y="44" width="20" height="16" rx="8" fill="#ff9600"/><path d="M180 160a16 16 0 0 0 32 0Z" fill="#1cb0f6"/></g><circle class="ua-dot" cx="236" cy="66" r="15" fill="#ff4b4b"/></g><g class="ua-spark" fill="#ffc800"><path d="M300 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/><path d="M74 36l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#1cb0f6"/><circle cx="118" cy="190" r="5" fill="#ce82ff"/><circle cx="318" cy="196" r="4" fill="#58cc02"/></g></svg></span></div></section>
- <div class="surface-wrap upd-wrap">${UPDATES.length?'':`<div class="upd-empty"><span aria-hidden="true">🔔</span><b>עדיין אין עדכונים</b><p>כאן יעלו החידושים והשיפורים באתר. כשיהיה משהו חדש, תופיע נקודה אדומה על הפעמון למעלה.</p></div>`}<ol class="upd-list">${[...UPDATES].sort((a,b)=>b.d.localeCompare(a.d)).map(u=>`<li class="upd-card" style="--uc:${u.c}"><div class="upd-top"><span class="upd-tag">${esc(u.tag)}</span><time datetime="${u.d}">${updDate(u.d)}</time>${u.d>seen?'<i class="upd-new">חדש</i>':''}</div><h3>${esc(u.t)}</h3><p>${esc(u.b)}</p></li>`).join('')}</ol></div>`;
+ <div class="surface-wrap upd-wrap">${UPDATES.length?'':`<div class="upd-empty"><span aria-hidden="true">🔔</span><b>עדיין אין עדכונים</b><p>כאן יעלו החידושים והשיפורים באתר. כשיהיה משהו חדש, תופיע נקודה אדומה על הפעמון למעלה.</p></div>`}<ol class="upd-list">${[...UPDATES].sort((a,b)=>b.d.localeCompare(a.d)).map(u=>`<li class="upd-card" style="--uc:${u.c}">${updIcon(u)}<div class="upd-tx"><div class="upd-top"><span class="upd-tag">${esc(u.tag)}</span><time datetime="${u.d}">${updDate(u.d)}</time>${u.d>seen?'<i class="upd-new">חדש</i>':''}</div><h3>${esc(u.t)}</h3><p>${esc(u.b)}</p>${UPD_GO[u.go]?`<button class="upd-go" data-upd-go="${u.go}">${UPD_GO[u.go]}${ic('back')}</button>`:''}</div></li>`).join('')}</ol></div>`;
 }
 function openUpdates(){renderUpdates();show('updates');try{localStorage.setItem('mk_upd_seen',updNewest())}catch(e){}updBadge()}
 
@@ -3695,7 +3726,6 @@ function navigateSite(section,options={}){
 }
 $('#site-nav').addEventListener('click',e=>{const link=e.target.closest('[data-site]');if(link&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();navigateSite(link.dataset.site)}});
 document.querySelector('.game-navigation').addEventListener('click',e=>{if(e.target.closest('[data-game-create]'))newGameModal()});
-const siteFeedback=document.createElement('button');siteFeedback.className='site-feedback';siteFeedback.setAttribute('aria-label','משוב, תקלה או רעיון');siteFeedback.title='משוב, תקלה או רעיון';siteFeedback.innerHTML=ic('chat');siteFeedback.onclick=()=>{setTabK='fb';stuEdit=null;settingsModal()};document.body.append(siteFeedback);{const tip=document.createElement('div');tip.className='fb-tip';tip.setAttribute('aria-hidden','true');document.body.append(tip);const MSG=['משהו לא עובד? ספרו לנו!','יש לכם רעיון לשיפור?','חסר משהו? נשמח לשמוע!'];let mi=0;const flash=()=>{if(document.hidden||document.querySelector('.modal,#play:not([hidden])'))return;tip.textContent=MSG[mi++%MSG.length];tip.classList.add('on');document.documentElement.style.setProperty('--qwlift',(tip.offsetHeight+10)+'px');setTimeout(()=>{tip.classList.remove('on');document.documentElement.style.setProperty('--qwlift','0px')},5000)};setTimeout(()=>{flash();setInterval(flash,45000)},9000);siteFeedback.addEventListener('click',()=>{tip.classList.remove('on');document.documentElement.style.setProperty('--qwlift','0px')})}
 const surfaceBack=document.createElement('button');surfaceBack.id='surface-back';surfaceBack.className='surface-return';surfaceBack.innerHTML=ic('back')+'<span>חזרה לגשר</span>';surfaceBack.setAttribute('aria-label','חזרה למסך הכניסה של גשר');surfaceBack.hidden=true;surfaceBack.onclick=()=>navigateSite('home');const surfaceReturnRow=document.createElement('div');surfaceReturnRow.className='surface-return-row';surfaceReturnRow.hidden=true;surfaceReturnRow.append(surfaceBack);
 function upgradeBoardDefaults(){
  const board=aacBoard();if(!board||board.defaultsVersion>=3)return;
@@ -3930,6 +3960,9 @@ async function enqueueBoardWords(text){
 }
 const aacTypingDrafts=new Map(),aacTypingCompleted=new Map();let aacTypingAuto=false,aacComposerObserver=null;
 try{aacTypingAuto=localStorage.getItem('mk_aac_typing_words')==='true'}catch(error){}
+/* the typing row is there only for whoever asks for it; the choice stays on this device */
+let aacWriting=false;try{aacWriting=localStorage.getItem('mk_aac_write')==='1'}catch(e){}
+const KBD_IC='<svg class="i" viewBox="0 0 24 24"><path d="M4 6h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 18H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 6ZM6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14.2h8"/></svg>';
 function boardComposerHTML(){const text=aacTypingDrafts.get(aacScope)||'';return `<section class="aac-composer ${text?'has-text':''} ${aacTypingAuto?'is-auto':''}" aria-label="כתיבה והקראה"><div class="aac-compose-inner"><div class="aac-compose-row"><input class="inp" id="aac-typing" type="text" maxlength="500" value="${esc(text)}" placeholder="כתבו כאן…" aria-label="כתיבה להקראה" autocomplete="off" dir="auto"><button class="btn g ic" data-aac-type-speak aria-label="הקראת מה שכתבתי" title="הקראת מה שכתבתי" ${text.trim()?'':'disabled'}>${ic('snd')}</button></div><div class="aac-type-options"><label class="tg aac-auto-read"><input type="checkbox" data-aac-type-auto ${aacTypingAuto?'checked':''}><i aria-hidden="true"></i><span>הקראת כל מילה בסיום כתיבתה</span></label><button class="flink" data-aac-type-clear ${text?'':'hidden'}>ניקוי</button></div></div></section>`}
 function typingWords(text){const done=/[\s.,!?;:…]$/.test(text),words=text.trim().split(/\s+/).filter(Boolean);if(!done)words.pop();return words.map(word=>word.replace(/[.,!?;:…]+$/g,'')).filter(Boolean)}
 function bindBoardComposer(){
@@ -3940,9 +3973,55 @@ function bindBoardComposer(){
  input.addEventListener('input',changed);input.addEventListener('compositionend',changed);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();readTypedBoardText()}});
 }
+/* ---------- sentence strip: every card that is pressed speaks, and joins a sentence that can be heard as a whole ---------- */
+let aacSent=[],sentRun=0;const SENT_MAX=24;
+const sentOn=()=>aacBoard()?.strip!==false;
+const TRASH_IC='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></svg>';
+function sentHTML(){
+ if(!sentOn()||aacEditing)return '';const n=aacSent.length;if(!n&&!aacCategory)return '<section class="sent" id="aac-sent" hidden></section>';
+ return `<section class="sent ${n?'':'is-empty'}" id="aac-sent" aria-label="המשפט שבניתם"><button class="sent-btn sent-play" data-sent-play aria-label="השמעת המשפט" title="השמעת המשפט" ${n?'':'disabled'}>${ic('snd')}</button><ul class="sent-row">${n?aacSent.map((w,i)=>`<li class="sent-w" data-sent="${i}"><span class="sent-v">${boardVisual(w)}</span><b>${boardLabel(w.text)}</b><button class="sent-x" data-sent-x="${i}" aria-label="הסרת ${esc(w.text)}" title="הסרה">${ic('x')}</button></li>`).join(''):`<li class="sent-hint">${boardLabel('לוחצים על כרטיסים, והם נאספים כאן למשפט')}</li>`}</ul><button class="sent-btn sent-del" data-sent-clear aria-label="מחיקת המשפט" title="מחיקת המשפט" ${n?'':'disabled'}>${TRASH_IC}</button></section>`;
+}
+function sentDraw(end){
+ const old=$('#aac-sent');if(!old)return;const was=old.hidden,at=old.querySelector('.sent-row')?.scrollLeft||0;old.outerHTML=sentHTML();const now=$('#aac-sent'),row=now.querySelector('.sent-row');sentTop();
+ if(row){row.scrollLeft=at;if(end){row.lastElementChild.classList.add('in');row.scrollTo({left:-row.scrollWidth,behavior:A11Y.motion?'auto':'smooth'})}}
+ if(was!==now.hidden)fitBoard();
+}
+/* stays in view while a long board scrolls, right under the site header */
+function sentTop(){const n=$('#aac-sent');if(n)n.style.top=(aacPresenting?6:document.querySelector('.top').offsetHeight+6)+'px'}
+function sentAdd(item){
+ if(!sentOn())return;if(aacSent.length>=SENT_MAX){toast('המשפט מלא. אפשר להסיר מילה, או להתחיל משפט חדש.');return}
+ aacSent.push({text:item.text,say:item.speech||item.text,img:item.img||'',emoji:item.emoji||'',plain:item.plain});sentRun++;sentDraw(true);
+}
+async function sentPlay(){
+ const run=++sentRun,words=aacSent.slice(),btn=()=>$('#aac-sent')?.querySelector('.sent-play');if(!words.length)return;
+ btn()?.classList.add('on');if(CLOUD&&navigator.onLine===false&&!aacBoard()?.muted)return sentPlaySaved(run,words,btn);
+ await speakBoard(words.map(w=>w.say).join(' '));
+ /* the words light up along with the voice; the place is estimated from the length of each word */
+ const sizes=words.map(w=>w.say.length+2),all=sizes.reduce((a,b)=>a+b,0),audio=CAUD;let last=-1;
+ const mark=i=>{if(i===last)return;last=i;$('#aac-sent')?.querySelectorAll('.sent-w').forEach((n,k)=>n.classList.toggle('on',k===i))};
+ const step=()=>{
+  const live=run===sentRun&&audio===CAUD&&audio&&!audio.paused&&!audio.ended;if(!live){if(run===sentRun)btn()?.classList.remove('on');mark(-1);return}
+  let at=(audio.currentTime/(audio.duration||1))*all,i=0;while(i<sizes.length-1&&at>sizes[i]){at-=sizes[i];i++}mark(i);requestAnimationFrame(step)};
+ step();
+}
+async function sentPlaySaved(run,words,btn){
+ const chips=()=>[...($('#aac-sent')?.querySelectorAll('.sent-w')||[])];
+ for(let i=0;i<words.length&&run===sentRun&&view==='aac';i++){
+  chips().forEach((n,k)=>n.classList.toggle('on',k===i));await speakBoard(words[i].say);
+  const a=CAUD;if(a&&!a.paused)await new Promise(r=>{a.onended=a.onpause=r});else await new Promise(r=>setTimeout(r,900));
+ }
+ if(run===sentRun){chips().forEach(n=>n.classList.remove('on'));btn()?.classList.remove('on')}
+}
+function sentClick(e){
+ const x=e.target.closest('[data-sent-x]');if(x){const i=+x.dataset.sentX;sentRun++;hush();aacSent.splice(i,1);sentDraw();const s=$('#aac-sent');(s.querySelectorAll('.sent-x')[Math.min(i,aacSent.length-1)]||s.querySelector('.sent-play'))?.focus({preventScroll:true});return true}
+ if(e.target.closest('[data-sent-play]')){sentPlay();return true}
+ if(e.target.closest('[data-sent-clear]')){ask('למחוק את כל המשפט?','מחיקה',()=>{sentRun++;hush();aacSent=[];sentDraw()},true);return true}
+ if(e.target.closest('[data-aac-strip]')){writeBoard({...aacBoard(),version:1,strip:!sentOn()});aacSent=[];renderBoard();aac.querySelector('.aac-menu').open=true;aac.querySelector('[data-aac-strip]').focus({preventScroll:true});return true}
+ return false;
+}
 function readTypedBoardText(){const text=($('#aac-typing')?.value||aacTypingDrafts.get(aacScope)||'').trim();if(!text)return;if(aacBoard()?.muted)toast('ההקראה מושתקת. אפשר להפעיל אותה בכפתור הרמקול של הלוח.');speakBoard(text)}
-function openBoards(){aacStep='choose';aacCategory='';aacEditing=false;aacLast='';renderBoard();show('aac')}
-function enterBoard(scope){cancelBoardTypingQueue();aacScope=scope;aacStep='board';aacCategory='';aacEditing=false;aacLast='';if(!aacBoard())writeBoard({version:1,defaultsVersion:3,language:SLANG,categories:clone(AAC_DEFAULTS)});renderBoard();show('aac')}
+function openBoards(){aacSent=[];aacStep='choose';aacCategory='';aacEditing=false;aacLast='';renderBoard();show('aac')}
+function enterBoard(scope){cancelBoardTypingQueue();aacSent=[];aacScope=scope;aacStep='board';aacCategory='';aacEditing=false;aacLast='';if(!aacBoard())writeBoard({version:1,defaultsVersion:3,language:SLANG,categories:clone(AAC_DEFAULTS)});renderBoard();show('aac');offNote()}
 const BOARDS_ART=`<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="bb" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#123a52" flood-opacity=".17"/></filter></defs><circle cx="200" cy="104" r="86" fill="#fff" opacity=".55"/><g filter="url(#bb)"><rect x="128" y="34" width="176" height="136" rx="24" fill="#fff"/><rect x="142" y="48" width="70" height="52" rx="14" fill="#fff1c2"/><circle cx="177" cy="74" r="15" fill="#ffc93c"/><circle cx="172" cy="70" r="2" fill="#3b2d12"/><circle cx="182" cy="70" r="2" fill="#3b2d12"/><path d="M170 78q7 6 14 0" fill="none" stroke="#3b2d12" stroke-width="2.4" stroke-linecap="round"/><rect x="220" y="48" width="70" height="52" rx="14" fill="#dff1ff"/><path d="M255 58c7 10 11 15 11 20a11 11 0 0 1-22 0c0-5 4-10 11-20Z" fill="#1cb0f6"/><rect x="142" y="106" width="70" height="52" rx="14" fill="#e4f7d8"/><path d="M162 134l15-13 15 13v13h-30Z" fill="#58a700"/><rect x="173" y="137" width="8" height="10" rx="2" fill="#e4f7d8"/><rect x="220" y="106" width="70" height="52" rx="14" fill="#ffe1e8"/><path d="M255 147s-14-8-14-17a7.5 7.5 0 0 1 14-3.5 7.5 7.5 0 0 1 14 3.5c0 9-14 17-14 17Z" fill="#ff4b6e"/></g><g filter="url(#bb)" transform="translate(-30 18)"><path d="M66 112h74a22 22 0 0 1 22 22v6a22 22 0 0 1-22 22H98l-18 14v-14H66a22 22 0 0 1-22-22v-6a22 22 0 0 1 22-22Z" fill="#1cb0f6"/><circle cx="82" cy="137" r="5" fill="#fff"/><circle cx="103" cy="137" r="5" fill="#fff"/><circle cx="124" cy="137" r="5" fill="#fff"/></g><path d="M320 40l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#ffc800"/><circle cx="96" cy="64" r="6" fill="#1cb0f6" opacity=".55"/><circle cx="330" cy="150" r="5" fill="#ff9600" opacity=".7"/></svg>`;let BAN=0;function boardsArt(){const u='bb'+(++BAN);return BOARDS_ART.replace('id="bb"','id="'+u+'"').replaceAll('url(#bb)','url(#'+u+')')}
 function renderBoardPicker(){aac.classList.remove('aac-editing','aac-in-category');cancelBoardTypingQueue();aacSpeechSequence++;hush();
  const students=aacStep==='students',hasStudents=(META.students||[]).length;
@@ -3995,23 +4074,28 @@ function renderBoard(){
  if(aacCategory&&!category)aacCategory='';
  if(category&&general&&!wideTopic())aacTopic=topicOf(category);
  aac.classList.toggle('aac-in-category',!!category);const boardTitle=aacScope==='general'?'לוח כללי':'הלוח של '+aacScope;
- aac.innerHTML=`${!category?`<section class="page-banner aac-entry-banner aac-board-banner" style="--banner:${aacScope==='general'?'#d3f2e6':'#f1dfff'}"><div class="wrap"><div><h1 tabindex="-1">${esc(boardTitle)}</h1><p>${general?'בוחרים נושא, ואז לוח.':'בוחרים קטגוריה, ומוצאים את המילים.'}</p></div><div class="aac-banner-art aac-banner-svg" aria-hidden="true">${boardsArt()}</div></div></section>`:''}<div class="wrap surface-wrap">
- <div class="aac-board-toolbar"><nav class="aac-board-context"><button class="settings-back" data-aac-scope-back>${ic('back')}${aacScope==='general'?'כל הלוחות':'לוחות התלמידים'}</button><span>${esc(boardTitle)}</span></nav><div class="aac-board-actions">
- <details class="aac-language-switch"><summary aria-label="שפת הלוח וההקראה" title="שפת הלוח וההקראה">${LANGS[SLANG].n}${ic('dn')}</summary><div class="aac-language-popover">${Object.entries(LANGS).map(([key,language])=>`<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${SLANG===key}">${language.n}${SLANG===key?ic('chk'):''}</button>`).join('')}</div></details>
- <button class="aac-tool" data-aac-mute aria-pressed="${!!aacBoard()?.muted}" aria-label="${aacBoard()?.muted?'הפעלת ההקראה':'השתקת ההקראה'}" title="${aacBoard()?.muted?'הפעלת ההקראה':'השתקת ההקראה'}">${ic(aacBoard()?.muted?'mute':'snd')}</button>
- <button class="aac-tool" data-aac-fullscreen aria-label="${aacPresenting?'הקטנת הלוח':'הצגת הלוח במסך מלא'}" title="${aacPresenting?'הקטנת הלוח':'הצגת הלוח במסך מלא'}">${ic(aacPresenting?'shrink':'full')}</button>
+ aac.innerHTML=`<div class="wrap surface-wrap">
+ <div class="aac-board-toolbar"><nav class="aac-board-context">${category?`<button class="settings-back" data-aac-back aria-label="${category.parentId?'חזרה ל'+esc(categories.find(c=>c.id===category.parentId)?.text||'קטגוריה'):general?'חזרה ללוח הכללי':'חזרה לכל הקטגוריות'}">${ic('back')}<span>חזרה</span></button>`:`<button class="settings-back" data-aac-scope-back aria-label="${general?'כל הלוחות':'לוחות התלמידים'}">${ic('back')}<span>${general?'כל הלוחות':'<i>לוחות </i>התלמידים'}</span></button>`}<h1 class="aac-bar-title" tabindex="-1">${category?boardLabel(category.text):esc(boardTitle)}</h1></nav><div class="aac-board-actions">
+ ${category||aacEditing?'':`<button class="aac-tool ${aacWriting?'is-active':''}" data-aac-write aria-expanded="${aacWriting}" aria-label="כתיבה והקראה" title="כתיבה והקראה">${KBD_IC}<span>כתיבה</span></button>`}
+ ${aacEditing?`<button class="aac-tool is-active" data-aac-edit aria-label="סיום עריכת הלוח">${ic('chk')}<span>סיום</span></button>`:''}
+ <details class="aac-menu"><summary aria-label="אפשרויות הלוח: עריכה, שפה והקראה${aacBoard()?.muted?' (ההקראה כבויה)':''}" title="עריכה, שפה והקראה">${aacBoard()?.muted?ic('mute'):'<svg class="i" viewBox="0 0 24 24"><path d="M4 7.5h7M18 7.5h2M4 16.5h2M13 16.5h7M14.5 7.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M9.5 16.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg>'}<span>אפשרויות</span>${ic('dn')}</summary><div class="aac-menu-box">
+ ${aacEditing||aacPresenting?'':`<button type="button" class="aac-menu-row" data-aac-edit>${ic('edit')}<b>עריכת הלוח</b></button>${category&&general?`<button type="button" class="aac-menu-row" data-aac-to-student>${ic('people')}<b>הוספה ללוח של תלמיד</b></button>`:''}`}
+ <button type="button" class="aac-menu-row" data-aac-mute role="switch" aria-checked="${!aacBoard()?.muted}">${ic(aacBoard()?.muted?'mute':'snd')}<b>הקראה בקול</b><i class="aac-menu-switch" aria-hidden="true"></i></button>
+ <button type="button" class="aac-menu-row" data-aac-strip role="switch" aria-checked="${sentOn()}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15A1.5 1.5 0 0 1 21 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7ZM9 7v10M15 7v10"/></svg><b>שורת משפט</b><i class="aac-menu-switch" aria-hidden="true"></i></button>
+ ${aacEditing||aacPresenting?'':`<button type="button" class="aac-menu-row" data-aac-print><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v6.5H7Z"/></svg><b>הדפסת לוח</b></button>`}
+ ${aacEditing||aacPresenting||!offCan()?'':`<button type="button" class="aac-menu-row" data-aac-offline><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M4.5 15.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3.5"/></svg><b>שמירה לשימוש בלי אינטרנט</b></button>`}
+ <div class="aac-menu-langs" role="group" aria-label="שפת הלוח וההקראה">${Object.entries(LANGS).map(([key,language])=>`<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${SLANG===key}">${language.n}</button>`).join('')}</div></div></details>
  <details class="aac-size-control"><summary title="גודל הכרטיסים" aria-label="גודל הכרטיסים">${ic('shape')}</summary><div><label>קטן <input type="range" min="70" max="160" step="10" value="${Math.round(aacScale*100)}" data-aac-scale aria-label="גודל הכרטיסים"> גדול</label><button class="flink" data-aac-fit>התאמה למסך</button></div></details>
- <button class="aac-tool ${aacEditing?'is-active':''}" data-aac-edit aria-pressed="${aacEditing}" aria-label="${aacEditing?'סיום עריכת הלוח':'עריכת הלוח'}" title="${aacEditing?'סיום עריכה':'עריכת הלוח'}">${ic(aacEditing?'chk':'edit')}<span>${aacEditing?'סיום':'עריכה'}</span></button></div></div>
- <div class="aac-heading aac-current-heading ${category?'':'aac-root-heading'}"><div><h1 tabindex="-1">${category?boardLabel(category.text):esc(boardTitle)}</h1>${category?`<p>${aacEditing?'בחרו כרטיס כדי לערוך אותו.':'לחיצה על כרטיס משמיעה את המילים.'}</p>`:''}</div></div>
- ${category?`<div class="aac-category-tools"><button class="settings-back" data-aac-back>${ic('back')}${category.parentId?'חזרה ל'+esc(categories.find(c=>c.id===category.parentId)?.text||'קטגוריה'):general?'חזרה':'כל הקטגוריות'}</button>${general?`<button class="btn w sm" data-aac-to-student>${ic('people')}הוספה לתלמיד</button>`:''}<button class="btn w sm" data-aac-pin aria-label="קיצור דרך לגשר">${ic('plus')}${general?'קיצור דרך':'קיצור דרך לגשר'}</button></div>`:''}
- ${aacEditing?'<div class="aac-teacher-actions">'+(general?(category&&READY_BY.has(category.ready)&&category.id==='ready-'+category.ready&&!READY_CATS.includes(category)?'<button class="btn w sm" data-aac-original>'+ic('rst')+'החזרה למקור</button>':''):'<button class="btn w sm" data-aac-ready>'+ic('plus')+'לוחות מוכנים</button>')+(general&&!category?'<button class="flink" data-aac-backup>גיבוי ואיפוס</button>':'')+'<button class="flink aac-import-action" data-aac-import>ייבוא לוח קיים</button><button class="flink comm-only" data-aac-community-share>שיתוף בקהילה</button></div>':''}${!category?boardComposerHTML():''}
+ <button class="aac-tool is-bare" data-aac-fullscreen aria-label="${aacPresenting?'הקטנת הלוח':'הצגת הלוח במסך מלא'}" title="${aacPresenting?'הקטנת הלוח':'הצגת הלוח במסך מלא'}">${ic(aacPresenting?'shrink':'full')}</button>${aacPresenting?HPILL():''}</div></div>
+ ${category&&aacEditing?`<div class="aac-category-tools"><p class="hint">בחרו כרטיס כדי לערוך אותו.</p><button class="btn w sm" data-aac-pin aria-label="קיצור דרך לגשר">${ic('plus')}${general?'קיצור דרך':'קיצור דרך לגשר'}</button></div>`:''}
+ ${aacEditing?'<div class="aac-teacher-actions">'+(general?(category&&READY_BY.has(category.ready)&&category.id==='ready-'+category.ready&&!READY_CATS.includes(category)?'<button class="btn w sm" data-aac-original>'+ic('rst')+'החזרה למקור</button>':''):'<button class="btn w sm" data-aac-ready>'+ic('plus')+'לוחות מוכנים</button>')+(general&&!category?'<button class="flink" data-aac-backup>גיבוי ואיפוס</button>':'')+'<button class="flink aac-import-action" data-aac-import>ייבוא לוח קיים</button><button class="flink comm-only" data-aac-community-share>שיתוף בקהילה</button></div>':''}${!category&&aacWriting?boardComposerHTML():''}
 
- <div class="aac-spoken" role="status" aria-live="polite" lang="${LANGS[aacBoard()?.language||'he'].v}" dir="${(aacBoard()?.language||'he')==='he'?'rtl':'ltr'}">${esc(aacLast)}</div>
+ ${sentHTML()}<div class="aac-spoken${sentOn()?' sr':''}" role="status" aria-live="polite" lang="${LANGS[aacBoard()?.language||'he'].v}" dir="${(aacBoard()?.language||'he')==='he'?'rtl':'ltr'}">${esc(aacLast)}</div>
  ${category&&categories.some(c=>c.parentId===category.id&&!category.items.some(item=>item.targetCategory===c.id))?`<div class="aac-grid aac-categories aac-child-categories">${categories.filter(c=>c.parentId===category.id&&!category.items.some(item=>item.targetCategory===c.id)).map(aacCategoryTile).join('')}</div>`:''}${general&&!category?topicStripHTML()+`<div id="aac-topic">${topicHTML()}</div>`:''}<div class="aac-grid ${category?'aac-phrases':'aac-categories'}" ${general&&!category?'hidden':''}>${(general&&!category?[]:category?boardDisplayItems(category):categories.filter(c=>!c.parentId)).map((item,index)=>item.blank?'<div class="aac-empty-cell" aria-hidden="true"></div>':`<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing&&category?'עריכת ':'')+item.text)}" ${category?`data-phrase="${esc(item.id)}"`:`data-aac-category="${esc(item.id)}"`}>${category?boardVisual(item)+`<b>${boardLabel(item.text)}</b>`:categoryBanner(item,index)}</button>${aacEditing?`<button class="aac-drag" data-aac-drag="${esc(item.id)}" aria-label="סידור ${esc(item.text)}. השתמשו בחצים במקלדת או גררו." title="גרירה לשינוי הסדר"><svg viewBox="0 0 16 24" aria-hidden="true">${[5,12,19].map(y=>`<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join('')}</svg></button>`:''}${aacEditing&&!category?`<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="עריכת הקטגוריה ${esc(item.text)}">${ic('edit')}</button>`:''}</div>`).join('')}</div>
  ${aacEditing?`<div class="aac-add-bar"><button class="btn g aac-add" data-aac-add>${ic('plus')}${category?'הוספת כפתור':general?'הוספת לוח':'הוספת קטגוריה'}</button>${category?`<button class="btn w aac-add-subcategory" data-aac-add-subcategory>${ic('plus')}תת־קטגוריה</button>`:''}</div>`:''}
  ${category&&!category.items.length&&!categories.some(c=>c.parentId===category.id)?`<p class="hint">הקטגוריה ריקה. בחרו ״עריכת הלוח״ כדי להוסיף כפתורים.</p>`:''}
  </div>`;
- if(category)cancelBoardTypingQueue();bindBoardComposer();if(general&&!category)bindTopics();
+ sentTop();clearTimeout(offT);if(category&&!aacEditing)offKeepOpen();if(category)cancelBoardTypingQueue();bindBoardComposer();if(general&&!category)bindTopics();
  for(const image of aac.querySelectorAll('.aac-tile img')){const fallback=()=>{const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=image.dataset.fb||'💬';image.replaceWith(icon)};image.onerror=fallback;if(image.complete&&!image.naturalWidth)fallback()}
  refreshBoardLanguage();if(view==='aac')placeSurfaceReturn();fitBoard();requestAnimationFrame(fitBoard);
 }
@@ -4066,7 +4150,7 @@ function topicClick(e){
  if(e.target.closest('[data-aac-backup]')){setTabK='backup';stuEdit=null;settingsModal();return true}
  if(e.target.closest('[data-aac-to-student]')){giveToStudent(aacCategory);return true}
  if(e.target.closest('[data-aac-original]')){const id=aacCategory;ask('להחזיר את הלוח לגרסה המקורית? השינויים שעשיתם בו יימחקו.','החזרה למקור',()=>saveBoard(list=>{const i=list.findIndex(c=>c.id===id);if(i>=0)list[i]=clone(READY_BY.get(list[i].ready))},{prefetch:false}),true);return true}
- const hit=e.target.closest('[data-find-card]');if(hit){const {findCard,findIn}=hit.dataset;if(aacEditing){aacForm(findIn,findCard);return true}const item=boardData().find(c=>c.id===findIn)?.items.find(i=>i.id===findCard);if(item){aacLast=item.text;aac.querySelector('.aac-spoken').textContent=item.text;speakBoard(item.speech||item.text)}return true}
+ const hit=e.target.closest('[data-find-card]');if(hit){const {findCard,findIn}=hit.dataset;if(aacEditing){aacForm(findIn,findCard);return true}const item=boardData().find(c=>c.id===findIn)?.items.find(i=>i.id===findCard);if(item){aacLast=item.text;aac.querySelector('.aac-spoken').textContent=item.text;speakBoard(item.speech||item.text);sentAdd(item)}return true}
  return false;
 }
 /* a board (with the boards inside it) copied from the general board to the boards of students */
@@ -4354,20 +4438,96 @@ function fitBoard(){
  if(aacPresenting){const minCell=grid.classList.contains('aac-categories')?(count>40?140:96):80,gap=10;const top=grid.getBoundingClientRect().top,room=Math.max(140,innerHeight-top-24),width=grid.clientWidth;let best=null;for(let c=1;c<=Math.max(1,Math.floor(width/minCell));c++){const rows=Math.ceil(count/c),cell=Math.min((width-(c-1)*gap)/c,(room-(rows-1)*gap)/rows);if(cell>=minCell&&(!best||cell>best.size))best={columns:c,size:cell}}if(best){columns=best.columns;size=Math.min(220,best.size)*aacScale}else{columns=Math.max(1,Math.floor(width/(Math.max(minCell,96*aacScale)+gap)));size=Math.max(minCell,96*aacScale)}}
  for(const g of aac.querySelectorAll('.aac-grid')){g.style.setProperty('--aac-columns',columns);g.style.setProperty('--aac-cell',Math.max(aacPresenting?80:64,size)+'px');g.style.setProperty('--aac-scale',aacScale)}
 }
-function exitBoardFullscreen(){aacPresenting=false;aac.classList.remove('aac-presenting');document.body.style.overflow='';if(document.fullscreenElement===aac)document.exitFullscreen?.().catch(()=>{});fitBoard()}
-async function toggleBoardFullscreen(){if(aacPresenting){exitBoardFullscreen();renderBoard();return}aacPresenting=true;aac.classList.add('aac-presenting');document.body.style.overflow='hidden';try{await aac.requestFullscreen?.()}catch(error){}renderBoard();requestAnimationFrame(fitBoard)}
-document.addEventListener('click',e=>{document.querySelectorAll('.aac-language-switch[open],.aac-size-control[open],.community-filter[open]').forEach(menu=>{if(!menu.contains(e.target))menu.open=false})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const menu=document.querySelector('.aac-language-switch[open],.aac-size-control[open],.community-filter[open]');if(menu){menu.open=false;menu.querySelector('summary').focus()}}});
+/* ---------- boards without internet: sw.js keeps the pages and the symbols, here the words of a board are kept in the site's voice ---------- */
+const offCan=()=>CLOUD&&'caches' in window;
+const cardWords=c=>c.items.filter(i=>!i.targetCategory&&(i.speech||i.text)).map(i=>i.speech||i.text);
+let offT=0;
+/* an open board is kept quietly after a moment, so it speaks next time also without internet */
+function offKeepOpen(){
+ clearTimeout(offT);if(!offCan()||navigator.onLine===false||navigator.connection?.saveData)return;const id=aacCategory,scope=aacScope;
+ offT=setTimeout(async()=>{const c=boardData().find(x=>x.id===id),lang=SLANG;if(!c||aacCategory!==id||aacScope!==scope||view!=='aac'||aacBoard()?.muted)return;
+  for(const t of new Set(cardWords(c))){if(aacCategory!==id||view!=='aac')return;try{await voiceSave(await translateContent(t,lang),lang,.95)}catch(e){return}}
+  for(const i of c.items)if(isSym(i.img))fetch(i.img).catch(()=>{})},2500);
+}
+/* "save for no internet": every board of this scope, words and symbols */
+async function offSaveAll(){
+ if(navigator.onLine===false)return toast('כדי לשמור צריך להיות מחוברים לאינטרנט');
+ const lang=SLANG,list=boardData(),words=[...new Set(list.flatMap(cardWords))],pics=[...new Set(list.flatMap(c=>[c.img,...c.items.map(i=>i.img)]).filter(isSym))],all=words.length+pics.length;let done=0,bad=0,stop=false;
+ modal(`<div class="off-save"><h3>שמירה לשימוש בלי אינטרנט</h3><p>שומרים במכשיר הזה את כל הלוחות, התמונות והקול. אפשר להמשיך לעבוד, רק לא לסגור את האתר.</p><div class="off-bar" role="progressbar" aria-label="התקדמות השמירה" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><b class="off-n" role="status">0%</b><div class="row"><button class="btn w" data-off-stop>עצירה</button></div></div>`,e=>{if(e.target.closest('[data-off-stop]')){stop=true;closeM()}});
+ const box=$('#modal .off-save'),show=()=>{const n=Math.floor(done/all*100);if(!box.isConnected)return;box.querySelector('i').style.width=n+'%';box.querySelector('.off-n').textContent=n+'%';box.querySelector('.off-bar').setAttribute('aria-valuenow',n)};
+ const jobs=[...words.map(t=>async()=>voiceSave(await translateContent(t,lang),lang,.95)),...pics.map(u=>async()=>{const r=await fetch(u);if(!r.ok)throw 0;await r.blob()})];let at=0;
+ await Promise.all([1,2,3,4].map(async()=>{while(at<jobs.length&&!stop&&bad<25){const job=jobs[at++];try{await job()}catch(e){bad++}done++;show()}}));
+ if(stop)return toast('השמירה נעצרה. מה שכבר נשמר יישאר במכשיר.');
+ const ok=bad<Math.max(3,all*.02);if(ok)try{localStorage.setItem('mk_off_'+aacScope,lang)}catch(e){}
+ if(box.isConnected){box.innerHTML=ok?'<h3>הכול נשמר במכשיר</h3><p>הלוחות יעבדו וידברו גם בלי אינטרנט.</p><div class="row"><button class="btn g" data-close>מעולה</button></div>':'<h3>חלק מהדברים לא נשמרו</h3><p>החיבור נקטע באמצע. מה שכבר נשמר יישאר, ואפשר לנסות שוב להשלים.</p><div class="row"><button class="btn w" data-close>סגירה</button></div>'}
+ else toast(ok?'הלוחות נשמרו לשימוש בלי אינטרנט':'חלק מהלוחות לא נשמרו. אפשר לנסות שוב.');
+}
+function offNote(){if(view==='aac'&&navigator.onLine===false)toast('אין אינטרנט כרגע. הלוח ממשיך לעבוד עם מה ששמור במכשיר.')}
+window.addEventListener('offline',offNote);
+/* ---------- printing a board: one page for the table or the wall, or cards to cut ---------- */
+function boardPrintModal(){
+ const data=boardData(),cardsOf=c=>boardDisplayItems(c).filter(i=>!i.blank&&!i.targetCategory&&(i.text||i.img||i.emoji)),boards=data.filter(c=>cardsOf(c).length);
+ if(!boards.length)return toast('אין עדיין כרטיסים להדפסה');
+ const start=aacCategory&&boards.find(c=>c.id===aacCategory)||(aacScope==='general'&&!wideTopic()&&boards.find(c=>topicOf(c)===aacTopic))||boards[0];
+ let id=start.id,mode='page',per=3,run=0;const L=t=>knownTranslation(t,SLANG)||t;
+ const groups=aacScope==='general'?shownTopics().map(t=>[t.text,boards.filter(c=>topicOf(c)===t.id)]).filter(g=>g[1].length):[['',boards]];
+ const opts=l=>l.map(c=>`<option value="${esc(c.id)}">${esc(L(c.text))}</option>`).join('');
+ modal(`<h3>הדפסת לוח</h3><div class="print-options board-print"><label>לוח <select class="inp" id="bp-board">${groups.map(([n,l])=>n?`<optgroup label="${esc(L(n))}">${opts(l)}</optgroup>`:opts(l)).join('')}</select></label><div class="chips" role="group" aria-label="איך להדפיס"><button class="chip" data-bpm="page">לוח בדף אחד</button><button class="chip" data-bpm="cards">כרטיסים לגזירה</button></div><div class="chips" id="bp-per" role="group" aria-label="כמה כרטיסים בשורה">${[[2,'גדולים'],[3,'בינוניים'],[4,'קטנים']].map(([v,l])=>`<button class="chip" data-bpp="${v}">${l}</button>`).join('')}</div></div>
+ <div class="print-preview" aria-busy="true"><p class="print-loading" role="status">מכין תצוגה…</p><div class="print-paper"><iframe id="print-frame" title="תצוגה מקדימה של הדף" sandbox="allow-same-origin allow-modals"></iframe></div></div>
+ <div class="print-export board-print-go"><span class="print-note">לשמירה כקובץ PDF: ״הדפסה״, ואז בוחרים PDF במקום מדפסת.</span><button class="btn g" data-bpgo disabled>${PRINT_IC}הדפסה</button></div>`,e=>{
+  const m=e.target.closest('[data-bpm]');if(m){mode=m.dataset.bpm;return draw()}
+  const n=e.target.closest('[data-bpp]');if(n){per=+n.dataset.bpp;return draw()}
+  if(e.target.closest('[data-bpgo]')){const w=$('#print-frame')?.contentWindow;if(w){w.focus();w.print()}}
+ });
+ const sheet=$('#modal .sheet');sheet.classList.add('print-sheet');$('#bp-board').value=id;$('#bp-board').onchange=e=>{id=e.target.value;draw()};
+ function draw(){
+  const my=++run,wide=mode==='page',c=boards.find(b=>b.id===id),frame=$('#print-frame'),go=sheet.querySelector('[data-bpgo]');go.disabled=true;
+  sheet.querySelectorAll('[data-bpm]').forEach(b=>{const on=b.dataset.bpm===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});sheet.querySelectorAll('[data-bpp]').forEach(b=>{const on=+b.dataset.bpp===per;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('#bp-per').hidden=wide;
+  frame.onload=async()=>{
+   const doc=frame.contentDocument;await Promise.all([...doc.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));if(my!==run||!sheet.isConnected)return;
+   const width=wide?1123:794,fit=()=>{if(!frame.isConnected)return;const box=frame.parentElement,k=Math.min(1,(box.parentElement.clientWidth-20)/width),h=doc.body.scrollHeight;frame.style.width=width+'px';frame.style.height=h+'px';frame.style.transform='scale('+k+')';box.style.height=h*k+'px';box.style.width=width*k+'px'};
+   fit();printObserver?.disconnect();printObserver=new ResizeObserver(fit);printObserver.observe(frame.parentElement.parentElement);
+   sheet.querySelector('.print-loading').hidden=true;sheet.querySelector('.print-preview').setAttribute('aria-busy','false');go.disabled=false};
+  frame.srcdoc=boardPrintHTML(L(c.text),cardsOf(c).map(i=>({...i,text:L(i.text)})),mode,per);
+ }
+ draw();
+}
+const PRINT_IC='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v6.5H7Z"/></svg>';
+function boardPrintHTML(title,items,mode,per){
+ const card=i=>{const src=safeSrc(i.img);return `<div class="c">${src?`<img src="${esc(src)}" alt="">`:i.emoji&&!i.plain?`<span class="e">${esc(i.emoji)}</span>`:''}<b>${esc(i.text)}</b></div>`},credit=items.some(i=>isSym(i.img))?SYM_CREDIT:'',page=mode==='page',W=277,H=credit?166:172,GAP=4;let body;
+ if(page){
+  /* as few pages as possible, but never cards under 34 mm */
+  const most=Math.floor((W+GAP)/(34+GAP))*Math.floor((H+GAP)/(34+GAP)),pages=Math.ceil(items.length/most),each=Math.ceil(items.length/pages);body='';
+  for(let p=0;p<pages;p++){const part=items.slice(p*each,(p+1)*each);let best={s:0};for(let c=1;c<=part.length;c++){const r=Math.ceil(part.length/c),s=Math.min((W-(c-1)*GAP)/c*.92,(H-(r-1)*GAP)/r);if(s>best.s)best={c,r,s}}const h=(H-(best.r-1)*GAP)/best.r;
+   body+=`<section class="pg"><h1>${esc(title)}</h1><div class="g" style="grid-template-columns:repeat(${best.c},1fr);--h:${h.toFixed(1)}mm;--f:${Math.max(4,Math.min(11,best.s*.14)).toFixed(1)}mm">${part.map(card).join('')}</div>${credit}</section>`}
+ }else{const h=per===2?84:per===3?60:46;let rows='';for(let i=0;i<items.length;i+=per)rows+=`<div class="r">${items.slice(i,i+per).map(card).join('')}</div>`;body=`<section class="cut" style="--per:${per};--h:${h}mm;--f:${per===2?9:per===3?6.5:5}mm"><h1>${esc(title)}</h1>${rows}${credit}</section>`}
+ return `<!DOCTYPE html><html lang="${LANGS[SLANG].v}" dir="${SLANG==='he'?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+ @page{size:A4 ${page?'landscape':'portrait'};margin:10mm}*{box-sizing:border-box}html,body{margin:0;background:#fff}body{font-family:Rubik,Arial,"Segoe UI Emoji",sans-serif;color:#1d2b34;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ h1{margin:0;height:14mm;line-height:12mm;font-size:8mm;text-align:center;overflow:hidden}
+ .c{height:var(--h);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5mm;padding:2mm;break-inside:avoid;overflow:hidden}.c img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}.c b{flex:none;font-size:var(--f);line-height:1.12;text-align:center;overflow-wrap:anywhere}.c .e{font-size:calc(var(--h)*.5);line-height:1.1}
+ .pg{height:190mm;overflow:hidden;break-after:page}.pg:last-child{break-after:auto}.g{display:grid;gap:4mm}.g .c{border:.7mm solid #b9c9d3;border-radius:4mm}
+ .r{display:grid;grid-template-columns:repeat(var(--per),1fr);break-inside:avoid}.cut .c{border:.4mm dashed #8a9aa4;margin:0 0 -.4mm -.4mm}
+ .sym-credit{margin:2mm 0 0;font-size:2.6mm;color:#667;text-align:center}.sym-credit a{color:inherit}
+ @media screen{body{padding:10mm}.pg+.pg{margin-top:12mm}}</style></head><body>${body}</body></html>`;
+}
+function exitBoardFullscreen(){aacPresenting=false;aac.classList.remove('aac-presenting');document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});fitBoard()}
+async function toggleBoardFullscreen(){if(aacPresenting){exitBoardFullscreen();renderBoard();return}aacPresenting=true;aac.classList.add('aac-presenting');document.body.style.overflow='hidden';try{await document.documentElement.requestFullscreen?.()}catch(error){}renderBoard();requestAnimationFrame(fitBoard)}
+document.addEventListener('click',e=>{if(!e.target.isConnected)return;document.querySelectorAll('.aac-menu[open],.aac-size-control[open],.community-filter[open]').forEach(menu=>{if(!menu.contains(e.target))menu.open=false})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const menu=document.querySelector('.aac-menu[open],.aac-size-control[open],.community-filter[open]');if(menu){menu.open=false;menu.querySelector('summary').focus()}}});
 aac.addEventListener('toggle',e=>{if(e.target.matches('.aac-size-control'))requestAnimationFrame(fitBoard)},true);
 aac.addEventListener('change',e=>{if(e.target.matches('[data-aac-type-auto]')){aacTypingAuto=e.target.checked;if(!aacTypingAuto){cancelBoardTypingQueue();hush()}try{localStorage.setItem('mk_aac_typing_words',String(aacTypingAuto))}catch(error){}aacTypingCompleted.set(aacScope,typingWords($('#aac-typing').value));aac.querySelector('.aac-composer')?.classList.toggle('is-auto',aacTypingAuto)}});
 aac.addEventListener('input',e=>{if(e.target.matches('[data-aac-scale]')){aacScale=Math.max(.7,Math.min(1.6,+e.target.value/100));fitBoard()}});
-document.addEventListener('fullscreenchange',()=>{if(aacPresenting&&document.fullscreenElement!==aac){exitBoardFullscreen();renderBoard()}});
+document.addEventListener('fullscreenchange',()=>{if(aacPresenting&&!document.fullscreenElement){exitBoardFullscreen();renderBoard()}});
 window.addEventListener('resize',()=>{if(view==='aac')fitBoard()});
 try{let lw=0;new ResizeObserver(()=>{const w=aac.clientWidth;if(w&&w!==lw){lw=w;if(view==='aac')fitBoard()}}).observe(aac)}catch(e){}
 aac.addEventListener('click',e=>{
  if(e.target.closest('[data-aac-drag]')||Date.now()<aacSuppressClick)return;
  if(e.target.closest('[data-aac-type-speak]'))return readTypedBoardText();
  if(e.target.closest('[data-aac-type-clear]')){cancelBoardTypingQueue();aacTypingDrafts.delete(aacScope);aacTypingCompleted.delete(aacScope);const input=$('#aac-typing');input.value='';input.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteContentBackward'}));input.focus();aacLast='';const output=aac.querySelector('.aac-spoken');if(output)output.textContent='';hush();return}
+ if(e.target.closest('[data-aac-write]')){aacWriting=!aacWriting;try{localStorage.setItem('mk_aac_write',aacWriting?'1':'')}catch(x){}renderBoard();(aacWriting?$('#aac-typing'):aac.querySelector('[data-aac-write]'))?.focus({preventScroll:true});return}
+ if(sentClick(e))return;
+ if(e.target.closest('[data-aac-offline]')){aac.querySelector('.aac-menu').open=false;return offSaveAll()}
+ if(e.target.closest('[data-aac-print]')){aac.querySelector('.aac-menu').open=false;return boardPrintModal()}
  if(e.target.closest('[data-aac-ready]'))return openReady(aacScope);
  if(aacStep==='ready'&&readyClick(e))return;
  if(aacStep==='board'&&topicClick(e))return;
@@ -4382,13 +4542,13 @@ aac.addEventListener('click',e=>{
  if(e.target.closest('[data-aac-import]'))return boardImportDialog();
 
  if(e.target.closest('[data-aac-mute]')){
-  cancelBoardTypingQueue();  writeBoard({...aacBoard(),version:1,muted:!aacBoard()?.muted});renderBoard();aac.querySelector('[data-aac-mute]').focus({preventScroll:true});return;
+  cancelBoardTypingQueue();  writeBoard({...aacBoard(),version:1,muted:!aacBoard()?.muted});renderBoard();aac.querySelector('.aac-menu').open=true;aac.querySelector('[data-aac-mute]').focus({preventScroll:true});return;
  }
 
  const language=e.target.closest('[data-aac-language]');
  if(language){
   const key=language.dataset.aacLanguage;if(!LANGS[key])return;
-  setSlang(key);aac.querySelector('.aac-language-switch summary')?.focus({preventScroll:true});return;
+  setSlang(key);aac.querySelector('.aac-menu>summary')?.focus({preventScroll:true});return;
  }
 
  if(e.target.closest('[data-aac-pin]')){const category=boardData().find(c=>c.id===aacCategory);if(category)return pinCategory(category)}
@@ -4406,11 +4566,11 @@ aac.addEventListener('click',e=>{
   if(aacEditing)return aacForm(aacCategory,phrase.dataset.phrase);
   const item=boardData().find(c=>c.id===aacCategory)?.items.find(i=>i.id===phrase.dataset.phrase);
   if(item?.targetCategory&&boardData().some(c=>c.id===item.targetCategory)){aacCategory=item.targetCategory;aacLast='';return renderBoard()}
-  if(item){aacLast=item.text;aac.querySelector('.aac-spoken').textContent=item.text;speakBoard(item.speech||item.text)}
+  if(item){aacLast=item.text;aac.querySelector('.aac-spoken').textContent=item.text;speakBoard(item.speech||item.text);sentAdd(item)}
  }
 });
 function show(v){
- if(view==='aac'&&v!=='aac'){cancelBoardTypingQueue();aacSpeechSequence++;hush();if(aacPresenting)exitBoardFullscreen()}
+ if(view==='aac'&&v!=='aac'){aacSent=[];cancelBoardTypingQueue();aacSpeechSequence++;hush();if(aacPresenting)exitBoardFullscreen()}
  view=v;$('#home').hidden=v!=='home';$('#editor').hidden=v!=='editor';
  portal.hidden=v!=='portal';aac.hidden=v!=='aac';communityPage.hidden=v!=='community';updatesPage.hidden=v!=='updates';document.body.dataset.surface=v;
  placeSurfaceReturn();document.querySelector('.top').hidden=false;updateSiteNav();window.scrollTo(0,0)
@@ -5273,6 +5433,7 @@ const X=(...a)=>`<div class="ex">${a.map(x=>Array.isArray(x)?`<span class="${x[1
 const HELP={
  vshow:WZH.vshow,rounds:WZH.rounds,oddN:WZH.oddN,countOpts:WZH.countOpts,wait:WZH.wait,max:WZH.max,plateN:WZH.plateN,plateBad:WZH.plateBad,mealPer:WZH.mealPer,players:WZH.players,
  speak:'המשחק מקריא בקול את ההוראה, את השאלות ואת מה שהילד לוחץ עליו. עוזר לילדים שעוד לא קוראים.<br><b>שימו לב:</b> זו הגדרה של המשחק עצמו. בתצוגה המקדימה הקול כבוי, אלא אם מדליקים אותו שם.',
+ optSay:'ליד כל תשובה שכתובה במילים מופיע רמקול קטן. הילד שומע את התשובה, ורק אז בוחר. לחיצה על הרמקול לא נחשבת תשובה.',
  wait:'הילד לא יכול לענות עד שהטיימר בראש המסך נגמר. עוזר לילדים שממהרים ולוחצים לפני שחושבים. בכל שאלה חדשה הטיימר מתחיל מחדש.',
  pick:'אפשר להוסיף הרבה יותר פריטים ממה שצריך. בכל משחק יוגרלו מהם רק כמה שבחרתם, אחרים בכל פעם, כך שהמשחק לא חוזר על עצמו.',
  rep:'המשחק עובר על כל התוכן כמה פעמים, בסדר אחר בכל פעם, בלי אותה שאלה פעמיים ברצף. כך המשחק ארוך יותר בלי להוסיף תוכן.',
@@ -5401,6 +5562,7 @@ const TAB={
   return `
   <h3 class="editor-section-title">מה ישמעו במשחק?</h3><div class="tlist">
   ${tog('speak','הקראה בקול במשחק','speak')}
+  ${g.speak&&['quiz','snakes','odd','pattern','vanish'].includes(g.type)?tog('optSay','רמקול ליד תשובות כתובות','optSay'):''}
   ${g.speak?`<div class="hrow sub">${chipSet('rate',[[0.75,'קצב איטי'],[1,'קצב רגיל']])}${hp('rate')}</div>${tipw('rate')}`:''}
   ${tog('sound','צלילים במשחק','sound')}
   ${g.sound!==false?tog('music','מוזיקת רקע עדינה','music')+'<button class="wz-spk" data-musamp aria-label="שמעו דוגמה של מוזיקת הרקע"><span>🔊</span>שמעו דוגמה<i class="wz-eq"><u></u><u></u><u></u><u></u></i></button>':''}
@@ -6331,6 +6493,9 @@ function teamBar(first){
 }
 function nextTurn(){if(!S.team||S.won)return;S.turn=(S.turn+1)%S.team.length;teamBar();announceTurn()}
 function announceTurn(){if(!S.team||S.won)return;const n=S.team[S.turn];let t=$('#tturn');if(!t){t=document.createElement('div');t.id='tturn';$('#play').append(t)}t.innerHTML=`${avatar(n,'sav lg')}<b>התור של ${esc(n)}</b>`;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');if(S.g&&S.g.speak!==false)setTimeout(()=>say('התור של '+n),150)}
+/* written answers get a speaker of their own, beside the answer and not inside it, so listening never answers. Works also while the answers wait */
+function optSpeakers(){const g=S.g;if(!g||!g.speak||g.optSay===false)return;for(const b of document.querySelectorAll('#play .opts:not(.nums)>.opt')){if(!b.querySelector('.fc.only .tx'))continue;const w=document.createElement('span'),sp=document.createElement('button');w.className='optw';sp.className='optsay';sp.type='button';sp.innerHTML=ic('snd');sp.setAttribute('aria-label','השמעת '+b.textContent.trim());sp.onclick=e=>{e.stopPropagation();document.querySelectorAll('.optsay.on').forEach(x=>x.classList.remove('on'));sp.classList.add('on');setTimeout(()=>sp.classList.remove('on'),1200);say(b.textContent.trim(),true)};b.replaceWith(w);w.append(b,sp)}}
+new MutationObserver(optSpeakers).observe($('#play'),{childList:true,subtree:true});
 function flashHint(h){if(!h)return;h.classList.remove('hint-on');void h.offsetWidth;h.classList.add('hint-on')}
 function applyLevel(g,lv){
  if(!g.levels||!lv||lv==='full')return g;
@@ -6355,7 +6520,7 @@ function launchGame(g,from){
  Object.assign(S,{g,base:clone(g),from,mist:0,done:0,total:0,drop:null,sel:null,won:false});
  const pl=$('#play');pl.lang=LANGS[g._contentLang||'he'].v;
  applyLook(pl,g);
- pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button><button class="pb plang" id="p-l" aria-label="שפת המשחק" title="שפת המשחק">${LANGS[SLANG].s}</button><button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
+ pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button><button class="pb plang" id="p-l" aria-label="שפת המשחק" title="שפת המשחק">${LANGS[SLANG].s}</button>${HPILL()}<button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
  ${g.focus?`<div class="pfocus">${esc(g.focus)}</div>`:''}
  <div class="pin" id="pinw"><button class="pb" id="p-s" aria-label="השמעת ההוראה">${ic('snd')}</button><span id="pin">${esc(g.instr)}</span></div>
  <div id="stage"></div>`;
@@ -7181,6 +7346,7 @@ window.__appReady=1;
 }
 </script>
 <script>if(window.STAGING){var rb=document.createElement('div');rb.id='stg-ribbon';rb.innerHTML='🧪 גרסת בדיקה פרטית · השינויים כאן לא נשמרים בענן <a href="../">לאתר האמיתי</a>';document.body.appendChild(rb)}</script>
+<script id="sw">if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
 <script id="legacy-loader">if(window.__legacy){var ls=document.createElement('script');ls.src='legacy.js';ls.onerror=function(){window.__bootCheck&&window.__bootCheck()};document.body.appendChild(ls)}</script>
 <script type="module" id="fbmod">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -7283,7 +7449,7 @@ html body #play #stage .srt .dt.over{box-shadow:none!important}
 .wds .wsl{width:calc(var(--s)*1.5);height:calc(var(--s)*.62)}.wds .wsl .wwd b{min-height:100%}.bk.up:after{content:"";position:absolute;left:calc(var(--gap)*-.5);right:calc(var(--gap)*-.5);top:100%;height:14px;background:linear-gradient(#f2c994 0,#f2c994 4px,#d9a066 4px,#c98d52 100%);box-shadow:0 8px 12px rgba(70,42,14,.2)}.wds .wsl .wwd b,.wghost.wwd b{font-size:clamp(17px,calc(var(--s)*.25),32px)}
 .wfly .wl2{display:none}
 @media(min-width:700px){html body.wplay #play #stage .tray{padding-inline:56px}}
-body.wplay #qwfab b{display:none}body.wplay #qwfab{width:50px!important;height:50px!important;min-width:0!important;min-height:0!important;padding:0!important;display:grid;place-items:center;border-radius:50%!important;inset-inline-start:8px!important;bottom:6px!important}
+
 #play .wfull~.bub{top:var(--bubt,50%)}
 </style>
 <style id="polish">
@@ -7428,20 +7594,6 @@ html body #home :is(.page-banner:not(.hban),.hero3):before{animation:pwDrift 9s 
 html body #home :is(.page-banner:not(.hban),.hero3) :is(.banner-art,.h3art,.aac-banner-svg) svg{animation:pwBob 5s ease-in-out infinite}}
 html body #home .hero3{--banner:#cfeaff;--bg:#f2f7fb;position:relative;overflow:hidden;border-bottom:0!important}html body #home .hero3 h1{color:#10293a}
 
-
-/* feedback button v2 */
-html body .site-feedback{width:64px;height:64px;border:0;color:#fff;background:linear-gradient(135deg,#1cb0f6,#3d6cf0);box-shadow:0 5px 0 #2a52b8,0 10px 22px #3d6cf055;font-weight:900;font-size:34px;line-height:1;transition:transform .15s}
-html body .site-feedback svg{display:none}
-html body .site-feedback:before{content:"?";font-family:inherit}
-html body .site-feedback:hover{color:#fff;transform:scale(1.08)}html body .site-feedback:active{transform:translateY(3px);box-shadow:0 2px 0 #2a52b8}
-@media(max-width:1000px){html body .site-feedback{width:58px;height:58px;font-size:30px}}
-html body .fb-tip{position:fixed;right:16px;bottom:calc(92px + var(--site-nav-height,0px));z-index:91;max-width:min(260px,calc(72vw / var(--az,1)));background:#fff;border:2px solid #cfe3f3;border-radius:18px 18px 4px 18px;padding:10px 14px;font-weight:800;color:#2b4a60;box-shadow:0 8px 22px #26455633;font-size:15px;line-height:1.35;opacity:0;transform:translateY(10px) scale(.9);pointer-events:none;transition:opacity .3s,transform .3s}
-html body .fb-tip.on{opacity:1;transform:none}
-@media(prefers-reduced-motion:no-preference){
-@keyframes fbwob{0%,60%,100%{transform:rotate(0) scale(1)}66%{transform:rotate(-14deg) scale(1.14)}72%{transform:rotate(12deg) scale(1.14)}78%{transform:rotate(-8deg) scale(1.08)}84%{transform:rotate(5deg)}90%{transform:rotate(0)}}
-@keyframes fbring{0%{box-shadow:0 5px 0 #2a52b8,0 0 0 0 #3d6cf066}70%,100%{box-shadow:0 5px 0 #2a52b8,0 0 0 18px #3d6cf000}}
-html body .site-feedback{animation:fbwob 7s ease-in-out infinite,fbring 3.5s ease-out infinite}}
-html body.playing .site-feedback,html body.playing .fb-tip{display:none}
 
 /* template categories */
 html body .tplw{grid-template-columns:1fr!important}
@@ -7778,6 +7930,17 @@ html body .wz-ty .art svg{width:auto;height:72px;fill:#fff}
 html[dir] .slots[dir=ltr]~.tray{direction:ltr}
 </style>
 <style id="ready-boards">
+html body #aac .aac-board-context .settings-back i{font-style:normal}
+/* the options menu of a board: edit, reading aloud and language */
+.aac-menu{position:relative;flex:none}html body .aac-menu>summary{display:inline-flex;align-items:center;gap:7px;box-sizing:border-box;height:46px;padding:0 13px;border:2px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--line);color:#3f6a80;font-size:15px;font-weight:700;cursor:pointer;list-style:none;-webkit-user-select:none;user-select:none;transition:transform .08s,box-shadow .08s,background .15s}.aac-menu>summary::-webkit-details-marker{display:none}
+html body .aac-menu>summary:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}.aac-menu>summary svg{width:22px;height:22px;flex:none}.aac-menu>summary svg:last-child{width:15px;height:15px;stroke-width:2.6;transition:transform .2s}.aac-menu[open]>summary svg:last-child{transform:rotate(180deg)}html body .aac-menu[open]>summary{background:#e7f4fc;border-color:#bfe0f3;box-shadow:0 3px 0 #bfe0f3;color:#146c96}
+.aac-menu-box{position:absolute;z-index:30;top:calc(100% + 10px);inset-inline:auto 0;width:272px;box-sizing:border-box;padding:10px;display:grid;gap:6px;background:#fff;border:2px solid var(--line);border-radius:20px;box-shadow:0 12px 30px #29475b26}
+.aac-menu-row{font:inherit;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 12px;border:0;border-radius:13px;background:none;color:#2b4a60;text-align:start;cursor:pointer}.aac-menu-row b{flex:1;font-size:16px;font-weight:700}.aac-menu-row svg{width:23px;height:23px;flex:none;color:#3f7ea0}
+.aac-menu-switch{position:relative;flex:none;width:46px;height:28px;border-radius:14px;background:#cbd8e0;transition:background .18s}.aac-menu-switch::after{content:'';position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .18s}[aria-checked=true]>.aac-menu-switch{background:#58cc02}[aria-checked=true]>.aac-menu-switch::after{transform:translateX(-18px)}
+.aac-menu-langs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px;padding:4px;border-radius:15px;background:#eef4f8}.aac-menu-langs button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 4px;border:0;border-radius:11px;background:none;color:#557080;cursor:pointer}.aac-menu-langs [aria-pressed=true]{background:#fff;color:#146c96;box-shadow:0 2px 0 #cfe0ea}
+@media(hover:hover){.aac-menu-row:hover{background:#eef6fb}}:is(.aac-menu>summary,.aac-menu-row,.aac-menu-langs button):focus-visible{outline:3px solid #17739c;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.aac-menu-box{animation:language-open .2s cubic-bezier(.2,.8,.2,1);transform-origin:top center}}
+html body #aac .aac-tool.is-bare{width:44px;padding:0;border-color:transparent!important;background:none!important;box-shadow:none!important}html body #aac .aac-tool.is-bare svg{width:26px;height:26px}@media(hover:hover){html body #aac .aac-tool.is-bare:hover{background:#e4eff5!important}}
 /* the search card stays in place; only the topics beside it scroll */
 .topic-strip{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}.topic-strip>.tcat{margin-top:6px}.topic-roll{position:relative;flex:1;min-width:0}
 .topics{display:flex;gap:12px;overflow-x:auto;padding:6px 4px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab;user-select:none;-webkit-user-select:none}.topics::-webkit-scrollbar{display:none}.topics.pulling{cursor:grabbing}.topics.pulling *{pointer-events:none}
@@ -7834,14 +7997,9 @@ html body #aac.aac-presenting .category-mosaic.n4{grid-template-rows:minmax(0,1f
 /* The page body has a fixed height, so its bottom padding never cleared the fixed phone nav. This spacer does. */
 @media(max-width:1000px){
 html body :is(#portal,#home,#aac,#community,#updates)::after{content:"";display:block;height:calc(var(--site-nav-height,0px) + 24px)}
-html body[data-surface=aac]:has(#aac.aac-editing) :is(.site-feedback,.fb-tip,#qwfab,#qwsheet){display:none!important}
+
 }
 @media(max-width:700px){
-/* help and quick-words buttons: one row instead of a stack, and room to scroll the last card above them */
-html body[data-surface=aac] #aac:not(.aac-presenting)::after{height:calc(var(--site-nav-height,0px) + 88px)}
-html body[data-surface=aac] .site-feedback{width:52px;height:52px;font-size:27px;bottom:calc(16px + var(--site-nav-height,0px))}
-html body[data-surface=aac] #qwfab{right:80px;bottom:calc(16px + var(--site-nav-height,0px))}
-html body[data-surface=aac] #qwsheet{bottom:calc(16px + var(--site-nav-height,0px) + 66px)}
 html body #aac>.surface-wrap{padding-top:12px!important;padding-bottom:0!important}
 
 /* picture picker: footer buttons stay on one line */
@@ -7866,14 +8024,16 @@ html body #aac .aac-board-context .settings-back{margin:0}
 html body #aac .aac-board-banner h1{font-size:26px!important;margin:0}
 html body #aac .aac-board-banner p{display:none}
 html body #aac .aac-board-banner .aac-banner-svg{width:112px!important}
-html body #aac:not(.aac-presenting) .aac-board-toolbar{flex-flow:row wrap;align-items:center;gap:10px 8px;margin-bottom:14px}
+/* one row: back, the options menu, full screen */
+html body #aac:not(.aac-presenting) .aac-board-toolbar{flex-flow:row nowrap;align-items:center;gap:8px;margin-bottom:14px}
 html body #aac:not(.aac-presenting) .aac-board-actions{display:contents}
-html body #aac:not(.aac-presenting) .aac-board-context{order:1;width:auto;flex:1 1 calc(100% - 130px);justify-content:flex-start}
-html body #aac:not(.aac-presenting) [data-aac-edit]{order:2}
-html body #aac:not(.aac-presenting) .aac-language-switch{order:3;margin-inline-end:auto}
-html body #aac:not(.aac-presenting) .aac-board-actions>:is([data-aac-mute],[data-aac-fullscreen]){order:4;width:48px}
+html body #aac:not(.aac-presenting) .aac-board-context{width:auto;flex:1 1 0;min-width:0;justify-content:flex-start}
+html body #aac:not(.aac-presenting) .aac-board-context .settings-back{white-space:nowrap}
+html body #aac.aac-in-category:not(.aac-presenting) .aac-menu{margin-inline-end:auto}html body #aac.aac-in-category .aac-menu-box{inset-inline:0 auto}
+html body #aac.aac-editing .aac-menu>summary>span{display:none}
+@media(max-width:430px){html body #aac .aac-menu{position:static}html body #aac .aac-board-context .settings-back i{display:none}}
+@media(max-width:374px){html body #aac .aac-menu>summary>span,html body #aac.aac-editing .aac-board-context .settings-back span{display:none}}
 html body #aac.aac-in-category:not(.aac-presenting) .aac-board-context{display:none}
-html body #aac.aac-in-category:not(.aac-presenting) [data-aac-edit]{order:5}
 html body #aac.aac-in-category:not(.aac-presenting)>.surface-wrap{display:flex;flex-direction:column}
 html body #aac.aac-in-category:not(.aac-presenting) .aac-category-tools{order:-1;margin-bottom:12px;flex-wrap:nowrap}
 html body #aac .aac-category-tools .settings-back{min-width:0;text-align:start}
@@ -7941,6 +8101,44 @@ html.mopen:has(#modal .media-sheet) #transfer-progress{display:none}
 .media-footer [data-addword]{margin-inline-end:auto}
 .wz-src.one{grid-template-columns:minmax(0,400px);justify-content:center}.ewys.one{grid-template-columns:minmax(0,340px);justify-content:center}
 .a11y-chip .qwimg{width:26px;height:26px;object-fit:contain;vertical-align:middle}
+</style>
+<style id="boards-sentence">
+/* the board starts with the board: a title in the tool row instead of a banner */
+.aac-bar-title{margin:0;font-size:22px;font-weight:800;color:#22313b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aac-bar-title:focus{outline:none}
+html body #aac.aac-presenting .aac-board-context,html body #aac.aac-in-category:not(.aac-presenting) .aac-board-context{display:flex;flex:1 1 0;min-width:0;margin:0}
+html body #aac.aac-presenting [data-aac-scope-back]{display:none}
+html body #aac .aac-board-toolbar{flex-flow:row nowrap;align-items:center}
+html body #aac.aac-presenting .aac-board-actions{width:auto;flex:none}
+html body #aac .aac-category-tools{display:flex;align-items:center;justify-content:space-between;gap:12px}html body #aac .aac-category-tools .hint{margin:0}
+html body #aac:not(.aac-presenting)>.surface-wrap{padding-top:18px}
+html body #aac .aac-board-toolbar{margin-bottom:16px}
+html body #aac .aac-composer{margin-bottom:14px;animation:sent-in .22s ease-out}
+html body #aac .aac-spoken.sr{position:absolute!important;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.board-print #bp-board{max-width:min(260px,60vw)}.board-print .chip{min-height:44px}.board-print-go{justify-content:space-between;padding-top:12px}.board-print-go .print-note{flex:1;margin:0}
+.upd-card{display:flex;gap:18px;align-items:flex-start}.upd-ic{flex:none;width:76px;height:76px;display:grid;place-items:center;border-radius:22px;background:var(--uc);box-shadow:0 5px 0 color-mix(in srgb,var(--uc) 78%,#000)}.upd-ic svg{width:52px;height:52px}.upd-tx{flex:1;min-width:0}
+.upd-go{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:0 4px;border:0;background:none;color:color-mix(in srgb,var(--uc) 82%,#000);font:800 16px Rubik,Arial;cursor:pointer}.upd-go svg{width:17px;height:17px;transform:scaleX(-1)}
+@media(max-width:600px){.upd-card{gap:13px;padding:15px 14px}.upd-ic{width:56px;height:56px;border-radius:17px}.upd-ic svg{width:40px;height:40px}.upd-card h3{font-size:18px}}
+/* saving for no internet */
+.off-save p{margin:0 0 16px;line-height:1.55}.off-bar{height:18px;border-radius:9px;background:#e6eef3;overflow:hidden}.off-bar i{display:block;width:0;height:100%;border-radius:9px;background:#58cc02;transition:width .3s}.off-n{display:block;margin:8px 0 14px;text-align:center;font-size:20px}
+/* sentence strip */
+.sent{position:sticky;z-index:12;display:flex;align-items:center;gap:10px;box-sizing:border-box;min-height:92px;margin:0 0 16px;padding:8px 10px;background:#fff;border:2px solid #cfe3ee;border-bottom-width:5px;border-radius:22px;box-shadow:0 8px 20px #29475b14}
+.sent-btn{flex:none;display:grid;place-items:center;width:54px;height:54px;padding:0;border:0;border-radius:17px;cursor:pointer;transition:transform .1s,box-shadow .1s,opacity .2s,background .2s}.sent-btn svg{width:26px;height:26px}
+.sent-play{background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1490cc}.sent-play:active{transform:translateY(4px);box-shadow:0 0 0 #1490cc}.sent-play.on{background:#1490cc}
+.sent-del{background:#fff;color:#c9444a;border:2px solid #f1d3d5;box-shadow:0 3px 0 #f1d3d5}.sent-del:active{transform:translateY(3px);box-shadow:0 0 0 #f1d3d5}@media(hover:hover){.sent-del:hover{background:#fff3f3}}
+.sent-btn:disabled{opacity:.35;cursor:default}
+.sent-row{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:0;padding:8px 4px 4px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y}.sent-row::-webkit-scrollbar{display:none}
+.sent-w{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;min-width:72px;max-width:130px;height:70px;box-sizing:border-box;padding:4px 10px;border:2px solid #dce6eb;border-radius:15px;background:#f8fbfd;transition:background .15s,border-color .15s,transform .15s}
+.sent-w b{font-size:14px;line-height:1.2;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sent-v{flex:1;min-height:0;display:grid;place-items:center}.sent-v img{height:38px;max-width:60px;object-fit:contain}.sent-v span{font-size:30px;line-height:38px}
+.sent-w.on{background:#e3f4ff;border-color:#1cb0f6;transform:translateY(-3px)}
+.sent-x{position:absolute;top:-9px;inset-inline-start:-7px;width:26px;height:26px;display:grid;place-items:center;padding:0;border:2px solid #fff;border-radius:50%;background:#7e95a3;color:#fff;cursor:pointer}.sent-x::after{content:"";position:absolute;inset:-9px}.sent-x svg{width:12px;height:12px;stroke-width:4}@media(hover:hover){.sent-x:hover{background:#d9484f}}
+.sent-hint{color:#6b8392;font-size:16px;line-height:1.3}
+:is(.sent-btn,.sent-x):focus-visible{outline:3px solid #17739c;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.sent-w.in{animation:sent-in .3s cubic-bezier(.2,1.5,.4,1)}@keyframes sent-in{from{opacity:0;transform:translateY(10px) scale(.8)}}}
+#aac.aac-presenting .sent{margin-bottom:12px}
+@media(max-width:700px){.sent{min-height:80px;gap:7px;padding:6px 8px;border-radius:19px}.sent-btn{width:46px;height:46px;border-radius:15px}.sent-w{height:62px;min-width:62px;padding:3px 7px}.sent-v img{height:32px}.sent-v span{font-size:25px;line-height:32px}.sent-w b{font-size:13px}.sent-hint{font-size:14px}.aac-bar-title{font-size:19px}html body #aac.aac-presenting .aac-board-toolbar{gap:8px}html body #aac.aac-presenting .aac-bar-title{font-size:17px}
+html body #aac.aac-in-category:not(.aac-presenting) :is(.sent,.aac-category-tools){order:0}
+html:is([data-az="130"],[data-az="150"]) .top .acct{padding:4px}html:is([data-az="130"],[data-az="150"]) .top .acct>span:last-child:not(.av){display:none}
+html body #aac:not(.aac-presenting) .aac-tool[data-aac-write] span,html body #aac .aac-board-context .settings-back span,html body #aac .aac-menu>summary>span,html body #aac.aac-presenting .aac-menu>summary>svg:last-child,html body .aac-presenting .hpill b{display:none}html body #aac .aac-board-context{gap:9px}html body #aac .aac-board-context .settings-back{width:46px;padding:0}html body #aac.aac-presenting .aac-size-control{display:none}.board-print-go .print-note{display:none}.board-print-go .btn{flex:1}}
 </style>
 <script id="tcatjs">(function(){var w=document.querySelector('.tcw'),c=document.getElementById('tcats');if(!w||!c)return;
 function upd(){var m=c.scrollWidth-c.clientWidth,x=Math.abs(c.scrollLeft);w.classList.toggle('at-start',x<4);w.classList.toggle('at-end',x>m-4);w.classList.toggle('no-scroll',m<4)}
