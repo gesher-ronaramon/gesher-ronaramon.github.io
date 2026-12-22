@@ -2834,8 +2834,8 @@ function wzRender(soft){
         '<button class="b sm" data-cmv="' + i + '" data-d="1" aria-label="לדחות" ' + (i < W.chain.length - 1 ? '' : 'disabled') + '>\u2190</button></span></div>'; }).join('');
     const tabs = '<div class="seg ch-seg" role="tablist" data-on="' + (W._libPrev || W.lib) + '"><button role="tab" data-lib="sets" aria-selected="' + (W.lib === 'sets') + '" class="' + (W.lib === 'sets' ? 'on' : '') + '">סטים מוכנים</button>' +
       '<button role="tab" data-lib="one" aria-selected="' + (W.lib === 'one') + '" class="' + (W.lib === 'one' ? 'on' : '') + '">שקופית אחת</button></div>';
-    const card = (attr, nm, d, n, live, e) => '<button class="ch-blk' + (n > 1 ? ' many' : '') + '" ' + attr + ' title="' + esc(d) + '"><span class="ppw">' + (n > 1 ? '<span class="pp2"></span>' : '') + '<span class="pp"></span><span class="ppd">' + esc(d) + '</span></span><span class="ch-tx"><b>' + (e ? '<i aria-hidden="true">' + e + '</i>' : '') + esc(nm) + '</b>' +
-      '<span class="ch-meta">' + (n > 1 ? n + ' שקופיות' : 'שקופית אחת') + chip(live) + '</span></span><span class="ch-add" aria-hidden="true">＋</span></button>';
+    const card = (attr, nm, d, n, live, e) => '<button class="ch-blk' + (n > 1 ? ' many' : '') + '" ' + attr + ' title="' + esc(d) + '"><span class="ppw">' + (n > 1 ? '<span class="pp2"></span>' : '') + '<span class="pp"></span><span class="ppd"><span class="ch-meta">' + (n > 1 ? n + ' שקופיות' : 'שקופית אחת') + chip(live) + '</span>' + esc(d) + '</span></span><span class="ch-tx"><b>' + (e ? '<i aria-hidden="true">' + e + '</i>' : '') + esc(nm) + '</b>' +
+      '</span><span class="ch-add" aria-hidden="true">＋</span></button>';
     const lib = '<div class="ch-lib' + (W._libPrev && W._libPrev !== W.lib ? (W.lib === 'one' ? ' pin-f' : ' pin-b') : '') + '">' + (W.lib === 'sets'
       ? '<div class="ch-grid">' + SETS.map(x => { const sl = x.mk(); const lv = [...new Set(sl.map(z => LIVE[z.type]).filter(Boolean))][0];
           return card('data-addset="' + x.k + '" aria-label="להוסיף ' + x.n + '"', x.n, x.d, sl.length, lv, x.e); }).join('') + '</div>'
@@ -5158,5 +5158,29 @@ draw();
 .ch-lib.pin-b{animation:pinB .32s cubic-bezier(.2,.8,.3,1)}
 @media (prefers-reduced-motion:reduce){.ch-seg:before{transition:none}.ch-lib.pin-f,.ch-lib.pin-b{animation:none}}
 </style>
+<style id="chain4">
+/* only the name shows; details open over the picture on hover, or on the first tap on a touch screen */
+.ch-blk .ppd{display:flex!important;flex-direction:column;gap:5px;padding:26px 10px 9px;clip-path:inset(100% 0 0 0 round 0 0 12px 12px);opacity:1;transform:none;transition:clip-path .28s cubic-bezier(.2,.8,.3,1)}
+.ch-blk:hover .ppd,.ch-blk:focus-visible .ppd,.ch-blk.open .ppd{clip-path:inset(0 0 0 0 round 0 0 12px 12px)}
+.ch-blk .ppd .ch-meta{margin:0;color:#fff;opacity:.95}
+.ch-blk .ppd .ch-meta .lv{background:#ffd76a;color:#5a3a00}
+.ch-blk .ch-tx{flex-direction:row;align-items:center;min-height:26px}
+.ch-blk.open{border-color:#9fd6f4}
+.ch-blk.open .ch-add{background:var(--green);color:#fff;animation:addPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes addPop{40%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.ch-blk .ppd{transition:none}.ch-blk.open .ch-add{animation:none}}
+</style>
+<script>
+/* on a touch screen a card first opens its details; tapping it again adds it */
+(function(){
+  let touch = false;
+  document.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, true);
+  document.addEventListener('click', e => {
+    const c = e.target.closest && e.target.closest('.ch-blk'); if (!c || !touch) return;
+    if (!c.classList.contains('open')) { e.stopPropagation(); e.preventDefault();
+      document.querySelectorAll('.ch-blk.open').forEach(x => x.classList.remove('open')); c.classList.add('open'); }
+  }, true);
+})();
+</script>
 </body>
 </html>
