@@ -28,7 +28,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 .btn.ic{padding:0;width:46px}
 :focus-visible{outline:3px solid var(--b);outline-offset:2px}
 [hidden]{display:none!important}
-.kiosk .top,.kiosk #home,.kiosk #editor{display:none!important}
+.kiosk .top,.kiosk #home,.kiosk #editor{display:none!important}.embed #p-x,.embed #portal,.embed #stg-ribbon{display:none!important}#deckbar{position:fixed;z-index:60;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap}@media(max-width:900px){#deckbar{bottom:calc(88px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style id="v3">
@@ -2503,6 +2503,14 @@ const L={db:null,
  del(s,id){try{this.db&&this.db.transaction(s,'readwrite').objectStore(s).delete(id)}catch(e){}}
 };
 let DB=null,ASSETS=null,TTS=null,DL=null,U=null,ME=null,PRIV=null,OWNER=false,warned=false,KIOSK=null,ACST='checking',AUTH=null,bigWarn=false;
+/* the presentations area plays a game inside a slide (?embed=1#play-<id>) and asks for a new one (?fordeck=1#games-new) */
+const EMBED=/[?&]embed=1(&|$)/.test(location.search)&&window.parent!==window;let FORDECK=/[?&]fordeck=1(&|$)/.test(location.search),deckNewWait=false;
+if(EMBED)document.body.classList.add('kiosk','embed');
+const embedTell=what=>{if(EMBED)window.parent.postMessage({mkgame:what,id:KIOSK?KIOSK.id:''},location.origin)};
+function deckBack(id){FORDECK=false;setTimeout(()=>{location.href='presentations/'+(id?'?gameadded='+encodeURIComponent(id):'')},id?450:0)}
+/* the wizard opens only once we know who is signed in and that they may create */
+function deckNewTry(){if(!deckNewWait||!localCacheReady)return;if(window.FBX&&ACST!=='checking'&&!AUTH){if($('#modal').hidden)loginModal();return}if(!canCreate()||!window.FBX&&ACST==='checking')return;deckNewWait=false;closeM();newGameModal()}
+function deckBar(){$('#deckbar')?.remove();if(!FORDECK)return;const b=document.createElement('button');b.id='deckbar';b.className='btn g';b.innerHTML=ic('plus')+'להוסיף את המשחק למצגת';b.onclick=()=>{if(!E)return;const pr=problem(E);if(pr)return toast(pr);persist(E);b.disabled=true;deckBack(E.id)};document.body.append(b)}
 let lastPath=null;try{lastPath=localStorage.getItem('mk_path')}catch(e){}
 const cleanDoc=g=>{const o=clone(g);delete o._sp;delete o._s;delete o.shared;return o};
 function cloudFail(){if(!warned){warned=true;toast('השמירה בחשבון נכשלה. נשמר בדפדפן הזה')}}
@@ -2827,7 +2835,7 @@ function mailAdmin(p){if(!EMAILJS.pk||!EMAILJS.svc||!EMAILJS.tpl)return;
  fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS.svc,template_id:EMAILJS.tpl,user_id:EMAILJS.pk,template_params:{link:location.origin+location.pathname+'#admin',...p}})}).catch(()=>{})}
 function notifyAdmin(m){mailAdmin({subject:'בקשת הצטרפות חדשה: '+(m.name||m.email),message:(m.name||'')+' ('+(m.email||'')+') ביקש/ה להצטרף לגשר רונה רמון.',from_name:m.name||'',from_email:m.email||'',reply_to:m.email||''})}
 function refreshGate(){
- const g=!canCreate();document.body.classList.toggle('guest',g);
+ const g=!canCreate();document.body.classList.toggle('guest',g);deckNewTry();
  document.body.dataset.member=window.FBX?(AUTH?(isAdmin()?'admin':MEMBER||'checking'):'visitor'):'local';
  const at=document.querySelector('#site-nav [data-site="admin"]');if(at)at.hidden=!isAdmin();
  if(isAdmin())admCount();
@@ -3732,7 +3740,7 @@ function renderSiteNav(){setTimeout(()=>{try{updBadge()}catch(e){}},0);const nav
 function updateSiteNav(){const gameNav=$('.game-navigation');if(gameNav)gameNav.hidden=view!=='home'||HTAB==='admin';const active=siteArea();document.querySelectorAll('#site-nav [data-site]').forEach(link=>{const on=link.dataset.site===active||link.dataset.site==='menu'&&SiteMenu.inArea(active);link.classList.toggle('on',on);if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});document.querySelectorAll('#htabs [data-ht="prog"]').forEach(button=>button.hidden=true);requestAnimationFrame(refreshSelections)}
 let siteNavigating=false;
 function navigateSite(section,options={}){
- if(KIOSK)return;if(view==='editor'&&E)persist(E);
+ if(KIOSK||EMBED)return;if(FORDECK&&!options.deck){FORDECK=false;deckNewWait=false;$('#deckbar')?.remove()}if(view==='editor'&&E)persist(E);
  const tab=options.tab||'home';siteNavigating=true;
  try{
   if(section==='home')openPortal();
@@ -4796,7 +4804,7 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
   foot=`<button class="btn g wz-next" data-wz="next">הבא</button>`;
  }else if(k==='name'){
   body=`<h2 class="wz-h">איך נקרא למשחק?</h2><p class="wz-p">השם יופיע בראש המשחק וב"המשחקים שלי". המשחק נשמר אוטומטית.</p><input id="wzname" class="inp wz-name" maxlength="60" value="${esc(E.title||T[E.type].n)}" aria-label="שם המשחק">`;
-  foot=`<button class="btn g wz-next" data-wz="done">${ic('play')}סיום, בואו נשחק!</button><button class="btn w" data-wz="edit">לעריכה מתקדמת</button>`;
+  foot=`<button class="btn g wz-next" data-wz="done">${FORDECK?ic('plus')+'סיום והוספה למצגת':ic('play')+'סיום, בואו נשחק!'}</button><button class="btn w" data-wz="edit">לעריכה מתקדמת</button>`;
  }
  const back=WZ.step>0?`<button class="btn w wz-back" data-wz="back">הקודם</button>`:'';
  const sc=w.querySelector('.wz-body')?.scrollTop||0;
@@ -4823,14 +4831,14 @@ function wizClick(e){const w=$('#wiz');wzDemoHide();
  const sz=e.target.closest('[data-wzs]');if(sz){E.size=+sz.dataset.wzs;E.scale=0;change();return}
  const th=e.target.closest('[data-wzth]');if(th){E.bgArt='';E.bgImg='';E.theme=th.dataset.wzth;E.cBg=E.cCard=E.cInk=E.cGood='';change();return}
  const b=e.target.closest('[data-wz]');if(!b)return;const v=b.dataset.wz;
- if(v==='close'){if(E&&DRAFTS.has(E.id)){const id=E.id;modal(`<h3>לשמור את המשחק שיצרתם?</h3><p class="hint">אם לא נשמור, המשחק הזה יימחק.</p><div class="row"><button class="btn g" data-wdn>לא, בלי לשמור</button><button class="btn w" data-wdy>כן, לשמור</button></div>`,ev=>{if(ev.target.closest('[data-wdn]')){DRAFTS.delete(id);draftSave();remove(id);E=null;closeM();wizClose();show('home');renderHome()}else if(ev.target.closest('[data-wdy]')){DRAFTS.delete(id);draftSave();persist(games.get(id)||E);E=null;closeM();wizClose();show('home');renderHome()}});return}wizClose();if(E){E=null;show('home');renderHome()}return}
+ if(v==='close'){if(E&&DRAFTS.has(E.id)){const id=E.id;modal(`<h3>לשמור את המשחק שיצרתם?</h3><p class="hint">אם לא נשמור, המשחק הזה יימחק.</p><div class="row"><button class="btn g" data-wdn>לא, בלי לשמור</button><button class="btn w" data-wdy>כן, לשמור</button></div>`,ev=>{if(ev.target.closest('[data-wdn]')){DRAFTS.delete(id);draftSave();remove(id);E=null;closeM();wizClose();if(FORDECK)return deckBack('');show('home');renderHome()}else if(ev.target.closest('[data-wdy]')){DRAFTS.delete(id);draftSave();persist(games.get(id)||E);E=null;closeM();wizClose();if(FORDECK)return deckBack(problem(games.get(id))?'':id);show('home');renderHome()}});return}wizClose();if(FORDECK)return deckBack('');if(E){E=null;show('home');renderHome()}return}
  if(v==='more'){WZ.step=wizSteps().indexOf('content');return wizRender()}
  if(v==='lib')return bulkLib();
  if(v==='back'){WZ.step--;if(WZ.step===0){WZ.type=null}return wizRender()}
  if(v==='next'){WZ.step++;return wizRender()}
- if(v==='edit'||v==='done'){if(E){DRAFTS.delete(E.id);draftSave()}const n=$('#wzname');if(n){E.title=n.value.trim()||T[E.type].n}change();persist(E);wizClose();
-  if(v==='done'){const pr=problem(E);if(pr){toast(pr+'. נשלים את זה כאן, ואז אפשר לשחק.');return}return play(clone(E),'editor')}
-  toast('המשחק נשמר. כאן אפשר לשנות כל הגדרה.')}
+ if(v==='edit'||v==='done'){if(E){DRAFTS.delete(E.id);draftSave()}const n=$('#wzname');if(n){E.title=n.value.trim()||T[E.type].n}change();persist(E);wizClose();if(FORDECK&&(v==='edit'||problem(E)))deckBar();
+  if(v==='done'){const pr=problem(E);if(!pr&&FORDECK)return deckBack(E.id);if(pr){toast(pr+'. נשלים את זה כאן, ואז אפשר לשחק.');return}return play(clone(E),'editor')}
+  if(!FORDECK)toast('המשחק נשמר. כאן אפשר לשנות כל הגדרה.')}
 }
 document.addEventListener('input',e=>{const t=e.target.closest&&e.target.closest('#wiz [data-wzi]');if(t&&E){const it=E.items[+t.dataset.wzi];if(it){const p=t.dataset.wzf.split('.');let o=it;for(const q of p.slice(0,-1))o=o[q];o[p[p.length-1]]=t.value;change()}return}const x=e.target.closest&&e.target.closest('#wiz [data-wzct]');if(!x||!E)return;const d=x.dataset;E.cols[+d.wzct].title=x.value;change()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&WZ&&$('#modal').hidden){const x=$('#wiz [data-wz="close"]');if(x)x.click();else wizClose()}});
@@ -6644,6 +6652,7 @@ function exitPlay(){
  gameLanguageRequest++;
  musicResume=false;stopMusic();
  hush();clearInterval(S.timer);clearWait();document.body.classList.remove('wplay');if(S.ro){S.ro.disconnect();S.ro=null}
+ if(EMBED)return embedTell('exit');
  if(KIOSK){return play(KIOSK,'kiosk')}
  $('#play').hidden=true;$('#play').innerHTML='';document.body.style.overflow='';S.g=null;
  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
@@ -6680,8 +6689,8 @@ function win(extra=''){
   const w=document.createElement('div');w.className='win';
   const top=g.sticker?`<div class="stk">${esc(g.sticker)}</div>`:`<div class="stars">${[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'':'dim'}"`)).join('')}</div>`;
   const rank=S.team?S.team.map(n=>[n,S.pts[n]||0]).sort((a,b)=>b[1]-a[1]):null,best=rank&&rank[0][1],wins=rank?rank.filter(r=>r[1]===best).map(r=>r[0]):[];
-  w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-other>שחקנים אחרים</button><button class="btn w" data-exit>סיום</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="row"><button class="btn g" data-again>${ic('rst')}משחק חדש</button>${(META.students||[]).length||g.levels?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}<button class="btn w" data-exit>${KIOSK?'למסך הפתיחה':'סיום'}</button></div></div>`;
-  $('#play').append(w);
+  w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-other>שחקנים אחרים</button><button class="btn w" data-exit>סיום</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="row"><button class="btn g" data-again>${ic('rst')}משחק חדש</button>${(META.students||[]).length||g.levels?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}<button class="btn w" data-exit>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</button></div></div>`;
+  $('#play').append(w);embedTell('done');
   if(g.confetti&&g.theme!=='calm'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=P[i%8];c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.4)+'s';$('#play').append(c);setTimeout(()=>c.remove(),4200)}}
   say(S.team?(wins.length>1?'תיקו!':wins[0]+' ניצח!'):(S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'));
  },450);
@@ -7309,8 +7318,9 @@ function route(){
  if(hash==='#updates'){navigateSite('updates',{history:false});return}
  const gameRoute=hash.match(/^#games(?:-(home|mine|tpl|prog))?$/);if(gameRoute){navigateSite('games',{tab:gameRoute[1]||'home',history:false});return}
  if(hash==='#admin'){if(isAdmin())navigateSite('admin',{history:false});return}
+ if(hash==='#games-new'){navigateSite('games',{history:false,deck:true});deckNewWait=true;deckNewTry();return}
  const m=location.hash.match(/^#play-([a-z0-9-]+)$/i);
- if(m){const g=getG(m[1]);if(g){if(!S.g||S.base.id!==g.id)play(g,'hash')}else openPub(m[1])}
+ if(m){const g=getG(m[1]);if(g&&EMBED){KIOSK=norm(clone(g));play(KIOSK,'kiosk')}else if(g){if(!S.g||S.base.id!==g.id)play(g,'hash')}else openPub(m[1])}
  else if(S.g&&!$('#play').hidden)exitPlay();
 }
 let pubTry='';
