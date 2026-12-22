@@ -6954,6 +6954,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     Object.assign(S, { g, level: lv, student: who || "", pos: [], mist: 0, done: 0, total: 0, drop: null, sel: null, won: false, t0: Date.now() });
     $(".win") && $(".win").remove();
     $("#pinw").hidden = false;
+    $("#pinw").classList.toggle("in-game", g.type === "listen");
     $("#pin").textContent = g.instr;
     $("#pst").textContent = [who, g.levels && SCORED(g.type) ? LV[lv] : ""].filter(Boolean).join(" \xB7 ");
     const st = $("#stage");
@@ -8128,7 +8129,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     { id: "b-nmatch", type: "match", title: "\u05DE\u05D4 \u05D6\u05D4 \u05E0\u05D5\u05EA\u05DF \u05DC\u05D2\u05D5\u05E3?", instr: "\u05D2\u05E8\u05E8\u05D5 \u05DC\u05DB\u05DC \u05DE\u05D0\u05DB\u05DC \u05D0\u05EA \u05DE\u05D4 \u05E9\u05D4\u05D5\u05D0 \u05E0\u05D5\u05EA\u05DF \u05DC\u05D2\u05D5\u05E3", items: [mkI("\u{1F95B}", "", { b: { text: "\u05E2\u05E6\u05DE\u05D5\u05EA \u05D7\u05D6\u05E7\u05D5\u05EA" } }), mkI("\u{1F34C}", "", { b: { text: "\u05D0\u05E0\u05E8\u05D2\u05D9\u05D4" } }), mkI("\u{1F955}", "", { b: { text: "\u05E8\u05D0\u05D9\u05D9\u05D4 \u05D8\u05D5\u05D1\u05D4" } }), mkI("\u{1F34A}", "", { b: { text: "\u05D4\u05D2\u05E0\u05D4 \u05DE\u05D4\u05E6\u05D8\u05E0\u05E0\u05D5\u05EA" } }), mkI("\u{1F4A7}", "", { b: { text: "\u05DE\u05E8\u05D5\u05D5\u05D4 \u05E6\u05DE\u05D0" } }), mkI("\u{1F966}", "", { b: { text: "\u05D2\u05D5\u05E3 \u05D1\u05E8\u05D9\u05D0" } })] },
     { id: "b-nquiz", type: "quiz", title: "\u05DE\u05D4 \u05E2\u05D3\u05D9\u05E3 \u05DC\u05D1\u05D7\u05D5\u05E8?", instr: "\u05D1\u05D7\u05E8\u05D5 \u05D0\u05EA \u05D4\u05DE\u05D0\u05DB\u05DC \u05D4\u05D1\u05E8\u05D9\u05D0 \u05D9\u05D5\u05EA\u05E8", focus: "\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05D1\u05E8\u05D9\u05D0, \u05D5\u05DE\u05D3\u05D9 \u05E4\u05E2\u05DD \u05DE\u05D5\u05EA\u05E8 \u05D2\u05DD \u05DE\u05DE\u05EA\u05E7", items: [mkI("\u{1F914}", "\u05DE\u05D4 \u05D1\u05E8\u05D9\u05D0 \u05D9\u05D5\u05EA\u05E8?", { opts: ["\u05EA\u05E4\u05D5\u05D7", "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4"], ans: 0 }), mkI("\u{1F914}", "\u05DE\u05D4 \u05D1\u05E8\u05D9\u05D0 \u05D9\u05D5\u05EA\u05E8?", { opts: ["\u05E6\u05F3\u05D9\u05E4\u05E1", "\u05D2\u05D6\u05E8"], ans: 1 }), mkI("\u{1F975}", "\u05DE\u05D4 \u05E9\u05D5\u05EA\u05D9\u05DD \u05DB\u05E9\u05E6\u05DE\u05D0\u05D9\u05DD?", { opts: ["\u05DE\u05E9\u05E7\u05D4 \u05DE\u05EA\u05D5\u05E7", "\u05DE\u05D9\u05DD", "\u05E2\u05D5\u05D2\u05D4"], ans: 1 }), mkI("\u{1F305}", "\u05DE\u05D4 \u05D8\u05D5\u05D1 \u05DC\u05D0\u05E8\u05D5\u05D7\u05EA \u05D1\u05D5\u05E7\u05E8?", { opts: ["\u05E9\u05D5\u05E7\u05D5\u05DC\u05D3", "\u05D3\u05D9\u05D9\u05E1\u05D4", "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4"], ans: 1 }), mkI("\u{1F3EB}", "\u05DE\u05D4 \u05DC\u05D5\u05E7\u05D7\u05D9\u05DD \u05DC\u05D1\u05D9\u05EA \u05D4\u05E1\u05E4\u05E8?", { opts: ["\u05E2\u05E0\u05D1\u05D9\u05DD", "\u05E1\u05D5\u05E4\u05D2\u05E0\u05D9\u05D9\u05D4"], ans: 0 }), mkI("\u{1F37F}", "\u05D0\u05D9\u05D6\u05D4 \u05E0\u05E9\u05E0\u05D5\u05E9 \u05D1\u05E8\u05D9\u05D0?", { opts: ["\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF", "\u05D2\u05DC\u05D9\u05D3\u05D4", "\u05DE\u05DE\u05EA\u05E7"], ans: 0 })] },
     { id: "b-ntf", type: "tf", title: "\u05E0\u05DB\u05D5\u05DF \u05D0\u05D5 \u05DC\u05D0 \u05E0\u05DB\u05D5\u05DF? \u05D0\u05D5\u05DB\u05DC \u05D5\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA", instr: "\u05D4\u05D0\u05DD \u05D6\u05D4 \u05E0\u05DB\u05D5\u05DF?", items: [mkI("\u{1F4A7}", "\u05E6\u05E8\u05D9\u05DA \u05DC\u05E9\u05EA\u05D5\u05EA \u05DE\u05D9\u05DD \u05DB\u05DC \u05D9\u05D5\u05DD", { ans: 1 }), mkI("\u{1F36C}", "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D0\u05DB\u05D5\u05DC \u05E8\u05E7 \u05DE\u05DE\u05EA\u05E7\u05D9\u05DD", { ans: 0 }), mkI("\u{1F966}", "\u05D9\u05E8\u05E7\u05D5\u05EA \u05E2\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05D2\u05D5\u05E3 \u05DC\u05D2\u05D3\u05D5\u05DC", { ans: 1 }), mkI("\u{1F964}", "\u05DE\u05E9\u05E7\u05D4 \u05DE\u05EA\u05D5\u05E7 \u05D4\u05D5\u05D0 \u05D4\u05DB\u05D9 \u05D8\u05D5\u05D1 \u05DC\u05E6\u05DE\u05D0", { ans: 0 }), mkI("\u{1F9B7}", "\u05DE\u05E6\u05D7\u05E6\u05D7\u05D9\u05DD \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9 \u05D4\u05D0\u05D5\u05DB\u05DC", { ans: 1 }), mkI("\u{1F373}", "\u05D0\u05E8\u05D5\u05D7\u05EA \u05D1\u05D5\u05E7\u05E8 \u05D4\u05D9\u05D0 \u05DC\u05D0 \u05D7\u05E9\u05D5\u05D1\u05D4", { ans: 0 }), mkI("\u{1F34E}", "\u05E4\u05D9\u05E8\u05D5\u05EA \u05D4\u05DD \u05E0\u05E9\u05E0\u05D5\u05E9 \u05D1\u05E8\u05D9\u05D0", { ans: 1 })] },
-    { id: "b-nodd", type: "odd", title: "\u05DE\u05D4 \u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0?", instr: "\u05DE\u05E6\u05D0\u05D5 \u05D0\u05EA \u05D4\u05DE\u05D0\u05DB\u05DC \u05E9\u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0", oddQ: "\u05DE\u05D4 \u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0?", rounds: 6, items: [mkI("\u{1F955}", "\u05D2\u05D6\u05E8", { ok: 1 }), mkI("\u{1F966}", "\u05D1\u05E8\u05D5\u05E7\u05D5\u05DC\u05D9", { ok: 1 }), mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7", { ok: 1 }), mkI("\u{1F34C}", "\u05D1\u05E0\u05E0\u05D4", { ok: 1 }), mkI("\u{1F952}", "\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF", { ok: 1 }), mkI("\u{1F345}", "\u05E2\u05D2\u05D1\u05E0\u05D9\u05D9\u05D4", { ok: 1 }), mkI("\u{1F35F}", "\u05E6\u05F3\u05D9\u05E4\u05E1"), mkI("\u{1F354}", "\u05D4\u05DE\u05D1\u05D5\u05E8\u05D2\u05E8"), mkI("\u{1F36D}", "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4"), mkI("\u{1F369}", "\u05E1\u05D5\u05E4\u05D2\u05E0\u05D9\u05D9\u05D4"), mkI("\u{1F36B}", "\u05E9\u05D5\u05E7\u05D5\u05DC\u05D3")] },
+    { id: "b-nodd", type: "odd", title: "\u05DE\u05D4 \u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0?", instr: "\u05DE\u05E6\u05D0\u05D5 \u05D0\u05EA \u05D4\u05DE\u05D0\u05DB\u05DC \u05E9\u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0", rounds: 6, items: [mkI("\u{1F955}", "\u05D2\u05D6\u05E8", { ok: 1 }), mkI("\u{1F966}", "\u05D1\u05E8\u05D5\u05E7\u05D5\u05DC\u05D9", { ok: 1 }), mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7", { ok: 1 }), mkI("\u{1F34C}", "\u05D1\u05E0\u05E0\u05D4", { ok: 1 }), mkI("\u{1F952}", "\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF", { ok: 1 }), mkI("\u{1F345}", "\u05E2\u05D2\u05D1\u05E0\u05D9\u05D9\u05D4", { ok: 1 }), mkI("\u{1F35F}", "\u05E6\u05F3\u05D9\u05E4\u05E1"), mkI("\u{1F354}", "\u05D4\u05DE\u05D1\u05D5\u05E8\u05D2\u05E8"), mkI("\u{1F36D}", "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4"), mkI("\u{1F369}", "\u05E1\u05D5\u05E4\u05D2\u05E0\u05D9\u05D9\u05D4"), mkI("\u{1F36B}", "\u05E9\u05D5\u05E7\u05D5\u05DC\u05D3")] },
     { id: "b-nballoon", type: "balloon", title: "\u05E4\u05D5\u05E6\u05E6\u05D5 \u05E8\u05E7 \u05D0\u05D5\u05DB\u05DC \u05D1\u05E8\u05D9\u05D0", instr: "\u05E4\u05D5\u05E6\u05E6\u05D5 \u05E8\u05E7 \u05D0\u05EA \u05D4\u05D1\u05DC\u05D5\u05E0\u05D9\u05DD \u05E2\u05DD \u05D4\u05D0\u05D5\u05DB\u05DC \u05D4\u05D1\u05E8\u05D9\u05D0", items: [mkI("\u{1F955}", "\u05D2\u05D6\u05E8", { ok: 1 }), mkI("\u{1F966}", "\u05D1\u05E8\u05D5\u05E7\u05D5\u05DC\u05D9", { ok: 1 }), mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7", { ok: 1 }), mkI("\u{1F34C}", "\u05D1\u05E0\u05E0\u05D4", { ok: 1 }), mkI("\u{1F952}", "\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF", { ok: 1 }), mkI("\u{1F35F}", "\u05E6\u05F3\u05D9\u05E4\u05E1"), mkI("\u{1F354}", "\u05D4\u05DE\u05D1\u05D5\u05E8\u05D2\u05E8"), mkI("\u{1F36D}", "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4"), mkI("\u{1F369}", "\u05E1\u05D5\u05E4\u05D2\u05E0\u05D9\u05D9\u05D4")] },
     { id: "b-nmem", type: "memory", title: "\u05D6\u05D9\u05DB\u05E8\u05D5\u05DF \u05D9\u05E8\u05E7\u05D5\u05EA", memPair: "same", items: [mkI("\u{1F955}", "\u05D2\u05D6\u05E8"), mkI("\u{1F966}", "\u05D1\u05E8\u05D5\u05E7\u05D5\u05DC\u05D9"), mkI("\u{1F345}", "\u05E2\u05D2\u05D1\u05E0\u05D9\u05D9\u05D4"), mkI("\u{1F952}", "\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF"), mkI("\u{1F33D}", "\u05EA\u05D9\u05E8\u05E1"), mkI("\u{1F96C}", "\u05D7\u05E1\u05D4")] },
     { id: "b-nfind", type: "find", title: "\u05DE\u05E6\u05D0\u05D5 \u05DE\u05E7\u05D5\u05E8\u05D5\u05EA \u05DC\u05D7\u05DC\u05D1\u05D5\u05DF", instr: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05DB\u05DC \u05DE\u05D4 \u05E9\u05D9\u05E9 \u05D1\u05D5 \u05D7\u05DC\u05D1\u05D5\u05DF", items: [mkI("\u{1F95A}", "\u05D1\u05D9\u05E6\u05D4", { ok: 1 }), mkI("\u{1F41F}", "\u05D3\u05D2", { ok: 1 }), mkI("\u{1F357}", "\u05E2\u05D5\u05E3", { ok: 1 }), mkI("\u{1F9C0}", "\u05D2\u05D1\u05D9\u05E0\u05D4", { ok: 1 }), mkI("\u{1F95B}", "\u05D7\u05DC\u05D1", { ok: 1 }), mkI("\u{1F36C}", "\u05DE\u05DE\u05EA\u05E7"), mkI("\u{1F36D}", "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4"), mkI("\u{1F35F}", "\u05E6\u05F3\u05D9\u05E4\u05E1")] },
@@ -9391,6 +9392,32 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   }, true);
   scanApply2();
+  {
+    const b = document.createElement("button"), tip = document.createElement("div"), MSG = ["\u05DE\u05E9\u05D4\u05D5 \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3? \u05E1\u05E4\u05E8\u05D5 \u05DC\u05E0\u05D5!", "\u05D9\u05E9 \u05DC\u05DB\u05DD \u05E8\u05E2\u05D9\u05D5\u05DF \u05DC\u05E9\u05D9\u05E4\u05D5\u05E8?", "\u05D7\u05E1\u05E8 \u05DE\u05E9\u05D4\u05D5? \u05E0\u05E9\u05DE\u05D7 \u05DC\u05E9\u05DE\u05D5\u05E2!"];
+    let mi = 0;
+    b.className = "site-feedback";
+    b.title = "\u05DE\u05E9\u05D5\u05D1, \u05EA\u05E7\u05DC\u05D4 \u05D0\u05D5 \u05E8\u05E2\u05D9\u05D5\u05DF";
+    b.setAttribute("aria-label", b.title);
+    tip.className = "fb-tip";
+    tip.setAttribute("aria-hidden", "true");
+    document.body.append(b, tip);
+    b.onclick = () => {
+      tip.classList.remove("on");
+      setTabK = "fb";
+      stuEdit = null;
+      settingsModal2();
+    };
+    const flash = () => {
+      if (document.hidden || !b.offsetWidth || document.querySelector(".modal,#play:not([hidden])")) return;
+      tip.textContent = MSG[mi++ % MSG.length];
+      tip.classList.add("on");
+      setTimeout(() => tip.classList.remove("on"), 5e3);
+    };
+    setTimeout(() => {
+      flash();
+      setInterval(flash, 45e3);
+    }, 9e3);
+  }
   const HPILL = () => `<div class="hpill" role="group" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA"><button data-qwopen aria-haspopup="dialog" aria-expanded="false" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA" title="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 9h8M8 13h5"/></svg><b>\u05DE\u05D9\u05DC\u05D9\u05DD</b></button><button data-a11y aria-label="\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA" title="\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA">${$("#b-a11y").innerHTML}</button></div>`;
   let QWBTN = null;
   window.addEventListener("resize", () => {
@@ -13392,6 +13419,7 @@ ${printCSS}</style>
   new MutationObserver(optSpeakers2).observe($("#play"), { childList: true, subtree: true });
   let waitObs = null, waitTimer = 0;
   const PICK_T = ["sort", "match", "find", "balloon", "quiz", "tf", "count", "listen"];
+  const ownAsk = (g, q) => q.trim() === String(g.instr || "").trim() ? "" : `<div class="qt">${esc(q)}</div>`;
   WZC.stages = ["\u05DB\u05DE\u05D4 \u05E1\u05D9\u05D1\u05D5\u05D1\u05D9\u05DD", [[1, "\u05D4\u05DB\u05D5\u05DC \u05D9\u05D7\u05D3"], [2, "2"], [3, "3"], [4, "4"], [5, "5"]]];
   WZT.shadow = ["stages"];
   WZH.stages = "\u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DE\u05EA\u05D7\u05DC\u05E7\u05D5\u05EA \u05D1\u05D9\u05DF \u05D4\u05E1\u05D9\u05D1\u05D5\u05D1\u05D9\u05DD, \u05D5\u05DB\u05DC \u05E1\u05D9\u05D1\u05D5\u05D1 \u05DE\u05E6\u05D9\u05D2 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05D7\u05E8\u05D5\u05EA. \u05D1\u05DB\u05DC \u05E1\u05D9\u05D1\u05D5\u05D1 \u05D9\u05E9 \u05DC\u05E4\u05D7\u05D5\u05EA 2 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA.";
@@ -14600,7 +14628,7 @@ ${printCSS}</style>
       const show3 = () => {
         const r = order[ri], s = { busy: false, m: 0 }, k = Math.min(+g.countOpts || 3, its.length);
         const opts = placeRight2(shuffle([r, ...shuffle(its.filter((x) => x.id !== r.id)).slice(0, k - 1)]), (o) => o.id === r.id);
-        st.innerHTML = `<div class="qz"><button class="bigsay pc" data-sy aria-label="\u05DC\u05D4\u05E9\u05DE\u05D9\u05E2 \u05E9\u05D5\u05D1">${ic("snd")}<span>\u05D4\u05E7\u05E9\u05D9\u05D1\u05D5 \u05D5\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4</span></button><div class="opts lis">${opts.map((o) => `<button class="opt pc" data-k="${o.id}">${face({ img: o.img, emoji: o.emoji }, false)}</button>`).join("")}</div></div>`;
+        st.innerHTML = `<div class="qz"><button class="bigsay pc" data-sy aria-label="\u05DC\u05D4\u05E9\u05DE\u05D9\u05E2 \u05E9\u05D5\u05D1">${ic("snd")}<span>${esc(g.instr || T.listen.ins)}</span></button><div class="opts lis">${opts.map((o) => `<button class="opt pc" data-k="${o.id}">${face({ img: o.img, emoji: o.emoji }, false)}</button>`).join("")}</div></div>`;
         st.querySelector("[data-sy]").onclick = () => say2(r.text, true);
         setTimeout(() => {
           if (S.g === g) say2(r.text, true);
@@ -14677,8 +14705,8 @@ ${printCSS}</style>
       const bq = shuffle(B.slice());
       const show3 = () => {
         const odd = bq[ri % bq.length], cards = placeRight2(shuffle([...shuffle(A.slice()).slice(0, Math.max(2, (+g.oddN || 4) - 1)), odd]), (o) => o.id === odd.id), s = { busy: false, m: 0 };
-        st.innerHTML = `<div class="qz"><div class="qt">${esc(g.oddQ || (g.instr && g.instr !== T.odd.ins ? g.instr : "\u05DE\u05D4 \u05DC\u05D0 \u05E9\u05D9\u05D9\u05DA?"))}</div><div class="opts oddg">${cards.map((o) => `<button class="opt pc" data-k="${o.id}">${face(o)}</button>`).join("")}</div></div>`;
-        if (g.speak && ri > 0) say2(g.oddQ || (g.instr && g.instr !== T.odd.ins ? g.instr : "\u05DE\u05D4 \u05DC\u05D0 \u05E9\u05D9\u05D9\u05DA?"));
+        st.innerHTML = `<div class="qz"><div class="opts oddg">${cards.map((o) => `<button class="opt pc" data-k="${o.id}">${face(o)}</button>`).join("")}</div></div>`;
+        if (g.speak && ri > 0) say2(g.instr || T.odd.ins);
         const corr = st.querySelector(`.opt[data-k="${odd.id}"]`);
         const ok = (b, quiet) => {
           s.busy = true;
@@ -14770,7 +14798,7 @@ ${printCSS}</style>
         const fs0 = n <= 3 ? 30 : n <= 4 ? 27 : n <= 5 ? 24 : n <= 6 ? 22 : n <= 7 ? 20 : n <= 8 ? 19 : n <= 10 ? 17 : 15, fs = pl.r.t === "m" ? fs0 * 0.85 : fs0;
         const pts = plateSpots2(pl, n, fs), idx = foods.map((_, i) => i).sort((a, b) => pts[a].y - pts[b].y);
         let left = pb.length;
-        st.innerHTML = `<div class="qz plq"><div class="qt">${esc(g.plateQ || g.instr || "\u05D4\u05D5\u05E6\u05D9\u05D0\u05D5 \u05DE\u05D4\u05E6\u05DC\u05D7\u05EA \u05D0\u05EA \u05DE\u05D4 \u05E9\u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0")}</div><div class="pllf" id="pllf" aria-live="polite"></div><div class="plt ${pl.tbl}"><div class="plw" id="plw">${pl.svg(ri + "x" + Math.floor(Math.random() * 9999))}${idx.map((i) => {
+        st.innerHTML = `<div class="qz plq">${ownAsk(g, g.plateQ || g.instr || "\u05D4\u05D5\u05E6\u05D9\u05D0\u05D5 \u05DE\u05D4\u05E6\u05DC\u05D7\u05EA \u05D0\u05EA \u05DE\u05D4 \u05E9\u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0")}<div class="pllf" id="pllf" aria-live="polite"></div><div class="plt ${pl.tbl}"><div class="plw" id="plw">${pl.svg(ri + "x" + Math.floor(Math.random() * 9999))}${idx.map((i) => {
           const f = foods[i], q = pts[i];
           return `<button class="pf" data-k="${f.id}" data-ok="${+f.ok ? 1 : 0}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--r:${q.r}deg;--s:${q.s};--fs:${fs.toFixed(1)}" aria-label="${esc(f.text || "\u05DE\u05D0\u05DB\u05DC")}">${face(f, false)}</button>`;
         }).join("")}</div><div class="plbin" id="plbin" aria-hidden="true">\u{1F5D1}\uFE0F</div></div></div>`;
@@ -14985,7 +15013,7 @@ ${printCSS}</style>
           h.push(right);
           if (h.length > 8) h.shift();
         }
-        st.innerHTML = `<div class="qz"><div class="qt">${q === "more" ? "\u05D0\u05D9\u05E4\u05D4 \u05D9\u05E9 \u05D9\u05D5\u05EA\u05E8?" : "\u05D0\u05D9\u05E4\u05D4 \u05D9\u05E9 \u05E4\u05D7\u05D5\u05EA?"}</div><div class="cmpw">${[a, b].map((n, i) => `<button class="opt pc cmpb" data-i="${i}"><span class="cmpi">${em.repeat(n)}</span></button>`).join("")}</div></div>`;
+        st.innerHTML = `<div class="qz">${g.cmode === "both" ? `<div class="qt">${q === "more" ? "\u05D0\u05D9\u05E4\u05D4 \u05D9\u05E9 \u05D9\u05D5\u05EA\u05E8?" : "\u05D0\u05D9\u05E4\u05D4 \u05D9\u05E9 \u05E4\u05D7\u05D5\u05EA?"}</div>` : ""}<div class="cmpw">${[a, b].map((n, i) => `<button class="opt pc cmpb" data-i="${i}"><span class="cmpi">${em.repeat(n)}</span></button>`).join("")}</div></div>`;
         if (g.speak) setTimeout(() => say2(q === "more" ? "\u05D0\u05D9\u05E4\u05D4 \u05D9\u05E9 \u05D9\u05D5\u05EA\u05E8?" : "\u05D0\u05D9\u05E4\u05D4 \u05D9\u05E9 \u05E4\u05D7\u05D5\u05EA?"), ri ? 200 : 1800);
         const corr = st.querySelector(`.cmpb[data-i="${right}"]`);
         const ok = (bt, quiet) => {
@@ -15024,6 +15052,11 @@ ${printCSS}</style>
   const drawPen = (k) => `<svg viewBox="0 0 44 102" aria-hidden="true">${DRAW_PENS.find((p) => p[0] === k)[3]}</svg>`;
   const DRAW_SIZES = [[0.5, "\u05D3\u05E7", 9], [1, "\u05E8\u05D2\u05D9\u05DC", 16], [2, "\u05E2\u05D1\u05D4", 26]];
   const DRAW_IC = { save: "M5 3h11l4 4v14H4V4zM8 3v6h7V3M8 21v-7h8v7", ok: "M4 12.5l5.5 5.5L20 6.5", out: "M12 3v12M7 10.5l5 5 5-5M4 18v3h16v-3", pics: "M7 3h14v13H7zM17 20H3V8M7 13l4-4 3 3 2-2 5 5" };
+  const DRAW_ART = {
+    undo: '<svg viewBox="0 0 44 48" aria-hidden="true"><path class="h" d="M17 12 7 21.5 17 31M8 21.5H28a9.5 9.5 0 0 1 0 19H19"/><path class="a" d="M17 12 7 21.5 17 31M8 21.5H28a9.5 9.5 0 0 1 0 19H19"/></svg>',
+    redo: '<svg viewBox="0 0 44 48" aria-hidden="true"><g transform="matrix(-1 0 0 1 44 0)"><path class="h" d="M17 12 7 21.5 17 31M8 21.5H28a9.5 9.5 0 0 1 0 19H19"/><path class="a" d="M17 12 7 21.5 17 31M8 21.5H28a9.5 9.5 0 0 1 0 19H19"/></g></svg>',
+    clear: '<svg viewBox="0 0 44 48" aria-hidden="true"><path d="M8 17h28l-3 25a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4Z" fill="#ff7b7b"/><path d="M30 17h6l-3 25a4 4 0 0 1-4 4h-3Z" fill="#e85d62"/><path d="M17 24l1 14M22 24v14M27 24l-1 14" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/><g class="lid"><path d="M17 9V7a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v2" fill="none" stroke="#c9474d" stroke-width="3"/><rect x="4.5" y="9" width="35" height="7" rx="3.5" fill="#c9474d"/></g></svg>'
+  };
   const dwIc = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DRAW_IC[k] || IC[k]}"/></svg>`;
   DEMOS.draw = () => {
     const P2 = "M14 92H186M52 92V56H108V92M44 60 80 30 116 60M74 92V72H88V92M150 30a11 11 0 1 0 .1 0", L2 = 600;
@@ -15134,11 +15167,12 @@ ${printCSS}</style>
     $("#play").classList.add("play-draw");
     st.classList.add("wfull", "dws");
     const few = g.dtools === "few", pens = DRAW_PENS.filter((p) => !few || ["pencil", "marker", "rub"].includes(p[0])), cols = DRAW_COLS.filter((c) => !few || DRAW_FEW.includes(c[0]));
-    const btn = (a, l, i, c = "") => `<button class="dw-b ${c}" data-dw="${a}" aria-label="${l}" title="${l}">${dwIc(i)}</button>`;
+    const art = (a, l) => `<button class="dw-p ${a}" data-dw="${a}" aria-label="${l}" title="${l}">${DRAW_ART[a]}</button>`;
     st.innerHTML = `<div class="dw in">
-  <div class="dw-acts e">${btn("undo", "\u05D1\u05D9\u05D8\u05D5\u05DC", "undo")}${few ? "" : btn("redo", "\u05D4\u05D7\u05D6\u05E8\u05D4", "redo")}${btn("clear", "\u05D3\u05E3 \u05D7\u05D3\u05E9", "del")}</div>
+  <div class="dw-acts e">${art("undo", "\u05D0\u05D7\u05D5\u05E8\u05D4")}${few ? "" : art("redo", "\u05E7\u05D3\u05D9\u05DE\u05D4")}${art("clear", "\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8")}</div>
   <div class="dw-main"><div class="dw-paper"><canvas class="dw-bg"></canvas><canvas class="dw-ink" role="img" aria-label="\u05D4\u05D3\u05E3 \u05DC\u05E6\u05D9\u05D5\u05E8"></canvas><canvas class="dw-live"></canvas><i></i><i></i><span class="dw-ring"></span></div></div>
-  <div class="dw-acts k">${btn("save", "\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8", "save", "save")}${btn("pics", "\u05D4\u05E6\u05D9\u05D5\u05E8\u05D9\u05DD \u05E9\u05E9\u05DE\u05E8\u05E0\u05D5", "pics")}${btn("out", "\u05D4\u05D5\u05E8\u05D3\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8 \u05DB\u05EA\u05DE\u05D5\u05E0\u05D4", "out")}</div>
+  <div class="dw-acts k"><button class="dw-b save" data-dw="menu" aria-haspopup="true" aria-expanded="false" aria-label="\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D5\u05D4\u05D5\u05E8\u05D3\u05D4" title="\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D5\u05D4\u05D5\u05E8\u05D3\u05D4">${dwIc("save")}</button>
+   <div class="dw-menu" role="group" aria-label="\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D5\u05D4\u05D5\u05E8\u05D3\u05D4" hidden>${[["save", "\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8"], ["out", "\u05D4\u05D5\u05E8\u05D3\u05D4 \u05DB\u05EA\u05DE\u05D5\u05E0\u05D4"], ["pics", "\u05D4\u05E6\u05D9\u05D5\u05E8\u05D9\u05DD \u05E9\u05E9\u05DE\u05E8\u05E0\u05D5"]].map(([k, l]) => `<button data-dw="${k}">${dwIc(k)}<b>${l}</b></button>`).join("")}</div></div>
   <div class="dw-tray"><div class="dw-pens" role="group" aria-label="\u05DB\u05DC\u05D9 \u05E6\u05D9\u05D5\u05E8">${pens.map(([k, n]) => `<button class="dw-pen" data-pen="${k}" aria-label="${n}" title="${n}">${drawPen(k)}</button>`).join("")}</div>
    ${few ? '<span style="width:22px"></span>' : `<div class="dw-sizes" role="group" aria-label="\u05E2\u05D5\u05D1\u05D9">${DRAW_SIZES.map(([v, n, d], i) => `<button class="dw-size" data-size="${i}" aria-label="${n}" title="${n}"><i style="width:${d}px;height:${d}px"></i></button>`).join("")}</div>`}
    <div class="dw-cols ${few ? "few" : ""}" role="group" aria-label="\u05E6\u05D1\u05E2\u05D9\u05DD">${cols.map(([c, n]) => `<button class="dw-col ${c === "rainbow" ? "rb" : ""}" data-col="${c}" style="--k:${c === "rainbow" ? "#e5383b" : c}" aria-label="${n}" title="${n}"><i></i></button>`).join("")}</div></div></div>`;
@@ -15327,15 +15361,24 @@ ${printCSS}</style>
         e = document.createElement("em");
         b.append(e);
       }
-      const was = e.textContent;
       e.textContent = n || "";
-      if (was && n > +was || !was && n && COUNT.on) {
-        e.classList.remove("pop");
-        void e.offsetWidth;
-        e.classList.add("pop");
-      }
-      COUNT.on = true;
     };
+    const menuB = $b("menu"), menuEl = box.querySelector(".dw-menu");
+    let menuT = 0;
+    const menu = (on) => {
+      if (on === !menuEl.hidden && !menuEl.classList.contains("bye")) return;
+      clearTimeout(menuT);
+      menuB.setAttribute("aria-expanded", on);
+      menuEl.classList.toggle("bye", !on);
+      if (on) menuEl.hidden = false;
+      else menuT = setTimeout(() => {
+        menuEl.hidden = true;
+        menuEl.classList.remove("bye");
+      }, RM() ? 0 : 150);
+    };
+    ["pointerdown", "touchstart", "mousedown"].forEach((n) => box.addEventListener(n, (e) => {
+      if (!e.target.closest(".dw-acts.k")) menu(false);
+    }));
     const state = () => {
       if (!alive()) return;
       const empty = dwEmpty(DW), set = (a, off) => {
@@ -15348,12 +15391,11 @@ ${printCSS}</style>
       set("out", empty);
       const sv = $b("save"), done = DW.saved && !empty;
       sv.disabled = empty || done;
-      sv.classList.toggle("done", done);
+      menuB.classList.toggle("save", !empty && !done);
       const l = done ? "\u05D4\u05E6\u05D9\u05D5\u05E8 \u05E9\u05DE\u05D5\u05E8" : "\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8";
-      if (sv.title !== l) {
-        sv.title = l;
-        sv.setAttribute("aria-label", l);
-        sv.innerHTML = dwIc(done ? "ok" : "save");
+      if (sv.classList.contains("done") !== done) {
+        sv.classList.toggle("done", done);
+        sv.innerHTML = dwIc(done ? "ok" : "save") + "<b>" + l + "</b>";
       }
     };
     const tools2 = () => {
@@ -15413,7 +15455,7 @@ ${printCSS}</style>
           return false;
         }
         sfx2("ok");
-        const a = paper.getBoundingClientRect(), b = $b("pics").getBoundingClientRect();
+        const a = paper.getBoundingClientRect(), b = menuB.getBoundingClientRect();
         if (!RM() && paper.animate) {
           const f = new Image();
           f.className = "dw-fly";
@@ -15521,7 +15563,7 @@ ${printCSS}</style>
           if (e.target === w || e.target.closest("[data-gx]")) return close();
           const d = list.find((x) => x.id === (e.target.closest("[data-id]") || { dataset: {} }).dataset.id);
           if (!d) return;
-          if (e.target.closest("[data-gdel]")) return ask2("\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8 \u05D4\u05D6\u05D4?", "\u05DE\u05D7\u05D9\u05E7\u05D4", () => __async(null, null, function* () {
+          if (e.target.closest("[data-gdel]")) return ask2("\u05D1\u05D8\u05D5\u05D7\u05D9\u05DD \u05E9\u05E8\u05D5\u05E6\u05D9\u05DD \u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8 \u05D4\u05D6\u05D4?", "\u05DB\u05DF, \u05DC\u05DE\u05D7\u05D5\u05E7", () => __async(null, null, function* () {
             yield drawDB.del(d.id);
             list.splice(list.indexOf(d), 1);
             if (DW.id === d.id) {
@@ -15611,13 +15653,23 @@ ${printCSS}</style>
       } else if (d.dw === "redo") {
         sfx2("tap");
         redo3();
-      } else if (d.dw === "clear") ask2(DW.saved ? "\u05DC\u05D4\u05EA\u05D7\u05D9\u05DC \u05D3\u05E3 \u05D7\u05D3\u05E9? \u05D4\u05E6\u05D9\u05D5\u05E8 \u05D4\u05D6\u05D4 \u05E9\u05DE\u05D5\u05E8." : "\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05DB\u05DC \u05D4\u05E6\u05D9\u05D5\u05E8?", DW.saved ? "\u05D3\u05E3 \u05D7\u05D3\u05E9" : "\u05DE\u05D7\u05D9\u05E7\u05D4", () => swap(clear), !DW.saved);
-      else if (d.dw === "save") save();
-      else if (d.dw === "pics") gallery();
-      else if (d.dw === "out") out(DW, ink, picture);
+      } else if (d.dw === "clear") ask2(DW.saved ? "\u05D1\u05D8\u05D5\u05D7\u05D9\u05DD \u05E9\u05E8\u05D5\u05E6\u05D9\u05DD \u05DC\u05E0\u05E7\u05D5\u05EA \u05D0\u05EA \u05D4\u05D3\u05E3? \u05D4\u05E6\u05D9\u05D5\u05E8 \u05E9\u05E9\u05DE\u05E8\u05EA\u05DD \u05D9\u05D9\u05E9\u05D0\u05E8." : "\u05D1\u05D8\u05D5\u05D7\u05D9\u05DD \u05E9\u05E8\u05D5\u05E6\u05D9\u05DD \u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8?", DW.saved ? "\u05DB\u05DF, \u05DC\u05E0\u05E7\u05D5\u05EA" : "\u05DB\u05DF, \u05DC\u05DE\u05D7\u05D5\u05E7", () => swap(clear), !DW.saved);
+      else if (d.dw === "menu") {
+        sfx2("tap");
+        menu(menuB.getAttribute("aria-expanded") !== "true");
+      } else {
+        menu(false);
+        if (d.dw === "save") save();
+        else if (d.dw === "pics") gallery();
+        else if (d.dw === "out") out(DW, ink, picture);
+      }
     });
     const keys = (e) => {
       if (!alive()) return document.removeEventListener("keydown", keys);
+      if (e.key === "Escape" && !menuEl.hidden) {
+        menu(false);
+        menuB.focus();
+      }
       if (!(e.ctrlKey || e.metaKey) || !$("#modal").hidden || $("#play .dwg")) return;
       const k = e.code;
       if (k === "KeyZ") {
