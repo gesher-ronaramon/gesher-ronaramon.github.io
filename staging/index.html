@@ -6819,7 +6819,7 @@ function exitPlay(){
  if(S.from==='editor'&&E)show('editor');else if(S.from==='portal')openPortal();else{show('home');renderHome()}
 }
 let holdT;
-$('#play').addEventListener('pointerdown',e=>{const x=e.target.closest('#p-x');if(!x||!S.g||!S.g.lockExit)return;x.classList.add('holding');holdT=setTimeout(()=>{x.classList.remove('holding');x.dataset.done='1';exitPlay()},1150)});
+$('#play').addEventListener('pointerdown',e=>{const x=e.target.closest('#p-x');if(!x||!S.g||!S.g.lockExit)return;delete x.dataset.done;x.classList.add('holding');holdT=setTimeout(()=>{x.classList.remove('holding');x.dataset.done='1';exitPlay()},1150)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('#play').addEventListener(ev,e=>{const x=e.target.closest&&e.target.closest('#p-x');if(x){clearTimeout(holdT);x.classList.remove('holding')}}));
 $('#play').addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.opt,.dr,.mc,.fo,.mt,.card,.pf,.mlw,.bal,.cmpb');if(t)S.lastEl=t},true);
 $('#play').addEventListener('click',e=>{
