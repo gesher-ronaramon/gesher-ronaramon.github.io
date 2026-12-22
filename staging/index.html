@@ -2477,7 +2477,45 @@ const BUILT=[
  {id:'b-ncount',type:'count',title:'כמה פירות?',instr:'לחצו על כל פרי כדי לספור, ואז בחרו מספר',items:[mkI('🍎','כמה תפוחים?',{n:4}),mkI('🍌','כמה בננות?',{n:3}),mkI('🍇','כמה ענבים?',{n:6}),mkI('🍓','כמה תותים?',{n:5}),mkI('🍊','כמה תפוזים?',{n:7})]},
  {id:'b-nlisten',type:'listen',title:'מה שמעת? ירקות',items:[mkI('🥕','גזר'),mkI('🥦','ברוקולי'),mkI('🍅','עגבנייה'),mkI('🥒','מלפפון'),mkI('🌽','תירס'),mkI('🥬','חסה')]}
 ].map(g=>{const L=TLOOK[g.id];if(L){if(!g.bgArt)g.bgArt=L[0];if(!g.theme)g.theme=L[1]}(SYMTPL[g.id]||[]).forEach((id,i)=>{if(id&&g.items[i])g.items[i].img=symURL(id)});return {...norm(g),kind:'template',builtin:true}});
+/* holiday templates: "text=symbol=emoji", the emoji shows only if the symbol cannot load. h = the holiday, used to put the nearest one first */
+const holItems=(list,x)=>list.split('|').map(c=>{const [t,s,e]=c.split('=');return mkI(e||'',t,{img:symURL(/^\d+$/.test(s)?+s:s),...x})});
+const HOLT=[
+ ['tubishvat','order','שותלים עץ',{instr:'סדרו את השלבים',bgArt:'garden',theme:'forest',items:holItems('חופרים בור=5952=⛏️|שותלים=7245=🌱|משקים=2816=💧|העץ גדל=3057=🌳')}],
+ ['tubishvat','memory','זיכרון ט״ו בשבט',{bgArt:'garden',theme:'forest',items:holItems('שקדייה=3174=🌸|תמר=36515|תאנה=2979|רימון=8594|ענבים=3247=🍇|זית=8317=🫒')}],
+ ['tubishvat','sort','גדל על עץ או באדמה?',{instr:'גררו כל אחד למקום שבו הוא גדל',bgArt:'garden',theme:'forest',cols:[{id:'tr',title:'על עץ',emoji:'🌳',color:'#58cc02'},{id:'gr',title:'באדמה',emoji:'🌱',color:'#c98d52'}],items:[...holItems('זית=8317=🫒|רימון=8594|תאנה=2979',{col:'tr'}),mkI('🥕','גזר',{col:'gr'}),mkI('🥔','תפוח אדמה',{col:'gr'}),mkI('🧅','בצל',{col:'gr'})]}],
+ ['purim','memory','זיכרון פורים',{bgArt:'party',theme:'fun',items:holItems('מסכה=5904=🎭|רעשן=17196|ליצן=31426=🤡|מלכה=5559=👸|מלך=5563=🤴|ממתקים=22182=🍬')}],
+ ['purim','listen','מה שמעת? פורים',{bgArt:'party',theme:'fun',items:holItems('ליצן=31426=🤡|מלכה=5559=👸|מלך=5563=🤴|מכשפה=36382=🧙‍♀️|גיבור על=8227=🦸|רעשן=17196')}],
+ ['purim','find','מה שייך לפורים?',{instr:'לחצו על כל מה שמתאים לפורים',bgArt:'party',theme:'fun',items:[...holItems('מסכה=5904=🎭|רעשן=17196|תחפושת=5985|ליצן=31426=🤡',{ok:1}),...holItems('חנוכייה=36125=🕎|מצה=36117=🫓|סוכה=sukkah')]}],
+ ['pesach','sort','אוכלים בפסח?',{instr:'גררו כל מאכל לקבוצה שלו',bgArt:'home',theme:'sun',focus:'בפסח לא אוכלים חמץ',cols:[{id:'ok',title:'אוכלים בפסח',emoji:'🫓',color:'#58cc02'},{id:'hm',title:'חמץ',emoji:'🍞',color:'#ff9600'}],items:[...holItems('מצה=36117=🫓|ביצה=7132=🥚|פירות=28339=🍎',{col:'ok'}),mkI('🍞','לחם',{col:'hm'}),mkI('🥐','קרואסון',{col:'hm'}),mkI('🍕','פיצה',{col:'hm'})]}],
+ ['pesach','memory','זיכרון פסח',{bgArt:'home',theme:'sun',items:holItems('מצה=36117=🫓|יין=2614=🍷|ביצה=7132=🥚|מרק=2573=🍲|משפחה=2392=👨‍👩‍👧‍👦|אביב=5553=🌷')}],
+ ['pesach','listen','מה שמעת? פסח',{bgArt:'home',theme:'sun',items:holItems('מצה=36117=🫓|יין=2614=🍷|ביצה=7132=🥚|לשיר=32015=🎵|לנקות=17269=🧹|משפחה=2392=👨‍👩‍👧‍👦')}],
+ ['memorial','order','מה עושים בצפירה?',{instr:'סדרו את השלבים',endMsg:'עכשיו יודעים מה עושים',confetti:false,bgArt:'',theme:'calm',items:holItems('שומעים צפירה=6891|עומדים=26075=🧍|שקט=5936=🤫|בסוף מתחבקים=4550=🤗')}],
+ ['independence','find','מה שייך ליום העצמאות?',{instr:'לחצו על כל מה שמתאים ליום העצמאות',bgArt:'sky',theme:'fun',items:[...holItems('דגל ישראל=25170=🇮🇱|זיקוקים=5474=🎆|מנגל=5393',{ok:1}),...holItems('חנוכייה=36125=🕎|מסכה=5904=🎭|מצה=36117=🫓')]}],
+ ['independence','memory','זיכרון יום העצמאות',{bgArt:'sky',theme:'fun',items:holItems('דגל ישראל=25170=🇮🇱|זיקוקים=5474=🎆|מנגל=5393|לרקוד=35747=💃|לשיר=32015=🎵|בלון=8313=🎈')}],
+ ['shavuot','find','מצאו מאכלי חלב',{instr:'לחצו על כל מה שעשוי מחלב',bgArt:'farm',theme:'forest',items:[...holItems('עוגת גבינה=38499=🍰|גבינה=25363=🧀|חלב=2445=🥛|יוגורט=2618',{ok:1}),mkI('🍎','תפוח'),mkI('🥕','גזר'),mkI('🍞','לחם')]}],
+ ['shavuot','memory','זיכרון שבועות',{bgArt:'farm',theme:'forest',items:holItems('עוגת גבינה=38499=🍰|חלב=2445=🥛|חיטה=7285=🌾|סלסלה=3012=🧺|פרחים=3271=💐|ספר תורה=24463')}],
+ ['rosh','listen','מה שמעת? ראש השנה',{bgArt:'sky',theme:'sun',items:holItems('שופר=36129|תפוח=2462=🍎|דבש=2911=🍯|רימון=8594|חלה=36127|דג=2520=🐟')}],
+ ['rosh','memory','זיכרון ראש השנה',{bgArt:'sky',theme:'sun',items:holItems('שופר=36129|תפוח=2462=🍎|דבש=2911=🍯|רימון=8594|דג=2520=🐟|מתנה=25381=🎁')}],
+ ['rosh','find','מה שייך לראש השנה?',{instr:'לחצו על כל מה שמתאים לראש השנה',bgArt:'sky',theme:'sun',items:[...holItems('שופר=36129|דבש=2911=🍯|תפוח=2462=🍎|רימון=8594',{ok:1}),...holItems('מסכה=5904=🎭|סביבון=37939|מצה=36117=🫓')]}],
+ ['sukkot','find','מה שייך לסוכות?',{instr:'לחצו על כל מה שמתאים לסוכות',bgArt:'garden',theme:'forest',items:[...holItems('סוכה=sukkah|ארבעת המינים=four-species|קישוטים=10318',{ok:1}),...holItems('חנוכייה=36125=🕎|מסכה=5904=🎭|מצה=36117=🫓')]}],
+ ['sukkot','memory','זיכרון סוכות',{bgArt:'garden',theme:'forest',items:holItems('סוכה=sukkah|ארבעת המינים=four-species|קישוטים=10318|אורחים=4772|רימון=8594|ספר תורה=24463')}],
+ ['hanukkah','order','מדליקים נרות',{instr:'סדרו את השלבים',focus:'רק מבוגר מדליק אש',bgArt:'home',theme:'candy',items:holItems('מביאים חנוכייה=36125=🕎|מביאים נרות=6242=🕯️|מדליקים עם מבוגר=4639|שרים=32015=🎵')}],
+ ['hanukkah','memory','זיכרון חנוכה',{bgArt:'home',theme:'candy',items:holItems('חנוכייה=36125=🕎|סביבון=37939|סופגנייה=36095=🍩|לביבות=39813|נר=6242=🕯️|מתנה=25381=🎁')}],
+ ['hanukkah','listen','מה שמעת? חנוכה',{bgArt:'home',theme:'candy',items:holItems('חנוכייה=36125=🕎|סביבון=37939|סופגנייה=36095=🍩|לביבות=39813|נר=6242=🕯️|מתנה=25381=🎁')}],
+ ['shabbat','find','מה יש בשולחן שבת?',{instr:'לחצו על כל מה ששמים על שולחן שבת',bgArt:'home',theme:'sun',items:[...holItems('חלה=36127|יין=2614=🍷|פרחים=3271=💐|נר=6242=🕯️',{ok:1}),mkI('⚽','כדור'),mkI('🚗','מכונית'),mkI('🎒','תיק')]}],
+ ['shabbat','memory','זיכרון שבת',{bgArt:'home',theme:'sun',items:holItems('חלה=36127|יין=2614=🍷|נר=6242=🕯️|פרחים=3271=💐|משפחה=2392=👨‍👩‍👧‍👦|בית כנסת=30405=🕍')}],
+ ['birthday','order','חוגגים יום הולדת',{instr:'סדרו את השלבים',bgArt:'party',theme:'candy',items:holItems('שרים=32015=🎵|מכבים נרות=10179=🎂|אוכלים עוגה=2579=🍰|פותחים מתנה=25381=🎁')}],
+ ['birthday','memory','זיכרון יום הולדת',{bgArt:'party',theme:'candy',items:holItems('עוגה=2579=🎂|מתנה=25381=🎁|בלון=8313=🎈|כתר=25016=👑|נר=6242=🕯️|לרקוד=35747=💃')}]
+].map(([h,type,title,x],i)=>({id:`b-hol-${h}-${type}`,h,g:{type,title,...x}}));
+BUILT.push(...HOLT.map(({id,g})=>({...norm({id,...g}),kind:'template',builtin:true})));
+/* the last day of each holiday in the Hebrew calendar: the topic opens on the nearest holiday. Old browsers without that calendar keep the order above */
+const HOLDAY={tubishvat:['Shevat 15'],purim:['Adar 15','Adar II 15'],pesach:['Nisan 21'],memorial:['Iyar 4'],independence:['Iyar 5'],shavuot:['Sivan 6'],rosh:['Tishri 2'],sukkot:['Tishri 22'],hanukkah:['Tevet 2']};
+let holIds=null,holFor='';
+function holidayIds(){const today=new Date(),key=today.toDateString();if(holIds&&holFor===key)return holIds;const far=999,at={};
+ try{const F=new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long',day:'numeric'});for(let i=0;i<390;i++){const p=F.formatToParts(new Date(today.getFullYear(),today.getMonth(),today.getDate()+i,12)),v=k=>(p.find(x=>x.type===k)||{}).value,d=v('month')+' '+v('day');for(const h in HOLDAY)if(at[h]===undefined&&HOLDAY[h].includes(d))at[h]=i}}catch(e){}
+ const w=h=>at[h]===undefined?far:at[h];holFor=key;return holIds=HOLT.map((t,i)=>[t.id,w(t.h),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])}
 const TOPICS=[
+ {id:'holiday',n:'חגים',e:'🕎',c:'#a560e8',rec:['memory','find','listen','order','sort'],get t(){return holidayIds()}},
  {id:'math',n:'חשבון ומספרים',e:'🔢',c:'#e0a800',rec:['count','math','more','pattern','order','money'],t:['b-count','b-count2','b-math','b-math2','b-more','b-less','b-nums','b-pattern']},
  {id:'lang',n:'שפה וקריאה',e:'📖',c:'#3d6cf0',rec:['spell','listen','match','quiz','flash','memory'],t:['b-letters','b-spell','b-family','b-sent','b-sent2','b-opp','b-match','b-listen2']},
  {id:'feel',n:'רגשות וחברה',e:'💛',c:'#ffb300',rec:['flash','memory','quiz','tf','order'],t:['b-quiz','b-feelmem','b-flash','b-help','b-calm','b-feeltf']},
