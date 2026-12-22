@@ -29,6 +29,8 @@
   }
 
   var CSS = [
+    /* marked text, on every page that loads this file: a soft marker pen instead of the browser's blue */
+    '::selection{background:#ffe08a;color:#22313b;text-shadow:none}',
     /* names next to the icons in a top bar; the bottom bar (phones, tablets) is icons only, names stay for screen readers */
     'html body .site-nav.sm-nav .site-nav-label{position:static!important;display:inline!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;overflow:visible!important;clip:auto!important;white-space:nowrap!important}',
     '@media(min-width:1001px){html body #site-nav.sm-nav .site-nav-label{font-size:14px}html body .site-nav.sm-nav{gap:8px}}',
