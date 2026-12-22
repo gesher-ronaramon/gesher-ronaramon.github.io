@@ -1184,6 +1184,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 .slide .song .sgyt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slide .song .sgyt .sgem{font-size:52px}
 .slide .symnote{position:absolute;bottom:8px;left:12px;z-index:30;font-size:11px;font-weight:600;color:#22323c;opacity:.55;background:rgba(255,255,255,.6);border-radius:6px;padding:1px 6px;pointer-events:none}
+.seg.segn button{min-width:40px;flex:1 0 auto}
 </style>
 </head>
 <body>
@@ -1472,11 +1473,17 @@ function renderSlide(s, mode, thKey, stArg){
   else if (s.type === 'timer') {
     C.innerHTML = '<div style="font-size:40px">'+esc(T)+'</div>';
     const secs = s.secs || 20;
+    const bar = s.look === 'bar';
+    const fmtT = v => v >= 60 ? Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') : String(v);
     const ring = document.createElement('div');
-    ring.style.cssText = 'width:260px;height:260px;border-radius:50%;background:conic-gradient(var(--green) 0turn,#e8eef2 0turn);display:grid;place-items:center;box-shadow:0 6px 0 rgba(20,40,55,.12)';
+    ring.style.cssText = bar ? 'width:720px;height:96px;border-radius:30px;background:#e8eef2;position:relative;overflow:hidden;box-shadow:0 6px 0 rgba(20,40,55,.12)'
+      : 'width:260px;height:260px;border-radius:50%;background:conic-gradient(var(--green) 0turn,#e8eef2 0turn);display:grid;place-items:center;box-shadow:0 6px 0 rgba(20,40,55,.12)';
+    const fill = document.createElement('div');
+    if (bar) { fill.style.cssText = 'position:absolute;inset:0;right:auto;width:100%;background:var(--green);border-radius:30px;transition:width 1s linear'; ring.appendChild(fill); }
     const num = document.createElement('div');
-    num.style.cssText = 'width:212px;height:212px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:72px;color:#22323c';
-    num.textContent = secs; ring.appendChild(num); C.appendChild(ring);
+    num.style.cssText = bar ? 'position:relative;height:100%;display:grid;place-items:center;font-size:56px;color:#22323c;text-shadow:0 2px 0 #fff'
+      : 'width:212px;height:212px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:72px;color:#22323c';
+    num.textContent = fmtT(secs); ring.appendChild(num); C.appendChild(ring);
     if (live) {
       const btn = document.createElement('button');
       btn.className = 'pri'; btn.style.cssText = 'height:58px;padding:0 28px;font-size:19px';
@@ -1486,9 +1493,10 @@ function renderSlide(s, mode, thKey, stArg){
         if (t) return;
         let left = secs; btn.textContent = 'רץ…';
         t = setInterval(() => {
-          left--; num.textContent = Math.max(left, 0);
-          ring.style.background = 'conic-gradient(var(--green) '+((secs-left)/secs)+'turn,#e8eef2 0turn)';
-          if (left <= 0) { clearInterval(t); t = null; btn.textContent = 'שוב'; num.textContent = secs; burst(); say('סיימנו'); }
+          left--; num.textContent = fmtT(Math.max(left, 0));
+          if (bar) fill.style.width = (Math.max(left, 0) / secs * 100) + '%';
+          else ring.style.background = 'conic-gradient(var(--green) '+((secs-left)/secs)+'turn,#e8eef2 0turn)';
+          if (left <= 0) { clearInterval(t); t = null; btn.textContent = 'שוב'; num.textContent = fmtT(secs); if (bar) fill.style.width = '100%'; burst(); say('סיימנו'); }
         }, 1000);
       };
       C.appendChild(btn);
@@ -1497,15 +1505,15 @@ function renderSlide(s, mode, thKey, stArg){
   else if (s.type === 'stars') {
     C.innerHTML = '<div style="font-size:40px">'+esc(T || 'לוח הכוכבים שלנו')+'</div>';
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:14px';
     let got = s.got || 0; const total = s.total || 5;
+    row.style.cssText = 'display:grid;gap:14px;grid-template-columns:repeat(' + (total > 5 ? Math.ceil(total / 2) : total) + ',92px)';
     const draw = () => { row.innerHTML = ''; for (let i = 0; i < total; i++) {
       const st = document.createElement('div');
       st.style.cssText = 'width:92px;height:92px;border-radius:20px;background:#fff;display:grid;place-items:center;font-size:52px;box-shadow:0 4px 0 rgba(20,40,55,.12);opacity:'+(i<got?1:.35);
-      st.textContent = '⭐'; row.appendChild(st); } };
+      st.textContent = s.icon || '⭐'; row.appendChild(st); } };
     draw(); C.appendChild(row);
     if (live) { const b = document.createElement('button'); b.className = 'pri';
-      b.style.cssText = 'height:56px;padding:0 26px;font-size:18px'; b.textContent = 'כוכב!';
+      b.style.cssText = 'height:56px;padding:0 26px;font-size:18px'; b.textContent = ({ '💛':'לב!', '🍎':'תפוח!', '🏆':'גביע!', '😀':'חיוך!' })[s.icon] || 'כוכב!';
       b.onclick = () => { got = Math.min(got + 1, total); draw(); if (got === total) burst(); }; C.appendChild(b); }
   }
   else if (s.type === 'weather') {
@@ -2376,7 +2384,7 @@ function walkSlides(slides, o){
       b.onclick = e => { e.preventDefault(); openPic({ value:v, onPick:nv => { v = nv; on(nv); b.innerHTML = picHTML(nv, '＋'); redraw(); } }); }; return b; };
     row(s.type === 'word' ? 'המילה' : s.type === 'sentence' ? 'המשפט' : 'כותרת', inp(s.title, v => s.title = v, tn(s)));
     if ('sub' in s || s.type === 'title') row(s.type === 'guest' ? 'מי מגיע' : 'תת־כותרת', inp(s.sub, v => s.sub = v, 'לא חובה'));
-    if (SOPTS[s.type]) { const box = document.createElement('div'); box.className = 'wkopts'; optSegs(s, n => box.appendChild(n), redraw); host.appendChild(box); }
+    if (SOPTS[s.type]) { const box = document.createElement('div'); box.className = 'wkopts'; optSegs(s, n => box.appendChild(n), op => op && op.full ? draw2() : redraw()); host.appendChild(box); }
     if ('answer' in s) row(s.type === 'guest' ? 'מי זה' : 'התשובה', inp(s.answer, v => s.answer = v, ''));
     if ('emoji' in s) { const r = document.createElement('div'); r.className = 'wkf'; r.innerHTML = '<span>תמונה</span>'; const bb = emo(s.emoji, v => s.emoji = v); bb.classList.add('wkbig1'); r.appendChild(bb); host.appendChild(r); }
     const list = (arr, lab, max, mkNew, ok) => { if (!arr) return; const h = document.createElement('div'); h.className = 'wkh'; h.textContent = lab; host.appendChild(h);
@@ -2391,7 +2399,7 @@ function walkSlides(slides, o){
     list(s.items, s.type === 'day' ? 'הפעילויות, לפי הסדר' : 'הכרטיסים', s.type === 'day' ? 10 : 4, () => ({ e:'🙂', t:'' }));
     list(s.opts, 'התשובות', 4, () => ({ e:'🙂', t:'' }), s.type === 'question');
     list(s.people, 'האנשים', 16, () => ({ n:'', r:s.type === 'staffin' ? 'staff' : 'kid', e:'🙂' }));
-    list(s.songs, 'השירים', 4, () => ({ e:'🎶', t:'', url:'' }));
+    list(s.songs, 'השירים', 8, () => ({ e:'🎶', t:'', url:'' }));
     if (s.a && s.b) { const h = document.createElement('div'); h.className = 'wkh'; h.textContent = 'שני הצדדים'; host.appendChild(h);
       [s.a, s.b].forEach(x => { const r = document.createElement('div'); r.className = 'wkrow'; r.appendChild(emo(x.e, v => x.e = v)); r.appendChild(inp(x.t, v => x.t = v, '')); host.appendChild(r); }); }
   }
@@ -4117,11 +4125,13 @@ function renderMusic(C, s, th, live, wrap){
       box.onclick = () => playSong(wrap, songs[0], box.querySelector('.playw'));
       box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.click(); } }; }
   } else {
-    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:18px;justify-content:center';
-    songs.slice(0, 4).forEach((so, i) => { const c = document.createElement('div'); c.className = 'card song';
-      c.style.cssText = 'padding:20px 18px 16px;width:' + (songs.length > 3 ? 170 : 200) + 'px;position:relative';
+    const L = songs.slice(0, 8), n = L.length, cols = n <= 4 ? n : n <= 6 ? 3 : 4, big = n <= 4;
+    const row = document.createElement('div'); row.className = 'songgrid' + (big ? '' : ' many');
+    row.style.cssText = 'display:grid;grid-template-columns:repeat(' + cols + ',' + (n <= 3 ? 210 : n === 4 ? 176 : n <= 6 ? 196 : 176) + 'px);gap:' + (big ? 18 : 14) + 'px;justify-content:center';
+    L.forEach((so, i) => { const c = document.createElement('div'); c.className = 'card song';
+      c.style.cssText = 'padding:' + (big ? '20px 18px 16px' : '10px 12px 10px') + ';position:relative';
       const yi = vid && ytId(so.url); if (yi) c.classList.add('hasyt');
-      c.innerHTML = (yi ? '<div class="sgyt"><img src="https://i.ytimg.com/vi/' + yi + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="sgem">' + (so.e || '🎵') + '</span></div>' : '<div class="sgem" style="font-size:66px;line-height:1.1">' + (so.e || '🎵') + '</div>') + '<div style="font-size:23px;margin-top:6px">' + esc(so.t || ('שיר ' + (i + 1))) + '</div>' +
+      c.innerHTML = (yi ? '<div class="sgyt"><img src="https://i.ytimg.com/vi/' + yi + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="sgem">' + (so.e || '🎵') + '</span></div>' : '<div class="sgem" style="font-size:' + (big ? 66 : 44) + 'px;line-height:1.1">' + (so.e || '🎵') + '</div>') + '<div style="font-size:' + (big ? 23 : 19) + 'px;margin-top:' + (big ? 6 : 3) + 'px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(so.t || ('שיר ' + (i + 1))) + '</div>' +
         '<span class="sgp" style="background:' + th.acc + '">\u25b6</span>';
       if (live) { c.style.cursor = 'pointer'; c.setAttribute('role', 'button'); c.tabIndex = 0;
         c.onclick = () => { row.querySelectorAll('.song.on').forEach(n => n.classList.remove('on')); c.classList.add('on'); playSong(wrap, so, c); };
@@ -4377,15 +4387,26 @@ const SOPTS = {
            {k:'dots', h:'נקודות מעל כל יום', q:'ראשון נקודה אחת, שני שתיים, שלישי שלוש. עוזר למי שעוד לא קורא.', o:[['1','עם נקודות'],['0','בלי']], d:'1'}],
   staffin:[{k:'fmt', h:'איך זה נראה', q:'כרטיסים גדולים עם תמונות, או רשימה שמסמנים בה V ליד מי שהגיע.', o:[['cards','כרטיסים'],['list','רשימה עם V']], d:'cards'}]
 };
-SOPTS.music = [{k:'fmt', h:'איך השיר מופיע', q:'"תמונת הסרטון": כמו סרטון שמכניסים לפאוורפוינט, רואים את התמונה שלו ולוחצים כדי לנגן בתוך השקופית. עובד עם קישור מיוטיוב.', o:[['video','תמונת הסרטון'],['button','כפתור נגינה']], d:'video'}];
+const songsOf = s => s.songs || (s.songs = s.url ? [{ e:'🎵', t:'', url:s.url }] : [{ e:'🎵', t:'', url:'' }]);
+const SONG_E = ['🎵','🎶','🎤','🥁','🎹','🎸','🎺','🪇'];
+SOPTS.music = [{k:'n', h:'כמה שירים', q:'שיר אחד מופיע גדול. כמה שירים מופיעים כבחירה: התלמידים בוחרים איזה שיר שרים היום, והשקופית מסתדרת לפי המספר.',
+    o:[1,2,3,4,5,6,7,8].map(n => [String(n), String(n)]), full:true, get:s => String(songsOf(s).length),
+    set:(s, v) => { const a = songsOf(s), n = +v; s._kept = s._kept || [];
+      while (a.length > n) s._kept.unshift(a.pop());
+      while (a.length < n) a.push(s._kept.shift() || { e:SONG_E[a.length % 8], t:'', url:'' }); }},
+  {k:'fmt', h:'איך השיר מופיע', q:'"תמונת הסרטון": כמו סרטון שמכניסים לפאוורפוינט, רואים את התמונה שלו ולוחצים כדי לנגן בתוך השקופית. עובד עם קישור מיוטיוב.', o:[['video','תמונת הסרטון'],['button','כפתור נגינה']], d:'video'}];
+SOPTS.stars = [{k:'total', h:'כמה אוספים', q:'כשהלוח מתמלא יש חגיגה קטנה. לכיתה צעירה מתחילים ממעט.', o:[['3','3'],['5','5'],['8','8'],['10','10']], d:'5', get:s => String(s.total || 5), set:(s, v) => { s.total = +v; }},
+  {k:'icon', h:'מה אוספים', o:[['⭐','כוכבים'],['💛','לבבות'],['🍎','תפוחים'],['🏆','גביעים'],['😀','חיוכים']], d:'⭐'}];
+SOPTS.timer = [{k:'secs', h:'כמה זמן', o:[['10','10 שניות'],['30','חצי דקה'],['60','דקה'],['120','2 דקות'],['300','5 דקות']], d:'20', get:s => String(s.secs || 20), set:(s, v) => { s.secs = +v; }},
+  {k:'look', h:'איך רואים את הזמן', q:'"עיגול" נסגר כמו שעון. "פס" מתקצר עד שהזמן נגמר, קל לראות מרחוק כמה נשאר.', o:[['ring','עיגול'],['bar','פס שמתקצר']], d:'ring'}];
 SOPTS.kidsin = SOPTS.staffin; SOPTS.class = SOPTS.staffin;
 function optSegs(s, put, after){
   (SOPTS[s.type] || []).forEach(op => {
     const h = document.createElement('div'); h.className = 'fh'; h.innerHTML = op.h + (op.q ? qm(op.q) : ''); put(h);
-    const r = document.createElement('div'); r.className = 'seg'; const val = s[op.k] || op.d;
+    const r = document.createElement('div'); r.className = 'seg' + (op.o.length > 4 ? ' segn' : ''); const val = op.get ? op.get(s) : (s[op.k] || op.d);
     op.o.forEach(([v, n]) => { const b = document.createElement('button'); b.type = 'button'; b.className = String(val) === v ? 'on' : ''; b.textContent = n;
       b.setAttribute('aria-pressed', String(val) === v);
-      b.onclick = e => { e.preventDefault(); s[op.k] = v; r.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); after(); };
+      b.onclick = e => { e.preventDefault(); if (op.set) op.set(s, v); else s[op.k] = v; r.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); after(op); };
       r.appendChild(b); });
     put(r); });
 }
@@ -4432,7 +4453,6 @@ function moreFields(s, out){
     const ta = document.createElement('textarea'); ta.className = 'inp'; ta.rows = 5; ta.value = (s.names || ['דנה','יוסי','מיכל']).join('\n');
     ta.oninput = () => { s.names = ta.value.split('\n').map(x => x.trim()).filter(Boolean); save(); }; out.push(ta);
   }
-  if (s.type === 'stars') { H('כמה כוכבים'); seg([[3,'3'],[5,'5'],[8,'8'],[10,'10']], s.total || 5, v => s.total = +v); }
   if (s.type === 'music') {
     if (!s.songs) s.songs = s.url ? [{ e:'🎵', t:'', url:s.url }] : [{ e:'🎵', t:'', url:'' }];
     H('השירים', 'לכל שיר: שם וקישור. קישור מיוטיוב מתנגן בתוך השקופית. כל קישור אחר נפתח בלחיצה, כמו קישור בפאוורפוינט. כמה שירים? הילדים בוחרים ביניהם.');
@@ -4448,7 +4468,7 @@ function moreFields(s, out){
       r.appendChild(e); r.appendChild(t); r.appendChild(x); out.push(r);
       const r2 = document.createElement('div'); r2.className = 'row lrow'; r2.appendChild(u); r2.appendChild(okm); out.push(r2); });
     const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד שיר';
-    if (s.songs.length >= 4) a.disabled = true;
+    if (s.songs.length >= 8) a.disabled = true;
     a.onclick = () => { s.songs.push({ e:'🎶', t:'', url:'' }); save(); draw(); }; out.push(a);
   }
   if (s.type === 'class' || s.type === 'staffin' || s.type === 'kidsin') {
