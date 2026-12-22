@@ -215,9 +215,11 @@ button{font:inherit;color:inherit}
 .toast.closing{animation:sinkOut .18s ease forwards}
 .present{animation:fadeIn .2s ease}
 .present.closing{animation:fadeOut .18s ease forwards}
+.present.still{animation:none}
 .fbar{animation:popIn .14s ease}
 .panel.anim{animation:fadeIn .18s ease}
-.stage .in{animation:popIn .2s cubic-bezier(.2,.9,.3,1.1)}
+.stage .in{animation:slideSwap .22s ease}
+@keyframes slideSwap{from{opacity:.25;transform:translateY(6px)}}
 .el.fresh{animation:popIn .24s cubic-bezier(.2,.9,.3,1.3)}
 .sthumb .box{transition:box-shadow .14s ease,transform .14s ease}
 .sthumb:hover .box{transform:translateY(-2px)}
@@ -365,8 +367,9 @@ button{font:inherit;color:inherit}
 .dempty .pri{height:52px;padding:0 20px;font-size:17px;display:flex;align-items:center;gap:8px}
 
 /* my presentations / templates tabs */
-.thead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:34px 0 20px}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:6px 0 20px}
 .thead h1{margin:0 0 6px;font-size:clamp(28px,3vw,38px);font-weight:900;color:#1f3b4d}
+.thead .tnote{margin:0;font-size:16px;font-weight:600;color:var(--mute)}
 .thead p{margin:0;color:var(--mute);font-size:17px;max-width:60ch;line-height:1.55}
 .tsearch{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:0 12px;height:48px;min-width:240px}
 .tsearch input{border:0;outline:0;font:inherit;font-weight:700;flex:1;background:none}
@@ -556,7 +559,7 @@ button{font:inherit;color:inherit}
 @media (max-width:760px){.gwrap{min-height:64px}.gtabs button{height:48px;padding:0 10px}.gtabs .ind{height:48px;top:8px}.gtabs{padding:8px 0}}
 .hero .art svg{animation:pwBob 5s ease-in-out infinite}
 @keyframes pwBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-.hero .art svg g:last-of-type path{animation:twk 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.hero .art svg>g:last-of-type path{animation:twk 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .hero .art svg g:last-of-type path:nth-child(2){animation-delay:1.2s}
 @keyframes pwTilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg) translateY(-4px)}}
 @keyframes twk{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.5}}
@@ -688,6 +691,38 @@ button{font:inherit;color:inherit}
 .slide.ft-round{font-family:'Varela Round',Rubik,sans-serif}
 .slide.ft-hand{font-family:'Amatic SC',Rubik,sans-serif;font-weight:700}
 .slide.ft-hand .card{font-size:1.15em}
+
+/* ---- richer slides ---- */
+.slide .scn{position:absolute;inset:0;width:100%;height:100%}
+.themes .th i{position:relative;overflow:hidden}.themes .th i .scn{position:absolute;inset:0;width:100%;height:100%}
+.slide.dz-scene .deco i{display:none}
+.slide.dz-scene:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 10px rgba(255,255,255,.28),inset 0 -60px 80px -60px rgba(0,0,0,.06);pointer-events:none;z-index:2}
+.slide .card{background:linear-gradient(#ffffff,#f6fafc);border:3px solid #fff;box-shadow:0 7px 0 color-mix(in srgb,var(--acc) 26%,#d9e3ea),0 18px 34px rgba(20,40,55,.16)}
+.slide.cs-glass .card{background:rgba(255,255,255,.6);backdrop-filter:blur(6px);border-color:rgba(255,255,255,.85);box-shadow:0 12px 30px rgba(20,40,55,.12)}
+.slide.cs-tint .card{background:linear-gradient(color-mix(in srgb,var(--acc) 10%,#fff),color-mix(in srgb,var(--acc) 18%,#fff));border-color:color-mix(in srgb,var(--acc) 8%,#fff)}
+.slide.cs-line .card{background:#fff;border:5px solid var(--acc);box-shadow:0 8px 0 color-mix(in srgb,var(--acc) 45%,transparent),0 16px 30px rgba(20,40,55,.12)}
+.slide .emo{filter:drop-shadow(0 5px 0 rgba(20,40,55,.07)) drop-shadow(0 10px 12px rgba(20,40,55,.16))}
+.slide .emo-big{position:relative}
+.slide .emo-big:before{content:'';position:absolute;left:50%;top:52%;width:1.45em;height:1.45em;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 70%);z-index:-1}
+.slide .hd{position:relative;padding-bottom:12px;text-shadow:0 2px 0 rgba(255,255,255,.55)}
+.slide .hd:after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(70%,160px);height:8px;border-radius:99px;background:var(--acc);opacity:.85}
+.slide.dk .hd{text-shadow:0 3px 10px rgba(0,0,0,.35)}
+.slide.dk .emo-big:before{background:radial-gradient(circle,rgba(255,233,168,.28) 0,rgba(255,233,168,.1) 45%,rgba(255,233,168,0) 70%)}
+.slide .acl{height:8px;width:96px}
+.slide.live .cl{animation:cloudDrift 16s ease-in-out infinite alternate}
+.slide.live .rays{animation:spin 40s linear infinite}
+.slide.live .tw{animation:twinkle 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.slide.live .bb{animation:bubble 6s ease-in-out infinite alternate}
+.slide.live .wv{animation:wave 5s ease-in-out infinite alternate}
+.slide.live .wv.b{animation-duration:6.5s;animation-direction:alternate-reverse}
+.slide.live .emo-big{animation:emoFloat 4.5s ease-in-out infinite}
+@keyframes cloudDrift{to{translate:var(--dx) 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twinkle{50%{opacity:.25;scale:.7}}
+@keyframes bubble{to{translate:0 -14px}}
+@keyframes wave{to{translate:-24px 0}}
+@keyframes emoFloat{50%{translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){.slide.live .cl,.slide.live .rays,.slide.live .tw,.slide.live .bb,.slide.live .wv,.slide.live .emo-big{animation:none}}
 
 /* ===== everyday moments ===== */
 .slide .rmd .tick{position:absolute;top:10px;inset-inline-start:10px;width:30px;height:30px;border-radius:50%;border:4px solid;background:#fff;transition:background .2s}
@@ -1350,6 +1385,8 @@ function burst(){
 /* ============================= app shell ============================= */
 function draw(){
   const app = document.getElementById('app');
+  const keep = {}; ['.strip','.panel','.home'].forEach(q => { const n = app.querySelector(q); if (n) keep[q] = n.scrollTop; });
+  setTimeout(() => Object.keys(keep).forEach(q => { const n = app.querySelector(q); if (n && view === 'studio') n.scrollTop = keep[q]; }), 0);
   app.innerHTML = '';
   if (view === 'home' || !D) { app.appendChild(homeEl()); return; }
   app.appendChild(topBar());
@@ -1629,6 +1666,38 @@ function strip(title, items, allLabel, allFn, sub){
   return s;
 }
 
+
+const SPARK = (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 -12 Q2.5 -2.5 12 0 Q2.5 2.5 0 12 Q-2.5 2.5 -12 0 Q-2.5 -2.5 0 -12Z" fill="' + c + '"/></g>';
+const MINE_ART = `<svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="180" cy="222" rx="126" ry="10" fill="#6fa64a" opacity=".22"/>
+  <circle cx="180" cy="112" r="94" fill="#ffffff" opacity=".45"/>
+  <g transform="rotate(-9 180 130)"><rect x="70" y="58" width="200" height="128" rx="18" fill="#bfe3a0"/><rect x="70" y="52" width="200" height="128" rx="18" fill="#ffffff"/><rect x="82" y="64" width="176" height="64" rx="11" fill="#ffe7c2"/></g>
+  <g transform="rotate(6 180 130)"><rect x="76" y="62" width="200" height="128" rx="18" fill="#bfe3a0"/><rect x="76" y="56" width="200" height="128" rx="18" fill="#ffffff"/><rect x="88" y="68" width="176" height="64" rx="11" fill="#e6dcff"/></g>
+  <g transform="translate(68 60)">
+    <rect x="0" y="8" width="224" height="140" rx="20" fill="#93c96b"/>
+    <rect width="224" height="140" rx="20" fill="#ffffff"/>
+    <rect x="12" y="12" width="200" height="82" rx="13" fill="#dcefff"/>
+    <circle cx="48" cy="40" r="14" fill="#ffd978"/>
+    <path d="M100 94c6-24 18-36 30-36s24 12 30 36Z" fill="#b6d4aa"/><path d="M66 94c5-16 13-24 21-24s16 8 21 24Z" fill="#9cc78e"/>
+    <rect x="22" y="108" width="120" height="11" rx="5.5" fill="#c9d9e3"/><rect x="22" y="125" width="76" height="9" rx="4.5" fill="#e1eaf0"/>
+    <circle cx="186" cy="120" r="20" fill="#58cc02"/><path d="M180 110l15 10-15 10z" fill="#fff"/>
+  </g>
+  <g>` + SPARK(52, 52, 1.1, '#ffc531') + SPARK(316, 70, .8, '#ffffff') + SPARK(300, 196, .9, '#ffc531') + `</g>
+</svg>`;
+const TPL_ART = `<svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="180" cy="222" rx="126" ry="10" fill="#7b5fc4" opacity=".2"/>
+  <circle cx="180" cy="114" r="94" fill="#ffffff" opacity=".45"/>
+  ${[[70,40,'#ffb84d','#fff1dc',-4],[188,34,'#1cb0f6','#ddf3ff',3],[76,128,'#58cc02','#e3f7d3',3],[194,122,'#e0457b','#ffe3ec',-3]].map(([x,y,c,l,r]) =>
+    `<g transform="rotate(${r} ${x+48} ${y+40})"><rect x="${x}" y="${y+6}" width="98" height="80" rx="14" fill="#c9b6f2"/><rect x="${x}" y="${y}" width="98" height="80" rx="14" fill="#fff"/><rect x="${x+8}" y="${y+8}" width="82" height="40" rx="9" fill="${l}"/><circle cx="${x+30}" cy="${y+28}" r="11" fill="${c}"/><rect x="${x+10}" y="${y+56}" width="56" height="8" rx="4" fill="#d6dee5"/><rect x="${x+10}" y="${y+68}" width="36" height="6" rx="3" fill="#e6ecf1"/></g>`).join('')}
+  <g transform="translate(286 178)"><circle r="28" fill="#ffc531"/><circle r="28" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M0 -14l4.2 8.6 9.4 1.4-6.8 6.6 1.6 9.4L0 7.6-8.4 12l1.6-9.4-6.8-6.6 9.4-1.4z" fill="#fff"/></g>
+  <g>` + SPARK(48, 70, 1, '#ffffff') + SPARK(318, 46, 1.1, '#ffc531') + SPARK(56, 204, .8, '#ffc531') + `</g>
+</svg>`;
+function tabHero(title, sub, art, color, cta){
+  const hero = document.createElement('div'); hero.className = 'hero'; hero.style.setProperty('--banner', color);
+  hero.innerHTML = '<div class="hwrap"><div class="hhead"><div><h1 tabindex="-1">' + title + '</h1><p>' + sub + '</p>' + (cta ? '<div class="hcta">' + cta + '</div>' : '') +
+    '</div><div class="art" aria-hidden="true">' + art + '</div></div></div>';
+  return hero;
+}
 function homeEl(){
   const h = document.createElement('div'); h.className = 'home';
   /* the area's own tab bar: same order and words as the games area */
@@ -1682,8 +1751,11 @@ function homeEl(){
     w.appendChild(strip('סוגי שקופיות', Object.keys(TYPES).map(typeTile), '', null, 'כל אחד מהם אפשר להוסיף לכל מצגת'));
   }
   else if (HT === 'mine') {
+    const hero = tabHero('המצגות שלי', LIB.length ? 'כל מה שיצרתם, מוכן לשיעור הבא. ' + LIB.length + ' מצגות.' : 'כאן יופיעו המצגות ששמרתם.', MINE_ART, '#d9f3be',
+      '<button class="pri hb" id="new"><span class="bigplus">＋</span>מצגת חדשה</button>');
+    hero.querySelector('#new').onclick = () => openWizard(); h.appendChild(hero);
     const head = document.createElement('div'); head.className = 'thead';
-    head.innerHTML = '<div><h1>המצגות שלי</h1><p>' + (LIB.length ? LIB.length + ' מצגות. לוחצים על מצגת כדי לערוך, או על כפתור ההצגה כדי להציג.' : 'עוד אין כאן מצגות.') + '</p></div>' +
+    head.innerHTML = '<p class="tnote">' + (LIB.length ? 'לוחצים על מצגת כדי לערוך, או על כפתור ההצגה כדי להציג.' : 'עוד אין כאן מצגות. מתחילים במצגת חדשה.') + '</p>' +
       (LIB.length > 3 ? '<label class="search tsearch">' + ic('search') + '<input id="ms" placeholder="חיפוש מצגת" aria-label="חיפוש מצגת"></label>' : '');
     w.appendChild(head);
     const g = document.createElement('div'); g.className = 'decks';
@@ -1696,9 +1768,9 @@ function homeEl(){
     if (ms) ms.oninput = () => g.querySelectorAll('.dcard').forEach(c => { c.hidden = !c.dataset.n.includes(ms.value.trim()); });
   }
   else {
-    const head = document.createElement('div'); head.className = 'thead';
-    head.innerHTML = '<div><h1>מצגות מוכנות</h1><p>מצגות שבנויות עד הסוף. פותחים תצוגה מקדימה, ואז מציגים כמו שהן או לוקחים עותק ומשנים.</p></div>';
-    w.appendChild(head);
+    h.appendChild(tabHero('תבניות מוכנות', 'מצגות שבנויות עד הסוף. מציגים כמו שהן, או לוקחים עותק ומשנים.', TPL_ART, '#e3d5ff',
+      '<button class="hb sec" id="own2"><span class="bigplus">＋</span>לבנות מצגת משלי</button>'));
+    h.querySelector('#own2').onclick = () => openWizard();
     const chips = document.createElement('div'); chips.className = 'tchips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'סינון לפי נושא');
     TGRP.forEach(([k, n]) => { const c = document.createElement('button');
       const count = k === 'all' ? TPL.length : TPL.filter(t => t.g === k).length;
@@ -2215,7 +2287,7 @@ function panelEl(){
     const g = document.createElement('div'); g.className = 'themes';
     Object.keys(THEMES).forEach(k => { const b = document.createElement('button');
       b.className = 'th' + (D.theme === k ? ' on' : ''); b.setAttribute('aria-pressed', D.theme === k);
-      b.innerHTML = '<i style="background:' + THEMES[k].bg + '"></i><b>' + (k === 'hc' ? 'ניגודיות' : THEMES[k].n) + '</b>';
+      b.innerHTML = '<i style="background:' + (SCENES[k] ? SCENES[k].bg : THEMES[k].bg) + '">' + sceneSVG(k) + '</i><b>' + (k === 'hc' ? 'ניגודיות' : THEMES[k].n) + '</b>';
       b.onclick = () => { D.theme = k; save(); draw(); }; g.appendChild(b); });
     p.appendChild(g);
     const seg = (key, opts) => { const r = document.createElement('div'); r.className = 'seg';
@@ -2682,10 +2754,11 @@ function closePresent(){
 }
 function drawPresent(){
   const opening = !document.querySelector('.present');
+  const wasIdle = !opening && document.querySelector('.present.idle');
   document.querySelectorAll('.present').forEach(n => n.remove());
   document.querySelectorAll('.fbar').forEach(n => n.remove());
   if (!present) { draw(); return; }
-  const p = document.createElement('div'); p.className = 'present';
+  const p = document.createElement('div'); p.className = 'present' + (opening ? '' : ' still') + (wasIdle ? ' idle' : '');
   const s = D.slides[pIdx];
   const holder = document.createElement('div');
   holder.className = 'pslide ' + pDir;
@@ -2941,7 +3014,7 @@ function drawThumbs(host){
     inner.style.transform = 'scale(' + (126 / SW) + ')'; inner.style.transformOrigin = 'top right';
     inner.style.position = 'absolute'; inner.style.top = '0'; inner.style.right = '0';
     box.appendChild(inner);
-    box.onclick = () => { cur = i; sel = null; draw(); };
+    box.onclick = () => selectSlide(i);
     box.onkeydown = e => { if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveSlide(i, i + (e.key === 'ArrowUp' ? -1 : 1));
       setTimeout(() => { const b = document.querySelectorAll('.sthumb .box')[cur]; if (b) b.focus(); }, 30); } };
     const more = document.createElement('button'); more.className = 'more';
@@ -2963,6 +3036,15 @@ function drawThumbs(host){
   w.appendChild(add);
 }
 
+function selectSlide(i){
+  if (i === cur && !sel) return;
+  cur = i; sel = null; document.querySelectorAll('.fbar,.menu,.hintb').forEach(n => n.remove());
+  const main = document.querySelector('.main'); if (!main) return draw();
+  document.querySelectorAll('.sthumb').forEach((r, j) => { r.classList.toggle('on', j === i); const b = r.querySelector('.box'); if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  const st = main.querySelector('.stage'), pn = main.querySelector('.panel');
+  const ns = stageEl(), np = panelEl();
+  st.replaceWith(ns); pn.replaceWith(np); fitStage();
+}
 /* ============================= editing right on the slide ============================= */
 function getP(o, p){ return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
 function setP(o, p, v){ const ks = p.split('.'), last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
@@ -3082,6 +3164,82 @@ const DSTYLE = {
 };
 const ACCS = ['','#1c89c4','#e2574c','#46a302','#7b4fd6','#d98324','#e0457b','#12a37f'];
 function dstyle(){ return (D && D.style) || {}; }
+
+/* ============================= illustrated slide backgrounds ============================= */
+DSTYLE.deco = [['scene','איור'],['circles','עיגולים'],['dots','נקודות'],['none','בלי']];
+/* a soft hill: y is its height line, a the wave size, k the number of bumps, ph the phase */
+function hill(y, a, k, ph, fill, extra){
+  let d = 'M0 540 L0 ' + y;
+  for (let x = 0; x <= 960; x += 24) d += ' L' + x + ' ' + (y - a * Math.sin((x / 960) * Math.PI * k + ph)).toFixed(1);
+  return '<path d="' + d + ' L960 540 Z" fill="' + fill + '"' + (extra || '') + '/>';
+}
+const cloud = (x, y, s, o) => '<g class="cl" style="--dx:' + (28 + s * 20) + 'px;animation-duration:' + (14 + s * 6) + 's" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" opacity="' + (o || .95) + '">' +
+  '<ellipse cx="0" cy="18" rx="66" ry="24" fill="#fff"/><circle cx="-24" cy="6" r="28" fill="#fff"/><circle cx="14" cy="-4" r="36" fill="#fff"/><circle cx="44" cy="12" r="22" fill="#fff"/>' +
+  '<ellipse cx="0" cy="34" rx="56" ry="8" fill="#000" opacity=".04"/></g>';
+const sunG = (x, y, r, c, rays) => '<g transform="translate(' + x + ' ' + y + ')"><circle r="' + (r * 2.1) + '" fill="' + c + '" opacity=".16"/><circle r="' + (r * 1.5) + '" fill="' + c + '" opacity=".22"/>' +
+  (rays ? '<g class="rays">' + Array.from({length:12}, (_, i) => '<rect x="-5" y="' + (-r * 1.95) + '" width="10" height="' + (r * .45) + '" rx="5" fill="' + c + '" opacity=".55" transform="rotate(' + i * 30 + ')"/>').join('') + '</g>' : '') +
+  '<circle r="' + r + '" fill="' + c + '"/><circle r="' + r + '" fill="url(#shine)"/></g>';
+const star = (x, y, s, i) => '<path class="tw" style="animation-delay:' + (i * .37 % 3).toFixed(2) + 's" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10Z" fill="#fff"/>';
+const heart = (x, y, s, c, r) => '<path class="fl" transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')" d="M0 8 C-14 -2 -12 -16 -2 -14 C0 -13 0 -12 0 -10 C0 -12 0 -13 2 -14 C12 -16 14 -2 0 8Z" fill="' + c + '"/>';
+const leaf = (x, y, s, r, c) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')"><path d="M0 0 C20 -30 60 -30 80 0 C60 30 20 30 0 0Z" fill="' + c + '"/><path d="M4 0 L74 0" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/></g>';
+const tree = (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-6" y="-8" width="12" height="26" rx="4" fill="#8a6a46"/><path d="M0 -120 L44 -10 L-44 -10Z" fill="' + c + '"/><path d="M0 -150 L34 -64 L-34 -64Z" fill="' + c + '"/><path d="M0 -150 L34 -64 L0 -64Z" fill="#000" opacity=".07"/></g>';
+const flower = (x, y, c) => '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 0 L0 18" stroke="#6fb54a" stroke-width="3"/>' + [0,72,144,216,288].map(a => '<circle r="5" cx="' + (7 * Math.cos(a * Math.PI / 180)).toFixed(1) + '" cy="' + (7 * Math.sin(a * Math.PI / 180)).toFixed(1) + '" fill="' + c + '"/>').join('') + '<circle r="4" fill="#ffd34d"/></g>';
+const SCENES = {
+  sky:   { bg:'linear-gradient(#a9dcff,#dff3ff 62%,#f2fbff)', art:() => sunG(110, 92, 46, '#ffcf3a', 1) + cloud(330, 96, 1) + cloud(760, 70, .8, .9) + cloud(560, 170, .55, .8) +
+           hill(452, 26, 2.2, .6, '#c6ec9f') + hill(488, 18, 3, 2.2, '#9fd873') + flower(90, 500, '#ff8aa8') + flower(150, 512, '#ffffff') + flower(860, 506, '#ffb03a') + flower(900, 496, '#ff8aa8') },
+  sand:  { bg:'linear-gradient(#ffd9a8,#ffeed4 60%,#fff6e6)', art:() => sunG(830, 110, 52, '#ffb53a', 1) + cloud(260, 90, .7, .85) +
+           hill(410, 8, 6, 0, '#7ccbea', ' class="wv"') + hill(424, 7, 7, 1, '#a6dcf2', ' class="wv b"') + hill(470, 20, 1.6, 2.4, '#ffd28a') + hill(500, 12, 2.6, .3, '#ffc56e') +
+           '<g transform="translate(120 500) rotate(-14)"><path d="M0 -22 L6 -7 L22 -7 L9 3 L14 19 L0 9 L-14 19 L-9 3 L-22 -7 L-6 -7Z" fill="#ff8a5c"/></g>' + '<path transform="translate(860 508)" d="M-16 6 Q0 -22 16 6Z" fill="#fff3e0" stroke="#f3b885" stroke-width="3"/>' },
+  mint:  { bg:'linear-gradient(#cdf0e2,#eafaf3 65%,#f6fdfa)', art:() => leaf(-20, 40, 1.4, 20, '#9ed9bf') + leaf(10, 120, 1, 40, '#7fcaa8') + leaf(980, 70, 1.3, 160, '#9ed9bf') + leaf(960, 150, .9, 140, '#7fcaa8') +
+           hill(462, 22, 2, 1, '#bfe8d5') + hill(494, 14, 3.2, 2.6, '#98d6b9') + '<circle cx="740" cy="120" r="10" fill="#fff" opacity=".7"/><circle cx="210" cy="190" r="7" fill="#fff" opacity=".6"/>' },
+  night: { bg:'linear-gradient(#1f2d4d,#33476f 70%,#41598a)', art:() => '<g transform="translate(820 100)"><circle r="78" fill="#ffe9a8" opacity=".12"/><circle r="44" fill="#ffe9a8"/><circle cx="18" cy="-12" r="40" fill="#2a3a5e"/></g>' +
+           [[90,70],[210,140],[330,60],[470,110],[600,50],[690,170],[150,240],[880,240],[400,200],[540,240],[60,180]].map((p, i) => star(p[0], p[1], .5 + (i % 3) * .3, i)).join('') +
+           hill(470, 24, 2.4, .4, '#2a3b60') + hill(500, 14, 3, 2, '#1d2a47') },
+  calm:  { bg:'linear-gradient(#e9eff5,#f7fafc)', art:() => '<circle cx="80" cy="60" r="140" fill="#dce7f0"/><circle cx="900" cy="500" r="170" fill="#e2ebf3"/><circle cx="860" cy="70" r="40" fill="#e6eef5"/>' +
+           '<path d="M120 470 C260 430 380 510 520 470 S780 440 860 480" stroke="#cfdbe6" stroke-width="6" fill="none" stroke-linecap="round"/>' },
+  grape: { bg:'linear-gradient(#e6d9ff,#f6f1ff 65%,#fbf9ff)', art:() => [[100,90,40],[180,170,18],[860,120,34],[800,60,14],[900,230,20],[70,300,14]].map((b, i) => '<circle class="bb" style="animation-delay:' + i * .6 + 's" cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="#fff" opacity=".55" stroke="#c9b3ff" stroke-width="3"/>').join('') +
+           hill(466, 22, 2.2, .8, '#dccbff') + hill(496, 14, 3, 2.4, '#cdb6ff') },
+  sun:   { bg:'radial-gradient(circle at 50% 120%,#ffe27a,#fff3bf 55%,#fffbe8)', art:() => sunG(480, 600, 130, '#ffd02e', 1) + cloud(170, 110, .75, .9) + cloud(800, 90, .9) },
+  rose:  { bg:'linear-gradient(#ffd6e4,#fff0f5 65%,#fff8fa)', art:() => heart(110, 90, 2.4, '#ffb3c9', -14) + heart(200, 180, 1.3, '#ff9ab8', 10) + heart(860, 110, 2, '#ffb3c9', 12) + heart(790, 210, 1.1, '#ff9ab8', -8) + heart(70, 300, 1, '#ffc4d5', 0) +
+           hill(470, 18, 2.6, 1.2, '#ffcfde') + hill(500, 12, 3.4, .2, '#ffbcd2') },
+  forest:{ bg:'linear-gradient(#cfeebd,#eaf8e0 65%,#f5fcef)', art:() => sunG(120, 90, 38, '#ffd34d', 0) +
+           tree(70, 430, 1.1, '#5fb848') + tree(140, 446, .8, '#7cc95f') + tree(840, 432, 1.2, '#5fb848') + tree(910, 452, .85, '#7cc95f') + tree(780, 456, .7, '#8fd46f') +
+           hill(466, 18, 2, 0, '#b4df92') + hill(496, 12, 3, 2, '#93cf6c') },
+  paper: { bg:'repeating-linear-gradient(#fffdf6 0 38px,#dfe9f3 38px 40px)', art:() => '<rect x="884" y="0" width="3" height="540" fill="#f3a7a0"/>' +
+           '<rect x="-20" y="18" width="130" height="34" rx="4" fill="#ffd34d" opacity=".75" transform="rotate(-24 45 35)"/><rect x="860" y="490" width="140" height="34" rx="4" fill="#9fd8f5" opacity=".75" transform="rotate(-24 930 507)"/>' +
+           '<path d="M70 470 l10 -26 l10 26 l-26 -16 h32z" fill="none" stroke="#e2574c" stroke-width="3" stroke-linejoin="round"/><path d="M820 70 c20 -20 40 20 20 30 c-20 10 -30 -30 0 -36" fill="none" stroke="#5b8bd6" stroke-width="3" stroke-linecap="round"/>' },
+  space: { bg:'radial-gradient(circle at 20% 20%,#ffffff22 0 2px,transparent 3px) 0 0/60px 60px,linear-gradient(#141838,#2e2660 70%,#3d2f78)', art:() =>
+           '<g transform="translate(830 110)"><circle r="56" fill="#ff8a5c"/><circle r="56" fill="url(#shine)"/><ellipse rx="96" ry="18" fill="none" stroke="#ffd0a8" stroke-width="7" transform="rotate(-16)"/></g><circle cx="120" cy="430" r="26" fill="#9fc2ff"/><circle cx="112" cy="424" r="6" fill="#7aa3ea"/>' +
+           [[80,80],[250,60],[560,40],[160,330],[220,250],[900,300],[40,220],[760,400],[300,450],[640,470]].map((p, i) => star(p[0], p[1], .45 + (i % 3) * .3, i)).join('') }
+};
+function sceneSVG(k){ const S = SCENES[k]; if (!S) return '';
+  return '<svg class="scn" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="shine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' + S.art() + '</svg>'; }
+const EMO_RE = /^[\p{Extended_Pictographic}\u200d\ufe0f\u20e3#*0-9\p{Emoji_Modifier}\s]+$/u;
+const _renderSlide = renderSlide;
+renderSlide = function(s, mode, thKey, stArg){
+  const wrap = _renderSlide(s, mode, thKey, stArg);
+  const ST = stArg || (thKey ? {} : dstyle());
+  const tk = (THEMES[s.th] && s.th) || (THEMES[thKey] && thKey) || (D && THEMES[D.theme] && D.theme) || 'sky';
+  const deco = ST.deco || 'scene';
+  if (deco === 'scene' && SCENES[tk]) {
+    wrap.classList.remove('dz-circles'); wrap.classList.add('dz-scene');
+    wrap.style.background = SCENES[tk].bg;
+    const dz = wrap.querySelector('.deco'); if (dz) dz.innerHTML = sceneSVG(tk);
+  }
+  if (THEMES[tk] && THEMES[tk].ink === '#ffffff') wrap.classList.add('dk');
+  const C = [...wrap.children].find(n => n.style && n.style.inset === '0px' && n.style.display === 'flex');
+  if (C) { C.style.zIndex = 1;
+    let biggest = null, bs = 0;
+    C.querySelectorAll('div,span').forEach(n => {
+      if (n.childElementCount || n.closest('.el')) return;
+      const t = n.textContent.trim(), fs = parseFloat(n.style.fontSize) || 0;
+      if (t && EMO_RE.test(t) && !/^[0-9\s#*]+$/.test(t)) { n.classList.add('emo'); if (fs > bs) { bs = fs; biggest = n; } }
+      else if (fs >= 30 && n.parentElement === C && !n.classList.contains('card')) n.classList.add('hd');
+    });
+    if (biggest && bs >= 100) biggest.classList.add('emo-big');
+  }
+  return wrap;
+};
 
 /* ============================= content panel: every part of the slide ============================= */
 function moreFields(s, out){
