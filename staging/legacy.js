@@ -94,6 +94,38 @@ var _a, _b, _c, _d, _e, _f;
     if (g.type === "meal" && !(g.cols && g.cols.length)) g.cols = [{ title: "\u05D9\u05E8\u05E7\u05D5\u05EA \u05D5\u05E4\u05D9\u05E8\u05D5\u05EA", emoji: "\u{1F957}", color: "#58cc02" }, { title: "\u05D7\u05DC\u05D1\u05D5\u05DF", emoji: "\u{1F357}", color: "#ff6f3c" }, { title: "\u05E4\u05D7\u05DE\u05D9\u05DE\u05D5\u05EA", emoji: "\u{1F35E}", color: "#e0a800" }];
     g.cols = (g.cols || []).map((c, i) => __spreadProps(__spreadValues({}, f(c)), { id: c.id || uid(), title: c.title || "", color: c.color || P[i % P.length] }));
     return g;
+  }, deckBack2 = function(id) {
+    FORDECK = false;
+    setTimeout(() => {
+      location.href = "presentations/" + (id ? "?gameadded=" + encodeURIComponent(id) : "");
+    }, id ? 450 : 0);
+  }, deckNewTry2 = function() {
+    if (!deckNewWait || !localCacheReady) return;
+    if (window.FBX && ACST !== "checking" && !AUTH) {
+      if ($("#modal").hidden) loginModal2();
+      return;
+    }
+    if (!canCreate2() || !window.FBX && ACST === "checking") return;
+    deckNewWait = false;
+    closeM2();
+    newGameModal2();
+  }, deckBar2 = function() {
+    var _a2;
+    (_a2 = $("#deckbar")) == null ? void 0 : _a2.remove();
+    if (!FORDECK) return;
+    const b = document.createElement("button");
+    b.id = "deckbar";
+    b.className = "btn g";
+    b.innerHTML = ic("plus") + "\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05D0\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05DC\u05DE\u05E6\u05D2\u05EA";
+    b.onclick = () => {
+      if (!E) return;
+      const pr = problem2(E);
+      if (pr) return toast2(pr);
+      persist2(E);
+      b.disabled = true;
+      deckBack2(E.id);
+    };
+    document.body.append(b);
   }, cloudFail2 = function() {
     if (!warned) {
       warned = true;
@@ -221,6 +253,15 @@ var _a, _b, _c, _d, _e, _f;
     logs.set(l.id, l);
     L.put("log", l);
     logPut2(l);
+  }, deckCover2 = function(post) {
+    var _a2;
+    let d = {};
+    try {
+      d = JSON.parse(post.deck) || {};
+    } catch (e) {
+    }
+    const list = Array.isArray(d.slides) ? d.slides : [], first = list[0] || {}, theme = Object.hasOwn(DECK_BG, d.theme) ? d.theme : "sky", pic = String(first.emoji || Array.isArray(first.items) && ((_a2 = first.items[0]) == null ? void 0 : _a2.e) || "\u{1F5A5}\uFE0F"), src = safeSrc(pic);
+    return { n: list.length, html: `<span class="deck-cover ${DECK_DARK.includes(theme) ? "dark" : ""}" style="background:linear-gradient(${DECK_BG[theme]})">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<i>${esc(pic.length > 12 ? "\u{1F5A5}\uFE0F" : pic)}</i>`}<b>${esc(String(first.title || d.name || post.title || "").slice(0, 60))}</b></span>` };
   }, cardScroll2 = function(text) {
     return `<span class="card-scroll"><span class="card-scroll-rail"><span class="card-scroll-copy">${esc(text)}</span></span></span>`;
   }, measureCardText2 = function(card3) {
@@ -297,10 +338,15 @@ var _a, _b, _c, _d, _e, _f;
     const pic = /^https:\/\/(lh\d\.googleusercontent\.com|firebasestorage\.googleapis\.com)\//.test(a.photo || "") ? `<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc((a.name || "?").trim()[0] || "?")}</span>`;
     return `<article class="gc2" tabindex="0" data-cuse="${g.id}" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" style="--c:${t.c}"><div class="gv">${miniViz2(g)}<div class="gov"><div class="gm">${cardScroll2(t.n + " \xB7 " + count(g) + " \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD")}</div><div class="acts"><button class="card-play" data-play="${g.id}" aria-label="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${ic("play")}</button>${mine ? `<button class="btn w sm ic" data-cdel="${g.id}" aria-label="\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4" title="\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4" style="color:var(--r)">${ic("del")}</button>` : ""}</div></div></div><div class="gb"><h3>${cardScroll2(g.title || "\u05DE\u05E9\u05D7\u05E7")}</h3><div class="cauth">${pic}<b>${esc(a.name || "\u05DE\u05D5\u05E8\u05D4")}</b>${mine ? "<i>\u05E9\u05DC\u05DA</i>" : ""}</div></div></article>`;
   }, commRender2 = function() {
-    const q = ($("#cq").value || "").trim(), all = [...COMM.values()].sort((a, b) => (b.cdate || 0) - (a.cdate || 0));
+    const q = ($("#cq").value || "").trim(), all = [...COMM.values()].filter((g) => decksOpen() || communityKind2(g) !== "deck").sort((a, b) => (b.cdate || 0) - (a.cdate || 0));
+    const deckTab = $('[data-community-kind="deck"]');
+    if (deckTab && deckTab.hidden === decksOpen()) {
+      deckTab.hidden = !decksOpen();
+      requestAnimationFrame(refreshSelections2);
+    }
     const cats = [...new Set(all.map((g) => g.ccat).filter(Boolean))];
-    $("#cfsel").innerHTML = [["", "\u05DB\u05DC \u05D4\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD", all.length], ...TOPICS.filter((t) => cats.includes(t.id)).map((t) => [t.id, t.e + " " + t.n, all.filter((g) => g.ccat === t.id).length]), ...cats.includes("other") ? [["other", "\u2728 \u05D0\u05D7\u05E8", all.filter((g) => g.ccat === "other").length]] : []].map(([v, l, c]) => `<option value="${v}" ${commCat === v ? "selected" : ""}>${esc(l)} (${c})</option>`).join("");
-    $("#cfold").innerHTML = [["", "\u05D4\u05DB\u05D5\u05DC", all.length], ...TOPICS.filter((t) => cats.includes(t.id)).map((t) => [t.id, t.e + " " + t.n, all.filter((g) => g.ccat === t.id).length]), ...cats.includes("other") ? [["other", "\u2728 \u05D0\u05D7\u05E8", all.filter((g) => g.ccat === "other").length]] : []].map(([v, l, c]) => `<button class="chip ${commCat === v ? "on" : ""}" data-ccat="${v}">${esc(l)} <span class="cnt">${c}</span></button>`).join("");
+    $("#cfsel").innerHTML = [["", "\u05DB\u05DC \u05D4\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD", all.length], ...COMM_TOPICS.filter((t) => cats.includes(t.id)).map((t) => [t.id, t.e + " " + t.n, all.filter((g) => g.ccat === t.id).length]), ...cats.includes("other") ? [["other", "\u2728 \u05D0\u05D7\u05E8", all.filter((g) => g.ccat === "other").length]] : []].map(([v, l, c]) => `<option value="${v}" ${commCat === v ? "selected" : ""}>${esc(l)} (${c})</option>`).join("");
+    $("#cfold").innerHTML = [["", "\u05D4\u05DB\u05D5\u05DC", all.length], ...COMM_TOPICS.filter((t) => cats.includes(t.id)).map((t) => [t.id, t.e + " " + t.n, all.filter((g) => g.ccat === t.id).length]), ...cats.includes("other") ? [["other", "\u2728 \u05D0\u05D7\u05E8", all.filter((g) => g.ccat === "other").length]] : []].map(([v, l, c]) => `<button class="chip ${commCat === v ? "on" : ""}" data-ccat="${v}">${esc(l)} <span class="cnt">${c}</span></button>`).join("");
     const list = all.filter((g) => (!commKind || communityKind2(g) === commKind) && (!commCat || g.ccat === commCat) && (!q || (g.title || "").includes(q) || (g.author && g.author.name || "").includes(q)));
     $("#cgrid").innerHTML = list.length ? list.map(commCard2).join("") : `<div class="empty" style="grid-column:1/-1"><b>${all.length ? "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05EA\u05D5\u05DB\u05DF \u05DE\u05EA\u05D0\u05D9\u05DD" : "\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05E9\u05D9\u05EA\u05D5\u05E4\u05D9\u05DD \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4"}</b>${all.length ? "\u05E0\u05E1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05D0\u05D7\u05E8\u05EA." : "\u05E9\u05EA\u05E4\u05D5 \u05DE\u05E9\u05D7\u05E7, \u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA \u05D0\u05D5 \u05E7\u05D5\u05D1\u05E5, \u05DB\u05D3\u05D9 \u05E9\u05DE\u05D5\u05E8\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D9\u05DD \u05D9\u05D5\u05DB\u05DC\u05D5 \u05DC\u05D4\u05E9\u05EA\u05DE\u05E9 \u05D1\u05D5."}</div>`;
   }, communityKind2 = function(post) {
@@ -308,13 +354,14 @@ var _a, _b, _c, _d, _e, _f;
     if (!post || typeof post !== "object") return "";
     if (post.resourceType === "board" && Array.isArray((_a2 = post.board) == null ? void 0 : _a2.categories)) return "board";
     if (post.resourceType === "file" && typeof ((_b2 = post.file) == null ? void 0 : _b2.url) === "string" && /^https:\/\/firebasestorage\.googleapis\.com\//.test(post.file.url)) return "file";
+    if (post.resourceType === "deck" && typeof post.deck === "string") return "deck";
     return Object.hasOwn(T, post.type) && Array.isArray(post.items) ? "game" : "";
   }, communityResourceCard2 = function(post) {
     var _a2, _b2, _c2, _d2, _e2;
     const kind = communityKind2(post);
     if (!kind) return "";
-    const owned = AUTH && post.uid === AUTH.uid, board3 = kind === "board", icons = board3 ? (post.board.categories || []).filter((c) => !c.parentId).slice(0, 4).map((c) => `<span>${esc(c.emoji || "\u{1F4AC}")}</span>`).join("") : ic(((_a2 = post.file.mime) == null ? void 0 : _a2.startsWith("image/")) ? "image" : ((_b2 = post.file.mime) == null ? void 0 : _b2.startsWith("video/")) ? "play" : "bmark");
-    return `<article class="community-resource"><button class="community-resource-open" data-community-preview="${esc(post.id)}" aria-label="\u05E4\u05EA\u05D9\u05D7\u05EA ${esc(post.title || "\u05E9\u05D9\u05EA\u05D5\u05E3")}"><div class="community-resource-art ${board3 ? "board-art" : ""}" aria-hidden="true">${icons}</div><span class="community-resource-kind">${board3 ? "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA" : "\u05E7\u05D5\u05D1\u05E5 \xB7 " + esc(((_d2 = (_c2 = post.file.name) == null ? void 0 : _c2.split(".").pop()) == null ? void 0 : _d2.toUpperCase()) || "")}</span><h3>${esc(post.title || "\u05DC\u05DC\u05D0 \u05E9\u05DD")}</h3><p>${esc(post.cdesc || "")}</p></button><div class="community-resource-foot"><span>${esc(((_e2 = post.author) == null ? void 0 : _e2.name) || "\u05DE\u05D5\u05E8\u05D4")}</span><button class="flink" ${board3 ? `data-community-copy="${esc(post.id)}"` : `data-community-download="${esc(post.id)}"`}>${board3 ? "\u05E9\u05DE\u05D9\u05E8\u05EA \u05E2\u05D5\u05EA\u05E7" : "\u05D4\u05D5\u05E8\u05D3\u05D4"}</button>${owned ? `<button class="btn w ic sm" data-cdel="${esc(post.id)}" aria-label="\u05D4\u05E1\u05E8\u05EA \u05D4\u05E9\u05D9\u05EA\u05D5\u05E3">${ic("del")}</button>` : ""}</div></article>`;
+    const owned = AUTH && post.uid === AUTH.uid, board3 = kind === "board", cover = kind === "deck" ? deckCover2(post) : null, icons = cover ? cover.html : board3 ? (post.board.categories || []).filter((c) => !c.parentId).slice(0, 4).map((c) => `<span>${esc(c.emoji || "\u{1F4AC}")}</span>`).join("") : ic(((_a2 = post.file.mime) == null ? void 0 : _a2.startsWith("image/")) ? "image" : ((_b2 = post.file.mime) == null ? void 0 : _b2.startsWith("video/")) ? "play" : "bmark");
+    return `<article class="community-resource"><button class="community-resource-open" data-community-preview="${esc(post.id)}" aria-label="\u05E4\u05EA\u05D9\u05D7\u05EA ${esc(post.title || "\u05E9\u05D9\u05EA\u05D5\u05E3")}"><div class="community-resource-art ${board3 ? "board-art" : cover ? "deck-art" : ""}" aria-hidden="true">${icons}</div><span class="community-resource-kind">${cover ? "\u05DE\u05E6\u05D2\u05EA \xB7 " + (cover.n === 1 ? "\u05E9\u05E7\u05D5\u05E4\u05D9\u05EA \u05D0\u05D7\u05EA" : cover.n + " \u05E9\u05E7\u05D5\u05E4\u05D9\u05D5\u05EA") : board3 ? "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA" : "\u05E7\u05D5\u05D1\u05E5 \xB7 " + esc(((_d2 = (_c2 = post.file.name) == null ? void 0 : _c2.split(".").pop()) == null ? void 0 : _d2.toUpperCase()) || "")}</span><h3>${esc(post.title || "\u05DC\u05DC\u05D0 \u05E9\u05DD")}</h3><p>${esc(post.cdesc || "")}</p></button><div class="community-resource-foot"><span>${esc(((_e2 = post.author) == null ? void 0 : _e2.name) || "\u05DE\u05D5\u05E8\u05D4")}</span><button class="flink" ${cover ? `data-community-preview="${esc(post.id)}"` : board3 ? `data-community-copy="${esc(post.id)}"` : `data-community-download="${esc(post.id)}"`}>${cover ? "\u05E4\u05EA\u05D9\u05D7\u05D4" : board3 ? "\u05E9\u05DE\u05D9\u05E8\u05EA \u05E2\u05D5\u05EA\u05E7" : "\u05D4\u05D5\u05E8\u05D3\u05D4"}</button>${owned ? `<button class="btn w ic sm" data-cdel="${esc(post.id)}" aria-label="\u05D4\u05E1\u05E8\u05EA \u05D4\u05E9\u05D9\u05EA\u05D5\u05E3">${ic("del")}</button>` : ""}</div></article>`;
   }, communityBoardSnapshot2 = function(board3) {
     if (!Array.isArray(board3 == null ? void 0 : board3.categories) || board3.categories.length > 150) throw Error("\u05D4\u05DC\u05D5\u05D7 \u05D0\u05D9\u05E0\u05D5 \u05EA\u05E7\u05D9\u05DF \u05D0\u05D5 \u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9 \u05DC\u05E9\u05D9\u05EA\u05D5\u05E3.");
     const categories = board3.categories.map((category, index) => __spreadProps(__spreadValues(__spreadValues({ id: String(category.id || "category-" + index).slice(0, 150), text: String(category.text || "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4").slice(0, 100), emoji: String(category.emoji || "\u{1F4AC}").slice(0, 24), img: safeSrc(category.img) || "", parentId: String(category.parentId || "").slice(0, 150), columns: Math.max(1, Math.min(20, +category.columns || 4)) }, Array.isArray(category.layout) ? { layout: category.layout.slice(0, 2500).map((id) => id === null ? null : String(id).slice(0, 200)) } : {}), category.source ? { source: { format: String(category.source.format || ""), license: String(category.source.license || "").slice(0, 2e3) } } : {}), { items: (Array.isArray(category.items) ? category.items : []).slice(0, 1500).map((item, i) => __spreadValues(__spreadProps(__spreadValues({ id: String(item.id || "item-" + index + "-" + i).slice(0, 200), text: String(item.text || "").slice(0, 100), speech: String(item.speech || "").slice(0, 300), emoji: String(item.emoji || "").slice(0, 24) }, item.plain ? { plain: true } : {}), { img: safeSrc(item.img) || "" }), item.targetCategory ? { targetCategory: String(item.targetCategory).slice(0, 150) } : {})) }));
@@ -339,7 +386,7 @@ var _a, _b, _c, _d, _e, _f;
         var _a2;
         return (_a2 = META.studentBoards) == null ? void 0 : _a2[name];
       }).map((name) => [name, "\u05D4\u05DC\u05D5\u05D7 \u05E9\u05DC " + name, META.studentBoards[name]])];
-      modal2(`<h3>\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4</h3><p class="hint">\u05E9\u05D9\u05EA\u05D5\u05E3 \u05E6\u05D9\u05D1\u05D5\u05E8\u05D9 \u05D1\u05E7\u05D4\u05D9\u05DC\u05EA \u05D2\u05E9\u05E8. \u05D4\u05DE\u05E7\u05D5\u05E8 \u05E9\u05DC\u05DB\u05DD \u05E0\u05E9\u05D0\u05E8 \u05DC\u05DC\u05D0 \u05E9\u05D9\u05E0\u05D5\u05D9.</p><div class="community-share-types">${[["game", "\u05DE\u05E9\u05D7\u05E7"], ["board", "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA"], ["file", "\u05E7\u05D5\u05D1\u05E5"]].map(([value, label]) => `<button class="${type === value ? "on" : ""}" data-share-type="${value}" aria-pressed="${type === value}">${label}</button>`).join("")}</div>${type === "game" ? `<label class="fld"><span>\u05D0\u05D9\u05D6\u05D4 \u05DE\u05E9\u05D7\u05E7 \u05DC\u05E9\u05EA\u05E3?</span><select class="inp" id="share-game">${ownedGames.map((game) => `<option value="${esc(game.id)}">${esc(game.title || T[game.type].n)}</option>`).join("")}</select></label>${!ownedGames.length ? '<p class="hint">\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05DE\u05E9\u05DC\u05DB\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D9\u05E6\u05D5\u05E8 \u05DE\u05E9\u05D7\u05E7 \u05D0\u05D5 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05E1\u05D5\u05D2 \u05E9\u05D9\u05EA\u05D5\u05E3 \u05D0\u05D7\u05E8.</p>' : ""}` : type === "board" ? `<label class="fld"><span>\u05D0\u05D9\u05D6\u05D4 \u05DC\u05D5\u05D7 \u05DC\u05E9\u05EA\u05E3?</span><select class="inp" id="share-board">${boards.map(([value, label]) => `<option value="${esc(value)}" ${value === initialScope ? "selected" : ""}>${esc(label)}</option>`).join("")}</select></label>` : `<label class="fld"><span>\u05D1\u05D7\u05D9\u05E8\u05EA \u05E7\u05D5\u05D1\u05E5 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8</span><input class="inp" id="share-file" type="file" accept=".pdf,.docx,.pptx,.xlsx,.txt,.csv,.zip,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mp3,.m4a"></label><p class="hint">\u05E7\u05D5\u05D1\u05E6\u05D9 \u05DC\u05D9\u05DE\u05D5\u05D3, \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA, \u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD \u05D5\u05E7\u05D5\u05D1\u05E6\u05D9 \u05E7\u05D5\u05DC \u2014 \u05E2\u05D3 20MB.</p>`}${type !== "game" ? `<label class="fld"><span>\u05E9\u05DD \u05D4\u05E9\u05D9\u05EA\u05D5\u05E3</span><input class="inp" id="share-title" maxlength="100" placeholder="\u05DC\u05DE\u05E9\u05DC, \u05DC\u05D5\u05D7 \u05DC\u05D1\u05E7\u05E9\u05EA \u05E2\u05D6\u05E8\u05D4"></label><label class="fld"><span>\u05E0\u05D5\u05E9\u05D0</span><select class="inp" id="share-topic"><option value="">\u05D1\u05D7\u05D9\u05E8\u05EA \u05E0\u05D5\u05E9\u05D0\u2026</option>${[...TOPICS.map((topic) => [topic.id, topic.n]), ["other", "\u05D0\u05D7\u05E8"]].map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join("")}</select></label><label class="fld"><span>\u05EA\u05D9\u05D0\u05D5\u05E8 \u05E7\u05E6\u05E8, \u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4</span><input class="inp" id="share-description" maxlength="120"></label>` : ""}<p class="hint" id="community-share-status" role="status"></p><progress id="community-share-progress" max="100" value="0" hidden style="width:100%"></progress><div class="row"><button class="btn g" data-share-publish ${type === "game" && !ownedGames.length ? "disabled" : ""}>${type === "game" ? "\u05D4\u05DE\u05E9\u05DA \u05DC\u05E9\u05D9\u05EA\u05D5\u05E3" : "\u05E4\u05E8\u05E1\u05D5\u05DD \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4"}</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
+      modal2(`<h3>\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4</h3><p class="hint">\u05E9\u05D9\u05EA\u05D5\u05E3 \u05E6\u05D9\u05D1\u05D5\u05E8\u05D9 \u05D1\u05E7\u05D4\u05D9\u05DC\u05EA \u05D2\u05E9\u05E8. \u05D4\u05DE\u05E7\u05D5\u05E8 \u05E9\u05DC\u05DB\u05DD \u05E0\u05E9\u05D0\u05E8 \u05DC\u05DC\u05D0 \u05E9\u05D9\u05E0\u05D5\u05D9.</p><div class="community-share-types">${[["game", "\u05DE\u05E9\u05D7\u05E7"], ["board", "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA"], ...decksOpen() ? [["deck", "\u05DE\u05E6\u05D2\u05EA"]] : [], ["file", "\u05E7\u05D5\u05D1\u05E5"]].map(([value, label]) => `<button class="${type === value ? "on" : ""}" data-share-type="${value}" aria-pressed="${type === value}">${label}</button>`).join("")}</div>${type === "deck" ? "<p>\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05D0\u05EA \u05D4\u05DE\u05E6\u05D2\u05EA \u05D1\u05D0\u05D6\u05D5\u05E8 \u05D4\u05DE\u05E6\u05D2\u05D5\u05EA, \u05D5\u05E9\u05DD \u05D2\u05DD \u05DB\u05D5\u05EA\u05D1\u05D9\u05DD \u05DC\u05D4 \u05E9\u05DD \u05D5\u05E0\u05D5\u05E9\u05D0.</p>" : type === "game" ? `<label class="fld"><span>\u05D0\u05D9\u05D6\u05D4 \u05DE\u05E9\u05D7\u05E7 \u05DC\u05E9\u05EA\u05E3?</span><select class="inp" id="share-game">${ownedGames.map((game) => `<option value="${esc(game.id)}">${esc(game.title || T[game.type].n)}</option>`).join("")}</select></label>${!ownedGames.length ? '<p class="hint">\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05DE\u05E9\u05DC\u05DB\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D9\u05E6\u05D5\u05E8 \u05DE\u05E9\u05D7\u05E7 \u05D0\u05D5 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05E1\u05D5\u05D2 \u05E9\u05D9\u05EA\u05D5\u05E3 \u05D0\u05D7\u05E8.</p>' : ""}` : type === "board" ? `<label class="fld"><span>\u05D0\u05D9\u05D6\u05D4 \u05DC\u05D5\u05D7 \u05DC\u05E9\u05EA\u05E3?</span><select class="inp" id="share-board">${boards.map(([value, label]) => `<option value="${esc(value)}" ${value === initialScope ? "selected" : ""}>${esc(label)}</option>`).join("")}</select></label>` : `<label class="fld"><span>\u05D1\u05D7\u05D9\u05E8\u05EA \u05E7\u05D5\u05D1\u05E5 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8</span><input class="inp" id="share-file" type="file" accept=".pdf,.docx,.pptx,.xlsx,.txt,.csv,.zip,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mp3,.m4a"></label><p class="hint">\u05E7\u05D5\u05D1\u05E6\u05D9 \u05DC\u05D9\u05DE\u05D5\u05D3, \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA, \u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD \u05D5\u05E7\u05D5\u05D1\u05E6\u05D9 \u05E7\u05D5\u05DC \u2014 \u05E2\u05D3 20MB.</p>`}${type !== "game" && type !== "deck" ? `<label class="fld"><span>\u05E9\u05DD \u05D4\u05E9\u05D9\u05EA\u05D5\u05E3</span><input class="inp" id="share-title" maxlength="100" placeholder="\u05DC\u05DE\u05E9\u05DC, \u05DC\u05D5\u05D7 \u05DC\u05D1\u05E7\u05E9\u05EA \u05E2\u05D6\u05E8\u05D4"></label><label class="fld"><span>\u05E0\u05D5\u05E9\u05D0</span><select class="inp" id="share-topic"><option value="">\u05D1\u05D7\u05D9\u05E8\u05EA \u05E0\u05D5\u05E9\u05D0\u2026</option>${[...TOPICS.map((topic) => [topic.id, topic.n]), ["other", "\u05D0\u05D7\u05E8"]].map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join("")}</select></label><label class="fld"><span>\u05EA\u05D9\u05D0\u05D5\u05E8 \u05E7\u05E6\u05E8, \u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4</span><input class="inp" id="share-description" maxlength="120"></label>` : ""}<p class="hint" id="community-share-status" role="status"></p><progress id="community-share-progress" max="100" value="0" hidden style="width:100%"></progress><div class="row"><button class="btn g" data-share-publish ${type === "game" && !ownedGames.length ? "disabled" : ""}>${type === "game" ? "\u05D4\u05DE\u05E9\u05DA \u05DC\u05E9\u05D9\u05EA\u05D5\u05E3" : type === "deck" ? "\u05DC\u05D1\u05D7\u05D9\u05E8\u05EA \u05DE\u05E6\u05D2\u05EA" : "\u05E4\u05E8\u05E1\u05D5\u05DD \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4"}</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
         var _a2, _b2;
         const choice = e.target.closest("[data-share-type]");
         if (choice) {
@@ -348,6 +395,10 @@ var _a, _b, _c, _d, _e, _f;
         }
         const button = e.target.closest("[data-share-publish]");
         if (!button || button.disabled) return;
+        if (type === "deck") {
+          location.href = "presentations/?share=1";
+          return;
+        }
         if (type === "game") return commPublish2(games.get($("#share-game").value));
         const title = $("#share-title").value.trim(), topic = $("#share-topic").value;
         if (!title) return $("#share-title").focus();
@@ -393,6 +444,10 @@ var _a, _b, _c, _d, _e, _f;
   }, communityPreviewResource2 = function(id) {
     const post = COMM.get(id), kind = communityKind2(post);
     if (!post || !kind) return;
+    if (kind === "deck") {
+      location.href = "presentations/?deck=" + encodeURIComponent(id);
+      return;
+    }
     modal2(`<h3>${esc(post.title)}</h3><p class="hint">${esc(post.cdesc || "")}</p>${kind === "board" ? `<div class="community-board-preview">${post.board.categories.filter((category) => !category.parentId).slice(0, 12).map((category) => `<span><i>${esc(category.emoji || "\u{1F4AC}")}</i><b>${esc(category.text)}</b></span>`).join("")}</div><p class="hint">\u05D9\u05D9\u05E9\u05DE\u05E8 \u05E2\u05D5\u05EA\u05E7 \u05E0\u05E4\u05E8\u05D3 \u05E9\u05EA\u05D5\u05DB\u05DC\u05D5 \u05DC\u05E2\u05E8\u05D5\u05DA.</p>` : `<p>${esc(post.file.name)} \xB7 ${esc(fmtB(post.file.size))}</p>`}<div class="row">${kind === "board" ? `<button class="btn g" data-community-copy="${esc(id)}">\u05E9\u05DE\u05D9\u05E8\u05EA \u05E2\u05D5\u05EA\u05E7 \u05D1\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9</button>` : `<button class="btn g" data-community-download="${esc(id)}">\u05D4\u05D5\u05E8\u05D3\u05D4</button>${/^(image|video)\//.test(post.file.mime) ? `<button class="btn w" data-community-library="${esc(id)}">\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button>` : ""}`}<button class="btn w" data-close>\u05E1\u05D2\u05D9\u05E8\u05D4</button></div>`);
   }, commPublish2 = function(g) {
     if (!g) return;
@@ -495,6 +550,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, refreshGate2 = function() {
     const g = !canCreate2();
     document.body.classList.toggle("guest", g);
+    deckNewTry2();
     document.body.dataset.member = window.FBX ? AUTH ? isAdmin2() ? "admin" : MEMBER || "checking" : "visitor" : "local";
     const at = document.querySelector('#site-nav [data-site="admin"]');
     if (at) at.hidden = !isAdmin2();
@@ -637,7 +693,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     document.documentElement.classList.remove("mopen");
     const m = $("#modal");
     mHandler = null;
-    mDbl = null;
     libRedraw = null;
     if (m.hidden) return;
     m.classList.add("closing");
@@ -950,6 +1005,46 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (v && v.yt) return `<iframe class="ytf" src="https://www.youtube-nocookie.com/embed/${v.yt}?rel=0&modestbranding=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
     if (v && v.vid) return `<video src="${esc(v.vid)}" poster="${esc(src.split("#")[0])}" controls playsinline></video>`;
     return `<img src="${esc(safeSrc(src))}" alt="">`;
+  }, bigView2 = function(id, edit3) {
+    var _a2;
+    const m = MEDIA.get(id);
+    if (!m) return;
+    const from = document.activeElement, sheet = $("#modal .sheet"), d = document.createElement("div");
+    (_a2 = $("#bigview")) == null ? void 0 : _a2.remove();
+    d.id = "bigview";
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.setAttribute("aria-label", m.name || "\u05EA\u05E6\u05D5\u05D2\u05D4 \u05D2\u05D3\u05D5\u05DC\u05D4");
+    d.innerHTML = `<button class="bv-x" aria-label="\u05E1\u05D2\u05D9\u05E8\u05D4" title="\u05E1\u05D2\u05D9\u05E8\u05D4">${ic("x")}</button><div class="bv-pic">${mediaBig2(m.img)}</div><div class="bv-foot"><b>${esc(m.name || "")}</b>${edit3 ? '<button class="btn w sm" data-bv-edit>' + ic("edit") + "\u05E9\u05DD, \u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D5\u05DE\u05D7\u05D9\u05E7\u05D4</button>" : ""}</div>`;
+    const close = () => {
+      document.removeEventListener("keydown", key, true);
+      if (sheet) sheet.inert = false;
+      d.classList.add("out");
+      setTimeout(() => d.remove(), 170);
+      if (from && from.isConnected) from.focus({ preventScroll: true });
+    }, key = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        close();
+      } else if (e.key === "Tab" && !d.contains(document.activeElement)) {
+        e.preventDefault();
+        d.querySelector(".bv-x").focus();
+      }
+    };
+    const born = Date.now();
+    d.addEventListener("click", (e) => {
+      if (Date.now() - born < 350) return;
+      if (e.target.closest("[data-bv-edit]")) {
+        close();
+        return edit3();
+      }
+      if (!e.target.closest("img,video,iframe,.bv-foot")) close();
+    });
+    document.addEventListener("keydown", key, true);
+    if (sheet) sheet.inert = true;
+    document.body.append(d);
+    d.querySelector(".bv-x").focus();
   }, openVid2 = function(src) {
     const v = videoOf(src);
     if (!v) return;
@@ -1292,7 +1387,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (activeNav && $(".setsheet .snav").scrollWidth > $(".setsheet .snav").clientWidth) activeNav.scrollIntoView({ block: "nearest", inline: "center" });
     if (setTabK === "files") {
       bindMine2(settingsModal2);
-      mDbl = null;
       const move = $("#storage-move");
       if (move) move.onchange = () => {
         if (!move.value) return;
@@ -2214,8 +2308,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     document.querySelectorAll('#htabs [data-ht="prog"]').forEach((button) => button.hidden = true);
     requestAnimationFrame(refreshSelections2);
   }, navigateSite2 = function(section, options = {}) {
-    var _a2;
-    if (KIOSK) return;
+    var _a2, _b2;
+    if (KIOSK || EMBED) return;
+    if (FORDECK && !options.deck) {
+      FORDECK = false;
+      deckNewWait = false;
+      (_a2 = $("#deckbar")) == null ? void 0 : _a2.remove();
+    }
     if (view === "editor" && E) persist2(E);
     const tab = options.tab || "home";
     siteNavigating = true;
@@ -2223,13 +2322,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (section === "home") openPortal2();
       else if (section === "boards") openBoards2();
       else if (section === "community") {
-        commKind = "";
+        commKind = options.kind || "";
         commCat = "";
         $("#cq").value = "";
         $("#cfsel").value = "";
-        (_a2 = $(".community-filter")) == null ? void 0 : _a2.classList.remove("has-filter");
+        (_b2 = $(".community-filter")) == null ? void 0 : _b2.classList.remove("has-filter");
         document.querySelectorAll("[data-community-kind]").forEach((b) => {
-          const on = b.dataset.communityKind === "";
+          const on = b.dataset.communityKind === commKind;
           b.classList.toggle("on", on);
           b.setAttribute("aria-pressed", on);
         });
@@ -4064,7 +4163,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       foot = `<button class="btn g wz-next" data-wz="next">\u05D4\u05D1\u05D0</button>`;
     } else if (k === "name") {
       body = `<h2 class="wz-h">\u05D0\u05D9\u05DA \u05E0\u05E7\u05E8\u05D0 \u05DC\u05DE\u05E9\u05D7\u05E7?</h2><p class="wz-p">\u05D4\u05E9\u05DD \u05D9\u05D5\u05E4\u05D9\u05E2 \u05D1\u05E8\u05D0\u05E9 \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D5\u05D1"\u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05D9". \u05D4\u05DE\u05E9\u05D7\u05E7 \u05E0\u05E9\u05DE\u05E8 \u05D0\u05D5\u05D8\u05D5\u05DE\u05D8\u05D9\u05EA.</p><input id="wzname" class="inp wz-name" maxlength="60" value="${esc(E.title || T[E.type].n)}" aria-label="\u05E9\u05DD \u05D4\u05DE\u05E9\u05D7\u05E7">`;
-      foot = `<button class="btn g wz-next" data-wz="done">${ic("play")}\u05E1\u05D9\u05D5\u05DD, \u05D1\u05D5\u05D0\u05D5 \u05E0\u05E9\u05D7\u05E7!</button><button class="btn w" data-wz="edit">\u05DC\u05E2\u05E8\u05D9\u05DB\u05D4 \u05DE\u05EA\u05E7\u05D3\u05DE\u05EA</button>`;
+      foot = `<button class="btn g wz-next" data-wz="done">${FORDECK ? ic("plus") + "\u05E1\u05D9\u05D5\u05DD \u05D5\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05E6\u05D2\u05EA" : ic("play") + "\u05E1\u05D9\u05D5\u05DD, \u05D1\u05D5\u05D0\u05D5 \u05E0\u05E9\u05D7\u05E7!"}</button><button class="btn w" data-wz="edit">\u05DC\u05E2\u05E8\u05D9\u05DB\u05D4 \u05DE\u05EA\u05E7\u05D3\u05DE\u05EA</button>`;
     }
     const back = WZ.step > 0 ? `<button class="btn w wz-back" data-wz="back">\u05D4\u05E7\u05D5\u05D3\u05DD</button>` : "";
     const sc = ((_a2 = w.querySelector(".wz-body")) == null ? void 0 : _a2.scrollTop) || 0;
@@ -4258,6 +4357,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
             E = null;
             closeM2();
             wizClose2();
+            if (FORDECK) return deckBack2("");
             show2("home");
             renderHome2();
           } else if (ev.target.closest("[data-wdy]")) {
@@ -4267,6 +4367,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
             E = null;
             closeM2();
             wizClose2();
+            if (FORDECK) return deckBack2(problem2(games.get(id)) ? "" : id);
             show2("home");
             renderHome2();
           }
@@ -4274,6 +4375,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         return;
       }
       wizClose2();
+      if (FORDECK) return deckBack2("");
       if (E) {
         E = null;
         show2("home");
@@ -4309,15 +4411,17 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       change2();
       persist2(E);
       wizClose2();
+      if (FORDECK && (v === "edit" || problem2(E))) deckBar2();
       if (v === "done") {
         const pr = problem2(E);
+        if (!pr && FORDECK) return deckBack2(E.id);
         if (pr) {
           toast2(pr + ". \u05E0\u05E9\u05DC\u05D9\u05DD \u05D0\u05EA \u05D6\u05D4 \u05DB\u05D0\u05DF, \u05D5\u05D0\u05D6 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05D7\u05E7.");
           return;
         }
         return play2(clone(E), "editor");
       }
-      toast2("\u05D4\u05DE\u05E9\u05D7\u05E7 \u05E0\u05E9\u05DE\u05E8. \u05DB\u05D0\u05DF \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05E0\u05D5\u05EA \u05DB\u05DC \u05D4\u05D2\u05D3\u05E8\u05D4.");
+      if (!FORDECK) toast2("\u05D4\u05DE\u05E9\u05D7\u05E7 \u05E0\u05E9\u05DE\u05E8. \u05DB\u05D0\u05DF \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05E0\u05D5\u05EA \u05DB\u05DC \u05D4\u05D2\u05D3\u05E8\u05D4.");
     }
   }, sectionArt2 = function(key) {
     const u = "s" + ++SAN;
@@ -5199,7 +5303,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     const addL = { quiz: "\u05E9\u05D0\u05DC\u05D4", snakes: "\u05E9\u05D0\u05DC\u05D4", shadow: "\u05EA\u05DE\u05D5\u05E0\u05D4", listen: "\u05DE\u05D9\u05DC\u05D4", pattern: "\u05E1\u05DE\u05DC", vanish: "\u05EA\u05DE\u05D5\u05E0\u05D4", money: "\u05DE\u05D5\u05E6\u05E8", clock: "\u05E9\u05E2\u05D4", puzzle: "\u05EA\u05DE\u05D5\u05E0\u05D4", count: "\u05E1\u05D9\u05D1\u05D5\u05D1", memory: "\u05D6\u05D5\u05D2", tf: "\u05DE\u05E9\u05E4\u05D8", spell: "\u05DE\u05D9\u05DC\u05D4", flash: "\u05DB\u05E8\u05D8\u05D9\u05E1", wheel: "\u05D0\u05E4\u05E9\u05E8\u05D5\u05EA" }[g.type] || "\u05E4\u05E8\u05D9\u05D8";
     {
-      const AB = n || g.type === "snakes" || g.type === "sort" || g.type === "meal" ? `<button class="addrow" data-a="add">${ic("plus")}\u05D4\u05D5\u05E1\u05E4\u05EA ${addL}</button>` : "";
+      const AB = n || g.type === "snakes" || g.type === "sort" || g.type === "meal" ? `<button class="addrow" data-a="add">${ic("plus")}\u05D4\u05D5\u05E1\u05E4\u05EA ${addL}</button>${n && ["quiz", "spell", "tf", "money"].includes(g.type) ? `<button class="addrow" data-a="bulklib">${ic("image")}\u05D4\u05D5\u05E1\u05E4\u05EA \u05DB\u05DE\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D9\u05D7\u05D3</button>` : ""}` : "";
       h = h.includes("<!--ADDROW-->") ? h.replace("<!--ADDROW-->", AB) : h + AB;
     }
     return h;
@@ -5361,7 +5465,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       const item = e.target.closest("[data-le]");
       if (item) {
-        onPick({ e: item.dataset.le, n: item.dataset.ln }, item);
+        onPick({ e: item.dataset.le, n: item.dataset.ln }, item, e);
         if (sel) document.querySelectorAll("[data-le]").forEach((button) => {
           button.classList.toggle("on", sel.has(button.dataset.le));
           button.setAttribute("aria-pressed", sel.has(button.dataset.le));
@@ -5412,10 +5516,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     const foot = () => {
       const n = sel.size, c = $("#lcount"), b = $("[data-ladd]");
-      if (c) c.textContent = n ? `\u05E0\u05D1\u05D7\u05E8\u05D5 ${n}` : opts.word ? "" : "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DB\u05DE\u05D4 \u05D9\u05D7\u05D3";
+      if (c) c.textContent = n ? `\u05E0\u05D1\u05D7\u05E8\u05D5 ${n}` : opts.word ? "" : "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DB\u05DE\u05D4 \u05D9\u05D7\u05D3, \u05D5\u05DB\u05DC \u05D0\u05D7\u05EA \u05EA\u05D4\u05D9\u05D4 \u05E9\u05D5\u05E8\u05D4";
       if (b) {
         b.disabled = !n;
-        b.textContent = n ? `\u05D4\u05D5\u05E1\u05E4\u05D4 (${n})` : "\u05D4\u05D5\u05E1\u05E4\u05D4";
+        b.textContent = n ? `\u05D9\u05D9\u05D1\u05D5\u05D0 (${n})` : "\u05D9\u05D9\u05D1\u05D5\u05D0";
       }
     };
     const takeFresh = () => {
@@ -5445,7 +5549,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
     const draw = () => {
       const body = tab === "sym" ? symHTML2() : tab === "lib" ? libHTML2(false) : mineHTML2(/* @__PURE__ */ new Set([...sel.keys()]), "multi");
-      if (!mediaSwap2(sheet, body, tab)) modal2(`<h3>\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA, \u05E1\u05DE\u05DC\u05D9\u05DD \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9</h3>${pickTabs(["mine", "lib", "sym"], tab, "bt")}<div class="media-content">${body}</div><div class="lfoot media-footer">${opts.word ? '<button class="flink" data-addword>\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DE\u05D9\u05DC\u05D4 \u05D1\u05DC\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D4</button>' : ""}<span id="lcount" role="status"></span><button class="btn g" data-ladd disabled>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>`, (e) => {
+      if (!mediaSwap2(sheet, body, tab)) modal2(`<h3>\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA, \u05E1\u05DE\u05DC\u05D9\u05DD \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9</h3>${pickTabs(["mine", "lib", "sym"], tab, "bt")}<div class="media-content">${body}</div><div class="lfoot media-footer">${opts.word ? '<button class="flink" data-addword>\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DE\u05D9\u05DC\u05D4 \u05D1\u05DC\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D4</button>' : ""}<span id="lcount" role="status"></span><button class="btn g" data-ladd disabled>\u05D9\u05D9\u05D1\u05D5\u05D0</button></div>`, (e) => {
         const bt = e.target.closest("[data-bt]");
         if (bt) {
           if (bt.dataset.bt === tab) return;
@@ -5462,7 +5566,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           const it = e.target.closest("[data-mi]");
           if (it) {
             const m = MEDIA.get(it.dataset.mi);
-            if (m) toggle(m.id, { img: m.img, n: m.name }, it);
+            if (m) {
+              const twice = pressedTwice(m.id);
+              if (!twice || !sel.has(m.id)) toggle(m.id, { img: m.img, n: m.name }, it);
+              if (twice) bigView2(m.id);
+            }
             return;
           }
         }
@@ -5535,7 +5643,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       const s = e.target.closest("[data-sym]");
       if (s) {
-        onPick({ id: symId(s.dataset.sym), n: s.dataset.sn }, s);
+        onPick({ id: symId(s.dataset.sym), n: s.dataset.sn }, s, e);
         return true;
       }
       return false;
@@ -5547,34 +5655,73 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     freshMedia.clear();
     if (!tabs.includes(tab)) tab = tabs[0];
     let sheet = null, h = null;
+    const sel = /* @__PURE__ */ new Map();
     const leave = () => {
       mDismiss = null;
       closeM2();
     }, give = (x) => {
       leave();
+      if (x.emoji) addRecent([{ e: x.emoji, n: x.n }]);
       onPick(x);
-    }, pickMine = (m) => give({ img: m.img, n: m.name, mine: true }), stored = () => {
-      if (tab === "mine") draw();
+    }, ofMine = (m) => ({ img: m.img, n: m.name, mine: true });
+    const mark = () => {
+      document.querySelectorAll("#modal .media-content :is([data-mi],[data-sym],[data-le])").forEach((b2) => {
+        const on = sel.has(b2.dataset.mi || b2.dataset.le || "sym:" + b2.dataset.sym);
+        b2.classList.toggle("on", on);
+        b2.setAttribute("aria-pressed", on);
+      });
+      const x = [...sel.values()][0], b = $("#modal [data-pickok]"), n = $("#modal .pick-now");
+      if (b) b.disabled = !x;
+      if (n) n.textContent = x ? "\u05E0\u05D1\u05D7\u05E8: " + (x.n || "\u05EA\u05DE\u05D5\u05E0\u05D4") : "\u05D1\u05D7\u05E8\u05D5 \u05D0\u05D7\u05EA";
+    };
+    const choose = (key, x, e) => {
+      const had = sel.has(key);
+      if (had && e.detail > 1) return;
+      sel.clear();
+      if (!had) sel.set(key, x);
+      sfx2("tap");
+      mark();
+    };
+    const stored = () => {
+      if (tab !== "mine") return;
+      for (const id of freshMedia) {
+        const m = MEDIA.get(id);
+        if (m) {
+          sel.clear();
+          sel.set(m.id, ofMine(m));
+          break;
+        }
+      }
+      draw();
     };
     const draw = () => {
-      const body = tab === "sym" ? symHTML2() : tab === "lib" ? libHTML2(false) : mineHTML2(null, photo ? "photo" : "pick");
-      if (!mediaSwap2(sheet, body, tab)) modal2(`<h3>${esc(title)}</h3>${pickTabs(tabs, tab)}<div class="media-content">${body}</div><div class="row media-footer">${onClear ? '<button class="btn w" data-rm>\u05D4\u05E1\u05E8\u05D4</button>' : ""}<span style="flex:1"></span><button class="btn w" data-close>${back ? "\u05D7\u05D6\u05E8\u05D4" : "\u05E1\u05D2\u05D9\u05E8\u05D4"}</button></div>`, (e) => {
+      for (const [key, x] of sel) if (x.mine && !MEDIA.has(key)) sel.clear();
+      const body = tab === "sym" ? symHTML2() : tab === "lib" ? libHTML2(false) : mineHTML2(sel, photo ? "photo" : "pick");
+      if (!mediaSwap2(sheet, body, tab)) modal2(`<h3>${esc(title)}</h3>${pickTabs(tabs, tab)}<div class="media-content">${body}</div><div class="row media-footer">${onClear ? '<button class="btn w" data-rm>\u05D4\u05E1\u05E8\u05D4</button>' : ""}<span class="pick-now" role="status"></span><button class="btn w" data-close>${back ? "\u05D7\u05D6\u05E8\u05D4" : "\u05E1\u05D2\u05D9\u05E8\u05D4"}</button><button class="btn g" data-pickok disabled>\u05D9\u05D9\u05D1\u05D5\u05D0</button></div>`, (e) => {
         const mt = e.target.closest("[data-mt]");
         if (mt) {
           if (mt.dataset.mt === tab) return;
           tab = mt.dataset.mt;
           return draw();
         }
+        if (e.target.closest("[data-pickok]")) {
+          const x = [...sel.values()][0];
+          return x && give(x);
+        }
         if ((tab === "lib" || tab === "sym") && h && h(e)) return;
         if (tab === "mine") {
           if (mineCommon2(e, stored)) return;
           const it = e.target.closest("[data-mi]");
           if (it) {
-            clearTimeout(window._pk);
-            window._pk = setTimeout(() => {
-              const m = MEDIA.get(it.dataset.mi);
-              if (m && it.isConnected) pickMine(m);
-            }, 230);
+            const m = MEDIA.get(it.dataset.mi);
+            if (m) {
+              if (pressedTwice(m.id)) {
+                sel.clear();
+                sel.set(m.id, ofMine(m));
+                mark();
+                bigView2(m.id, () => mediaPreview2(m.id, draw, (x) => give(ofMine(x))));
+              } else choose(m.id, ofMine(m), e);
+            }
             return;
           }
         }
@@ -5590,17 +5737,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         back();
       };
       if (tab === "mine") bindMine2(stored, { photo, mx });
-      mDbl = tab === "mine" ? ((e) => {
-        const it = e.target.closest("[data-mi]");
-        if (it) {
-          clearTimeout(window._pk);
-          mediaPreview2(it.dataset.mi, draw, pickMine);
-        }
-      }) : null;
-      h = tab === "sym" ? bindSym2((x) => give({ img: symURL(x.id), n: x.n, sym: true })) : tab === "lib" ? bindLib2(null, (x) => {
-        addRecent([x]);
-        give({ emoji: x.e, n: x.n });
-      }) : null;
+      h = tab === "sym" ? bindSym2((x, b, e) => choose("sym:" + x.id, { img: symURL(x.id), n: x.n, sym: true }, e), mark) : tab === "lib" ? bindLib2(sel, (x, b, e) => choose(x.e, { emoji: x.e, n: x.n }, e)) : null;
+      mark();
     };
     draw();
   }, mediaModal2 = function(p, context) {
@@ -5665,8 +5803,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (mFolder && !fs.includes(mFolder)) mFolder = "";
     const list = items.filter((m) => (mQuery ? !mFolder || (m.folder || "\u05DB\u05DC\u05DC\u05D9") === mFolder : mFolder ? (m.folder || "\u05DB\u05DC\u05DC\u05D9") === mFolder : !(m.folder && m.folder !== "\u05DB\u05DC\u05DC\u05D9" && fs.includes(m.folder))) && (!mQuery || String(m.name || "").toLocaleLowerCase().includes(mQuery.toLocaleLowerCase()))).sort((a, b) => (b.created || 0) - (a.created || 0));
     const dirs = !mFolder ? fs.filter((f) => f !== "\u05DB\u05DC\u05DC\u05D9" && (!mQuery || f.includes(mQuery))) : [];
-    return `<div class="storage-browser"><div class="storage-toolbar">${mQuery || list.length || dirs.length ? `<button class="btn g sm" data-library-upload>${ic("upload")}<span>\u05D4\u05E2\u05DC\u05D0\u05D4</span></button>` : ""}<nav class="storage-path" aria-label="\u05DE\u05D9\u05E7\u05D5\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF">${mFolder ? `<button data-mf="" aria-label="\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF \u05D4\u05E8\u05D0\u05E9\u05D9">${ic("back")}</button><button data-mf="">\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b>` : mode === "manage" ? "<b>\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</b>" : ""}</nav><button class="btn w sm" data-storage-add-menu aria-label="\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8" title="\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8" aria-haspopup="menu" aria-expanded="false">${ic("more")}</button></div>
- ${items.length || fs.some((f) => f !== "\u05DB\u05DC\u05DC\u05D9") ? `<label class="storage-search-field"><span aria-hidden="true">${ic("search")}</span><input class="inp storage-search" id="storage-search" type="search" value="${esc(mQuery)}" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E7\u05D1\u05E6\u05D9\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF"></label>` : ""}
+    return `<div class="storage-browser">${mFolder ? `<nav class="storage-path" aria-label="\u05DE\u05D9\u05E7\u05D5\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF"><button data-mf="" aria-label="\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF \u05D4\u05E8\u05D0\u05E9\u05D9">${ic("back")}</button><button data-mf="">\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b></nav>` : ""}<div class="storage-toolbar"><label class="storage-search-field"><span aria-hidden="true">${ic("search")}</span><input class="inp storage-search" id="storage-search" type="search" value="${esc(mQuery)}" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E7\u05D1\u05E6\u05D9\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF"></label><button class="btn g" data-storage-add-menu aria-label="\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF: \u05D4\u05E2\u05DC\u05D0\u05D4, \u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8" title="\u05D4\u05E2\u05DC\u05D0\u05D4, \u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8" aria-haspopup="menu" aria-expanded="false">${ic("plus")}</button></div>
  <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map((f) => `<button class="mi storage-directory" data-dir="${esc(f)}" title="\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join("")}${list.map((m) => `<button class="mi ${sel && sel.has(m.id) ? "on" : ""} ${freshMedia.has(m.id) ? "fresh" : ""}" ${sel ? `aria-pressed="${sel.has(m.id)}"` : ""} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img) ? '<i class="vbad">\u25B6</i>' : ""}</span><small>${esc(m.name)}</small></button>`).join("")}${!list.length && !dirs.length ? mQuery ? `<div class="mempty">${ic("search")}<b>\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E7\u05D1\u05E6\u05D9\u05DD</b><span>\u05E0\u05E1\u05D5 \u05DC\u05D7\u05E4\u05E9 \u05D1\u05E9\u05DD \u05D0\u05D7\u05E8.</span></div>` : `<button class="mempty mdrop" data-library-upload>${ic("upload")}<b>${mode === "photo" ? "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA" : "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD"}</b><span>\u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05DC\u05DB\u05D0\u05DF.</span></button>` : ""}</div></div>`;
   }, bindMine2 = function(redraw, options = {}) {
     libraryDrop = __spreadProps(__spreadValues({}, options), { owner: $("#modal .sheet"), redraw, folder: mFolder || "\u05DB\u05DC\u05DC\u05D9" });
@@ -5787,8 +5924,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, mineCommon2 = function(e, redraw) {
     const add = e.target.closest("[data-storage-add-menu]");
     if (add) {
-      const rect = add.getBoundingClientRect();
-      openStorageMenu2(rect.left, rect.bottom + 6, true);
+      if (add.getAttribute("aria-expanded") === "true") closeStorageMenu2();
+      else {
+        const rect = add.getBoundingClientRect();
+        openStorageMenu2(rect.left, rect.bottom + 8);
+      }
       return true;
     }
     if (e.target.closest("[data-library-link]")) {
@@ -5829,7 +5969,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, mediaPreview2 = function(id, back, pick2) {
     const m = MEDIA.get(id);
     if (!m) return back();
-    modal2(`<h3>${videoOf(m.img) ? "\u05E1\u05E8\u05D8\u05D5\u05DF" : "\u05EA\u05DE\u05D5\u05E0\u05D4"}</h3><div class="mbig">${mediaBig2(m.img)}</div><label class="fld"><span>\u05E9\u05DD \u05D4\u05E7\u05D5\u05D1\u05E5</span><input class="inp" id="mpn" value="${esc(m.name)}"></label><label class="fld"><span>\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4</span><select class="inp" id="mpf">${mFolders().concat(mFolders().includes("\u05DB\u05DC\u05DC\u05D9") ? [] : ["\u05DB\u05DC\u05DC\u05D9"]).map((f) => `<option ${f === (m.folder || "\u05DB\u05DC\u05DC\u05D9") ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></label><div class="row">${pick2 ? '<button class="btn g" data-mpick>\u05D1\u05D7\u05D9\u05E8\u05D4 \u05DC\u05E4\u05E8\u05D9\u05D8</button>' : ""}<button class="btn w" data-mback>${ic("back")}\u05D7\u05D6\u05E8\u05D4</button><span style="flex:1"></span><button class="btn w" data-mdel style="color:var(--r)">${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05D4</button></div>`, (e) => {
+    modal2(`<h3>${videoOf(m.img) ? "\u05E1\u05E8\u05D8\u05D5\u05DF" : "\u05EA\u05DE\u05D5\u05E0\u05D4"}</h3><div class="mbig">${mediaBig2(m.img)}</div><label class="fld"><span>\u05E9\u05DD \u05D4\u05E7\u05D5\u05D1\u05E5</span><input class="inp" id="mpn" value="${esc(m.name)}"></label><label class="fld"><span>\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4</span><select class="inp" id="mpf">${mFolders().concat(mFolders().includes("\u05DB\u05DC\u05DC\u05D9") ? [] : ["\u05DB\u05DC\u05DC\u05D9"]).map((f) => `<option ${f === (m.folder || "\u05DB\u05DC\u05DC\u05D9") ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></label><div class="row">${pick2 ? '<button class="btn g" data-mpick>\u05D9\u05D9\u05D1\u05D5\u05D0</button>' : ""}<button class="btn w" data-mback>${ic("back")}\u05D7\u05D6\u05E8\u05D4</button><span style="flex:1"></span><button class="btn w" data-mdel style="color:var(--r)">${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05D4</button></div>`, (e) => {
       if (e.target.closest("[data-mpick]")) {
         save();
         pick2(m);
@@ -5930,14 +6070,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     var _a2, _b2;
     (_a2 = mdz.querySelector(".storage-context")) == null ? void 0 : _a2.remove();
     (_b2 = mdz.querySelector("[data-storage-add-menu]")) == null ? void 0 : _b2.setAttribute("aria-expanded", "false");
-  }, openStorageMenu2 = function(x, y, more) {
+  }, openStorageMenu2 = function(x, y) {
     var _a2;
     if (!(libraryDrop == null ? void 0 : libraryDrop.owner.isConnected)) return;
     closeStorageMenu2();
     const menu = document.createElement("div");
     menu.className = "storage-context";
     menu.setAttribute("role", "menu");
-    menu.innerHTML = `${more ? "" : `<button role="menuitem" data-library-upload>${ic("upload")}\u05D4\u05E2\u05DC\u05D0\u05EA \u05E7\u05D1\u05E6\u05D9\u05DD</button>`}<button role="menuitem" data-mnew>${storageFolderIcon}\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4</button><button role="menuitem" data-library-link>${ic("link")}\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D9\u05E9\u05D5\u05E8</button>`;
+    menu.innerHTML = `<button role="menuitem" data-library-upload>${ic("upload")}\u05D4\u05E2\u05DC\u05D0\u05EA \u05E7\u05D1\u05E6\u05D9\u05DD</button><button role="menuitem" data-mnew>${storageFolderIcon}\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4</button><button role="menuitem" data-library-link>${ic("link")}\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D9\u05E9\u05D5\u05E8</button>`;
     menu.style.left = Math.max(8, Math.min(x, innerWidth - 201)) + "px";
     menu.style.top = Math.max(8, Math.min(y, innerHeight - 156)) + "px";
     libraryDrop.owner.append(menu);
@@ -6793,6 +6933,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       S.ro.disconnect();
       S.ro = null;
     }
+    if (EMBED) return embedTell("exit");
     if (KIOSK) {
       return play2(KIOSK, "kiosk");
     }
@@ -6844,8 +6985,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       w.className = "win";
       const top = g.sticker ? `<div class="stk">${esc(g.sticker)}</div>` : `<div class="stars">${[0, 1, 2].map((i) => STAR.replace("<svg", `<svg class="${i < n ? "" : "dim"}"`)).join("")}</div>`;
       const rank = S.team ? S.team.map((n2) => [n2, S.pts[n2] || 0]).sort((a, b) => b[1] - a[1]) : null, best = rank && rank[0][1], wins = rank ? rank.filter((r) => r[1] === best).map((r) => r[0]) : [];
-      w.innerHTML = S.team ? `<div class="wc pc"><div class="stk">\u{1F3C6}</div><h2>${wins.length > 1 ? "\u05EA\u05D9\u05E7\u05D5! " + esc(wins.join(" \u05D5")) : esc(wins[0]) + " \u05E0\u05D9\u05E6\u05D7/\u05D4!"}</h2><div class="podium">${rank.map(([n2, p], i) => `<span class="${p === best ? "top" : ""}">${avatar2(n2, "sav lg")}<b>${esc(n2)}</b><i>${p} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</i></span>`).join("")}</div><p>${esc(g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3 \u05DC\u05DB\u05D5\u05DC\u05DD!")}</p><div class="row"><button class="btn g" data-again>${ic("rst")}\u05E2\u05D5\u05D3 \u05E1\u05D9\u05D1\u05D5\u05D1</button><button class="btn w" data-other>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD</button><button class="btn w" data-exit>\u05E1\u05D9\u05D5\u05DD</button></div></div>` : `<div class="wc pc">${top}<h2>${esc((S.student ? S.student + ", " : "") + (g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!"))}</h2>${extra ? `<p>${esc(extra)}</p>` : ""}<div class="row"><button class="btn g" data-again>${ic("rst")}\u05DE\u05E9\u05D7\u05E7 \u05D7\u05D3\u05E9</button>${(META.students || []).length || g.levels ? '<button class="btn w" data-other>\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D0\u05D5 \u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05D9\u05DD</button>' : ""}${!KIOSK && canCreate2() && !S.base.shared ? `<button class="btn w" data-gset>${ic("palette")}\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7</button>` : ""}<button class="btn w" data-exit>${KIOSK ? "\u05DC\u05DE\u05E1\u05DA \u05D4\u05E4\u05EA\u05D9\u05D7\u05D4" : "\u05E1\u05D9\u05D5\u05DD"}</button></div></div>`;
+      w.innerHTML = S.team ? `<div class="wc pc"><div class="stk">\u{1F3C6}</div><h2>${wins.length > 1 ? "\u05EA\u05D9\u05E7\u05D5! " + esc(wins.join(" \u05D5")) : esc(wins[0]) + " \u05E0\u05D9\u05E6\u05D7/\u05D4!"}</h2><div class="podium">${rank.map(([n2, p], i) => `<span class="${p === best ? "top" : ""}">${avatar2(n2, "sav lg")}<b>${esc(n2)}</b><i>${p} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</i></span>`).join("")}</div><p>${esc(g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3 \u05DC\u05DB\u05D5\u05DC\u05DD!")}</p><div class="row"><button class="btn g" data-again>${ic("rst")}\u05E2\u05D5\u05D3 \u05E1\u05D9\u05D1\u05D5\u05D1</button><button class="btn w" data-other>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD</button><button class="btn w" data-exit>\u05E1\u05D9\u05D5\u05DD</button></div></div>` : `<div class="wc pc">${top}<h2>${esc((S.student ? S.student + ", " : "") + (g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!"))}</h2>${extra ? `<p>${esc(extra)}</p>` : ""}<div class="row"><button class="btn g" data-again>${ic("rst")}\u05DE\u05E9\u05D7\u05E7 \u05D7\u05D3\u05E9</button>${(META.students || []).length || g.levels ? '<button class="btn w" data-other>\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D0\u05D5 \u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05D9\u05DD</button>' : ""}${!KIOSK && canCreate2() && !S.base.shared ? `<button class="btn w" data-gset>${ic("palette")}\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7</button>` : ""}<button class="btn w" data-exit>${EMBED ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E6\u05D2\u05EA" : KIOSK ? "\u05DC\u05DE\u05E1\u05DA \u05D4\u05E4\u05EA\u05D9\u05D7\u05D4" : "\u05E1\u05D9\u05D5\u05DD"}</button></div></div>`;
       $("#play").append(w);
+      embedTell("done");
       if (g.confetti && g.theme !== "calm" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         for (let i = 0; i < 70; i++) {
           const c = document.createElement("i");
@@ -7341,8 +7483,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       navigateSite2("boards", { history: false });
       return;
     }
-    if (hash === "#community") {
-      navigateSite2("community", { history: false });
+    const commRoute = hash.match(/^#community(?:-(game|board|deck|file))?$/);
+    if (commRoute) {
+      navigateSite2("community", { kind: commRoute[1] || "", history: false });
       return;
     }
     if (hash === "#updates") {
@@ -7358,10 +7501,19 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (isAdmin2()) navigateSite2("admin", { history: false });
       return;
     }
+    if (hash === "#games-new") {
+      navigateSite2("games", { history: false, deck: true });
+      deckNewWait = true;
+      deckNewTry2();
+      return;
+    }
     const m = location.hash.match(/^#play-([a-z0-9-]+)$/i);
     if (m) {
       const g = getG(m[1]);
-      if (g) {
+      if (g && EMBED) {
+        KIOSK = norm2(clone(g));
+        play2(KIOSK, "kiosk");
+      } else if (g) {
         if (!S.g || S.base.id !== g.id) play2(g, "hash");
       } else openPub(m[1]);
     } else if (S.g && !$("#play").hidden) exitPlay2();
@@ -7487,7 +7639,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, 6e3);
     }
   };
-  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, slidesSoon = slidesSoon2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, exportGeneral = exportGeneral2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, bindSym = bindSym2, pickMedia = pickMedia2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, fitTray = fitTray2, board = board2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, sortWorld = sortWorld2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
+  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, deckBack = deckBack2, deckNewTry = deckNewTry2, deckBar = deckBar2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, deckCover = deckCover2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, slidesSoon = slidesSoon2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, bigView = bigView2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, exportGeneral = exportGeneral2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, bindSym = bindSym2, pickMedia = pickMedia2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, fitTray = fitTray2, board = board2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, sortWorld = sortWorld2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
   const SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -7780,6 +7932,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   };
   let DB = null, ASSETS = null, TTS = null, DL = null, U = null, ME = null, PRIV = null, OWNER = false, warned = false, KIOSK = null, ACST = "checking", AUTH = null, bigWarn = false;
+  const EMBED = /[?&]embed=1(&|$)/.test(location.search) && window.parent !== window;
+  let FORDECK = /[?&]fordeck=1(&|$)/.test(location.search), deckNewWait = false;
+  if (EMBED) document.body.classList.add("kiosk", "embed");
+  const embedTell = (what) => {
+    if (EMBED) window.parent.postMessage({ mkgame: what, id: KIOSK ? KIOSK.id : "" }, location.origin);
+  };
   let lastPath = null;
   try {
     lastPath = localStorage.getItem("mk_path");
@@ -8024,6 +8182,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       location.reload();
     });
   }
+  const decksOpen = () => isAdmin2();
+  const COMM_TOPICS = [...TOPICS, { id: "morning", n: "\u05D1\u05D5\u05E7\u05E8 \u05D5\u05E1\u05D3\u05E8 \u05D9\u05D5\u05DD", e: "\u2600\uFE0F" }, { id: "holiday", n: "\u05D7\u05D2\u05D9\u05DD \u05D5\u05E2\u05D5\u05E0\u05D5\u05EA", e: "\u{1F389}" }];
+  const DECK_BG = { sky: "#cfeeff,#eaf8ff 58%,#d9f3c0 58%,#cdeeb0", sand: "#ffeccd,#fff6e6 58%,#ffe6c2 58%,#ffdca8", calm: "#eef2f6,#f7fafc", night: "#2b3b57,#44557a", mint: "#dff5ec,#f1fbf7 60%,#d8f0e6 60%,#c9e9db", hc: "#000,#000", grape: "#efe6ff,#f8f3ff 60%,#e6d9ff 60%,#dccbff", sun: "#fff4c2,#fffbe6 60%,#ffe9a6 60%,#ffe08a", rose: "#ffe3ec,#fff4f7 60%,#ffd6e3 60%,#ffc9d9", forest: "#e2f3d6,#f3fbee 58%,#bfe3a5 58%,#a9d98a", paper: "#fffdf6,#eef4f9", space: "#1b1f4a,#3a2f6b", class: "#fff3dc,#fff8ea 74%", yard: "#a9dcff,#e4f5ff 64%", home: "#ffe9e0,#fff6f1 76%", kitchen: "#e9f7f2,#f6fcfa 70%", park: "#b5e3ff,#e8f7ff 62%", sea: "#5cc8f0,#2d8fd0 70%,#2370b8", farm: "#bfe6ff,#eaf7ff 60%", party: "#fff0f6,#fffaf2", city: "#ffd9b8,#fff0dc 60%", winter: "#cfe6f5,#f2f9ff 70%", autumn: "#ffe2b8,#fff5e6 66%", spring: "#d6f0ff,#f2fbff 64%" }, DECK_DARK = ["night", "hc", "space", "sea"];
   const COMM = /* @__PURE__ */ new Map();
   let commT = 0, commCat = "", commKind = "", commBusy = false;
   function commOpen(force) {
@@ -8730,6 +8891,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     });
   }
+  let twiceId = "", twiceAt = 0;
+  const pressedTwice = (id) => {
+    const now = Date.now(), yes = twiceId === id && now - twiceAt < 450;
+    twiceId = yes ? "" : id;
+    twiceAt = now;
+    return yes;
+  };
   {
     const VP = (e) => {
       const b = e.target.closest && e.target.closest(".vplay");
@@ -9356,6 +9524,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   updatesPage.hidden = true;
   document.body.append(updatesPage);
   const UPDATES = [
+    { d: "2026-12-22", c: "#1899d6", i: "image", tag: "\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA", t: "\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05EA\u05DE\u05D5\u05E0\u05D4, \u05D5\u05D0\u05D6 \u05DE\u05D9\u05D9\u05D1\u05D0\u05D9\u05DD", b: "\u05DC\u05D7\u05D9\u05E6\u05D4 \u05E2\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05E8\u05E7 \u05DE\u05E1\u05DE\u05E0\u05EA \u05D0\u05D5\u05EA\u05D4, \u05D5\u05D4\u05DB\u05E4\u05EA\u05D5\u05E8 \u05F4\u05D9\u05D9\u05D1\u05D5\u05D0\u05F4 \u05DE\u05DB\u05E0\u05D9\u05E1. \u05DB\u05E9\u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD \u05E9\u05D5\u05E8\u05D5\u05EA \u05DC\u05DE\u05E9\u05D7\u05E7 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E1\u05DE\u05DF \u05DB\u05DE\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D9\u05D7\u05D3. \u05DB\u05E4\u05EA\u05D5\u05E8 \u05D4\u05BE+ \u05DC\u05D9\u05D3 \u05D4\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E4\u05D5\u05EA\u05D7 \u05D4\u05E2\u05DC\u05D0\u05D4, \u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8. \u05DC\u05D7\u05D9\u05E6\u05D4 \u05DB\u05E4\u05D5\u05DC\u05D4 \u05DE\u05E6\u05D9\u05D2\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E1\u05E8\u05D8\u05D5\u05DF \u05D1\u05D2\u05D3\u05D5\u05DC." },
     { d: "2026-12-22", c: "#1899d6", i: "strip", tag: "\u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", t: "\u05D1\u05D5\u05E0\u05D9\u05DD \u05DE\u05E9\u05E4\u05D8 \u05E9\u05DC\u05DD \u05D1\u05DC\u05D5\u05D7", b: "\u05DB\u05DC \u05DB\u05E8\u05D8\u05D9\u05E1 \u05E9\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC\u05D9\u05D5 \u05E0\u05D0\u05E1\u05E3 \u05DC\u05E9\u05D5\u05E8\u05D4 \u05DC\u05DE\u05E2\u05DC\u05D4. \u05DC\u05D7\u05D9\u05E6\u05D4 \u05E2\u05DC \u05D4\u05E8\u05DE\u05E7\u05D5\u05DC \u05DE\u05E9\u05DE\u05D9\u05E2\u05D4 \u05D0\u05EA \u05DB\u05DC \u05D4\u05DE\u05E9\u05E4\u05D8, \u05D5\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E1\u05D9\u05E8 \u05DE\u05D9\u05DC\u05D4 \u05D0\u05D7\u05EA \u05D0\u05D5 \u05DC\u05E0\u05E7\u05D5\u05EA \u05D4\u05DB\u05D5\u05DC.", go: "boards" },
     { d: "2026-12-22", c: "#58a700", i: "print", tag: "\u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", t: "\u05DE\u05D3\u05E4\u05D9\u05E1\u05D9\u05DD \u05DC\u05D5\u05D7 \u05DC\u05E9\u05D5\u05DC\u05D7\u05DF \u05D0\u05D5 \u05DC\u05E7\u05D9\u05E8", b: "\u05DC\u05D5\u05D7 \u05E9\u05DC\u05DD \u05D1\u05D3\u05E3 \u05D0\u05D7\u05D3, \u05D0\u05D5 \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05DC\u05D2\u05D6\u05D9\u05E8\u05D4 \u05D1\u05E9\u05DC\u05D5\u05E9\u05D4 \u05D2\u05D3\u05DC\u05D9\u05DD. \u05E0\u05DE\u05E6\u05D0 \u05D1\u05EA\u05D5\u05DA \u05D4\u05DC\u05D5\u05D7, \u05EA\u05D7\u05EA \u05F4\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA\u05F4.", go: "boards" },
     { d: "2026-12-22", c: "#0f9d8a", i: "off", tag: "\u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", t: "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D2\u05DD \u05D1\u05DC\u05D9 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8", b: "\u05DC\u05D5\u05D7 \u05E9\u05DB\u05D1\u05E8 \u05E4\u05EA\u05D7\u05EA\u05DD \u05DE\u05DE\u05E9\u05D9\u05DA \u05DC\u05E2\u05D1\u05D5\u05D3 \u05D5\u05DC\u05D3\u05D1\u05E8. \u05DC\u05E4\u05E0\u05D9 \u05D8\u05D9\u05D5\u05DC \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05DE\u05D5\u05E8 \u05D0\u05EA \u05DB\u05D5\u05DC\u05DD \u05D9\u05D7\u05D3, \u05EA\u05D7\u05EA \u05F4\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA\u05F4.", go: "boards" },
@@ -11733,7 +11902,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         symPainted == null ? void 0 : symPainted();
         if (symFor && near.length < 4) {
           const found2 = yield symSearch(symFor), box = $("#symfits");
-          if (seq === symSeq && box && (found2 == null ? void 0 : found2.length)) box.innerHTML = fits([...near, ...found2.filter((s) => !near.some((n) => n.id === s.id))].slice(0, 12));
+          if (seq === symSeq && box && (found2 == null ? void 0 : found2.length)) {
+            box.innerHTML = fits([...near, ...found2.filter((s) => !near.some((n) => n.id === s.id))].slice(0, 12));
+            symPainted == null ? void 0 : symPainted();
+          }
         }
         return;
       }
@@ -11754,10 +11926,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   const pickTabOf = (o) => isSym(o.img) ? "sym" : safeSrc(o.img) ? "mine" : o.emoji ? "lib" : MEDIA.size ? "mine" : "lib";
   const MEDIA = /* @__PURE__ */ new Map(), freshMedia = /* @__PURE__ */ new Set();
-  let mDbl = null;
-  $("#modal").addEventListener("dblclick", (e) => {
-    mDbl && mDbl(e);
-  });
   const mFolders = () => [.../* @__PURE__ */ new Set([...META.mfolders || [], ...[...MEDIA.values()].map((m) => m.folder || "\u05DB\u05DC\u05DC\u05D9")])].sort((a, b) => a === "\u05DB\u05DC\u05DC\u05D9" ? -1 : b === "\u05DB\u05DC\u05DC\u05D9" ? 1 : a.localeCompare(b, "he"));
   function syncMedia(db) {
     return __async(this, null, function* () {
