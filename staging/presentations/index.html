@@ -2837,14 +2837,14 @@ function wzRender(soft){
     const links = W.chain.map((b, i) => { const sl = blockOf(b), x = b.set ? SETS.find(z => z.k === b.set) : null, nm = x ? x.n : TYPES[b.one].n;
       return (i ? '<span class="ch-ar" aria-hidden="true">\u2190</span>' : '') +
         '<div class="ch-link' + (sl.length > 1 ? ' many' : '') + '" data-ci="' + i + '" role="listitem" aria-label="' + (i + 1) + '. ' + esc(nm) + ', ' + sl.length + ' שקופיות" title="' + esc(nm) + (sl.length > 1 ? ', ' + sl.length + ' שקופיות' : '') + '">' +
-        '<span class="ch-pw">' + (sl.length > 1 ? '<span class="ch-st" aria-hidden="true"></span>' : '') + '<span class="pp" data-chi="' + i + '"></span><span class="ch-n">' + (i + 1) + '</span>' +
-        (sl.length > 1 ? '<span class="ch-cnt">' + sl.length + ' שקופיות</span>' : '') + '</span><b>' + esc(nm) + '</b>' +
+        '<span class="ch-pw"><span class="pp" data-chi="' + i + '"></span></span>' +
+        '<span class="ch-ft"><span class="ch-n">' + (i + 1) + '</span><b>' + esc(nm) + '</b>' + '</span>' + (sl.length > 1 ? '<span class="ch-cnt">' + sl.length + ' שקופיות</span>' : '') +
         '<span class="ch-tools"><button class="b sm" data-cmv="' + i + '" data-d="-1" aria-label="להקדים" ' + (i ? '' : 'disabled') + '>\u2192</button>' +
         '<button class="b sm" data-cx="' + i + '" aria-label="להסיר את ' + esc(nm) + '">' + ic('close') + '</button>' +
         '<button class="b sm" data-cmv="' + i + '" data-d="1" aria-label="לדחות" ' + (i < W.chain.length - 1 ? '' : 'disabled') + '>\u2190</button></span></div>'; }).join('');
     const tabs = '<div class="seg ch-seg" role="tablist" data-on="' + (W._libPrev || W.lib) + '"><button role="tab" data-lib="sets" aria-selected="' + (W.lib === 'sets') + '" class="' + (W.lib === 'sets' ? 'on' : '') + '">סטים מוכנים</button>' +
       '<button role="tab" data-lib="one" aria-selected="' + (W.lib === 'one') + '" class="' + (W.lib === 'one' ? 'on' : '') + '">שקופית אחת</button></div>';
-    const card = (attr, nm, d, n, live, e) => '<button class="ch-blk' + (n > 1 ? ' many' : '') + '" ' + attr + ' title="' + esc(d) + '"><span class="ppw">' + (n > 1 ? '<span class="pp2"></span>' : '') + '<span class="pp"></span><span class="ppd"><span class="ch-meta">' + (n > 1 ? n + ' שקופיות' : 'שקופית אחת') + chip(live) + '</span>' + esc(d) + '</span></span><span class="ch-tx"><b>' + (e ? '<i aria-hidden="true">' + e + '</i>' : '') + esc(nm) + '</b>' +
+    const card = (attr, nm, d, n, live, e) => '<button class="ch-blk' + (n > 1 ? ' many' : '') + '" ' + attr + ' title="' + esc(d) + '"><span class="ppw">' + '<span class="pp"></span><span class="ppd"><span class="ch-meta">' + (n > 1 ? n + ' שקופיות' : 'שקופית אחת') + chip(live) + '</span>' + esc(d) + '</span></span><span class="ch-tx"><b>' + (e ? '<i aria-hidden="true">' + e + '</i>' : '') + esc(nm) + '</b>' +
       '</span><span class="ch-add" aria-hidden="true">＋</span></button>';
     const lib = '<div class="ch-lib' + (W._libPrev && W._libPrev !== W.lib ? (W.lib === 'one' ? ' pin-f' : ' pin-b') : '') + '">' + (W.lib === 'sets'
       ? '<div class="ch-grid">' + SETS.map(x => { const sl = x.mk(); const lv = [...new Set(sl.map(z => LIVE[z.type]).filter(Boolean))][0];
@@ -3055,6 +3055,10 @@ function stageEl(){
     ? 'לוחצים על כיתוב או תמונה כדי לשנות. את מה שהוספתם אפשר לגרור לכל מקום'
     : 'לוחצים על כיתוב או תמונה בשקופית כדי לשנות אותם');
   st.appendChild(hint);
+  /* what was copied can be pasted here with one press, not only with Ctrl+V */
+  { const c = clipGet(); if (c) { const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'b pastebtn';
+      pb.innerHTML = ic('copy') + (c.kind === 'el' ? 'הדבקה לשקופית הזאת' : 'הדבקת השקופית אחרי הזאת') + '<small>Ctrl+V</small>';
+      pb.onclick = e => { e.stopPropagation(); pasteClip(); }; hint.appendChild(pb); } }
   st.onclick = () => { if (sel) { sel = null; draw(); } };
   requestAnimationFrame(fitStage);
   return st;
@@ -3100,7 +3104,8 @@ function placeBar(){
   if (el.kind !== 'sticker') { bar.appendChild(sw); B(ic('sound'), () => say(el.text), 'להשמיע'); }
   { const a = B(ic('cursor') + '<span class="fbl">מה קורה בלחיצה</span>', () => { panel = 'action'; panelAnim = true; draw(); }, 'מה קורה כשלוחצים על זה בהצגה'); a.classList.add('fba'); }
   B(ic('copy'), () => { const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 26; c.y += 26;
-    slide().els.push(c); sel = c.id; up(); }, 'שכפול');
+    slide().els.push(c); sel = c.id; up(); }, 'שכפול (Ctrl+D)');
+  B('<span class="fbl">העתקה</span>', () => { copyEl(el); draw(); }, 'העתקה, כדי להדביק בשקופית אחרת (Ctrl+C)');
   const del = B(ic('trash'), () => { slide().els = slide().els.filter(e => e.id !== el.id); sel = null; up(); }, 'מחיקה');
   del.style.color = '#ffb4b4';
   document.body.appendChild(bar);
@@ -5321,6 +5326,26 @@ draw();
 .fontseg button b{font-family:Rubik,sans-serif;font-size:12px;font-weight:700}
 .fontseg button.ft-round i{font-family:'Varela Round',Rubik,sans-serif}
 .fontseg button.ft-hand i{font-family:'Amatic SC',Rubik,sans-serif;font-weight:700;font-size:28px}
+</style>
+<style id="paste">
+.shint .pastebtn{height:32px;padding:0 12px;margin-inline-start:12px;font-size:13.5px;gap:6px;border-radius:10px;pointer-events:auto}
+.shint .pastebtn .ic{width:16px;height:16px}
+.shint .pastebtn small{font-size:11px;color:#7d909c;font-weight:700;direction:ltr}
+/* save and present: the same height, the same 3D bottom */
+.edtop #saveb{height:48px;margin-bottom:0}
+.edtop #play{height:44px;box-shadow:0 4px 0 #46a302;margin-bottom:4px}
+.edtop #play:active{transform:translateY(3px);box-shadow:0 1px 0 #46a302}
+</style>
+<style id="chain6">
+/* one clean card per block: no stacked cards, number and count sit in the footer, nothing covers the picture */
+.ch-link .ch-pw,.ch-link.many .ch-pw{margin:0}
+.ch-link .ch-ft{display:flex;align-items:center;gap:6px;min-width:0;padding:0 2px}
+.ch-link .ch-ft .ch-n{position:static;flex:none;width:20px;height:20px;font-size:11.5px;box-shadow:none}
+.ch-link .ch-ft b{flex:1;min-width:0;text-align:start;padding:0;font-size:13px;white-space:normal;line-height:1.2}
+.ch-link{align-self:stretch}
+.ch-blk.many .ppw{margin-top:0!important}
+.ch-blk.many .ch-add{top:16px!important}
+.ch-link>.ch-cnt{position:static;align-self:flex-start;margin-inline-start:28px;margin-top:-4px;background:none;color:#5f7886;font-size:11.5px;font-weight:700;padding:0}
 </style>
 </body>
 </html>
