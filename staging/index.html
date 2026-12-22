@@ -3767,7 +3767,7 @@ function renderBoard(){
  aacSpeechSequence++;hush();
  const categories=boardData(),category=categories.find(c=>c.id===aacCategory);
  if(aacCategory&&!category)aacCategory='';
- const boardTitle=aacScope==='general'?'לוח כללי':'הלוח של '+aacScope;
+ aac.classList.toggle('aac-in-category',!!category);const boardTitle=aacScope==='general'?'לוח כללי':'הלוח של '+aacScope;
  aac.innerHTML=`${!category?`<section class="page-banner aac-entry-banner aac-board-banner" style="--banner:${aacScope==='general'?'#d3f2e6':'#f1dfff'}"><div class="wrap"><div><h1 tabindex="-1">${esc(boardTitle)}</h1><p>בוחרים קטגוריה, ומוצאים את המילים.</p></div><div class="aac-banner-art aac-banner-svg" aria-hidden="true">${boardsArt()}</div></div></section>`:''}<div class="wrap surface-wrap">
  <div class="aac-board-toolbar"><nav class="aac-board-context"><button class="settings-back" data-aac-scope-back>${ic('back')}${aacScope==='general'?'כל הלוחות':'לוחות התלמידים'}</button><span>${esc(boardTitle)}</span></nav><div class="aac-board-actions">
  <details class="aac-language-switch"><summary aria-label="שפת הלוח וההקראה" title="שפת הלוח וההקראה">${LANGS[SLANG].n}${ic('dn')}</summary><div class="aac-language-popover">${Object.entries(LANGS).map(([key,language])=>`<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${SLANG===key}">${language.n}${SLANG===key?ic('chk'):''}</button>`).join('')}</div></details>
@@ -3781,7 +3781,7 @@ function renderBoard(){
 
  <div class="aac-spoken" role="status" aria-live="polite" lang="${LANGS[aacBoard()?.language||'he'].v}" dir="${(aacBoard()?.language||'he')==='he'?'rtl':'ltr'}">${esc(aacLast)}</div>
  ${category&&categories.some(c=>c.parentId===category.id&&!category.items.some(item=>item.targetCategory===c.id))?`<div class="aac-grid aac-categories aac-child-categories">${categories.filter(c=>c.parentId===category.id&&!category.items.some(item=>item.targetCategory===c.id)).map(aacCategoryTile).join('')}</div>`:''}<div class="aac-grid ${category?'aac-phrases':'aac-categories'}">${(category?boardDisplayItems(category):categories.filter(c=>!c.parentId)).map((item,index)=>item.blank?'<div class="aac-empty-cell" aria-hidden="true"></div>':`<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing&&category?'עריכת ':'')+item.text)}" ${category?`data-phrase="${esc(item.id)}"`:`data-aac-category="${esc(item.id)}"`}>${category?boardVisual(item)+`<b>${boardLabel(item.text)}</b>`:categoryBanner(item,index)}</button>${aacEditing?`<button class="aac-drag" data-aac-drag="${esc(item.id)}" aria-label="סידור ${esc(item.text)}. השתמשו בחצים במקלדת או גררו." title="גרירה לשינוי הסדר"><svg viewBox="0 0 16 24" aria-hidden="true">${[5,12,19].map(y=>`<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join('')}</svg></button>`:''}${aacEditing&&!category?`<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="עריכת הקטגוריה ${esc(item.text)}">${ic('edit')}</button>`:''}</div>`).join('')}</div>
- ${aacEditing?`<button class="btn g aac-add" data-aac-add>${ic('plus')}${category?'הוספת כפתור':'הוספת קטגוריה'}</button>${category?`<button class="btn w aac-add-subcategory" data-aac-add-subcategory>${ic('plus')}תת־קטגוריה</button>`:''}`:''}
+ ${aacEditing?`<div class="aac-add-bar"><button class="btn g aac-add" data-aac-add>${ic('plus')}${category?'הוספת כפתור':'הוספת קטגוריה'}</button>${category?`<button class="btn w aac-add-subcategory" data-aac-add-subcategory>${ic('plus')}תת־קטגוריה</button>`:''}</div>`:''}
  ${category&&!category.items.length&&!categories.some(c=>c.parentId===category.id)?`<p class="hint">הקטגוריה ריקה. בחרו ״עריכת הלוח״ כדי להוסיף כפתורים.</p>`:''}
  </div>`;
  if(category)cancelBoardTypingQueue();bindBoardComposer();
@@ -3795,7 +3795,7 @@ function aacForm(categoryId,itemId,draft){
  if(!draft)draft=clone(existing||{id:uid(),text:'',emoji:isCategory?'💬':'',img:'',...(isCategory?{items:[]}: {})});
  modal(`<h3>${existing?'עריכת':'הוספת'} ${isCategory?'קטגוריה':'כפתור'}</h3>
  <label class="fld"><span>${isCategory?'שם הקטגוריה':'המילים שיופיעו ויושמעו'}</span><input class="inp" id="aac-label" maxlength="100" value="${esc(draft.text)}"></label>
- <button class="aac-media-pick" data-aac-media>${boardVisual(draft)}<span>${draft.img||draft.emoji?'החלפת תמונה או אימוג׳י':'בחירת תמונה או אימוג׳י'} ←</span></button>
+ <button class="aac-media-pick" data-aac-media>${boardVisual(draft)}<span>${draft.img||draft.emoji?'החלפת התמונה':'בחירת סמל, תמונה או אימוג׳י'} ←</span></button>
  ${isCategory?`<label class="fld"><span>נמצאת בתוך</span><select class="inp" id="aac-parent"><option value="">המסך הראשי של הלוח</option>${categories.filter(c=>!excludedParents.has(c.id)).map(c=>`<option value="${esc(c.id)}" ${draft.parentId===c.id?'selected':''}>${esc(c.text)}</option>`).join('')}</select></label>`:`<label class="fld"><span>קטגוריה</span><select class="inp" id="aac-destination">${categories.map(c=>`<option value="${esc(c.id)}" ${c.id===categoryId?'selected':''}>${esc(c.text)}</option>`).join('')}</select></label>`}
  <div class="row aac-form-footer"><button class="btn g" data-aac-save>שמירה</button><button class="btn w" data-close>ביטול</button>${existing?'<button class="btn w" data-aac-remove style="color:var(--r)">מחיקה</button>':''}</div>`,e=>{
   const field=$('#aac-label');draft.text=field.value.trim();if(isCategory)draft.parentId=$('#aac-parent').value;
@@ -3814,7 +3814,7 @@ function aacForm(categoryId,itemId,draft){
      if(source===target&&index>=0)source.items[index]=draft;
      else{if(index>=0)source.items.splice(index,1);target.items.push(draft)}
     }
-   });closeM();return;
+   });closeM();if(!existing)setTimeout(()=>{const id=CSS.escape(draft.id);aac.querySelector(`[data-aac-category="${id}"],[data-phrase="${id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})},280);return;
   }
   if(e.target.closest('[data-aac-remove]')){
    return ask(isCategory?'למחוק את הקטגוריה, תתי־הקטגוריות והכרטיסים שבתוכה?':'למחוק את הכפתור?','מחיקה',()=>{
@@ -4065,7 +4065,7 @@ aac.addEventListener('click',e=>{
  if(e.target.closest('[data-aac-add]'))return aacForm(aacCategory,null);
  const categoryEdit=e.target.closest('[data-aac-category-edit]');if(categoryEdit)return aacForm('',categoryEdit.dataset.aacCategoryEdit);
  const cat=e.target.closest('[data-aac-category]');
- if(cat){aacCategory=cat.dataset.aacCategory;aacLast='';renderBoard();aac.querySelector('h1').focus();return}
+ if(cat){aacCategory=cat.dataset.aacCategory;aacLast='';renderBoard();aac.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0);return}
  const qw=e.target.closest('[data-qw]');if(qw){const q=QW[+qw.dataset.qw];if(q){aacLast=q.t;aac.querySelector('.aac-spoken').textContent=q.t;if(A11Y.qwSound)speakBoard(q.t);else{hush()}}return}
  const phrase=e.target.closest('[data-phrase]');
  if(phrase){
@@ -5209,23 +5209,69 @@ function bulkLib(){
  };
  draw();
 }
+/* ---------- AAC symbols (ARASAAC): ready categories below, and live Hebrew search over the whole collection ---------- */
+const SYMSRC={'כאב ובריאות':'כאב בטן 28765 28766 10264|כאב ראש 28753 28754|כאב אוזניים 28777|כאב גרון 28761 28762|כאב שיניים 28757 28758 10263|כאב גב 28785 28786|כאב 2367|חום 5470 28729|חולה 3308 28741|להקיא 2777 28739|שיעול 35585|להשתעל 3406 26507|להתעטש 35965|נזלת 25249|סחרחורת 35569|בחילה 38403 38404|שלשול 7023|עצירות 7097 28737|דימום 39616|פלסטר 8331|אלרגיה 31662 31823|לנוח 31937 28649|תרופה 2855 30119|לקחת תרופה 30120|רופא 2467|אחות 35307|מדחום 32051|להזיע 8469|קר 35557 26865|חם 28655 26716|עייף 31925',
+'רגשות':'שמח 3250 3245|עצוב 31939 2606|כועס 31884 21820|מפחד 31896 2261|מופתע 32170|משועמם 31744|עצבני 38930 37176|רגוע 37828|מתבייש 31750|ביישן 8707|גאה 31408|מאוהב 31995|מבולבל 31855|מודאג 26985|בודד 39247|קנאי 30630|נרגש 39090|לבכות 32298 28645|לצחוק 13354|לצעוק 4686 31125',
+'צרכים ובקשות':'עזרה 12252 19524|לעזור 32648|לשתות 2276 29716|לאכול 2349 28641|שירותים 2430 33936|להשתין 3429|רעב 31890|צמא 32140|לישון 2369 28623|הפסקה 27339|לחכות 28677 16697|להפסיק 37185|די 28429|עוד 26913|כן 5584 31973 34521|לא 5526 31859|אני רוצה 5441|אני לא רוצה 6156|שקט 5936 25453|רעש 24832|להקשיב 2381 28659|להסתכל 2474 28673|חיבוק 4550|לחבק 6023|לבד 7253 39247|ביחד 39181|לסיים 32814|לא יודע 7180|תודה 8128 31206|בבקשה 8194 38907|סליחה 38361 38360|שלום 34567 6009',
+'היגיינה':'לשטוף ידיים 2443 8975|לצחצח שיניים 27489 31880|להתקלח 26803 27728|מקלחת 2370 15904|אמבטיה 2272|להתרחץ 2271|לשטוף פנים 34775 34611|להסתרק 2512 22029|לנגב 17271|סבון 8094|שמפו 2699|מגבת 2593|נייר טואלט 2862 37261|מברשת שיניים 2694|משחת שיניים 2858|חיתול 22017|לגזור ציפורניים 10152|להוריד מים 36601|דאודורנט 2735|תחבושת היגיינית 3018',
+'להתלבש':'להתלבש 6627|להתפשט 11233|חולצה 2309 13640|מכנסיים 2565 7193|גרביים 2298|נעליים 24801|לנעול נעליים 37934|מעיל 2242 2319|כובע 2572|שמלה 2613|חצאית 2391|תחתונים 2303 2289|פיג\'מה 2522|משקפיים 3329|צעיף 2290|כפפות 2415 2927|סנדלים 2556|בגד ים 2270 2601|תיק 27620',
+'פעולות':'לשחק 2439 23392 35717|לקרוא 28643 31680|לכתוב 2380|לצייר 8088 5574|לצבוע 2348|לגזור 2547|להדביק 2511|לשיר 32015 28657|לרקוד 35747|לרוץ 2719 28439|ללכת 2432|לקפוץ 28447 2804|לשבת 2801 30051|לעמוד 13368|לשחות 6568|לדבר 36544|לחשוב 31847|לפתוח 6875 2637|לסגור 7056 2697|לתת 28431|לקחת 24208|לזרוק 6542 28449|לבשל 3235|לנקות 3351|לסדר 8680|לקנות 8985|לטייל 4670|לנסוע 28173|לבנות 2713|לחפש 6946|לצלם 7108|להתקשר 38375|לצפות בטלוויזיה 2782 28661',
+'בית הספר':'בית ספר 3082 32446|כיתה 9911 33072|מורה 28003 28002|תלמיד 5900 32666|מחברת 2359|ספר 25191 2450|עיפרון 2440|מחק 2409|מספריים 6664|דבק 2510 2709|קלמר 8575|ילקוט 2475|לוח 2526|מחשב 7190|טאבלט 28099|חצר 33064 33065|הפסקה 36109|שיעור 30030|התעמלות 13036|מתמטיקה 36373|להרים יד 28420 28421|לעבוד 2599 34393|מפגש 27575 34325|חבר 8487|חברים 2255|אוטובוס 2262 2263',
+'אנשים':'אמא 31148|אבא 2497 31146|אח 2423|אחות 2422|סבא 23718 2244|סבתא 23710 2243|תינוק 2275|ילד 7176 2485|ילדה 27509 2484|משפחה 2392 11728|חבר 8487|חברה 8486|אני 7309|אתה 31801 7289|אנחנו 31672|מורה 28003 28002|רופא 2467|נהג 3019|שוטר 5547|כבאי 2664|קלינאית תקשורת 2454|פיזיותרפיסט 38688|פסיכולוג 32976|מטפל 15992',
+'אוכל ושתייה':'מים 2248|מיץ 11461|חלב 2445|לחם 2494 38732|כריך 2281 3383|אורז 39387|פסטה 8652|מרק 2573|עוף 26547|בשר 24807|דג 2520|ביצה 2427|יוגורט 2618|סלט 2377|תפוח 2462 13644|בננה 2530|תפוז 2483|ענבים 3247|אבטיח 2557|תות 2400|מלפפון 2847|גזר 2619|פיצה 2527|צ\'יפס 8653|המבורגר 2419|עוגה 2579 2502|שוקולד 2334|גלידה 34092|ארוחת בוקר 4626|ארוחת צהריים 4611|ארוחת ערב 4592|חומוס 36015|פלאפל 36097',
+'מקומות':'בית 6964|פארק 2859 30609|גן שעשועים 39627|ים 2925|חוף 2826|בריכה 30516|סופרמרקט 3389|חנות 35695|בית חולים 3116 36210|מרפאה 37341|מסעדה 10283|גן חיות 4773|קולנוע 32484|רחוב 2299|יער 2666|מטבח 33070|חדר שינה 5988|סלון 6211 33074|חדר אמבטיה 33954|תחנת אוטובוס 2499|מגרש משחקים 33064|בית כנסת 30405|מכונית 2339|רכבת 7282|מונית 2580',
+'גוף':'ראש 2673|עין 6573|עיניים 2876|אוזן 2871|אף 2887|פה 2663|לשון 2944|יד 2928|ידיים 9830|אצבע 3298|רגל 8666|כף רגל 25327|ברך 2810|בטן 2786|גב 2748|כתף 2977|מרפק 2707|צוואר 2727|פנים 31915|גוף 6473'};
+const SYMS=[];for(const [c,v] of Object.entries(SYMSRC))for(const x of v.split('|')){const parts=x.split(' '),ids=parts.filter(p=>/^\d+$/.test(p));const n=parts.filter(p=>!/^\d+$/.test(p)).join(' ');for(const id of ids)SYMS.push({id:+id,n,c})}
+const symURL=id=>'https://static.arasaac.org/pictograms/'+id+'/'+id+'_300.png',SYM_SKIP=new Set([36426]),symCache=new Map();
+let symQ='',symSeq=0;
+async function symFetch(kind,q){try{const r=await fetch('https://api.arasaac.org/v1/pictograms/he/'+kind+'/'+encodeURIComponent(q),{signal:window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(r.status===404)return [];if(!r.ok)return null;return await r.json()}catch(e){return null}}
+/* closest first: the exact phrase, then each word of it, then everything that mentions it */
+async function symSearch(q){
+ if(symCache.has(q))return symCache.get(q);
+ const words=[...new Set(q.split(/\s+/).filter(w=>w.length>1&&!['אני','לי','את','של','לא','רוצה','צריך','צריכה','עם','על'].includes(w)))];
+ const [best,all]=await Promise.all([symFetch('bestsearch',q),symFetch('search',q)]);
+ let extra=[];if(best&&!best.length&&(words.length>1||words[0]&&words[0]!==q||/^[לבהו]/.test(q)))extra=await Promise.all(words.flatMap(w=>[w,...(w.length>3&&/^[לבהו]/.test(w)?[w.slice(1)]:[])]).slice(0,6).map(w=>symFetch('bestsearch',w)));
+ if(!best&&!all)return null;
+ const seen=new Set(),out=[];for(const p of [best,...extra,all].flatMap(x=>x||[])){if(!p||p.violence||p.sex||SYM_SKIP.has(p._id)||seen.has(p._id))continue;seen.add(p._id);const names=(p.keywords||[]).map(k=>k.keyword).filter(Boolean);out.push({id:p._id,n:names.find(n=>n===q)||names.find(n=>n.includes(q))||names[0]||q})}
+ symCache.set(q,out.slice(0,90));return symCache.get(q);
+}
+function symHTML(){return `<div class="emoji-controls sym-controls"><div class="lhead"><input class="inp" id="sq" type="search" enterkeyhint="search" placeholder="חיפוש סמל, למשל: כאב בטן" value="${esc(symQ)}" aria-label="חיפוש סמל תת״ח"></div><nav class="emoji-jumps sym-jumps" aria-label="קפיצה לנושא">${Object.keys(SYMSRC).map(cat=>`<button data-sym-jump="${esc(cat)}">${esc(cat)}</button>`).join('')}</nav></div><div class="lgrid emoji-sections sym-grid" id="symgrid" aria-live="polite"></div><p class="sym-credit">סמלים: סרחיו פלאו, <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, ממשלת אראגון. רישיון CC BY-NC-SA</p>`}
+const symCard=s=>`<button class="li sym" data-sym="${s.id}" data-sn="${esc(s.n)}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${symURL(s.id)}" alt="" loading="lazy" onerror="this.closest('button').hidden=true"><small>${esc(s.n)}</small></button>`;
+async function symGrid(){
+ const grid=$('#symgrid'),q=symQ.trim(),seq=++symSeq;if(!grid)return;const section=(cat,items)=>`<section class="emoji-section" data-sym-section="${esc(cat)}"><h4>${esc(cat)}</h4><div class="emoji-section-grid">${items.map(symCard).join('')}</div></section>`;
+ if(!q){grid.innerHTML=Object.keys(SYMSRC).map(cat=>section(cat,SYMS.filter(s=>s.c===cat))).join('');return}
+ const local=SYMS.filter((s,i,a)=>s.n.includes(q)&&a.findIndex(o=>o.id===s.id)===i).sort((a,b)=>(b.n===q)-(a.n===q)),ready=symCache.get(q);
+ const paint=(list,note)=>{const ids=new Set(local.map(s=>s.id)),items=[...local,...list.filter(s=>!ids.has(s.id))];grid.innerHTML=(items.length?section('תוצאות חיפוש',items):'')+(note?`<p class="hint sym-note">${note}</p>`:'')};
+ if(ready)return paint(ready,ready.length||local.length?'':'לא נמצא סמל. נסו מילה קצרה או אחרת.');
+ paint([],'מחפשים סמלים…');await new Promise(r=>setTimeout(r,320));if(seq!==symSeq||!grid.isConnected)return;
+ const found=await symSearch(q);if(seq!==symSeq||!grid.isConnected)return;
+ paint(found||[],!found?'החיפוש לא זמין כרגע. בדקו שיש חיבור לאינטרנט.':found.length||local.length?'':'לא נמצא סמל. נסו מילה קצרה או אחרת.');
+}
+function bindSym(onPick){
+ symGrid();const input=$('#sq');input?.addEventListener('input',()=>{symQ=input.value;symGrid()});input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}});
+ return e=>{
+  const jump=e.target.closest('[data-sym-jump]');if(jump){if(symQ){symQ='';input.value='';symGrid()}const box=jump.closest('.media-content'),target=$('#symgrid [data-sym-section="'+CSS.escape(jump.dataset.symJump)+'"]');if(box&&target)box.scrollTo({top:Math.max(0,target.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-($('.sym-controls')?.offsetHeight||0)-8),behavior:'auto'});document.querySelectorAll('[data-sym-jump]').forEach(b=>b.setAttribute('aria-current',b===jump?'true':'false'));return true}
+  const s=e.target.closest('[data-sym]');if(s){onPick({id:+s.dataset.sym,n:s.dataset.sn});return true}
+  return false;
+ };
+}
 function mediaModal(p,context){
  const game=context?.game||E;const commit=()=>{if(context){closeM();context.onChange()}else{change();closeM()}};
- const o=getP(game,p);let tab=MEDIA.size||safeSrc(o.img)?'mine':'lib';
+ const o=getP(game,p),board=!!context&&game.folder==='לוח תקשורת';let tab=board&&(!safeSrc(o.img)||/^https:\/\/static\.arasaac\.org\//.test(o.img))?'sym':MEDIA.size||safeSrc(o.img)?'mine':'lib';if(board)symQ=o.text||'';
  const pn=(LIB.find(l=>l.e===o.emoji)||{}).n,emp=v=>!v||v===pn;
  const auto=x=>{if(p.startsWith('cols.')){if(emp(o.title))o.title=x.n}else if(p.includes('.opts.')||p.endsWith('.b')){if(emp(o.text))o.text=x.n}else if(game.type==='match'){if(emp(o.b.text))o.b.text=x.n}else if(!['quiz','count','snakes'].includes(game.type)&&emp(o.text))o.text=x.n};
  const pickMine=m=>{o.img=m.img;o.emoji='';auto({n:m.name});commit()};
  const draw=()=>{
-  modal(`<h3>תמונה, סרטון או אימוג׳י</h3><div class="mtabs" role="tablist"><button class="${tab==='lib'?'on':''}" data-mt="lib" role="tab" aria-selected="${tab==='lib'}">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" data-mt="mine" role="tab" aria-selected="${tab==='mine'}">${ic('bmark')}האחסון שלי</button></div><div class="media-content">${tab==='lib'?libHTML(false):mineHTML(null,'pick')}</div><div class="row media-footer">${context?`<button class="btn w" data-media-return>${ic('back')}חזרה לכפתור</button>`:''}${o.img||o.emoji?'<button class="btn w" data-rm>הסרה</button>':''}<span style="flex:1"></span><button class="btn" data-close>סיום</button></div>`,e=>{
+  modal(`<h3>${board?'בחירת תמונה לכרטיס':'תמונה, סרטון או אימוג׳י'}</h3><div class="mtabs" role="tablist">${board?`<button class="${tab==='sym'?'on':''}" data-mt="sym" role="tab" aria-selected="${tab==='sym'}">${ic('chat')}סמלי תת״ח</button>`:''}<button class="${tab==='lib'?'on':''}" data-mt="lib" role="tab" aria-selected="${tab==='lib'}">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" data-mt="mine" role="tab" aria-selected="${tab==='mine'}">${ic('bmark')}האחסון שלי</button></div><div class="media-content">${tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(null,'pick')}</div><div class="row media-footer">${context?`<button class="btn w" data-media-return>${ic('back')}חזרה לכפתור</button>`:''}${o.img||o.emoji?'<button class="btn w" data-rm>הסרה</button>':''}<span style="flex:1"></span><button class="btn" data-close>סיום</button></div>`,e=>{
    if(e.target.closest('[data-media-return]')){closeM();return context.onChange()}
    const mt=e.target.closest('[data-mt]');if(mt){tab=mt.dataset.mt;return draw()}
-   if(tab==='lib'&&h&&h(e))return;
+   if((tab==='lib'||tab==='sym')&&h&&h(e))return;
    if(tab==='mine'){if(mineCommon(e,draw))return;const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);window._pk=setTimeout(()=>{const m=MEDIA.get(it.dataset.mi);if(m)pickMine(m)},230);return}}
    if(e.target.closest('[data-rm]')){o.img='';o.emoji='';commit()}
   });
   $('#modal .sheet').classList.add('wide','media-sheet');if(tab==='mine')bindMine(draw);
   mDbl=tab==='mine'?(e=>{const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);mediaPreview(it.dataset.mi,draw,pickMine)}}):null;
-  const h=tab==='lib'?bindLib(null,x=>{o.emoji=x.e;o.img='';auto(x);addRecent([x]);commit()}):null;
+  const h=tab==='sym'?bindSym(x=>{o.img=symURL(x.id);o.emoji='';o.plain=false;if(!o.text)o.text=x.n;commit()}):tab==='lib'?bindLib(null,x=>{o.emoji=x.e;o.img='';auto(x);addRecent([x]);commit()}):null;
  };
  draw();
 }
@@ -7323,6 +7369,89 @@ html body .wz-ty .art svg{width:auto;height:72px;fill:#fff}
 .ll-sp{display:flex;gap:8px;margin-bottom:6px}.ll-sp i{width:16px;height:16px;border-radius:50%;background:#1cb0f6;animation:llb .9s infinite ease-in-out}.ll-sp i:nth-child(2){background:#58cc02;animation-delay:.15s}.ll-sp i:nth-child(3){background:#ff9600;animation-delay:.3s}
 @keyframes llb{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
 html[dir] .slots[dir=ltr]~.tray{direction:ltr}
+</style>
+<style id="boards-phone">
+/* AAC symbol picker */
+.sym-jumps button{flex:0 0 auto!important;width:auto!important;padding:0 14px!important;font-size:14px!important;font-weight:700;white-space:nowrap;min-height:40px;border-radius:12px}
+#symgrid{display:block;overflow:visible;max-height:none;padding:0 2px 12px;mask-image:none;-webkit-mask-image:none}
+.sym-grid .emoji-section-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important}
+#modal .sym-grid .li.sym{background:#fff;border:2px solid var(--line);padding:8px 6px;min-height:0}.li.sym[hidden]{display:none}
+.li.sym img{width:100%;max-width:84px;aspect-ratio:1;object-fit:contain}.li.sym small{font-size:13px;color:var(--ink);white-space:normal}
+.sym-note{text-align:center;padding:20px}.sym-credit{font-size:12px;color:var(--mut);text-align:center;margin:12px 0 4px}
+/* The page body has a fixed height, so its bottom padding never cleared the fixed phone nav. This spacer does. */
+@media(max-width:1000px){
+html body :is(#portal,#home,#aac,#community,#updates)::after{content:"";display:block;height:calc(var(--site-nav-height,0px) + 24px)}
+html body[data-surface=aac]:has(#aac.aac-editing) :is(.site-feedback,.fb-tip,#qwfab,#qwsheet){display:none!important}
+}
+@media(max-width:700px){
+/* help and quick-words buttons: one row instead of a stack, and room to scroll the last card above them */
+html body[data-surface=aac] #aac:not(.aac-presenting)::after{height:calc(var(--site-nav-height,0px) + 88px)}
+html body[data-surface=aac] .site-feedback{width:52px;height:52px;font-size:27px;bottom:calc(16px + var(--site-nav-height,0px))}
+html body[data-surface=aac] #qwfab{right:80px;bottom:calc(16px + var(--site-nav-height,0px))}
+html body[data-surface=aac] #qwsheet{bottom:calc(16px + var(--site-nav-height,0px) + 66px)}
+html body #aac>.surface-wrap{padding-top:12px!important;padding-bottom:0!important}
+
+/* choosing a board */
+html body .aac-entry-question{margin-bottom:14px}
+html body .aac-scope-options{gap:14px}
+html body .aac-scope-options>.pcard.aacp{flex-direction:row;align-items:stretch;min-height:136px;text-align:start}
+html body .aacp .pcard-art{justify-content:center;align-content:center;flex:0 0 136px;width:136px;height:auto}
+html body .aacp .pcard-chat{flex:none;transform:scale(.68)}
+html body .aacp .pcard-t{flex:1;min-width:0;justify-content:center;align-items:flex-start;padding:16px}
+html body .aacp .pcard-t b{font-size:20px;line-height:1.3}html body .aacp .pcard-t small{font-size:14px;line-height:1.45}
+html body .aac-students{gap:12px;margin:14px 0}html body .aac-students>button{padding:14px}
+html body .aac-student-manage:not(.is-empty){margin:16px auto;padding:16px}
+
+/* inside a board: a short banner, tidy tools */
+html body #aac .aac-board-banner,html body #aac .aac-board-banner>.wrap{min-height:132px!important}
+html body #aac .aac-board-banner>.wrap{padding-block:14px 26px!important}
+html body #aac .aac-board-banner{margin-bottom:0!important}
+html body #aac .aac-board-context .settings-back{margin:0}
+html body #aac .aac-board-banner h1{font-size:26px!important;margin:0}
+html body #aac .aac-board-banner p{display:none}
+html body #aac .aac-board-banner .aac-banner-svg{width:112px!important}
+html body #aac:not(.aac-presenting) .aac-board-toolbar{flex-flow:row wrap;align-items:center;gap:10px 8px;margin-bottom:14px}
+html body #aac:not(.aac-presenting) .aac-board-actions{display:contents}
+html body #aac:not(.aac-presenting) .aac-board-context{order:1;width:auto;flex:1 1 calc(100% - 130px);justify-content:flex-start}
+html body #aac:not(.aac-presenting) [data-aac-edit]{order:2}
+html body #aac:not(.aac-presenting) .aac-language-switch{order:3;margin-inline-end:auto}
+html body #aac:not(.aac-presenting) .aac-board-actions>:is([data-aac-mute],[data-aac-fullscreen]){order:4;width:48px}
+html body #aac.aac-in-category:not(.aac-presenting) .aac-board-context{display:none}
+html body #aac.aac-in-category:not(.aac-presenting) [data-aac-edit]{order:5}
+html body #aac.aac-in-category:not(.aac-presenting)>.surface-wrap{display:flex;flex-direction:column}
+html body #aac.aac-in-category:not(.aac-presenting) .aac-category-tools{order:-1;margin-bottom:12px;flex-wrap:nowrap}
+html body #aac .aac-category-tools .settings-back{min-width:0;text-align:start}
+html body #aac .aac-current-heading{margin-bottom:12px}
+html body #aac:not(.aac-editing) .aac-current-heading p{display:none}
+html body #aac .aac-composer{margin-bottom:16px}
+html body #aac.aac-editing :is(.aac-composer,.aac-spoken){display:none}
+
+/* cards: the picture area always reaches the card edges */
+html body #aac:not(.aac-presenting) .aac-categories .aac-tile{justify-content:flex-start}
+html body #aac:not(.aac-presenting) .aac-categories .aac-tile>.category-banner-art{flex:1 0 132px;height:auto;min-height:132px;box-sizing:border-box;padding:12px}
+html body #aac:not(.aac-presenting) .category-mosaic{height:108px}
+html body #aac:not(.aac-presenting) .aac-categories .aac-tile>.category-banner-label{flex:none;box-sizing:border-box;min-height:60px;padding:8px 12px}
+html body #aac:not(.aac-presenting) .aac-phrases{gap:12px}
+html body #aac:not(.aac-presenting) .aac-phrases .aac-tile{padding:14px 6px;gap:6px}
+html body #aac:not(.aac-presenting) .aac-phrases .aac-tile>b{font-size:calc(18px * var(--aac-scale,1));line-height:1.3}
+html body #aac.aac-presenting .category-mosaic{gap:5px}
+html body #aac.aac-presenting .category-mosaic:not(.n2,.n3)>i:nth-child(n+3){display:none}
+html body #aac.aac-presenting .category-chevron{display:none}
+html body #aac.aac-presenting .category-banner-label{justify-content:center}html body #aac.aac-presenting .category-banner-label>b{text-align:center}
+
+html body #aac:not(.aac-presenting) .aac-phrases .aac-tile>img{height:76px;width:100%}
+html body[data-surface=aac] #toast{bottom:calc(var(--site-nav-height,0px) + 84px)}
+/* editing: handles sit above the picture, and the add buttons stay in reach */
+html body #aac.aac-editing:not(.aac-presenting) .aac-categories .aac-tile>.category-banner-art{padding-top:54px;min-height:174px}
+html body #aac.aac-editing:not(.aac-presenting) .aac-phrases .aac-tile{padding-top:44px}
+html body #aac.aac-editing .aac-drag{background:none}
+html body #aac.aac-editing .aac-phrases .aac-drag{inset-inline:0;top:0;width:100%}
+html body #aac.aac-editing:not(.aac-presenting)::after{height:calc(var(--site-nav-height,0px) + 92px)}
+html body #aac .aac-add-bar{position:fixed;z-index:94;inset-inline:0;bottom:var(--site-nav-height,0px);display:flex;gap:10px;box-sizing:border-box;padding:10px 16px 14px;background:#fff;border-top:2px solid var(--line)}
+html body #aac.aac-presenting .aac-add-bar{display:none}
+html body #aac .aac-add-bar .btn{flex:1;min-width:0;min-height:50px;margin:0;padding-inline:8px;justify-content:center;font-size:16px;white-space:nowrap}
+}
+@media(max-width:350px){html body .aacp .pcard-art{flex-basis:108px;width:108px}html body .aacp .pcard-chat{transform:scale(.56)}}
 </style>
 <script id="tcatjs">(function(){var w=document.querySelector('.tcw'),c=document.getElementById('tcats');if(!w||!c)return;
 function upd(){var m=c.scrollWidth-c.clientWidth,x=Math.abs(c.scrollLeft);w.classList.toggle('at-start',x<4);w.classList.toggle('at-end',x>m-4);w.classList.toggle('no-scroll',m<4)}
