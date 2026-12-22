@@ -904,6 +904,42 @@ button{font:inherit;color:inherit}
 @media (max-width:1100px){.shead .snav a{padding:10px}.shead .site-nav-label{display:none}.shead .snav a.on .site-nav-label{display:inline}}
 @media (max-width:700px){.shead .swrap,.gwrap{padding-inline:16px}.shead .slogo{font-size:0;gap:0}.shead .slogo small{display:none}.shead .snav a .site-nav-label{display:none}.shead .snav a{padding:10px}}
 .tchip{white-space:nowrap;flex:none}.tchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+
+/* ---- slide strip: what comes next waits quietly; add a slide anywhere ---- */
+.sthumb{position:relative}
+.sthumb.later .box{opacity:.42;filter:grayscale(.9);transition:opacity .25s,filter .25s}
+.sthumb.later .n{opacity:.5}
+.sthumb.later:hover .box,.sthumb.later .box:focus-visible{opacity:1;filter:none}
+.sthumb .ins{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%) scale(.6);z-index:4;width:28px;height:28px;border-radius:50%;border:0;background:var(--green);color:#fff;font:inherit;font-weight:900;font-size:18px;display:grid;place-items:center;cursor:pointer;opacity:0;box-shadow:0 3px 0 var(--green-d);transition:opacity .15s,transform .2s cubic-bezier(.2,.9,.3,1.4)}
+.sthumb:hover .ins,.sthumb .ins:focus-visible{opacity:1;transform:translateX(-50%) scale(1)}
+.strip .addslide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:126px;height:84px;margin:6px auto 0;border:3px dashed #c9d8e2;border-radius:14px;background:#f8fbfd;color:#3f5a68;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .2s}
+.strip .addslide:hover{border-color:var(--green);background:#f2fde9;transform:translateY(-2px)}
+.strip .addslide b{font-size:14px}.strip .addslide i{font-style:normal;font-size:11.5px;color:var(--mute)}
+.strip .addslide .bigplus{font-size:22px;color:var(--green-d)}
+.panel .seg.scope{margin:4px 0 6px}
+/* ---- the editor on a phone: slide on top, slides in a row, tools below ---- */
+@media (max-width:760px){
+  .edtop{gap:6px;padding-inline:8px}
+  .edtop .edtype,.edtop .stat{display:none}
+  .edtop .tt{flex:1;min-width:0;font-size:16px}
+  .edtop .iconbtn{width:40px;height:40px;flex:none}
+  .edtop .sbtn{padding:0 10px;font-size:0;gap:0;flex:none}.edtop .sbtn .ic{width:20px;height:20px}
+  .edtop .pbtn{flex:none;font-size:0;gap:0;padding:0 14px}.edtop .pbtn .ic{width:22px;height:22px}
+  .main{flex-direction:column;overflow-y:auto;overflow-x:hidden}
+  .stage{order:1;flex:none;height:calc((100vw - 12px) * .5625 + 52px);padding:8px 6px 6px;gap:6px}
+  .stage .shint{display:none}
+  .stage .sbadge{font-size:13px;padding:4px 10px;white-space:nowrap;max-width:94%}
+  .stage .sbadge .nm{display:none}
+  .strip{order:2;width:auto;flex:none;display:flex;align-items:center;gap:12px;overflow-x:auto;overflow-y:hidden;border:0;border-top:2px solid var(--line);padding:10px 12px 14px}
+  .strip .head{display:none}
+  .strip .sthumb{flex:none;margin:0;flex-direction:column;gap:2px}
+  .strip .sthumb .ins{left:auto;bottom:auto;top:50%;inset-inline-end:-20px;transform:translateY(-50%) scale(1);opacity:1;width:24px;height:24px;font-size:15px}
+  .strip .addslide{flex:none;margin:0;height:72px;width:110px}
+  .rail{order:3;width:auto;flex:none;flex-direction:row;justify-content:space-between;gap:4px;border:0;border-top:2px solid var(--line);border-bottom:2px solid var(--line);padding:6px 8px;position:sticky;top:0;z-index:6}
+  .rail .t{flex:1;min-width:0;padding:6px 2px}
+  .panel{order:4;width:auto;flex:none;overflow:visible;border:0;padding:14px 14px 40px}
+  .panel .themes{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 <body>
@@ -1582,8 +1618,8 @@ const TPL = [
      mk('stars', {title:'כמה כוכבים אספנו?', total:5, got:0}),
      mk('nownext', {title:'עכשיו ואחר כך', a:{e:'🎒', t:'מתארגנים'}, b:{e:'🚌', t:'הביתה'}}),
      mk('done', {title:'להתראות מחר!', emoji:'👋'})]},
-  {n:'שוטפים ידיים', g:'routine', d:'צעדים, טיימר, שאלה ומשחק מיון', i:'steps', th:'sky', mk:() => demo().slides},
-  {n:'מצחצחים שיניים', g:'routine', d:'חמישה צעדים, שתי דקות טיימר ושאלה', i:'steps', th:'mint', mk:() => [
+  {n:'שוטפים ידיים', g:'routine', d:'צעדים, טיימר, שאלה ומשחק מיון', i:'steps', th:'home', mk:() => demo().slides},
+  {n:'מצחצחים שיניים', g:'routine', d:'חמישה צעדים, שתי דקות טיימר ושאלה', i:'steps', th:'home', mk:() => [
      mk('title', {title:'מצחצחים שיניים', sub:'שלב אחרי שלב', emoji:'🪥'}),
      mk('steps', {title:'לוקחים מברשת', emoji:'🪥', num:1, of:5}),
      mk('steps', {title:'שמים משחה', emoji:'🧴', num:2, of:5}),
@@ -1593,7 +1629,7 @@ const TPL = [
      mk('timer', {title:'מצחצחים שתי דקות', secs:120}),
      mk('question', {title:'מה שמים על המברשת?', opts:[{t:'משחה', e:'🧴', ok:true},{t:'סבון', e:'🧼'},{t:'מלח', e:'🧂'}]}),
      mk('done', {title:'שיניים נקיות!', emoji:'😁'})]},
-  {n:'מתלבשים בבוקר', g:'routine', d:'מה לובשים קודם ומה אחר כך', i:'steps', th:'sand', mk:() => [
+  {n:'מתלבשים בבוקר', g:'routine', d:'מה לובשים קודם ומה אחר כך', i:'steps', th:'home', mk:() => [
      mk('title', {title:'מתלבשים בבוקר', sub:'שלב אחרי שלב', emoji:'👕'}),
      mk('steps', {title:'לובשים חולצה', emoji:'👕', num:1, of:4}),
      mk('steps', {title:'לובשים מכנסיים', emoji:'👖', num:2, of:4}),
@@ -1601,7 +1637,7 @@ const TPL = [
      mk('steps', {title:'נועלים נעליים', emoji:'👟', num:4, of:4}),
      mk('question', {title:'מה נועלים בסוף?', opts:[{t:'נעליים', e:'👟', ok:true},{t:'חולצה', e:'👕'},{t:'גרביים', e:'🧦'}]}),
      mk('done', {title:'מוכנים ליום!', emoji:'🎉'})]},
-  {n:'פירות וירקות', g:'learn', d:'מילים, שלושה כרטיסים ומשחק מיון', i:'cards', th:'mint', mk:() => [
+  {n:'פירות וירקות', g:'learn', d:'מילים, שלושה כרטיסים ומשחק מיון', i:'cards', th:'kitchen', mk:() => [
      mk('title', {title:'פירות וירקות', sub:'מילים חדשות', emoji:'🍎'}),
      mk('word', {title:'תפוח', emoji:'🍎'}),
      mk('word', {title:'בננה', emoji:'🍌'}),
@@ -1623,7 +1659,7 @@ const TPL = [
      mk('truefalse', {title:'לדג יש רגליים'}),
      mk('reveal', {title:'כמה ימים יש בשבוע?', answer:'שבעה'}),
      mk('done', {title:'כל הכבוד!', emoji:'🏆'})]},
-  {n:'חידון בעלי חיים', g:'quiz', d:'מי עושה מו? מי חי במים?', i:'help', th:'sky', mk:() => [
+  {n:'חידון בעלי חיים', g:'quiz', d:'מי עושה מו? מי חי במים?', i:'help', th:'farm', mk:() => [
      mk('title', {title:'חידון בעלי חיים', sub:'מי זה?', emoji:'🐮'}),
      mk('question', {title:'מי עושה מו?', opts:[{t:'פרה', e:'🐄', ok:true},{t:'כלב', e:'🐕'},{t:'חתול', e:'🐈'}]}),
      mk('question', {title:'מי עושה הב הב?', opts:[{t:'כלב', e:'🐕', ok:true},{t:'פרה', e:'🐄'},{t:'דג', e:'🐟'}]}),
@@ -1639,7 +1675,7 @@ const TPL = [
      mk('steps', {title:'סופרים עד שלוש', emoji:'✋', num:2, of:3}),
      mk('steps', {title:'נושפים לאט', emoji:'🌬️', num:3, of:3}),
      mk('done', {title:'אני יודע להירגע', emoji:'💪'})]},
-  {n:'מחכים בתור', g:'social', d:'סיפור חברתי קצר, משפט ותמונה', i:'message', th:'sky', mk:() => [
+  {n:'מחכים בתור', g:'social', d:'סיפור חברתי קצר, משפט ותמונה', i:'message', th:'class', mk:() => [
      mk('title', {title:'מחכים בתור', sub:'סיפור חברתי', emoji:'🧍'}),
      mk('sentence', {title:'לפעמים צריך לחכות בתור', emoji:'🧍'}),
      mk('sentence', {title:'אני עומד מאחורי החבר', emoji:'👫'}),
@@ -1647,7 +1683,7 @@ const TPL = [
      mk('sentence', {title:'כשמגיע תורי, זה הזמן שלי', emoji:'😀'}),
      mk('nownext', {title:'עכשיו ואחר כך', a:{e:'🧍', t:'מחכים'}, b:{e:'😀', t:'התור שלי'}}),
      mk('done', {title:'כל הכבוד שחיכית!', emoji:'⭐'})]},
-  {n:'הודעות לכיתה', g:'morning', d:'היום לא יהיה, מי מגיע, לא לשכוח, ורגע של שקט', i:'bell', th:'sky', mk:() => [
+  {n:'הודעות לכיתה', g:'morning', d:'היום לא יהיה, מי מגיע, לא לשכוח, ורגע של שקט', i:'bell', th:'class', mk:() => [
      mk('title', {title:'מה חדש היום?', sub:'הודעות לכיתה', emoji:'📣'}),
      mk('change', {title:'היום לא יהיה', a:{e:'⚽',t:'שיעור ספורט'}, b:{e:'🎨',t:'יצירה'}}),
      mk('guest', {title:'מי מגיע היום?', emoji:'👩‍🏫', sub:'רונית', answer:'מורה מחליפה'}),
@@ -1655,13 +1691,13 @@ const TPL = [
      mk('rules', {title:'מה עושים ומה לא', items:[{e:'🙋',t:'מצביעים',ok:true},{e:'👂',t:'מקשיבים',ok:true},{e:'📢',t:'צועקים'},{e:'🏃',t:'רצים בכיתה'}]}),
      mk('quiet', {title:'רגע של שקט', emoji:'🤫', sub:'נושמים יחד עם העיגול'}),
      mk('done', {title:'יום טוב!', emoji:'🌈'})]},
-  {n:'יום הולדת בכיתה', g:'event', d:'שיר, גלגל ברכות וחגיגה', i:'star', th:'sand', mk:() => {
+  {n:'יום הולדת בכיתה', g:'event', d:'שיר, גלגל ברכות וחגיגה', i:'star', th:'party', mk:() => {
      const w = mk('wheel', {title:'מי מברך ראשון?'}); w.names = ['דנה','יוסי','מיכל','נועה'];
      return [mk('title', {title:'יום הולדת שמח!', sub:'חוגגים בכיתה', emoji:'🎂'}),
        mk('music', {title:'שיר יום הולדת', emoji:'🎵'}), w,
        mk('sentence', {title:'מאחלים לחבר משאלה', emoji:'🎁'}),
        mk('done', {title:'מזל טוב!', emoji:'🎉'})]; }},
-  {n:'עונות השנה', g:'season', d:'קיץ, סתיו, חורף ואביב, ומה לובשים בכל עונה', i:'calendar', th:'sky', mk:() => [
+  {n:'עונות השנה', g:'season', d:'קיץ, סתיו, חורף ואביב, ומה לובשים בכל עונה', i:'calendar', th:'spring', mk:() => [
      mk('title', {title:'עונות השנה', sub:'ארבע עונות בשנה', emoji:'🌦️'}),
      mk('three', {title:'ארבע העונות', items:[{e:'☀️',t:'קיץ'},{e:'🍂',t:'סתיו'},{e:'❄️',t:'חורף'},{e:'🌸',t:'אביב'}]}),
      mk('compare', {title:'קיץ וחורף', a:{e:'🩳',t:'בקיץ חם'}, b:{e:'🧥',t:'בחורף קר'}}),
@@ -1692,7 +1728,7 @@ const TPL = [
      mk('question', {title:'מה אוכלים בחנוכה?', opts:[{t:'סופגנייה', e:'🍩', ok:true},{t:'מצה', e:'🫓'},{t:'אוזני המן', e:'🥟'}]}),
      mk('music', {title:'שירי חנוכה', emoji:'🎶', songs:[{e:'🕎',t:'באנו חושך לגרש',url:''},{e:'🪀',t:'סביבון סוב סוב',url:''}]}),
      mk('done', {title:'חג אורים שמח!', emoji:'✨'})]},
-  {n:'ט״ו בשבט', g:'season', d:'חג האילנות: עצים ופירות', i:'star', th:'mint', mk:() => [
+  {n:'ט״ו בשבט', g:'season', d:'חג האילנות: עצים ופירות', i:'star', th:'park', mk:() => [
      mk('title', {title:'ט״ו בשבט', sub:'חג האילנות', emoji:'🌳'}),
      mk('three', {title:'פירות של ט״ו בשבט', items:[{e:'🌴',t:'תמר'},{e:'🥜',t:'שקד'},{e:'🍇',t:'צימוקים'}]}),
      mk('steps', {title:'חופרים בור', emoji:'🕳️', num:1, of:3}),
@@ -1700,26 +1736,26 @@ const TPL = [
      mk('steps', {title:'משקים במים', emoji:'💧', num:3, of:3}),
      mk('truefalse', {title:'בט״ו בשבט נוטעים עצים'}),
      mk('done', {title:'חג שמח!', emoji:'🌳'})]},
-  {n:'פורים', g:'season', d:'תחפושות, משלוח מנות ורעשן', i:'star', th:'grape', mk:() => [
+  {n:'פורים', g:'season', d:'תחפושות, משלוח מנות ורעשן', i:'star', th:'party', mk:() => [
      mk('title', {title:'פורים', sub:'מתחפשים ושמחים', emoji:'🎭'}),
      mk('three', {title:'מה יש בפורים?', items:[{e:'🎭',t:'תחפושת'},{e:'🎁',t:'משלוח מנות'},{e:'🪇',t:'רעשן'}]}),
      mk('feel', {title:'למה אני מתחפש השנה?', opts:[{t:'מלך',e:'👑'},{t:'שוטר',e:'👮'},{t:'פיה',e:'🧚'},{t:'חיה',e:'🦁'}]}),
      mk('question', {title:'מה נותנים לחברים בפורים?', opts:[{t:'משלוח מנות', e:'🎁', ok:true},{t:'מצה', e:'🫓'},{t:'נר', e:'🕯️'}]}),
      mk('done', {title:'פורים שמח!', emoji:'🎉'})]},
-  {n:'פסח', g:'season', d:'ליל הסדר, מצה והגדה', i:'star', th:'sand', mk:() => [
+  {n:'פסח', g:'season', d:'ליל הסדר, מצה והגדה', i:'star', th:'home', mk:() => [
      mk('title', {title:'פסח', sub:'חג החירות', emoji:'🫓'}),
      mk('three', {title:'מה יש בפסח?', items:[{e:'🫓',t:'מצה'},{e:'📖',t:'הגדה'},{e:'🍽️',t:'קערת הסדר'}]}),
      mk('sentence', {title:'בליל הסדר כל המשפחה יושבת יחד', emoji:'👨‍👩‍👧‍👦'}),
      mk('reveal', {title:'מה לא אוכלים בפסח?', answer:'לחם 🍞'}),
      mk('question', {title:'מה אוכלים בפסח?', opts:[{t:'מצה', e:'🫓', ok:true},{t:'סופגנייה', e:'🍩'},{t:'עוגת יום הולדת', e:'🎂'}]}),
      mk('done', {title:'חג שמח!', emoji:'🌸'})]},
-  {n:'יום העצמאות', g:'season', d:'דגלים, זיקוקים ויום הולדת למדינה', i:'star', th:'sky', mk:() => [
+  {n:'יום העצמאות', g:'season', d:'דגלים, זיקוקים ויום הולדת למדינה', i:'star', th:'city', mk:() => [
      mk('title', {title:'יום העצמאות', sub:'יום הולדת למדינה', emoji:'🇮🇱'}),
      mk('three', {title:'איך חוגגים?', items:[{e:'🇮🇱',t:'דגלים'},{e:'🎆',t:'זיקוקים'},{e:'🧺',t:'פיקניק'}]}),
      mk('word', {title:'כחול ולבן', emoji:'💙'}),
      mk('truefalse', {title:'הדגל של ישראל כחול ולבן'}),
      mk('done', {title:'חג עצמאות שמח!', emoji:'🎆'})]},
-  {n:'שבועות', g:'season', d:'ביכורים, חלב וגבינה', i:'star', th:'sun', mk:() => [
+  {n:'שבועות', g:'season', d:'ביכורים, חלב וגבינה', i:'star', th:'farm', mk:() => [
      mk('title', {title:'שבועות', sub:'חג הביכורים', emoji:'🌾'}),
      mk('three', {title:'מה יש בשבועות?', items:[{e:'🧺',t:'ביכורים'},{e:'🥛',t:'חלב'},{e:'🧀',t:'גבינה'}]}),
      mk('sentence', {title:'מביאים את הפירות הראשונים', emoji:'🍇'}),
@@ -2378,7 +2414,7 @@ function fitStage(){
   const wrap = document.getElementById('canvasWrap');
   if (!wrap) return;
   const st = wrap.parentElement;
-  const availW = st.clientWidth - 40, availH = st.clientHeight - 70;
+  const narrow = innerWidth <= 760; const availW = st.clientWidth - (narrow ? 12 : 40), availH = st.clientHeight - (narrow ? 44 : 70);
   const sc = Math.min(availW / SW, availH / SH, 1);
   wrap.style.width = Math.round(SW * sc) + 'px';
   wrap.style.height = Math.round(SH * sc) + 'px';
@@ -2470,16 +2506,31 @@ function panelEl(){
     p.appendChild(note);
   }
   else if (panel === 'design') {
-    p.innerHTML = '<h2>עיצוב המצגת' + qm('כל מה שכאן משנה את כל השקופיות יחד. רק החלק האחרון משנה את השקופית הזאת לבד.') + '</h2><p class="sub">לחיצה אחת משנה את כל השקופיות.</p>';
+    const oneMode = designScope === 'one';
+    p.innerHTML = '<h2>עיצוב' + qm('אפשר לעצב את כל המצגת יחד, או לתת לשקופית אחת רקע משלה, למשל שקופית על ארוחה עם רקע של מטבח.') + '</h2>';
+    const sc = document.createElement('div'); sc.className = 'seg scope';
+    [['all','כל המצגת'],['one','רק השקופית הזאת']].forEach(([v, n]) => { const b = document.createElement('button'); b.textContent = n; b.className = designScope === v ? 'on' : '';
+      b.setAttribute('aria-pressed', designScope === v); b.onclick = () => { designScope = v; draw(); }; sc.appendChild(b); });
+    p.appendChild(sc);
+    const subp = document.createElement('p'); subp.className = 'sub';
+    subp.textContent = oneMode ? 'הרקע שתבחרו ישתנה רק בשקופית ' + (cur + 1) + '.' : 'לחיצה אחת משנה את כל השקופיות.';
+    p.appendChild(subp);
     const H = (t, q) => { const h = document.createElement('div'); h.className = 'fh'; h.innerHTML = t + (q ? qm(q) : ''); p.appendChild(h); };
     const st = D.style = D.style || {};
-    H('רקע וצבעים');
-    const g = document.createElement('div'); g.className = 'themes';
-    Object.keys(THEMES).forEach(k => { const b = document.createElement('button');
-      b.className = 'th' + (D.theme === k ? ' on' : ''); b.setAttribute('aria-pressed', D.theme === k);
-      b.innerHTML = '<i style="background:' + (SCENES[k] ? SCENES[k].bg : THEMES[k].bg) + '">' + sceneSVG(k) + '</i><b>' + (k === 'hc' ? 'ניגודיות' : THEMES[k].n) + '</b>';
-      b.onclick = () => { D.theme = k; save(); draw(); }; g.appendChild(b); });
-    p.appendChild(g);
+    const curTh = oneMode ? (s.th || '') : D.theme;
+    const grid = (keys, withSame) => { const g = document.createElement('div'); g.className = 'themes';
+      if (withSame) { const b = document.createElement('button'); b.className = 'th' + (curTh === '' ? ' on' : ''); b.setAttribute('aria-pressed', curTh === '');
+        b.innerHTML = '<i style="background:repeating-linear-gradient(45deg,#eef3f6 0 6px,#fff 6px 12px);display:grid;place-items:center;font-size:12px;font-weight:800;color:#66808e">כמו כולן</i><b>כמו המצגת</b>';
+        b.onclick = () => { delete s.th; save(); draw(); }; g.appendChild(b); }
+      keys.forEach(k => { const b = document.createElement('button'); const on = curTh === k;
+        b.className = 'th' + (on ? ' on' : ''); b.setAttribute('aria-pressed', on);
+        b.innerHTML = '<i style="background:' + (SCENES[k] ? SCENES[k].bg : THEMES[k].bg) + '">' + sceneSVG(k) + '</i><b>' + (k === 'hc' ? 'ניגודיות' : THEMES[k].n) + '</b>';
+        b.onclick = () => { if (oneMode) s.th = k; else D.theme = k; save(); draw(); }; g.appendChild(b); });
+      p.appendChild(g); };
+    const ks = Object.keys(THEMES);
+    H('מקומות ומצבים', 'רקע שמספר איפה אנחנו: כיתה, חצר, בית, מטבח, ים ועוד. מתאים לשקופית על אותו מקום.'); grid(ks.filter(k => THEMES[k].g === 'place'), oneMode);
+    H('צבעים ונופים'); grid(ks.filter(k => THEMES[k].g !== 'place'));
+    if (oneMode) return p;
     const seg = (key, opts) => { const r = document.createElement('div'); r.className = 'seg';
       opts.forEach(([v, n]) => { const b = document.createElement('button'); const on = (st[key] || opts[0][0]) === v; b.className = on ? 'on' : ''; b.textContent = n;
         b.setAttribute('aria-pressed', on); b.onclick = () => { st[key] = v; save(); draw(); }; r.appendChild(b); }); p.appendChild(r); };
@@ -2492,13 +2543,6 @@ function panelEl(){
       b.style.background = c || 'conic-gradient(#1c89c4,#46a302,#d98324,#e2574c,#7b4fd6,#1c89c4)'; b.setAttribute('aria-label', c ? 'צבע ' + c : 'אוטומטי'); b.title = c ? '' : 'אוטומטי';
       b.onclick = () => { st.acc = c; save(); draw(); }; sw.appendChild(b); });
     p.appendChild(sw);
-    H('רקע לשקופית הזאת בלבד', 'למשל שקופית סיום בצבע אחר. "כמו כל המצגת" מחזיר לרקע הרגיל.');
-    const one = document.createElement('div'); one.className = 'themes small';
-    [['', 'כמו כל המצגת']].concat(Object.keys(THEMES).map(k => [k, THEMES[k].n])).forEach(([k, n]) => { const b = document.createElement('button');
-      b.className = 'th' + ((s.th || '') === k ? ' on' : ''); b.setAttribute('aria-pressed', (s.th || '') === k);
-      b.innerHTML = '<i style="background:' + (k ? THEMES[k].bg : 'repeating-linear-gradient(45deg,#eef3f6 0 6px,#fff 6px 12px)') + '"></i><b>' + n + '</b>';
-      b.onclick = () => { if (k) s.th = k; else delete s.th; save(); draw(); }; one.appendChild(b); });
-    p.appendChild(one);
   }
   else if (panel === 'add') {
     p.innerHTML = '<h2>הוספה לשקופית' + qm('כיתוב, כפתור, מדבקה או צורה. כל דבר שמוסיפים אפשר לגרור, להגדיל ולצבוע. לכפתור אפשר לתת פעולה בלשונית "פעולות".') + '</h2><p class="sub">כל דבר שמוסיפים כאן נגרר חופשי לכל מקום.</p>';
@@ -3197,7 +3241,7 @@ function drawThumbs(host){
   let from = -1;
   D.slides.forEach((s, i) => {
     const row = document.createElement('div');
-    row.className = 'sthumb' + (i === cur ? ' on' : '');
+    row.className = 'sthumb' + (i === cur ? ' on' : '') + (i > cur ? ' later' : '');
     row.draggable = true;
     const n = document.createElement('div'); n.className = 'n'; n.textContent = i + 1;
     const box = document.createElement('button'); box.className = 'box';
@@ -3220,12 +3264,14 @@ function drawThumbs(host){
     row.ondragover = e => { if (from < 0) return; e.preventDefault(); const r = row.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
       w.querySelectorAll('.sthumb').forEach(x => x.classList.remove('db', 'da')); row.classList.add(after ? 'da' : 'db'); row._after = after; };
     row.ondrop = e => { e.preventDefault(); if (from < 0) return; let to = i + (row._after ? 1 : 0); if (from < to) to--; const f = from; from = -1; moveSlide(f, to); };
-    row.appendChild(n); row.appendChild(box); row.appendChild(more);
+    const ins = document.createElement('button'); ins.className = 'ins'; ins.innerHTML = '<span>＋</span>'; ins.title = 'שקופית חדשה כאן';
+    ins.setAttribute('aria-label', 'שקופית חדשה אחרי שקופית ' + (i + 1)); ins.onclick = e => { e.stopPropagation(); cur = i; openCatalogue(); };
+    row.appendChild(n); row.appendChild(box); row.appendChild(more); row.appendChild(ins);
     w.appendChild(row);
   });
   const add = document.createElement('button');
   add.className = 'b addslide';
-  add.innerHTML = '<span class="bigplus">＋</span>שקופית';
+  add.innerHTML = '<span class="bigplus">＋</span><b>שקופית חדשה</b><i>בוחרים מה מראים</i>';
   add.onclick = openCatalogue;
   w.appendChild(add);
 }
@@ -3234,7 +3280,7 @@ function selectSlide(i){
   if (i === cur && !sel) return;
   cur = i; sel = null; document.querySelectorAll('.fbar,.menu,.hintb').forEach(n => n.remove());
   const main = document.querySelector('.main'); if (!main) return draw();
-  document.querySelectorAll('.sthumb').forEach((r, j) => { r.classList.toggle('on', j === i); const b = r.querySelector('.box'); if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.sthumb').forEach((r, j) => { r.classList.toggle('on', j === i); r.classList.toggle('later', j > i); const b = r.querySelector('.box'); if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   const st = main.querySelector('.stage'), pn = main.querySelector('.panel');
   const ns = stageEl(), np = panelEl();
   st.replaceWith(ns); pn.replaceWith(np); fitStage();
@@ -3357,6 +3403,7 @@ const DSTYLE = {
   font:[['rubik','עגול'],['bold','כבד'],['hand','כתב יד']]
 };
 const ACCS = ['','#1c89c4','#e2574c','#46a302','#7b4fd6','#d98324','#e0457b','#12a37f'];
+let designScope = 'all';
 function dstyle(){ return (D && D.style) || {}; }
 
 /* ============================= little moments: particles, activity effects, songs, who is in class ============================= */
@@ -3525,6 +3572,73 @@ const SCENES = {
 };
 function sceneSVG(k){ const S = SCENES[k]; if (!S) return '';
   return '<svg class="scn" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="shine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' + S.art() + '</svg>'; }
+
+/* ============================= places and situations ============================= */
+const floor = (y, c1, c2) => '<rect x="0" y="' + y + '" width="960" height="' + (540 - y) + '" fill="' + c1 + '"/>' + Array.from({length:9}, (_, i) => '<rect x="' + (i * 120) + '" y="' + y + '" width="3" height="' + (540 - y) + '" fill="' + c2 + '"/>').join('') + '<rect x="0" y="' + (y - 6) + '" width="960" height="8" fill="' + c2 + '"/>';
+const win = (x, y, w, h, sky) => '<g transform="translate(' + x + ' ' + y + ')"><rect width="' + w + '" height="' + h + '" rx="10" fill="#fff"/><rect x="8" y="8" width="' + (w - 16) + '" height="' + (h - 16) + '" rx="6" fill="' + (sky || '#bfe6ff') + '"/><circle cx="' + (w * .7) + '" cy="' + (h * .35) + '" r="' + (h * .12) + '" fill="#ffd34d"/><path d="M8 ' + (h * .7) + ' Q' + (w / 2) + ' ' + (h * .55) + ' ' + (w - 8) + ' ' + (h * .72) + ' V' + (h - 8) + ' H8Z" fill="#a6dc7a"/><rect x="' + (w / 2 - 3) + '" y="8" width="6" height="' + (h - 16) + '" fill="#fff"/><rect x="8" y="' + (h / 2 - 3) + '" width="' + (w - 16) + '" height="6" fill="#fff"/></g>';
+const balloon = (x, y, c, s) => '<g class="bb" transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 46 Q6 70 -4 96" stroke="#9aa9b5" stroke-width="2" fill="none"/><ellipse cx="0" cy="0" rx="32" ry="40" fill="' + c + '"/><ellipse cx="-11" cy="-14" rx="8" ry="12" fill="#fff" opacity=".45"/><path d="M-5 38 L5 38 L0 46Z" fill="' + c + '"/></g>';
+const fish = (x, y, c, s, flip) => '<g class="cl" style="--dx:' + (flip ? -40 : 40) + 'px;animation-duration:9s" transform="translate(' + x + ' ' + y + ') scale(' + (flip ? -s : s) + ' ' + s + ')"><ellipse cx="0" cy="0" rx="34" ry="20" fill="' + c + '"/><path d="M30 0 L56 -18 L56 18Z" fill="' + c + '"/><circle cx="-16" cy="-5" r="5" fill="#fff"/><circle cx="-17" cy="-5" r="2.5" fill="#22323c"/></g>';
+const weed = (x, h, c) => '<path d="M' + x + ' 540 C' + (x - 24) + ' ' + (540 - h * .3) + ' ' + (x + 24) + ' ' + (540 - h * .6) + ' ' + x + ' ' + (540 - h) + '" stroke="' + c + '" stroke-width="14" fill="none" stroke-linecap="round"/>';
+const flag = (x, y, c) => '<path d="M' + x + ' ' + y + ' l26 0 l-13 34z" fill="' + c + '"/>';
+const bunting = () => '<path d="M-10 20 Q240 90 480 30 T970 30" stroke="#8a9aa6" stroke-width="3" fill="none"/>' + ['#ff6b8b','#ffc531','#1cb0f6','#58cc02','#a06bff','#ff9600'].flatMap((c, i) => [flag(30 + i * 75, 40 + Math.sin(i * .6) * 22, c), flag(510 + i * 75, 34 + Math.sin(i * .7 + 1) * 10, c)]).join('');
+const house = (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-50" y="-60" width="100" height="70" fill="' + c + '"/><path d="M-62 -58 L0 -110 L62 -58Z" fill="#c4503b"/><rect x="-14" y="-30" width="28" height="40" rx="4" fill="#7a4e2d"/><rect x="-42" y="-46" width="20" height="18" fill="#bfe6ff"/><rect x="22" y="-46" width="20" height="18" fill="#bfe6ff"/></g>';
+const bld = (x, w, h, c) => '<g><rect x="' + x + '" y="' + (540 - h) + '" width="' + w + '" height="' + h + '" fill="' + c + '"/>' + Array.from({length:Math.floor((h - 30) / 34)}, (_, r) => Array.from({length:Math.floor((w - 12) / 26)}, (_, k) => '<rect x="' + (x + 12 + k * 26) + '" y="' + (540 - h + 18 + r * 34) + '" width="14" height="18" rx="2" fill="#fff4c2" opacity=".8"/>').join('')).join('') + '</g>';
+const snowTree = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-6" y="-8" width="12" height="24" rx="4" fill="#8a6a46"/><path d="M0 -120 L44 -10 L-44 -10Z" fill="#4f9e6a"/><path d="M0 -150 L34 -64 L-34 -64Z" fill="#5fae79"/><path d="M0 -150 L16 -110 Q0 -100 -16 -110Z" fill="#fff"/><path d="M-30 -74 Q0 -60 30 -74 L34 -64 L-34 -64Z" fill="#fff" opacity=".9"/></g>';
+const autumnTree = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-8" y="-60" width="16" height="70" rx="5" fill="#8a5a36"/><circle cx="0" cy="-90" r="52" fill="#f08c2e"/><circle cx="-34" cy="-66" r="34" fill="#e8642c"/><circle cx="32" cy="-70" r="36" fill="#f5b041"/></g>';
+const leafF = (x, y, c, i) => '<g class="tw" style="animation-delay:' + i * .5 + 's"><path transform="translate(' + x + ' ' + y + ') rotate(' + (i * 47) + ')" d="M0 0 C8 -12 22 -12 28 0 C22 12 8 12 0 0Z" fill="' + c + '"/></g>';
+Object.assign(SCENES, {
+  class:  { bg:'linear-gradient(#fff3dc,#fff8ea 74%)', art:() => floor(452, '#e3b37a', '#cf9b62') + win(40, 70, 150, 130) +
+            '<g transform="translate(860 80)"><circle r="40" fill="#fff" stroke="#22323c" stroke-width="6"/><path d="M0 0 V-24 M0 0 H18" stroke="#22323c" stroke-width="5" stroke-linecap="round"/></g>' +
+            '<g transform="translate(830 452)"><rect x="-6" y="-44" width="70" height="44" rx="6" fill="#58a3d8"/><rect x="0" y="-38" width="58" height="10" rx="3" fill="#fff" opacity=".7"/><path d="M40 -44 C30 -90 70 -96 64 -60" stroke="#5fae4a" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="66" cy="-62" r="14" fill="#7cc95f"/></g>' +
+            '<g transform="translate(70 452)"><rect width="90" height="12" y="-60" fill="#cf9b62"/><rect x="8" y="-100" width="18" height="40" fill="#e2574c"/><rect x="28" y="-94" width="16" height="34" fill="#1cb0f6"/><rect x="46" y="-104" width="20" height="44" fill="#ffc531"/><rect x="68" y="-90" width="14" height="30" fill="#58cc02"/></g>' },
+  yard:   { bg:'linear-gradient(#a9dcff,#e4f5ff 64%)', art:() => sunG(860, 86, 40, '#ffcf3a', 1) + cloud(300, 80, .8) + hill(452, 14, 2, 1, '#a6dc7a') + hill(488, 10, 3, 2, '#8fcf5e') +
+            '<g transform="translate(70 440)"><path d="M0 0 L40 -150 L50 -150 L10 0Z" fill="#ff9600"/><path d="M50 -150 C120 -150 120 -20 170 0" stroke="#1cb0f6" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M8 -40 L30 -40 M14 -80 L36 -80 M22 -120 L42 -120" stroke="#ff9600" stroke-width="6"/></g>' +
+            '<g transform="translate(800 440)"><path d="M0 0 L40 -150 L80 0 M60 0 L100 -150 L140 0" stroke="#e2574c" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M40 -150 H100" stroke="#e2574c" stroke-width="10" stroke-linecap="round"/><path d="M58 -148 V-50 M82 -148 V-50" stroke="#8a9aa6" stroke-width="3"/><rect x="50" y="-52" width="40" height="10" rx="4" fill="#ffc531"/></g>' },
+  home:   { bg:'linear-gradient(#ffe9e0,#fff6f1 76%)', art:() => floor(456, '#d9a57a', '#c48d61') + win(60, 60, 170, 150, '#cfeeff') +
+            '<path d="M50 50 Q90 140 60 220 L44 220 Q30 140 44 50Z" fill="#ff8aa8"/><path d="M240 50 Q200 140 230 220 L246 220 Q260 140 246 50Z" fill="#ff8aa8"/><rect x="40" y="44" width="210" height="8" rx="4" fill="#a8744c"/>' +
+            '<g transform="translate(860 456)"><rect x="-120" y="-70" width="210" height="56" rx="20" fill="#5b8bd6"/><rect x="-130" y="-110" width="230" height="60" rx="24" fill="#6f9ce0"/><rect x="-140" y="-80" width="30" height="66" rx="12" fill="#5b8bd6"/><rect x="90" y="-80" width="30" height="66" rx="12" fill="#5b8bd6"/><circle cx="-70" cy="-80" r="16" fill="#ffc531"/></g>' +
+            '<g transform="translate(700 120)"><rect x="-40" y="-40" width="80" height="60" rx="6" fill="#fff" stroke="#c48d61" stroke-width="6"/><path d="M-30 14 L-8 -10 L8 6 L18 -4 L30 14Z" fill="#7cc95f"/><circle cx="16" cy="-20" r="7" fill="#ffd34d"/></g>' },
+  kitchen:{ bg:'linear-gradient(#e9f7f2,#f6fcfa 70%)', art:() => '<rect x="0" y="360" width="960" height="180" fill="#fff"/>' + Array.from({length:24}, (_, i) => '<rect x="' + (i % 12) * 80 + '" y="' + (360 + Math.floor(i / 12) * 40) + '" width="78" height="38" fill="' + (i % 2 ? '#d6efe6' : '#e7f6f0') + '"/>').join('') +
+            '<rect x="0" y="440" width="960" height="100" fill="#f2c48d"/><rect x="0" y="436" width="960" height="12" fill="#d9a066"/>' +
+            '<g transform="translate(40 120)"><rect width="200" height="12" y="60" fill="#c48d61"/><rect x="14" y="10" width="40" height="50" rx="8" fill="#ffd34d" opacity=".9"/><rect x="62" y="20" width="36" height="40" rx="8" fill="#ff8a5c"/><rect x="106" y="6" width="40" height="54" rx="8" fill="#9ed9bf"/><rect x="152" y="22" width="34" height="38" rx="8" fill="#e2574c"/></g>' +
+            '<g transform="translate(830 436)"><rect x="-60" y="-70" width="120" height="70" rx="14" fill="#5b6f80"/><rect x="-74" y="-78" width="148" height="14" rx="7" fill="#45576a"/><path d="M-20 -100 q8 -14 0 -28 M10 -100 q8 -14 0 -28" stroke="#c9d6df" stroke-width="5" fill="none" stroke-linecap="round" class="tw"/></g>' },
+  park:   { bg:'linear-gradient(#b5e3ff,#e8f7ff 62%)', art:() => cloud(220, 90, .7) + cloud(720, 70, .9) + hill(440, 16, 2, .5, '#b4df92') + '<path d="M380 540 Q470 470 480 430 Q490 470 580 540Z" fill="#f2d7a7"/>' + hill(500, 8, 3, 1, '#93cf6c') +
+            autumnTree(110, 440, .9).replace(/#f08c2e/g, '#5fb848').replace(/#e8642c/g, '#4ea53a').replace(/#f5b041/g, '#7cc95f') + autumnTree(860, 450, 1).replace(/#f08c2e/g, '#5fb848').replace(/#e8642c/g, '#4ea53a').replace(/#f5b041/g, '#7cc95f') +
+            '<g transform="translate(700 470)"><rect x="-60" y="-26" width="120" height="10" rx="4" fill="#a8744c"/><rect x="-60" y="-48" width="120" height="10" rx="4" fill="#a8744c"/><rect x="-50" y="-26" width="8" height="30" fill="#5b6f80"/><rect x="42" y="-26" width="8" height="30" fill="#5b6f80"/></g>' + flower(240, 500, '#ff8aa8') + flower(620, 510, '#ffb03a') },
+  sea:    { bg:'linear-gradient(#5cc8f0,#2d8fd0 70%,#2370b8)', art:() => '<path d="M0 30 Q120 10 240 30 T480 30 T720 30 T960 30 V0 H0Z" fill="#9fe2fb" opacity=".6"/>' + '<rect x="0" y="480" width="960" height="60" fill="#f2d7a7"/>' +
+            weed(60, 170, '#3fae74') + weed(100, 110, '#58c48a') + weed(880, 190, '#3fae74') + weed(920, 120, '#58c48a') + fish(220, 140, '#ffb03a', .9) + fish(760, 120, '#ff6b8b', .8, 1) + fish(820, 380, '#ffd34d', .7, 1) + fish(150, 400, '#a06bff', .7) +
+            [[300,420,10],[330,380,6],[640,430,12],[660,390,7],[680,350,5]].map((b, i) => '<circle class="bb" style="animation-delay:' + i * .5 + 's" cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>').join('') +
+            '<g transform="translate(480 492)"><path d="M-30 0 Q-30 -26 0 -26 Q30 -26 30 0Z" fill="#ff8a8a"/></g>' },
+  farm:   { bg:'linear-gradient(#bfe6ff,#eaf7ff 60%)', art:() => sunG(120, 90, 38, '#ffcf3a', 1) + cloud(560, 80, .7) + hill(440, 20, 1.6, .2, '#c6ec9f') + hill(486, 10, 3, 2, '#a6dc7a') +
+            '<g transform="translate(830 440)"><rect x="-80" y="-110" width="160" height="110" fill="#d9483b"/><path d="M-96 -106 L0 -170 L96 -106Z" fill="#a8332a"/><rect x="-30" y="-64" width="60" height="64" fill="#fff"/><path d="M-30 -64 L30 0 M30 -64 L-30 0" stroke="#d9483b" stroke-width="6"/></g>' +
+            Array.from({length:7}, (_, i) => '<rect x="' + (20 + i * 40) + '" y="430" width="10" height="56" fill="#fff"/>').join('') + '<rect x="14" y="444" width="270" height="9" fill="#fff"/><rect x="14" y="466" width="270" height="9" fill="#fff"/>' },
+  party:  { bg:'linear-gradient(#fff0f6,#fffaf2)', art:() => bunting() + balloon(90, 300, '#ff6b8b', 1.2) + balloon(160, 360, '#1cb0f6', 1) + balloon(860, 290, '#ffc531', 1.2) + balloon(800, 370, '#58cc02', 1) +
+            Array.from({length:26}, (_, i) => '<rect class="tw" style="animation-delay:' + (i * .23 % 2.6).toFixed(2) + 's" x="' + ((i * 137) % 940) + '" y="' + (110 + (i * 89) % 400) + '" width="10" height="16" rx="3" fill="' + ['#ff6b8b','#ffc531','#1cb0f6','#58cc02','#a06bff'][i % 5] + '" transform="rotate(' + (i * 37) + ' ' + ((i * 137) % 940) + ' ' + (110 + (i * 89) % 400) + ')"/>').join('') },
+  city:   { bg:'linear-gradient(#ffd9b8,#fff0dc 60%)', art:() => sunG(480, 420, 70, '#ffb53a', 0) + bld(0, 110, 230, '#7f8fd6') + bld(120, 90, 160, '#9aa8e6') + bld(220, 70, 110, '#b6c1f0') + bld(670, 70, 120, '#b6c1f0') + bld(750, 100, 200, '#9aa8e6') + bld(860, 100, 260, '#7f8fd6') + '<rect x="0" y="520" width="960" height="20" fill="#5b6f80"/>' },
+  winter: { bg:'linear-gradient(#cfe6f5,#f2f9ff 70%)', art:() => hill(450, 18, 2, .4, '#ffffff') + hill(490, 10, 3, 2, '#eef6fc') + snowTree(90, 450, 1) + snowTree(170, 466, .7) + snowTree(870, 452, 1.1) +
+            Array.from({length:22}, (_, i) => '<circle class="tw" style="animation-delay:' + (i * .3 % 3).toFixed(1) + 's" cx="' + ((i * 151) % 960) + '" cy="' + (30 + (i * 97) % 380) + '" r="' + (3 + i % 4) + '" fill="#fff"/>').join('') +
+            '<g transform="translate(760 470)"><circle r="34" fill="#fff"/><circle cy="-50" r="24" fill="#fff"/><circle cx="-8" cy="-54" r="3" fill="#22323c"/><circle cx="8" cy="-54" r="3" fill="#22323c"/><path d="M0 -48 l16 4 l-16 3z" fill="#ff9600"/><path d="M-24 -30 H24" stroke="#e2574c" stroke-width="8" stroke-linecap="round"/></g>' },
+  autumn: { bg:'linear-gradient(#ffe2b8,#fff5e6 66%)', art:() => hill(452, 16, 2, .6, '#e9c27a') + hill(490, 10, 3, 2, '#d9a95a') + autumnTree(100, 450, 1) + autumnTree(870, 456, 1.1) +
+            [[300,120,'#e8642c'],[640,90,'#f5b041'],[520,200,'#d9483b'],[200,260,'#f08c2e'],[760,240,'#e8642c'],[420,60,'#f5b041']].map((l, i) => leafF(l[0], l[1], l[2], i)).join('') },
+  spring: { bg:'linear-gradient(#d6f0ff,#f2fbff 64%)', art:() => sunG(860, 90, 38, '#ffcf3a', 1) + cloud(240, 90, .7) + hill(448, 18, 2, 1, '#bfe8a0') + hill(490, 10, 3, 2.4, '#a6dc7a') +
+            Array.from({length:14}, (_, i) => flower(30 + i * 68, 470 + (i % 3) * 18, ['#ff8aa8','#ffb03a','#a06bff','#ffffff','#ff6b8b'][i % 5])).join('') +
+            '<g class="bb"><path transform="translate(200 200)" d="M0 0 C-20 -30 -40 -10 -24 6 C-40 20 -18 34 0 6 C18 34 40 20 24 6 C40 -10 20 -30 0 0Z" fill="#ffb03a"/></g>' }
+});
+Object.assign(THEMES, {
+  class:{n:'כיתה', g:'place', bg:SCENES.class.bg, ink:'#3d2e18', acc:'#e08a1e', d:'transparent'},
+  yard:{n:'חצר', g:'place', bg:SCENES.yard.bg, ink:'#22323c', acc:'#1c89c4', d:'transparent'},
+  home:{n:'בית', g:'place', bg:SCENES.home.bg, ink:'#4a1f2e', acc:'#e0457b', d:'transparent'},
+  kitchen:{n:'מטבח', g:'place', bg:SCENES.kitchen.bg, ink:'#1d3b33', acc:'#2f8f74', d:'transparent'},
+  park:{n:'פארק', g:'place', bg:SCENES.park.bg, ink:'#1f3a14', acc:'#46a302', d:'transparent'},
+  sea:{n:'מתחת לים', g:'place', bg:SCENES.sea.bg, ink:'#ffffff', acc:'#ffb020', d:'transparent'},
+  farm:{n:'חווה', g:'place', bg:SCENES.farm.bg, ink:'#3d2e18', acc:'#d9483b', d:'transparent'},
+  party:{n:'מסיבה', g:'place', bg:SCENES.party.bg, ink:'#4a1f2e', acc:'#e0457b', d:'transparent'},
+  city:{n:'עיר', g:'place', bg:SCENES.city.bg, ink:'#2e2148', acc:'#5b6fd6', d:'transparent'},
+  winter:{n:'חורף', g:'place', bg:SCENES.winter.bg, ink:'#22323c', acc:'#1c89c4', d:'transparent'},
+  autumn:{n:'סתיו', g:'place', bg:SCENES.autumn.bg, ink:'#3d2410', acc:'#d9642c', d:'transparent'},
+  spring:{n:'אביב', g:'place', bg:SCENES.spring.bg, ink:'#22323c', acc:'#e0457b', d:'transparent'}
+});
+Object.assign(TPLC, { class:'#e08a1e', yard:'#1cb0f6', home:'#e0457b', kitchen:'#2fb58f', park:'#46a302', sea:'#1c89c4', farm:'#d9483b', party:'#e0457b', city:'#5b6fd6', winter:'#5aa9e0', autumn:'#d9642c', spring:'#e0457b' });
 const EMO_RE = /^[\p{Extended_Pictographic}\u200d\ufe0f\u20e3#*0-9\p{Emoji_Modifier}\s]+$/u;
 const _renderSlide = renderSlide;
 renderSlide = function(s, mode, thKey, stArg){
