@@ -255,13 +255,14 @@ const ACTIONS = [
 const PALETTE = ['#22323c','#1c89c4','#e2574c','#3e8e00','#7b4fd6','#d98324'];
 
 /* ============================= state ============================= */
+const KEY = (location.pathname.indexOf('/staging/') === 0 ? 'stg:' : '') + 'gesher-proto-v1';
 const SW = 960, SH = 540;                 // slide design size
 let D = load() || demo();
 let cur = 0, panel = 'layout', sel = null, present = false, pIdx = 0;
 
 function uid(){ return Math.random().toString(36).slice(2,9); }
-function save(){ try{ localStorage.setItem('gesher-proto-v1', JSON.stringify(D)); }catch(e){} }
-function load(){ try{ const r = localStorage.getItem('gesher-proto-v1'); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} }
+function load(){ try{ const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
 function demo(){
   return { name:'שוטפים ידיים', theme:'sky', slides:[
     mk('title', {title:'שוטפים ידיים', sub:'כיתה ב׳', emoji:'🧼'}),
