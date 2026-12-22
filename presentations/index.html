@@ -2224,7 +2224,7 @@ function blockOf(b){ if (b.set) { const x = SETS.find(z => z.k === b.set); retur
 function kArt(k){ return '<svg viewBox="0 0 120 80" aria-hidden="true">' + KART[k] + '</svg>'; }
 
 /* ============================= presentations area: tabs like the games area ============================= */
-let HT = ({'#mine':'mine', '#tpl':'tpl'})[location.hash] || 'home';
+let HT = ({'#mine':'mine', '#tpl':'tpl', '#comm':'comm'})[location.hash] || 'home';
 let TF = 'all', TT = '', TQ = '';
 const TGI = { all:['🖥️','#1cb0f6'], morning:['☀️','#ff9600'], routine:['🪥','#1cb0f6'], learn:['📚','#58cc02'], quiz:['❓','#ff4b4b'],
   social:['💛','#e0a800'], event:['🎉','#ce82ff'], season:['🍂','#d98324'] };
@@ -2260,11 +2260,12 @@ function deckCard(d, i){
   acts.appendChild(mkA('copy', 'לשכפל', () => {
     const n = JSON.parse(JSON.stringify(d)); n.id = uid(); n.updated = Date.now();
     n.name = d.name + ' – עותק'; LIB.unshift(fix(n)); persist(); draw(); toast('שוכפל'); }));
+  acts.appendChild(mkA('share', 'לשתף בקהילת המורים', () => shareDeck(d)));
   acts.appendChild(mkA('trash', 'למחוק', () => confirmBox({
     title: 'למחוק את המצגת “' + d.name + '”?',
     text: d.slides.length + ' שקופיות יימחקו, ואי אפשר להחזיר אותן.',
     yes: 'למחוק את המצגת', preview: d.slides[0], theme: d.theme,
-    ok: () => { LIB = LIB.filter(x => x !== d); if (D === d) D = null; persist(); draw(); toast('המצגת נמחקה'); } })));
+    ok: () => { LIB = LIB.filter(x => x !== d); if (D === d) D = null; persist(); cloudDel(d); draw(); toast('המצגת נמחקה'); } })));
   c.onclick = () => openDeck(d);
   pvInto(pv, d);
   return c;
@@ -2366,14 +2367,14 @@ function homeEl(){
   h.appendChild(siteHeader());
   nav.innerHTML = '<div class="gwrap">' +
     '<nav class="gtabs" role="tablist" aria-label="בתוך אזור המצגות">' +
-      [['home','סקירה'],['mine','המצגות שלי'],['tpl','תבניות']].map(([k, n]) =>
+      [['home','סקירה'],['mine','המצגות שלי'],['tpl','תבניות'],['comm','מהקהילה']].map(([k, n]) =>
         '<button role="tab" data-ht="' + k + '" aria-selected="' + (HT === k) + '"' + (HT === k ? ' class="on"' : '') + '>' + n +
         '</button>').join('') + '</nav>' +
     '<span class="gsp"></span><button class="pri gnew" id="gnew" aria-label="יצירת מצגת"><span aria-hidden="true" class="bigplus">＋</span><span class="gl">יצירת מצגת</span></button></div>';
   nav.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => goTab(b.dataset.ht));
   nav.querySelector('.gtabs').onkeydown = e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const ks = ['home','mine','tpl']; const i = ks.indexOf(HT) + (e.key === 'ArrowLeft' ? 1 : -1);
+    const ks = ['home','mine','tpl','comm']; const i = ks.indexOf(HT) + (e.key === 'ArrowLeft' ? 1 : -1);
     if (ks[i]) { goTab(ks[i]); const n = document.querySelector('[data-ht="' + ks[i] + '"]'); if (n) n.focus(); } };
   nav.querySelector('#gnew').onclick = () => openWizard();
   { const tabs = nav.querySelector('.gtabs'), ind = document.createElement('span'); ind.className = 'ind'; ind.setAttribute('aria-hidden', 'true'); tabs.appendChild(ind);
@@ -2433,6 +2434,7 @@ function homeEl(){
       if (ms) ms.oninput = () => g.querySelectorAll('.dcard').forEach(c => { c.hidden = !c.dataset.n.includes(ms.value.trim()); });
     }
   }
+  else if (HT === 'comm') commTab(h, w);
   else {
     h.appendChild(tabHero('תבניות מוכנות', 'בוחרים מצגת מוכנה ומציגים, או מתאימים אותה לכיתה.', TPL_ART, '#e3d5ff'));
     /* the same filter as the games area: topic tiles, then search and "what's inside" */
@@ -3411,6 +3413,118 @@ function pStep(d){
   let j = pIdx + d; while (j >= 0 && j < L && sideDay(D.slides[j])) j += d;
   return j < 0 || j >= L ? pIdx : j;
 }
+/* ============================= the teachers' community ============================= */
+const CTOPICS = [['morning','בוקר וסדר יום','☀️'],['lang','שפה וקריאה','📖'],['math','חשבון ומספרים','🔢'],['feel','רגשות וחברה','💛'],['life','כישורי חיים','🧺'],
+  ['time','זמן ולוח שנה','🕐'],['nature','בעלי חיים וטבע','🐾'],['food','אוכל ובריאות','🍎'],['safety','בטיחות','🚦'],['holiday','חגים ועונות','🎉'],['other','אחר','✨']];
+let COMMD = null, commErr = '';
+async function commLoad(force){
+  if (COMMD && !force) return COMMD;
+  if (!window.FBX || !FBX.db.collection) { commErr = 'offline'; return COMMD = []; }
+  try { const snap = await FBX.db.collection('community').get(); commErr = '';
+    COMMD = (snap.docs || []).map(x => x.data()).filter(c => c && c.resourceType === 'deck' && typeof c.deck === 'string').sort((a, b) => (b.cupd || 0) - (a.cupd || 0));
+  } catch (e) { commErr = 'fail'; COMMD = []; }
+  return COMMD;
+}
+function commAsTpl(c){
+  let d = {}; try { d = JSON.parse(c.deck); } catch (e) {}
+  const by = c.author && c.author.name ? 'שיתפו: ' + c.author.name : 'מקהילת המורים';
+  return { n:c.title || d.name || 'מצגת', d:(c.cdesc ? c.cdesc + ' · ' : '') + by, th:d.theme || 'sky', g:'', _c:c,
+    mk:() => JSON.parse(JSON.stringify(d.slides || [])).map(x => { x.id = uid(); (x.els || []).forEach(e => e.id = uid()); return x; }) };
+}
+function commCardEl(c, i){
+  const t = commAsTpl(c), mine = window.CU && c.uid === window.CU.uid;
+  const card = document.createElement('article'); card.className = 'dcard ccard'; card.tabIndex = 0; card.setAttribute('role', 'button');
+  card.style.animationDelay = (i * 35) + 'ms'; card.setAttribute('aria-label', 'מצגת מהקהילה: ' + t.n);
+  const slides = t.mk(); const pv = document.createElement('div'); pv.className = 'pv';
+  pv.innerHTML = '<div class="gov"><span>' + slides.length + ' שקופיות</span><span class="sp"></span></div>'; card.appendChild(pv);
+  const tp = CTOPICS.find(x => x[0] === c.ccat);
+  const gb = document.createElement('div'); gb.className = 'gb';
+  gb.innerHTML = '<b>' + esc(t.n) + '</b><i>' + (tp ? tp[2] + ' ' + tp[1] + ' · ' : '') + esc(c.author && c.author.name || 'מורה') + '</i>';
+  if (mine) { const acts = document.createElement('div'); acts.className = 'dacts'; pv.appendChild(acts);
+    const x = document.createElement('button'); x.innerHTML = ic('trash'); x.title = 'להסיר מהקהילה'; x.setAttribute('aria-label', 'להסיר מהקהילה: ' + t.n);
+    x.onclick = e => { e.stopPropagation(); confirmBox({ title:'להסיר את "' + t.n + '" מהקהילה?', text:'המצגת שלכם נשארת אצלכם. מורים שכבר שמרו עותק ישמרו אותו.', yes:'להסיר',
+      ok:async () => { try { await FBX.db.doc('community/' + c.id).delete(); COMMD = COMMD.filter(z => z !== c); draw(); toast('הוסר מהקהילה'); } catch (er) { toast('ההסרה לא הצליחה. נסו שוב'); } } }); };
+    acts.appendChild(x); }
+  card.appendChild(gb);
+  if (slides[0]) miniInto(pv, slides[0], t.th);
+  card.onclick = () => openTemplate(t);
+  card.onkeydown = e => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openTemplate(t); } };
+  return card;
+}
+let CQ = '', CC = '';
+function commTab(h, w){
+  const hero = tabHero('מהקהילה', 'מצגות שמורים אחרים שיתפו. מציגים, או שומרים עותק ומתאימים לכיתה.', TPL_ART, '#ffe1c2',
+    '<button class="pri hb" id="shr">' + ic('share') + 'לשתף מצגת שלי</button>');
+  hero.querySelector('#shr').onclick = () => { const mine = LIB.filter(d => !d._new); if (!mine.length) return toast('עוד אין לכם מצגת שמורה לשתף'); pickToShare(mine); };
+  h.appendChild(hero);
+  const head = document.createElement('div'); head.className = 'thead cthead';
+  head.innerHTML = '<label class="search tsearch">' + ic('search') + '<input id="cq" placeholder="חיפוש בקהילה" aria-label="חיפוש בקהילה" value="' + esc(CQ) + '"></label>' +
+    '<div class="ctops">' + [['','הכול','🖥️']].concat(CTOPICS).map(([k, n, e]) => '<button data-cc="' + k + '" class="' + (CC === k ? 'on' : '') + '" aria-pressed="' + (CC === k) + '"><span>' + e + '</span>' + n + '</button>').join('') + '</div>';
+  w.appendChild(head);
+  const g = document.createElement('div'); g.className = 'decks g4'; w.appendChild(g);
+  const paint = list => { g.innerHTML = '';
+    const l = list.filter(c => (!CC || c.ccat === CC) && (!CQ || (c.title || '').includes(CQ) || (c.author && c.author.name || '').includes(CQ)));
+    if (!l.length) { const o = document.createElement('div'); o.className = 'cempty';
+      o.innerHTML = commErr ? '<b>לא הצלחנו לטעון את הקהילה</b><span>בודקים את החיבור לאינטרנט ומנסים שוב.</span>' :
+        (list.length ? '<b>לא מצאנו מצגת כזאת</b><span>אפשר לנסות מילה אחרת או נושא אחר.</span>' : '<b>עוד לא שותפו מצגות</b><span>אפשר להיות הראשונים: "לשתף מצגת שלי".</span>');
+      g.appendChild(o); return; }
+    l.forEach((c, i) => g.appendChild(commCardEl(c, i))); };
+  if (COMMD) paint(COMMD); else { g.innerHTML = '<div class="cempty"><b>טוענים מצגות מהקהילה…</b></div>'; commLoad().then(paint); }
+  head.querySelector('#cq').oninput = e => { CQ = e.target.value.trim(); paint(COMMD || []); };
+  head.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => { CC = b.dataset.cc; head.querySelectorAll('[data-cc]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); paint(COMMD || []); });
+}
+function pickToShare(list){
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const m = document.createElement('div'); m.className = 'modal shpick'; scrim.appendChild(m); document.body.appendChild(scrim);
+  wireDialog(scrim, m, 'איזו מצגת לשתף?'); scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
+  m.innerHTML = '<div class="mhead"><div><h2>איזו מצגת לשתף?</h2></div><span style="flex-grow:1"></span><button class="b iconbtn" id="x" aria-label="סגירה">' + ic('close') + '</button></div><div class="shgrid"></div>';
+  const g = m.querySelector('.shgrid');
+  list.slice().sort((a, b) => b.updated - a.updated).forEach(d => { const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<span class="gm"></span><b>' + esc(d.name) + '</b>'; miniInto(b.querySelector('.gm'), d.slides[0], d.theme, d.style || {});
+    b.onclick = () => shut(scrim, () => shareDeck(d)); g.appendChild(b); });
+  m.querySelector('#x').onclick = () => shut(scrim);
+}
+function shareDeck(d){
+  if (!window.CU) { confirmBox({ title:'צריך להתחבר כדי לשתף', text:'מתחברים בעמוד הבית של האתר, וחוזרים לכאן. המצגות שלכם לא ייעלמו.', yes:'לעמוד הבית', no:'לא עכשיו', ok:() => { location.href = '../'; } }); return; }
+  const hasPhotos = /data:image\//.test(JSON.stringify(d.slides));
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const m = document.createElement('div'); m.className = 'modal shmod'; scrim.appendChild(m); document.body.appendChild(scrim);
+  wireDialog(scrim, m, 'שיתוף בקהילת המורים'); scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
+  m.innerHTML = '<div class="mhead"><div><h2>שיתוף בקהילת המורים</h2><p>מורים אחרים יוכלו להציג אותה ולשמור עותק. המצגת שלכם לא משתנה.</p></div><span style="flex-grow:1"></span>' +
+    '<button class="b iconbtn" id="x" aria-label="סגירה">' + ic('close') + '</button></div>' +
+    '<div class="shbody"><div class="shpv"></div><div class="shf">' +
+    '<label class="fh" for="sht">שם המצגת בקהילה</label><input class="inp" id="sht" maxlength="60" value="' + esc(d.name) + '">' +
+    '<div class="fh">נושא</div><div class="ctops shtops">' + CTOPICS.map(([k, n, e]) => '<button type="button" data-t="' + k + '"><span>' + e + '</span>' + n + '</button>').join('') + '</div>' +
+    '<label class="fh" for="shd">כמה מילים עליה (לא חובה)</label><input class="inp" id="shd" maxlength="140" placeholder="למשל: מפגש בוקר לגן, עם שירים ומזג אוויר">' +
+    (hasPhotos ? '<p class="shnote">' + ic('person') + 'התמונות של התלמידים והצוות נשארות רק אצלכם. בקהילה יופיע במקומן סמל.</p>' : '') +
+    '<p class="shst" role="status"></p><button class="pri" id="go">' + ic('share') + 'לשתף</button></div></div>';
+  miniInto(m.querySelector('.shpv'), d.slides[0], d.theme, d.style || {});
+  let topic = d.kind === 'morning' ? 'morning' : '';
+  const tops = m.querySelectorAll('[data-t]');
+  const mark = () => tops.forEach(b => { b.classList.toggle('on', b.dataset.t === topic); b.setAttribute('aria-pressed', b.dataset.t === topic); });
+  tops.forEach(b => b.onclick = () => { topic = b.dataset.t; mark(); }); mark();
+  m.querySelector('#x').onclick = () => shut(scrim);
+  m.querySelector('#go').onclick = async () => {
+    const st = m.querySelector('.shst'), title = m.querySelector('#sht').value.trim();
+    if (!title) { st.textContent = 'כותבים שם למצגת.'; return m.querySelector('#sht').focus(); }
+    if (!topic) { st.textContent = 'בוחרים נושא, כדי שמורים ימצאו אותה.'; return; }
+    const deck = JSON.stringify(cloudStrip({ name:title, theme:d.theme, style:d.style || null, kind:d.kind || null, slides:d.slides }));
+    if (deck.length > 900000) { st.textContent = 'המצגת גדולה מדי לשיתוף. אפשר לשתף עותק עם פחות תמונות.'; return; }
+    const id = 'deck-' + d.id + '-' + window.CU.uid.slice(0, 6), now = Date.now();
+    const post = { id, resourceType:'deck', kind:'resource', title, uid:window.CU.uid, author:{ name:window.CU.displayName || 'מורה', photo:window.CU.photoURL || '' },
+      ccat:topic, cdesc:m.querySelector('#shd').value.trim(), cdate:now, cupd:now, slides:d.slides.length, deck };
+    const go = m.querySelector('#go'); go.disabled = true; st.textContent = 'משתפים…';
+    try { if (window.CSTG) throw Error('staging'); await FBX.db.doc('community/' + id).set(post);
+      COMMD = (COMMD || []).filter(c => c.id !== id); COMMD.unshift(post);
+      shut(scrim); toast('המצגת שותפה בקהילה. תודה!'); if (view === 'home' && HT === 'comm') draw();
+    } catch (e) { go.disabled = false; st.textContent = window.CSTG ? 'בגרסת הבדיקה אין שיתוף אמיתי.' : 'השיתוף לא הצליח. בודקים את החיבור ומנסים שוב.'; }
+  };
+}
+/* a link to one shared deck: /presentations/?deck=<id> */
+(function () { const q = new URLSearchParams(location.search).get('deck'); if (!q) return;
+  const open = () => commLoad(true).then(l => { const c = l.find(x => x.id === q); if (c) openTemplate(commAsTpl(c)); else toast('המצגת הזאת כבר לא משותפת'); });
+  if (window.FBX) open(); else window.addEventListener('fbready', open, { once:true }); })();
+
 /* a small window of the deck's slides to pick one */
 function slidePick(btn, s, onPick){
   document.querySelectorAll('.spop').forEach(n => n.remove());
@@ -3994,7 +4108,8 @@ function saveDeck(quiet){
   if (!D) return;
   if (!LIB.includes(D)) LIB.unshift(D);
   delete D._new; D.updated = Date.now(); persist(); dirty = false; statUI();
-  if (!quiet) toast('המצגת נשמרה ב"המצגות שלי"');
+  cloudPush(D);
+  if (!quiet) toast(window.CU && !window.CSTG ? 'המצגת נשמרה ב"המצגות שלי" ובחשבון שלך' : 'המצגת נשמרה ב"המצגות שלי"');
 }
 function statUI(){
   const st = document.getElementById('stat'), sv = document.getElementById('saveb');
@@ -5616,5 +5731,108 @@ button[aria-label="סגירה"]:hover .ic,.wz-x:hover .ic{stroke:#d64538;color:#
 .pedge{pointer-events:none}
 .pedge span{pointer-events:auto}
 </style>
+
+<script id="fbcfg">window.FB_CONFIG={apiKey:"AIzaSyC3Uc3L-Xc7wSPyoiwThrgRJ7mAw42jO1A",authDomain:"mishakiya-39ed8.firebaseapp.com",projectId:"mishakiya-39ed8",appId:"1:611227716610:web:83ca2c3c553a5525bc2b1b",storageBucket:"mishakiya-39ed8.firebasestorage.app"};</script>
+<script id="cloud">
+/* the teacher's decks also live in their account (like the games), so they open on any computer.
+   Photos of students and staff never leave this device: in the cloud copy they become a placeholder, and the local photo is kept. */
+var CU = null, CSTG = location.pathname.indexOf('/staging/') === 0, CPH = '\uD83D\uDE42\u200B', cloudWarned = false;
+function cloudPath(){ return 'data/users/' + CU.uid + '/lists/decks'; }
+function cloudStrip(o){ if (typeof o === 'string') return /^data:image\//.test(o) ? CPH : o;
+  if (Array.isArray(o)) return o.map(cloudStrip);
+  if (o && typeof o === 'object') { var r = {}; for (var k in o) if (k.charAt(0) !== '_' || k === '_dayOf') r[k] = cloudStrip(o[k]); return r; } return o; }
+function cloudKeepPhotos(nw, old){ /* put this device's photos back where the cloud copy has the placeholder */
+  if (typeof nw === 'string') return nw === CPH && typeof old === 'string' && /^data:image\//.test(old) ? old : nw;
+  if (Array.isArray(nw)) return nw.map(function (x, i) { return cloudKeepPhotos(x, old && old[i]); });
+  if (nw && typeof nw === 'object') { var r = {}; for (var k in nw) r[k] = cloudKeepPhotos(nw[k], old && old[k]); return r; } return nw; }
+function cloudFail(e){ if (cloudWarned) return; cloudWarned = true; try { console.warn('decks cloud', e); } catch (_) {}
+  if (typeof toast === 'function') toast('השמירה בחשבון לא הצליחה כרגע. המצגות שמורות במחשב הזה.'); }
+function cloudPush(d){
+  if (!CU || CSTG || !window.FBX || !d || d._new) return;
+  var copy = cloudStrip({ id:d.id, name:d.name, theme:d.theme, style:d.style || null, kind:d.kind || null, slides:d.slides, updated:d.updated });
+  var js = JSON.stringify(copy); if (js.length > 900000) { cloudFail('too big'); return; }
+  FBX.db.doc(cloudPath() + '/' + d.id).set({ id:d.id, updated:d.updated || Date.now(), name:d.name || '', deck:js }).catch(cloudFail);
+}
+function cloudDel(d){
+  if (!CU || CSTG || !window.FBX || !d) return;
+  FBX.db.doc(cloudPath() + '/' + d.id).set({ id:d.id, updated:Date.now(), deleted:true }).catch(cloudFail);
+}
+async function cloudPull(){
+  if (!CU || !window.FBX) return;
+  var snap; try { snap = await FBX.db.collection(cloudPath()).get(); } catch (e) { cloudFail(e); return; }
+  var seen = {}, changed = false;
+  (snap.docs || []).forEach(function (x) { var c = x.data() || {}; if (!c.id) return; seen[c.id] = 1;
+    var i = LIB.findIndex(function (d) { return d.id === c.id; }), mine = i >= 0 ? LIB[i] : null;
+    if (c.deleted) { if (mine && (mine.updated || 0) <= c.updated && mine !== D) { LIB.splice(i, 1); changed = true; } return; }
+    if (mine && (mine.updated || 0) >= c.updated) { if ((mine.updated || 0) > c.updated) cloudPush(mine); return; }
+    try { var deck = fix(cloudKeepPhotos(JSON.parse(c.deck), mine));
+      if (mine) { if (mine === D && dirty) return; LIB[i] = deck; if (D === mine) D = deck; } else LIB.push(deck); changed = true; } catch (e) {} });
+  LIB.forEach(function (d) { if (!seen[d.id] && !d._new) cloudPush(d); });
+  if (changed) { persist(); if (typeof view !== 'undefined' && view === 'home') draw(); }
+}
+window.addEventListener('fbready', function () { FBX.onUser(function (u) { CU = u || null; if (CU) cloudPull(); }); });
+</script>
+<script type="module" id="fbmod">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {initializeFirestore,doc,collection,getDocs,setDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const cfg = window.FB_CONFIG;
+if (cfg && cfg.apiKey) { try {
+  const app = initializeApp(cfg), auth = getAuth(app), db = initializeFirestore(app, {});
+  try { setPersistence(auth, browserLocalPersistence); } catch (e) {}
+  const A = { doc:p => ({ set:o => setDoc(doc(db, p), o), delete:() => deleteDoc(doc(db, p)) }),
+    collection:p => ({ get:async () => { const s = await getDocs(collection(db, p)); return { docs:s.docs.map(d => ({ id:d.id, data:() => d.data() })) }; } }) };
+  window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb) };
+  window.dispatchEvent(new Event('fbready'));
+} catch (e) { console.warn('firebase', e); } }
+</script>
+<style id="community">
+.ctops{display:flex;flex-wrap:wrap;gap:6px}
+.ctops button{display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;background:#fff;font:inherit;font-size:13.5px;font-weight:800;color:#3f5462;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.ctops button.on{border-color:var(--blue);background:var(--blue-l);color:#14618c}
+.ctops button span{font-size:17px}
+.cthead{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:16px}
+.ccard .gb i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard .cdel{margin-inline-start:auto;height:34px;padding:0 10px;font-size:12.5px}
+.cempty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 20px;background:#fff;border:2px dashed var(--line);border-radius:20px;text-align:center;color:#5f7886}
+.cempty b{font-size:18px;color:#22323c}
+.shmod{max-width:860px}.shbody{display:flex;gap:22px;padding:0 22px 22px;align-items:flex-start}
+.shpv{position:relative;flex:none;width:300px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px var(--line)}
+.shf{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.shnote{display:flex;gap:8px;align-items:center;background:#fff7e6;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;color:#7a5200;margin:4px 0 0}
+.shnote .ic{flex:none;width:18px;height:18px}
+.shst{min-height:18px;margin:0;font-size:13.5px;font-weight:700;color:#c0392b}
+.shf .pri{height:50px;justify-content:center;gap:8px;display:flex;align-items:center}
+.shpick{max-width:760px}.shgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 22px 22px;max-height:60vh;overflow:auto}
+.shgrid button{display:flex;flex-direction:column;gap:6px;padding:6px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:#fff;cursor:pointer;font:inherit;font-weight:800;text-align:start}
+.shgrid .gm{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden}
+@media (max-width:760px){.shbody{flex-direction:column}.shpv{width:100%}.shgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style id="a11y">
+/* the site's accessibility settings (set in the site menu) apply here too */
+html[data-az="115"] body{zoom:1.15}html[data-az="130"] body{zoom:1.3}html[data-az="150"] body{zoom:1.5}
+html[data-az] .present{zoom:calc(1 / var(--az,1))}
+html.a11y-contrast{--line:#111;--mute:#222}
+html.a11y-contrast body{color:#000}
+html.a11y-contrast p,html.a11y-contrast small,html.a11y-contrast .sub,html.a11y-contrast i{color:#111!important}
+html.a11y-contrast .b,html.a11y-contrast .act,html.a11y-contrast .dcard,html.a11y-contrast .tpl,html.a11y-contrast .inp{border-color:#111!important}
+html.a11y-font body,html.a11y-font button,html.a11y-font input{font-family:Arial,"Segoe UI",sans-serif!important;letter-spacing:.02em}
+html.a11y-nomotion *,html.a11y-nomotion *::before,html.a11y-nomotion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.a11y-links a{text-decoration:underline!important}
+html.a11y-links :focus-visible{outline:4px solid #1cb0f6!important;outline-offset:3px!important}
+html.a11y-cursor,html.a11y-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M5 3l26 14-11 3-5 11z' fill='%23000' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") 5 3,auto!important}
+</style>
+<script id="a11yjs">
+(function () {
+  var K = (location.pathname.indexOf('/staging/') === 0 ? 'stg:' : '') + 'mk_a11y';
+  function apply(){ var A = {}; try { A = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) {}
+    var h = document.documentElement, z = +A.size || 100;
+    h.style.setProperty('--az', String(z / 100)); if (z > 100) h.dataset.az = String(z); else delete h.dataset.az;
+    h.classList.toggle('a11y-contrast', !!A.contrast); h.classList.toggle('a11y-font', !!A.font); h.classList.toggle('a11y-nomotion', !!A.motion);
+    h.classList.toggle('a11y-links', !!A.links); h.classList.toggle('a11y-cursor', !!A.cursor); }
+  apply(); window.addEventListener('storage', function (e) { if (e.key === K) apply(); });
+  window.addEventListener('a11ychange', apply);
+})();
+</script>
 </body>
 </html>
