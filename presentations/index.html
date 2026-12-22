@@ -3664,9 +3664,9 @@ function openCatalogue(){
     m.innerHTML =
       '<div class="mhead"><div><h2>מה רוצים להראות בשקופית הזאת?</h2>' +
       '<p>בוחרים סוג, ואנחנו שואלים רק את מה שצריך בשבילו. אפשר לשנות אחר כך.</p></div>' +
-      '<span style="flex-grow:1"></span><button class="b iconbtn" id="x">' + ic('close') + '</button></div>' +
+      '<span style="flex-grow:1"></span><button class="b iconbtn" id="x" aria-label="סגירה">' + ic('close') + '</button></div>' +
       '<div class="search">' + ic('search') + '<input id="q" placeholder="חיפוש: צעדים, שאלה, טיימר, מזג אוויר…" value="' + esc(q) + '"></div>' +
-      '<div class="mbody"><div class="cats" id="cats"></div><div class="grid" id="grid"></div>' +
+      '<div class="mbody catb"><div class="cats" id="cats"></div><div class="grid" id="grid"></div>' +
       '<div class="mside" id="side"></div></div>';
     m.querySelector('#x').onclick = () => shut(scrim);
     const qi = m.querySelector('#q');
@@ -3689,7 +3689,7 @@ function openCatalogue(){
       b.innerHTML = '<span class="pv"></span>' +
         '<span class="hd"><span class="i">' + ic(t.i) + '</span><b>' + t.n + '</b></span>' +
         '<i>' + t.d + '</i>';
-      b.onclick = () => { pick = k; render(); };
+      b.onclick = () => { pick = k; if (window.matchMedia('(max-width:760px)').matches) { shut(scrim, () => askQuestions(k)); return; } render(); };
       grid.appendChild(b);
       miniInto(b.querySelector('.pv'), sample(k), D.theme);
     });
@@ -3806,7 +3806,7 @@ function askQuestions(type){
   const ans = {};
   let step = 0;
   const scrim = document.createElement('div'); scrim.className = 'scrim';
-  const m = document.createElement('div'); m.className = 'modal'; m.style.maxWidth = '960px';
+  const m = document.createElement('div'); m.className = 'modal askm'; m.style.maxWidth = '960px';
   scrim.appendChild(m); document.body.appendChild(scrim);
   wireDialog(scrim, m, TYPES[type] ? TYPES[type].n : '\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea \u05d7\u05d3\u05e9\u05d4');
 
@@ -3821,7 +3821,8 @@ function askQuestions(type){
   function preview(){
     const s = buildSlide(type, ans, true);
     const box = document.createElement('div');
-    box.style.cssText = 'border-radius:16px;overflow:hidden;position:relative;width:420px;height:' + Math.round(420 * SH / SW) + 'px;box-shadow:0 0 0 2px var(--line)';
+    const pw = window.matchMedia('(max-width:760px)').matches ? Math.min(420, window.innerWidth - 60) : 420;
+    box.style.cssText = 'border-radius:16px;overflow:hidden;position:relative;width:' + pw + 'px;height:' + Math.round(pw * SH / SW) + 'px;box-shadow:0 0 0 2px var(--line)';
     miniInto(box, s, D.theme); return box;
   }
 
@@ -5834,5 +5835,30 @@ html.a11y-cursor,html.a11y-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns=
   window.addEventListener('a11ychange', apply);
 })();
 </script>
+<style id="catmob">
+/* the slide catalogue on a phone: topics become a sliding row, the types fill the width, the side preview waits */
+@media (max-width:760px){
+  .mbody.catb{flex-direction:column!important;gap:10px!important;overflow:auto;padding:0 14px 14px!important}
+  .mbody.catb .cats{display:flex!important;flex-direction:row!important;width:auto!important;flex:none!important;overflow-x:auto;gap:6px;padding:2px 0 6px;scrollbar-width:none}
+  .mbody.catb .cats::-webkit-scrollbar{display:none}
+  .mbody.catb .cats .c{flex:none;width:auto!important;white-space:nowrap;border:2px solid var(--line);border-radius:999px;height:38px;padding:0 12px}
+  .mbody.catb .cats .c.on{border-color:var(--blue)}
+  .mbody.catb .grid{width:auto!important;flex:1 1 auto!important;grid-template-columns:repeat(2,1fr)!important;overflow:visible!important}
+  .mbody.catb .mside{display:none!important}
+}
+</style>
+<style id="askmob">
+/* a new slide's questions on a phone: the picture on top, the question under it, buttons that fit */
+@media (max-width:760px){
+  .askm .mbody{flex-direction:column-reverse!important;padding:0 14px 6px!important;gap:12px!important;overflow:auto}
+  .askm #qs{width:auto!important;flex:none!important;overflow:visible!important}
+  .askm #pv{flex:none!important}
+  .askm .mfoot{flex-wrap:wrap;gap:8px}
+  .askm .mfoot #go{flex:1}
+  .askm .mfoot #skip{height:46px!important;padding:0 12px!important;font-size:14px}
+  .askm .mfoot>span:last-child{display:none}
+  .askm .qopen input,.askm .qopen textarea{width:100%;box-sizing:border-box}
+}
+</style>
 </body>
 </html>
