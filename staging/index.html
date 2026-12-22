@@ -5044,8 +5044,8 @@ function setP(o,p,v){const ks=p.split('.');const last=ks.pop();const t=ks.reduce
 function playerHTML(g){
  const doc=new DOMParser().parseFromString(SRC,'text/html');
  doc.querySelectorAll('script:not(#app)').forEach(s=>s.remove());
- /* the game worlds' style sits after the app script, so SRC does not hold it */
- const ws=document.getElementById('worlds');if(ws)doc.getElementById('app').before(doc.importNode(ws,true));
+ /* these styles sit after the app script, so SRC does not hold them; without them the preview and the downloaded file look different from the real game */
+ ['worlds','polish'].forEach(id=>{const ws=document.getElementById(id);if(ws)doc.getElementById('app').before(doc.importNode(ws,true))});
  const sc=doc.createElement('script');sc.id='emb';sc.type='application/json';sc.textContent=JSON.stringify(g).replace(/</g,'\\u003c');doc.head.append(sc);
  const t=doc.querySelector('title');if(t)t.textContent=g.title||'משחק';
  return '<!DOCTYPE html>\n'+doc.documentElement.outerHTML;
