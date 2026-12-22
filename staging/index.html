@@ -5116,7 +5116,7 @@ const fmtS=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+' שנ׳
 const LV={easy:'קל',mid:'בינוני',full:'מלא'};
 /* difficulty in the templates tab: which templates suit a level, and the settings a template opens with at that level. No level chosen = the template's own settings */
 const DLV={easy:'קל',mid:'בינוני',hard:'קשה'};
-const DFIT={flash:'e',wheel:'e',spell:'mh',clock:'mh',snakes:'mh',meal:'mh',
+const DFIT={flash:'e',wheel:'e',draw:'e',spell:'mh',clock:'mh',snakes:'mh',meal:'mh',
  'b-feeltf':'em','b-sounds':'em','b-sent':'mh','b-emerg':'mh','b-letters':'mh','b-nquiz':'mh','b-ntf':'mh','b-sent2':'mh','b-days':'mh','b-nums':'em','b-money':'em','b-money2':'mh','b-money3':'h','b-race':'em','b-seasons':'emh','b-nmatch':'mh','b-count2':'mh'};
 const fitsLevel=(g,lv)=>!lv||(DFIT[g.id]||DFIT[g.type]||'emh').includes(lv[0]);
 function atLevel(src,lv){
