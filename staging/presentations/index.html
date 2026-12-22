@@ -1210,7 +1210,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 .sort-mv{transition:transform .22s cubic-bezier(.2,.8,.3,1)}
 .sort-src{opacity:0!important}
 .sorting{user-select:none;-webkit-user-select:none}
-.sort-ghost{transition:transform .06s linear,box-shadow .2s;border-radius:16px;box-shadow:0 18px 40px rgba(20,40,55,.28)!important;cursor:grabbing;background:#fff}
+.sort-ghost{transition:box-shadow .2s;will-change:transform;border-radius:16px;box-shadow:0 18px 40px rgba(20,40,55,.28)!important;cursor:grabbing;background:#fff}
 .sort-ghost.up{box-shadow:0 22px 46px rgba(20,40,55,.3)!important}
 .sort-ghost.drop{transition:transform .19s cubic-bezier(.2,.8,.3,1),box-shadow .19s;box-shadow:0 4px 10px rgba(20,40,55,.12)!important}
 .sthumb .box,.ch-link{cursor:grab}
@@ -1240,13 +1240,14 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 .stempty{min-height:220px}
 @media (max-width:600px){.sttop{flex-wrap:wrap}.stup{width:100%;justify-content:center}}
 .pictabs{position:relative}
-.pictabs .pind{position:absolute;top:4px;bottom:4px;border-radius:11px;background:#fff;box-shadow:0 2px 6px rgba(20,60,80,.1);transition:left .3s cubic-bezier(.3,.9,.3,1.1),width .3s cubic-bezier(.3,.9,.3,1.1);z-index:0}
+.pictabs .pind{position:absolute;top:4px;bottom:4px;border-radius:11px;background:#fff;box-shadow:0 2px 6px rgba(20,60,80,.1);transition:left .34s cubic-bezier(.4,0,.2,1),width .34s cubic-bezier(.4,0,.2,1);z-index:0}
 .pictabs button{position:relative;z-index:1;transition:color .2s}
 .pictabs button.on{background:transparent!important;box-shadow:none!important}
 @keyframes pinF{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
 @keyframes pinB{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-.picbody.pin-f{animation:pinF .3s cubic-bezier(.2,.8,.3,1)}
-.picbody.pin-b{animation:pinB .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes picFade{from{opacity:0}to{opacity:1}}
+/* switching picture tabs: only the pill slides; the pictures just fade in softly, nothing moves */
+.picbody.pin-f,.picbody.pin-b{animation:picFade .18s ease-out}
 
 @media (prefers-reduced-motion:reduce){.pictabs .pind{transition:none}.picbody.pin-f,.picbody.pin-b{animation:none}}
 </style>
@@ -2469,6 +2470,14 @@ function openTemplate(t){
 
 
 /* ============================= going over the slides one by one: keep, change, replace, remove, add ============================= */
+/* changing a background: the old one fades away over the new one, like the drawn wallpapers */
+function bgFade(host){
+  if (!host || !host.isConnected) return; try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch(e){}
+  const r = host.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const g = host.cloneNode(true); g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); g.classList.add('bgfade'); g.setAttribute('aria-hidden', 'true');
+  Object.assign(g.style, { position:'fixed', left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', margin:0, zIndex:9990, pointerEvents:'none' });
+  document.body.appendChild(g); setTimeout(() => g.remove(), 650);
+}
 function walkSlides(slides, o){
   let at = 0, picking = null;   /* picking: null | 'swap' | 'after' */
   const orig = new WeakMap(); slides.forEach(x => orig.set(x, JSON.stringify(x)));
@@ -2486,7 +2495,7 @@ function walkSlides(slides, o){
   function fields(s, host, redraw){
     const row = (lab, el) => { const r = document.createElement('label'); r.className = 'wkf'; r.innerHTML = '<span>' + lab + '</span>'; r.appendChild(el); host.appendChild(r); };
     const inp = (v, on, ph, cls) => { const i = document.createElement('input'); i.className = 'inp' + (cls ? ' ' + cls : ''); i.value = v || ''; i.placeholder = ph || ''; i.oninput = () => { on(i.value); redraw(); }; return i; };
-    const emo = (v, on) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'b wke'; b.innerHTML = picHTML(v, '＋'); b.setAttribute('aria-label', 'בחירת תמונה');
+    const emo = (v, on) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'b wke'; b.innerHTML = picHTML(v, '＋'); b.setAttribute('aria-label', 'בחירת תמונה, סמל או אימוג׳י');
       b.onclick = e => { e.preventDefault(); openPic({ value:v, onPick:nv => { v = nv; on(nv); b.innerHTML = picHTML(nv, '＋'); redraw(); } }); }; return b; };
     row(s.type === 'word' ? 'המילה' : s.type === 'sentence' ? 'המשפט' : 'כותרת', inp(s.title, v => s.title = v, tn(s)));
     if ('sub' in s || s.type === 'title') row(s.type === 'guest' ? 'מי מגיע' : 'תת־כותרת', inp(s.sub, v => s.sub = v, 'לא חובה'));
@@ -2599,7 +2608,7 @@ function walkSlides(slides, o){
         g.appendChild(x); };
       if (one) tile('', 'כמו המצגת', 'repeating-linear-gradient(45deg,#eef3f6 0 6px,#fff 6px 12px)', '', curK === '', () => { delete s.th; repaint(); paintLook(); });
       keys.forEach(k => tile(k, k === 'hc' ? 'ניגודיות' : THEMES[k].n, SCENES[k] ? SCENES[k].bg : THEMES[k].bg, sceneSVG(k), curK === k,
-        () => { if (k === o.theme) delete s.th; else s.th = k; repaint(); paintLook(); }));
+        () => { bgFade(big); if (k === o.theme) delete s.th; else s.th = k; repaint(); paintLook(); }));
       if (!lookMore) { const mo = document.createElement('button'); mo.type = 'button'; mo.className = 'link wkmore'; mo.textContent = 'עוד ' + (Object.keys(THEMES).length - keys.length) + ' רקעים';
         mo.onclick = () => { lookMore = true; lookReveal = true; paintLook(); const f = lk.querySelector('.th.rv'); if (f) setTimeout(() => f.scrollIntoView({ block:'nearest', behavior:'smooth' }), 120); }; lk.appendChild(mo); }
     };
@@ -2827,8 +2836,9 @@ function wzRender(soft){
     const chip = t => t ? '<em class="lv">' + t + '</em>' : '';
     const links = W.chain.map((b, i) => { const sl = blockOf(b), x = b.set ? SETS.find(z => z.k === b.set) : null, nm = x ? x.n : TYPES[b.one].n;
       return (i ? '<span class="ch-ar" aria-hidden="true">\u2190</span>' : '') +
-        '<div class="ch-link" data-ci="' + i + '" role="listitem" aria-label="' + (i + 1) + '. ' + esc(nm) + ', ' + sl.length + ' שקופיות">' +
-        '<span class="ch-n">' + (i + 1) + '</span><span class="pp" data-chi="' + i + '"></span><b>' + esc(nm) + '</b><small>' + (sl.length > 1 ? sl.length + ' שקופיות' : 'שקופית אחת') + '</small>' +
+        '<div class="ch-link' + (sl.length > 1 ? ' many' : '') + '" data-ci="' + i + '" role="listitem" aria-label="' + (i + 1) + '. ' + esc(nm) + ', ' + sl.length + ' שקופיות" title="' + esc(nm) + (sl.length > 1 ? ', ' + sl.length + ' שקופיות' : '') + '">' +
+        '<span class="ch-pw">' + (sl.length > 1 ? '<span class="ch-st" aria-hidden="true"></span>' : '') + '<span class="pp" data-chi="' + i + '"></span><span class="ch-n">' + (i + 1) + '</span>' +
+        (sl.length > 1 ? '<span class="ch-cnt">' + sl.length + ' שקופיות</span>' : '') + '</span><b>' + esc(nm) + '</b>' +
         '<span class="ch-tools"><button class="b sm" data-cmv="' + i + '" data-d="-1" aria-label="להקדים" ' + (i ? '' : 'disabled') + '>\u2192</button>' +
         '<button class="b sm" data-cx="' + i + '" aria-label="להסיר את ' + esc(nm) + '">' + ic('close') + '</button>' +
         '<button class="b sm" data-cmv="' + i + '" data-d="1" aria-label="לדחות" ' + (i < W.chain.length - 1 ? '' : 'disabled') + '>\u2190</button></span></div>'; }).join('');
@@ -2981,7 +2991,7 @@ function wzWire(card, k){
     if (d.secs) { W.ex.secs = +d.secs; return wzRender(true); }
     if (d.wx) { W.wx[d.wx] = W.wx[d.wx] ? 0 : 1; return wzRender(true); }
     if (d.wshow) { W.wshow = d.wshow; W._pvStep = -1; return wzRender(true); }
-    if (d.th) { W.theme = d.th; return wzRender(true); }
+    if (d.th) { if (d.th !== W.theme) bgFade(document.querySelector('#wiz .wz-prev')); W.theme = d.th; return wzRender(true); }
     const rows = W.rows[k];
     const focusRow = i => setTimeout(() => { const n = card.querySelector('.wz-t[data-i="' + i + '"]'); if (n) n.focus(); }, 30);
     if (d.add) { rows.push({e:'', t:''}); wzRender(true); return focusRow(rows.length - 1); }
@@ -3179,7 +3189,7 @@ function panelElRaw(){
       keys.forEach(k => { const b = document.createElement('button'); const on = curTh === k;
         b.className = 'th' + (on ? ' on' : ''); b.setAttribute('aria-pressed', on);
         b.innerHTML = '<i style="background:' + (SCENES[k] ? SCENES[k].bg : THEMES[k].bg) + '">' + sceneSVG(k) + '</i><b>' + (k === 'hc' ? 'ניגודיות' : THEMES[k].n) + '</b>';
-        b.onclick = () => { if (oneMode) s.th = k; else D.theme = k; save(); draw(); }; g.appendChild(b); });
+        b.onclick = () => { bgFade(document.getElementById('canvasWrap')); if (oneMode) s.th = k; else D.theme = k; save(); draw(); }; g.appendChild(b); });
       p.appendChild(g); };
     const ks = Object.keys(THEMES);
     H('מקומות ומצבים', 'רקע שמספר איפה אנחנו: כיתה, חצר, בית, מטבח, ים ועוד. מתאים לשקופית על אותו מקום.'); grid(ks.filter(k => THEMES[k].g === 'place'), oneMode);
@@ -3207,7 +3217,7 @@ function panelElRaw(){
     };
     [['כיתוב','text',() => add('text',{text:'כיתוב חדש', size:34})],
      ['כפתור','cursor',() => add('button',{text:'לחצו כאן', color:'#7b4fd6', size:22, action:'say'})],
-     ['תמונה או סמל','image',() => openPic({ title:'מה להוסיף לשקופית?', value:'', onPick:v => { if (v) add('sticker',{ text:v, size:isPic(v) ? 60 : 30 }); } })],
+     ['תמונות, סמלים או אימוג׳י','image',() => openPic({ title:'הוספת תמונות, סמלים או אימוג׳י', value:'', onPick:v => { if (v) add('sticker',{ text:v, size:isPic(v) ? 60 : 30 }); } })],
      ['מדבקה','smile',() => openPic({ title:'איזו מדבקה?', value:'⭐', tab:'emo', onPick:v => { if (v) add('sticker',{ text:v, size:30 }); } })],
      ['חץ','goto',() => add('shape',{shape:'arrow', color:'#e2574c', size:26})],
      ['עיגול','palette',() => add('shape',{shape:'circle', color:'#1c89c4', size:26})],
@@ -3260,7 +3270,7 @@ function panelElRaw(){
 function picRow(label, get, set){
   const r = document.createElement('div'); r.className = 'row picrow';
   const l = document.createElement('span'); l.style.cssText = 'font-size:13px;font-weight:800;width:62px;flex:none'; l.textContent = label;
-  const b = document.createElement('button'); b.className = 'b picbtn'; b.innerHTML = '<span class="pv">' + picHTML(get(), '＋') + '</span><b>' + (get() ? 'להחליף תמונה' : 'לבחור תמונה') + '</b>';
+  const b = document.createElement('button'); b.className = 'b picbtn'; b.innerHTML = '<span class="pv">' + picHTML(get(), '＋') + '</span><b>' + (get() ? 'להחליף' : 'תמונה, סמל או אימוג׳י') + '</b>';
   b.onclick = () => openPic({ value:get(), onPick:set });
   r.appendChild(l); r.appendChild(b); return r;
 }
@@ -3286,7 +3296,7 @@ function typeFields(s){
   if (s.type === 'question' && s.opts) {
     s.opts.forEach((o, i) => {
       const r = document.createElement('div'); r.className = 'row';
-      const e = document.createElement('button'); e.className = 'b ebtn'; e.innerHTML = picHTML(o.e, '🙂'); e.setAttribute('aria-label', 'החלפת תמונה');
+      const e = document.createElement('button'); e.className = 'b ebtn'; e.innerHTML = picHTML(o.e, '🙂'); e.setAttribute('aria-label', 'החלפת התמונה, הסמל או האימוג׳י');
       e.onclick = () => openPic({ value:o.e, onPick:v => { o.e = v; save(); draw(); } });
       const t = document.createElement('input'); t.className = 'inp'; t.value = o.t || '';
       t.oninput = () => { o.t = t.value; save(); drawThumbs(); redrawStage(); };
@@ -3304,7 +3314,7 @@ function typeFields(s){
     out.push(head);
     s.items.forEach(it => {
       const r = document.createElement('div'); r.className = 'row';
-      const e = document.createElement('button'); e.className = 'b ebtn'; e.innerHTML = picHTML(it.e, '🙂'); e.setAttribute('aria-label', 'החלפת תמונה');
+      const e = document.createElement('button'); e.className = 'b ebtn'; e.innerHTML = picHTML(it.e, '🙂'); e.setAttribute('aria-label', 'החלפת התמונה, הסמל או האימוג׳י');
       e.onclick = () => openPic({ value:it.e, onPick:v => { it.e = v; save(); draw(); } });
       const sel2 = document.createElement('select'); sel2.className = 'inp';
       s.bins.forEach((b, bi) => { const o = document.createElement('option'); o.value = bi; o.textContent = b;
@@ -3885,11 +3895,13 @@ function railEl(){
    A click stays a click: the drag starts only after the pointer moves, or after a short hold on touch. */
 function sortable(list, sel, onMove, o){
   o = o || {};
+  list.addEventListener('dragstart', e => e.preventDefault());
   list.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     const it = e.target.closest(sel); if (!it || !list.contains(it)) return;
     if (o.skip && e.target.closest(o.skip)) return;
     const touch = e.pointerType === 'touch', x0 = e.clientX, y0 = e.clientY;
+    if (!touch && !e.target.closest('input,textarea,select,[contenteditable]')) e.preventDefault();   /* no text selection or picture drag before the card lifts */
     let on = false, timer = null, ghost, items, rects, from, to, sc = o.scroller ? o.scroller() : list, sl0, st0, px = x0, py = y0, raf = 0;
     const start = () => {
       on = true; items = [...list.querySelectorAll(sel)]; from = to = items.indexOf(it);
@@ -3897,6 +3909,7 @@ function sortable(list, sel, onMove, o){
       const r = rects[from];
       ghost = it.cloneNode(true); ghost.classList.add('sort-ghost'); ghost.removeAttribute('id');
       Object.assign(ghost.style, { position:'fixed', left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', margin:0, zIndex:9999, pointerEvents:'none' });
+      ghost.style.transform = 'translate(' + (px - x0) + 'px,' + (py - y0) + 'px) scale(1.05) rotate(' + (o.tilt === false ? 0 : -1.5) + 'deg)';
       document.body.appendChild(ghost);
       requestAnimationFrame(() => ghost.classList.add('up'));
       it.classList.add('sort-src'); list.classList.add('sorting');
@@ -3906,8 +3919,8 @@ function sortable(list, sel, onMove, o){
     const place = () => {
       raf = 0; if (!on) return;
       ghost.style.transform = 'translate(' + (px - x0) + 'px,' + (py - y0) + 'px) scale(1.05) rotate(' + (o.tilt === false ? 0 : -1.5) + 'deg)';
-      /* where the pointer is, in the list's own coordinates at the start */
-      const qx = px + (sc.scrollLeft - sl0), qy = py + (sc.scrollTop - st0);
+      /* where the dragged card's centre is (not the pointer: a card grabbed near its edge must not jump to its neighbour) */
+      const r0 = rects[from], qx = r0.left + r0.width / 2 + (px - x0) + (sc.scrollLeft - sl0), qy = r0.top + r0.height / 2 + (py - y0) + (sc.scrollTop - st0);
       let best = from, bd = Infinity;
       rects.forEach((r, i) => { const dx = qx - (r.left + r.width / 2), dy = qy - (r.top + r.height / 2), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } });
       if (best !== to) { to = best;
@@ -4092,7 +4105,7 @@ function emojiPop(n, s, p){
 function emojiPopOld(n, s, p){
   document.querySelectorAll('.menu').forEach(m => m.remove());
   const m = document.createElement('div'); m.className = 'menu emop'; m._for = n;
-  m.innerHTML = '<div class="eh">בוחרים תמונה' + qm('אפשר גם להקליד או להדביק כל אימוג׳י בתיבה שלמטה.') + '</div><div class="eg"></div><input class="inp" maxlength="4" placeholder="או להקליד אימוג׳י" aria-label="אימוג׳י אחר">';
+  m.innerHTML = '<div class="eh">תמונה, סמל או אימוג׳י' + qm('אפשר גם להקליד או להדביק כל אימוג׳י בתיבה שלמטה.') + '</div><div class="eg"></div><input class="inp" maxlength="4" placeholder="או להקליד אימוג׳י" aria-label="אימוג׳י אחר">';
   const g = m.querySelector('.eg');
   const set = v => { if (!v) return; setP(s, p, v); m.remove(); save(); draw(); };
   EMO.forEach(e => { const b = document.createElement('button'); b.textContent = e; b.setAttribute('aria-label', e); b.onclick = () => set(e); g.appendChild(b); });
@@ -4175,18 +4188,18 @@ function openPic(o){
   const scrim = document.createElement('div'); scrim.className = 'scrim picscrim';
   const m = document.createElement('div'); m.className = 'modal picm';
   scrim.appendChild(m); document.body.appendChild(scrim);
-  wireDialog(scrim, m, 'בחירת תמונה');
+  wireDialog(scrim, m, 'בחירת תמונה, סמל או אימוג׳י');
   scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
   const done = v => { shut(scrim); o.onPick(v); };
   body.prev = null;
   let q = '', seq = 0;
   function body(){
     const cur = o.value ? '<span class="piccur">' + picHTML(o.value) + '</span>' : '';
-    m.innerHTML = '<div class="mhead"><div><h2>' + esc(o.title || 'בוחרים תמונה') + '</h2><p>אימוג׳י, סמל תקשורת, או תמונה מהאחסון שלכם.</p></div><span style="flex-grow:1"></span>' + cur +
+    m.innerHTML = '<div class="mhead"><div><h2>' + esc(o.title || 'בחירת תמונה, סמל או אימוג׳י') + '</h2><p>מהאחסון שלכם, אימוג׳י או סמל תקשורת.</p></div><span style="flex-grow:1"></span>' + cur +
       '<button class="b iconbtn" id="px" aria-label="סגירה">' + ic('close') + '</button></div>' +
       '<div class="pictabs" role="tablist">' + PTABS.map(([k, n]) =>
         '<button role="tab" data-pt="' + k + '" aria-selected="' + (picTab === k) + '" class="' + (picTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
-      '<div class="mbody picbody"></div>' + (o.value && !o.required ? '<div class="mfoot"><button class="b" id="pclear">' + ic('trash') + 'בלי תמונה</button></div>' : '');
+      '<div class="mbody picbody"></div>' + (o.value && !o.required ? '<div class="mfoot"><button class="b" id="pclear">' + ic('trash') + 'הסרה</button></div>' : '');
     m.querySelector('#px').onclick = () => shut(scrim);
     /* moving between tabs: the white pill slides to the new tab, and the content slides in from that side */
     { const tabs = m.querySelector('.pictabs'), pill = document.createElement('span'); pill.className = 'pind'; pill.setAttribute('aria-hidden', 'true'); tabs.prepend(pill);
@@ -4756,7 +4769,7 @@ function moreFields(s, out){
     s.items = s.items || [];
     s.items.forEach((it, i) => {
       const r = document.createElement('div'); r.className = 'row irow';
-      const e = document.createElement('button'); e.className = 'b ebtn'; e.innerHTML = picHTML(it.e, '🙂'); e.setAttribute('aria-label', 'החלפת תמונה');
+      const e = document.createElement('button'); e.className = 'b ebtn'; e.innerHTML = picHTML(it.e, '🙂'); e.setAttribute('aria-label', 'החלפת התמונה, הסמל או האימוג׳י');
       e.onclick = () => emojiPop(e, s, 'items.' + i + '.e');
       const t = document.createElement('input'); t.className = 'inp'; t.value = it.t || ''; t.setAttribute('aria-label', 'כיתוב ' + (i + 1));
       t.oninput = () => { it.t = t.value; ch(); };
@@ -4791,7 +4804,7 @@ function moreFields(s, out){
     if (!s.songs) s.songs = s.url ? [{ e:'🎵', t:'', url:s.url }] : [{ e:'🎵', t:'', url:'' }];
     H('השירים', 'לכל שיר: שם וקישור. קישור מיוטיוב מתנגן בתוך השקופית. כל קישור אחר נפתח בלחיצה, כמו קישור בפאוורפוינט. כמה שירים? הילדים בוחרים ביניהם.');
     s.songs.forEach((so, i) => { const r = document.createElement('div'); r.className = 'row irow songrow';
-      const e = document.createElement('button'); e.className = 'b ebtn'; e.innerHTML = picHTML(so.e, '🎵'); e.setAttribute('aria-label', 'החלפת תמונה'); e.onclick = () => emojiPop(e, s, 'songs.' + i + '.e');
+      const e = document.createElement('button'); e.className = 'b ebtn'; e.innerHTML = picHTML(so.e, '🎵'); e.setAttribute('aria-label', 'החלפת התמונה, הסמל או האימוג׳י'); e.onclick = () => emojiPop(e, s, 'songs.' + i + '.e');
       const t = document.createElement('input'); t.className = 'inp'; t.value = so.t || ''; t.placeholder = 'שם השיר'; t.setAttribute('aria-label', 'שם שיר ' + (i + 1)); t.oninput = () => { so.t = t.value; ch(); };
       const u = document.createElement('input'); u.className = 'inp lnk'; u.dir = 'ltr'; u.value = so.url || ''; u.placeholder = 'https://youtube.com/...'; u.setAttribute('aria-label', 'קישור לשיר ' + (i + 1));
       const okm = document.createElement('span'); okm.className = 'lnkok';
@@ -5182,5 +5195,38 @@ draw();
   }, true);
 })();
 </script>
+<style id="chain5">
+/* the chain itself: tidy cards, number inside the card so nothing cuts it */
+.ch-bar{min-height:0;padding:10px 12px;align-items:stretch}
+.ch-bar:has(.ch-empty){min-height:84px;align-items:center}
+.ch-row{padding:6px 4px 8px;gap:8px;align-items:flex-start}
+.ch-link{width:150px;padding:6px 6px 8px;gap:6px;border-radius:16px}
+.ch-link .ch-pw{position:relative;display:block}
+.ch-link.many .ch-pw{margin-top:5px}
+.ch-link .pp{z-index:1;box-shadow:0 0 0 2px #e3edf3;background:#eef3f6}
+.ch-link .ch-st{position:absolute;inset:-5px 5px auto -5px;aspect-ratio:16/9;border-radius:9px;background:#e7f0f6;box-shadow:0 0 0 2px #d3e2ec}
+.ch-link .ch-n{top:5px;right:5px;width:22px;height:22px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.ch-link .ch-cnt{position:absolute;z-index:2;bottom:5px;left:5px;background:rgba(34,50,60,.8);color:#fff;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 7px}
+.ch-link b{font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-link small{display:none}
+/* move / remove float over the picture, only when pointing at the card */
+.ch-link .ch-tools{position:absolute;z-index:3;top:34px;inset-inline:0;margin:0;justify-content:center;pointer-events:none}
+.ch-link:hover .ch-tools,.ch-link:focus-within .ch-tools{pointer-events:auto}
+.ch-link .ch-tools .b{width:28px;height:28px;background:#fff;box-shadow:0 2px 8px rgba(20,40,55,.25)}
+.ch-ar{align-self:center;margin-top:-18px}
+.ch-sum{align-self:center}
+@media (hover:none){.ch-link .ch-tools{position:static;opacity:1;pointer-events:auto}}
+</style>
+<style id="polish6">
+/* tabs: no highlight on a tab you only point at; the chosen one is the only marked tab */
+.gtabs button:not(.on):hover{background:transparent!important;box-shadow:none!important}
+/* chain step: a smaller heading leaves room for the cards */
+.wz-card:has(.ch-bar) .wz-h{font-size:clamp(22px,2.6vw,27px);margin:0 0 2px}
+.wz-card:has(.ch-bar) .wz-p{margin-bottom:12px;font-size:15px}
+</style>
+<style id="bgfade">
+.bgfade{animation:bgOut .55s ease forwards}
+@keyframes bgOut{to{opacity:0}}
+</style>
 </body>
 </html>
