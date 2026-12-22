@@ -5190,7 +5190,7 @@ function libGrid(sel){
  grid.innerHTML=groups.some(([,items])=>items.length)?groups.map(([cat,items])=>items.length?`<section class="emoji-section" data-emoji-section="${esc(cat)}"><h4>${esc(cat)}</h4><div class="emoji-section-grid">${items.map(item=>`<button class="li ${sel&&sel.has(item.e)?'on':''}" ${sel?`aria-pressed="${sel.has(item.e)}"`:''} data-le="${esc(item.e)}" data-ln="${esc(item.n)}" aria-label="${esc(item.n)}" title="${esc(item.n)}"><span>${esc(item.e)}</span><small>${esc(item.n)}</small></button>`).join('')}</div></section>`:'').join(''):'<p class="hint" style="text-align:center;padding:24px">לא נמצא. נסו שם אחר.</p>';
 }
 function bindLib(sel,onPick){
- libGrid(sel);const input=$('#lq'),jumps=$('.emoji-jumps');if(jumps){const fade=()=>{const rect=jumps.getBoundingClientRect(),buttons=[...jumps.children];jumps.classList.toggle('can-left',buttons.some(button=>button.getBoundingClientRect().left<rect.left-1));jumps.classList.toggle('can-right',buttons.some(button=>button.getBoundingClientRect().right>rect.right+1))};jumps.onscroll=fade;requestAnimationFrame(fade)}
+ libGrid(sel);const input=$('#lq');jumpsFade();
  input?.addEventListener('input',()=>{libQ=input.value;$('#library-search-scope').hidden=!libQ.trim();libGrid(sel)});
  return e=>{
   const jump=e.target.closest('[data-lib-jump]');if(jump){libCat=jump.dataset.libJump;if(libQ){libQ='';input.value='';$('#library-search-scope').hidden=true;libGrid(sel)}const target=libCat==='all'?$('#lgrid'):$('#lgrid [data-emoji-section="'+CSS.escape(libCat)+'"]');const container=jump.closest('.media-content')||$('#lgrid');if(target&&container){const top=target.getBoundingClientRect().top-container.getBoundingClientRect().top+container.scrollTop-($('.emoji-controls')?.offsetHeight||0)-8;container.scrollTo({top:Math.max(0,top),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}document.querySelectorAll('[data-lib-jump]').forEach(button=>button.setAttribute('aria-current',button===jump?'true':'false'));return true}
@@ -5199,20 +5199,29 @@ function bindLib(sel,onPick){
  };
 }
 
+/* switching a tab inside an open picker replaces only its content, so the window itself never jumps or re-opens */
+function mediaSwap(sheet,html,on){
+ const box=sheet?.isConnected&&!$('#modal').classList.contains('closing')?sheet.querySelector('.media-content'):null;if(!box)return false;
+ const was=sheet.querySelector('.mtabs .on'),same=was&&(was.dataset.mt||was.dataset.bt)===on;
+ sheet.querySelectorAll('.mtabs [role=tab]').forEach(b=>{const active=(b.dataset.mt||b.dataset.bt)===on;b.classList.toggle('on',active);b.setAttribute('aria-selected',active)});
+ const focused=box.contains(document.activeElement);box.innerHTML=html;box.scrollTop=0;box.classList.remove('swap');if(!same){void box.offsetWidth;box.classList.add('swap')}if(focused)sheet.focus({preventScroll:true});return true;
+}
+function jumpsFade(){const jumps=$('#modal .emoji-jumps');if(!jumps)return;const fade=()=>{const end=jumps.scrollWidth-jumps.clientWidth,at=Math.abs(jumps.scrollLeft),rtl=getComputedStyle(jumps).direction==='rtl',start=at>2,more=at<end-2;jumps.classList.toggle('can-left',rtl?more:start);jumps.classList.toggle('can-right',rtl?start:more)};jumps.onscroll=fade;requestAnimationFrame(fade)}
 function bulkLib(){
- const sel=new Map();let tab=MEDIA.size?'mine':'lib';
+ const sel=new Map();let tab=MEDIA.size?'mine':'lib',sheet=null,handler=null;
  const toItem=x=>{const o={emoji:x.e||'',img:x.img||''};return QUIZLIKE(E.type)?{...o,text:'',opts:[x.n,'',''],ans:0}:E.type==='count'?{...o,n:3,text:''}:E.type==='match'?{...o,b:{text:x.n}}:E.type==='money'?{...o,text:x.n,price:5}:{...o,text:x.n}};
  const foot=()=>{const n=sel.size,c=$('#lcount'),b=$('[data-ladd]');if(c)c.textContent=n?`נבחרו ${n}`:'בחרו כמה שרוצים';if(b){b.disabled=!n;b.textContent=n?`הוספה (${n})`:'הוספה'}};
  const draw=()=>{
-  modal(`<h3>בחירה מהספרייה</h3><p class="hint">אפשר לבחור כמה פריטים ולהוסיף אותם יחד.</p><div class="mtabs" role="tablist" aria-label="מקור הפריטים"><button class="${tab==='lib'?'on':''}" role="tab" aria-selected="${tab==='lib'}" data-bt="lib">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" role="tab" aria-selected="${tab==='mine'}" data-bt="mine">${ic('bmark')}האחסון שלי</button></div><div class="media-content">${tab==='lib'?libHTML(false):mineHTML(new Set([...sel.keys()]),'multi')}</div><div class="lfoot media-footer"><span id="lcount"></span><button class="btn g" data-ladd disabled>הוספה</button></div>`,e=>{
+  const body=tab==='lib'?libHTML(false):mineHTML(new Set([...sel.keys()]),'multi');
+  if(!mediaSwap(sheet,body,tab))modal(`<h3>בחירה מהספרייה</h3><p class="hint">אפשר לבחור כמה פריטים ולהוסיף אותם יחד.</p><div class="mtabs" role="tablist" aria-label="מקור הפריטים"><button class="${tab==='lib'?'on':''}" role="tab" aria-selected="${tab==='lib'}" data-bt="lib">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" role="tab" aria-selected="${tab==='mine'}" data-bt="mine">${ic('bmark')}האחסון שלי</button></div><div class="media-content">${body}</div><div class="lfoot media-footer"><span id="lcount"></span><button class="btn g" data-ladd disabled>הוספה</button></div>`,e=>{
    const bt=e.target.closest('[data-bt]');if(bt){tab=bt.dataset.bt;return draw()}
    if(tab==='lib'&&handler&&handler(e))return;
    if(tab==='mine'){if(mineCommon(e,draw))return;const it=e.target.closest('[data-mi]');if(it){const m=MEDIA.get(it.dataset.mi);if(!m)return;if(sel.has(m.id)){sel.delete(m.id);it.classList.remove('on')}else{sel.set(m.id,{img:m.img,n:m.name});it.classList.add('on')}it.setAttribute('aria-pressed',sel.has(m.id));sfx('tap');return foot()}}
    if(e.target.closest('[data-ladd]')){const list=[...sel.values()];addRecent(list.filter(x=>x.e));closeM();const out=list.map(toItem);flip(()=>{addItems(out);change()});toast(`נוספו ${out.length}`)}
   });
-  $('#modal .sheet').classList.add('wide','media-sheet');
+  sheet=$('#modal .sheet');sheet.classList.add('wide','media-sheet');
   if(tab==='mine')bindMine(draw);
-  var handler=tab==='lib'?bindLib(sel,(x,btn)=>{if(sel.has(x.e)){sel.delete(x.e);btn.classList.remove('on')}else{sel.set(x.e,x);btn.classList.add('on')}btn.setAttribute('aria-pressed',sel.has(x.e));sfx('tap');foot()}):null;
+  handler=tab==='lib'?bindLib(sel,(x,btn)=>{if(sel.has(x.e)){sel.delete(x.e);btn.classList.remove('on')}else{sel.set(x.e,x);btn.classList.add('on')}btn.setAttribute('aria-pressed',sel.has(x.e));sfx('tap');foot()}):null;
   foot();
  };
  draw();
@@ -5231,7 +5240,16 @@ const SYMSRC={'כאב ובריאות':'כאב בטן 28765 28766 10264|כאב ר
 'גוף':'ראש 2673|עין 6573|עיניים 2876|אוזן 2871|אף 2887|פה 2663|לשון 2944|יד 2928|ידיים 9830|אצבע 3298|רגל 8666|כף רגל 25327|ברך 2810|בטן 2786|גב 2748|כתף 2977|מרפק 2707|צוואר 2727|פנים 31915|גוף 6473'};
 const SYMS=[];for(const [c,v] of Object.entries(SYMSRC))for(const x of v.split('|')){const parts=x.split(' '),ids=parts.filter(p=>/^\d+$/.test(p));const n=parts.filter(p=>!/^\d+$/.test(p)).join(' ');for(const id of ids)SYMS.push({id:+id,n,c})}
 const SYM_SKIP=new Set([36426]),symCache=new Map();
-let symQ='',symSeq=0;
+let symQ='',symSeq=0,symFor='';
+/* Hebrew words compared by their root letters, so "כואב לי" also finds "כאב בטן" and "אני רעבה" finds "רעב" */
+const SYM_STOP=['אני','לי','את','של','לא','רוצה','צריך','צריכה','עם','על','אפשר','יש'],SYM_FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const symWords=q=>{const all=q.replace(/[^\u05d0-\u05ea\s]/g,'').split(/\s+/).filter(Boolean),w=all.filter(x=>!SYM_STOP.includes(x));return w.length?w:all};
+const symRoot=w=>{let x=w;if(x.length>4)x=x.replace(/^(לה|מת|הת|[להמ])/,'');if(x.length===4)x=x.replace(/^[להמ](?=...)/,'');if(x.length>4)x=x.replace(/(ים|ות)$/,'');if(x.length>3)x=x.replace(/[התי]$/,'');const y=x.replace(/(?!^)[וי]/g,'');return (y.length>1?y:x).replace(/[ךםןףץ]$/,c=>SYM_FIN[c])};
+function symLocal(q){
+ q=q.trim();if(!q)return [];const words=symWords(q),roots=words.map(symRoot),seen=new Set();
+ const score=s=>{if(s.n===q)return 9;if((' '+s.n).includes(' '+q))return 7;const nw=symWords(s.n);let n=0;words.forEach((w,i)=>{if(nw.includes(w))n+=3;else if(roots[i].length>2&&nw.some(x=>symRoot(x)===roots[i]))n+=2});return n};
+ return SYMS.map((s,i)=>({s,i,v:score(s)})).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.i-b.i).map(x=>x.s).filter(s=>!seen.has(s.id)&&seen.add(s.id));
+}
 async function symFetch(kind,q){try{const r=await fetch('https://api.arasaac.org/v1/pictograms/he/'+kind+'/'+encodeURIComponent(q),{signal:window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(r.status===404)return [];if(!r.ok)return null;return await r.json()}catch(e){return null}}
 /* closest first: the exact phrase, then each word of it, then everything that mentions it */
 async function symSearch(q){
@@ -5247,8 +5265,12 @@ function symHTML(){return `<div class="emoji-controls sym-controls"><div class="
 const symCard=s=>`<button class="li sym" data-sym="${s.id}" data-sn="${esc(s.n)}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${symURL(s.id)}" alt="" loading="lazy" onerror="this.closest('button').hidden=true"><small>${esc(s.n)}</small></button>`;
 async function symGrid(){
  const grid=$('#symgrid'),q=symQ.trim(),seq=++symSeq;if(!grid)return;const section=(cat,items)=>`<section class="emoji-section" data-sym-section="${esc(cat)}"><h4>${esc(cat)}</h4><div class="emoji-section-grid">${items.map(symCard).join('')}</div></section>`;
- if(!q){grid.innerHTML=Object.keys(SYMSRC).map(cat=>section(cat,SYMS.filter(s=>s.c===cat))).join('');return}
- const local=SYMS.filter((s,i,a)=>s.n.includes(q)&&a.findIndex(o=>o.id===s.id)===i).sort((a,b)=>(b.n===q)-(a.n===q)),ready=symCache.get(q);
+ if(!q){
+  const near=symLocal(symFor),fits=list=>list.length?section('מתאים ל״'+symFor+'״',list):'';
+  grid.innerHTML=`<div id="symfits">${fits(near.slice(0,12))}</div>`+Object.keys(SYMSRC).map(cat=>section(cat,SYMS.filter(s=>s.c===cat))).join('');
+  if(symFor&&near.length<4){const found=await symSearch(symFor),box=$('#symfits');if(seq===symSeq&&box&&found?.length)box.innerHTML=fits([...near,...found.filter(s=>!near.some(n=>n.id===s.id))].slice(0,12))}
+  return}
+ const local=symLocal(q),ready=symCache.get(q);
  const paint=(list,note)=>{const ids=new Set(local.map(s=>s.id)),items=[...local,...list.filter(s=>!ids.has(s.id))];grid.innerHTML=(items.length?section('תוצאות חיפוש',items):'')+(note?`<p class="hint sym-note">${note}</p>`:'')};
  if(ready)return paint(ready,ready.length||local.length?'':'לא נמצא סמל. נסו מילה קצרה או אחרת.');
  paint([],'מחפשים סמלים…');await new Promise(r=>setTimeout(r,320));if(seq!==symSeq||!grid.isConnected)return;
@@ -5256,30 +5278,31 @@ async function symGrid(){
  paint(found||[],!found?'החיפוש לא זמין כרגע. בדקו שיש חיבור לאינטרנט.':found.length||local.length?'':'לא נמצא סמל. נסו מילה קצרה או אחרת.');
 }
 function bindSym(onPick){
- symGrid();const input=$('#sq');input?.addEventListener('input',()=>{symQ=input.value;symGrid()});input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}});
+ symGrid();jumpsFade();const input=$('#sq');input?.addEventListener('input',()=>{symQ=input.value;symGrid()});input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}});
  return e=>{
-  const jump=e.target.closest('[data-sym-jump]');if(jump){if(symQ){symQ='';input.value='';symGrid()}const box=jump.closest('.media-content'),target=$('#symgrid [data-sym-section="'+CSS.escape(jump.dataset.symJump)+'"]');if(box&&target)box.scrollTo({top:Math.max(0,target.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-($('.sym-controls')?.offsetHeight||0)-8),behavior:'auto'});document.querySelectorAll('[data-sym-jump]').forEach(b=>b.setAttribute('aria-current',b===jump?'true':'false'));return true}
+  const jump=e.target.closest('[data-sym-jump]');if(jump){if(symQ){symQ='';input.value='';symGrid()}const box=jump.closest('.media-content'),target=$('#symgrid [data-sym-section="'+CSS.escape(jump.dataset.symJump)+'"]');if(box&&target)box.scrollTo({top:Math.max(0,target.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-($('.sym-controls')?.offsetHeight||0)-8),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});document.querySelectorAll('[data-sym-jump]').forEach(b=>b.setAttribute('aria-current',b===jump?'true':'false'));return true}
   const s=e.target.closest('[data-sym]');if(s){onPick({id:+s.dataset.sym,n:s.dataset.sn});return true}
   return false;
  };
 }
 function mediaModal(p,context){
  const game=context?.game||E;const commit=()=>{if(context){closeM();context.onChange()}else{change();closeM()}};
- const o=getP(game,p),board=!!context&&game.folder==='לוח תקשורת';let tab=isSym(o.img)||board&&!safeSrc(o.img)?'sym':MEDIA.size||safeSrc(o.img)?'mine':'lib';symQ=board?o.text||'':'';
+ const o=getP(game,p),board=!!context&&game.folder==='לוח תקשורת';let tab=isSym(o.img)||board&&!safeSrc(o.img)?'sym':MEDIA.size||safeSrc(o.img)?'mine':'lib';symQ='';symFor=(o.text||'').trim();let sheet=null,h=null;
  const pn=(LIB.find(l=>l.e===o.emoji)||{}).n,emp=v=>!v||v===pn;
  const auto=x=>{if(p.startsWith('cols.')){if(emp(o.title))o.title=x.n}else if(p.includes('.opts.')||p.endsWith('.b')){if(emp(o.text))o.text=x.n}else if(game.type==='match'){if(emp(o.b.text))o.b.text=x.n}else if(!['quiz','count','snakes'].includes(game.type)&&emp(o.text))o.text=x.n};
  const pickMine=m=>{o.img=m.img;o.emoji='';auto({n:m.name});commit()};
  const draw=()=>{
-  modal(`<h3>${board?'בחירת תמונה לכרטיס':'סמל, תמונה, סרטון או אימוג׳י'}</h3><div class="mtabs" role="tablist"><button class="${tab==='sym'?'on':''}" data-mt="sym" role="tab" aria-selected="${tab==='sym'}">${ic('chat')}סמלי תת״ח</button><button class="${tab==='lib'?'on':''}" data-mt="lib" role="tab" aria-selected="${tab==='lib'}">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" data-mt="mine" role="tab" aria-selected="${tab==='mine'}">${ic('bmark')}האחסון שלי</button></div><div class="media-content">${tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(null,'pick')}</div><div class="row media-footer">${context?`<button class="btn w" data-media-return>${ic('back')}חזרה לכפתור</button>`:''}${o.img||o.emoji?'<button class="btn w" data-rm>הסרה</button>':''}<span style="flex:1"></span><button class="btn" data-close>סיום</button></div>`,e=>{
+  const body=tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(null,'pick');
+  if(!mediaSwap(sheet,body,tab))modal(`<h3>${board?'בחירת תמונה לכרטיס':'סמל, תמונה, סרטון או אימוג׳י'}</h3><div class="mtabs" role="tablist"><button class="${tab==='sym'?'on':''}" data-mt="sym" role="tab" aria-selected="${tab==='sym'}">${ic('chat')}סמלי תת״ח</button><button class="${tab==='lib'?'on':''}" data-mt="lib" role="tab" aria-selected="${tab==='lib'}">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" data-mt="mine" role="tab" aria-selected="${tab==='mine'}">${ic('bmark')}האחסון שלי</button></div><div class="media-content">${body}</div><div class="row media-footer">${context?`<button class="btn w" data-media-return>${ic('back')}חזרה לכפתור</button>`:''}${o.img||o.emoji?'<button class="btn w" data-rm>הסרה</button>':''}<span style="flex:1"></span><button class="btn" data-close>סיום</button></div>`,e=>{
    if(e.target.closest('[data-media-return]')){closeM();return context.onChange()}
    const mt=e.target.closest('[data-mt]');if(mt){tab=mt.dataset.mt;return draw()}
    if((tab==='lib'||tab==='sym')&&h&&h(e))return;
    if(tab==='mine'){if(mineCommon(e,draw))return;const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);window._pk=setTimeout(()=>{const m=MEDIA.get(it.dataset.mi);if(m)pickMine(m)},230);return}}
    if(e.target.closest('[data-rm]')){o.img='';o.emoji='';commit()}
   });
-  $('#modal .sheet').classList.add('wide','media-sheet');if(tab==='mine')bindMine(draw);
+  sheet=$('#modal .sheet');sheet.classList.add('wide','media-sheet');if(tab==='mine')bindMine(draw);
   mDbl=tab==='mine'?(e=>{const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);mediaPreview(it.dataset.mi,draw,pickMine)}}):null;
-  const h=tab==='sym'?bindSym(x=>{o.img=symURL(x.id);o.emoji='';if(board){o.plain=false;if(!o.text)o.text=x.n}else auto(x);commit()}):tab==='lib'?bindLib(null,x=>{o.emoji=x.e;o.img='';auto(x);addRecent([x]);commit()}):null;
+  h=tab==='sym'?bindSym(x=>{o.img=symURL(x.id);o.emoji='';if(board){o.plain=false;if(!o.text)o.text=x.n}else auto(x);commit()}):tab==='lib'?bindLib(null,x=>{o.emoji=x.e;o.img='';auto(x);addRecent([x]);commit()}):null;
  };
  draw();
 }
@@ -7380,6 +7403,14 @@ html body .wz-ty .art svg{width:auto;height:72px;fill:#fff}
 html[dir] .slots[dir=ltr]~.tray{direction:ltr}
 </style>
 <style id="boards-phone">
+/* pictures fade out as they scroll under the search and topics, and a tab change fades in place */
+.media-sheet .emoji-controls::after{content:"";position:absolute;inset-inline:-4px;top:100%;height:22px;background:linear-gradient(#fff,#fff0);pointer-events:none}
+.emoji-jumps.can-left{mask-image:linear-gradient(to right,transparent,#000 34px)!important;-webkit-mask-image:linear-gradient(to right,transparent,#000 34px)!important}
+.emoji-jumps.can-right{mask-image:linear-gradient(to left,transparent,#000 34px)!important;-webkit-mask-image:linear-gradient(to left,transparent,#000 34px)!important}
+.emoji-jumps.can-left.can-right{mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent)!important;-webkit-mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent)!important}
+.sym-jumps{scrollbar-width:none}.sym-jumps::-webkit-scrollbar{display:none}
+.media-sheet>.mtabs button{transition:background .2s,color .2s,box-shadow .2s}
+@media(prefers-reduced-motion:no-preference){.media-content.swap{animation:media-swap .24s ease-out}@keyframes media-swap{from{opacity:0}to{opacity:1}}}
 /* AAC symbol picker */
 .sym-jumps button{flex:0 0 auto!important;width:auto!important;padding:0 14px!important;font-size:14px!important;font-weight:700;white-space:nowrap;min-height:40px;border-radius:12px}
 #symgrid{display:block;overflow:visible;max-height:none;padding:0 2px 12px;mask-image:none;-webkit-mask-image:none}
