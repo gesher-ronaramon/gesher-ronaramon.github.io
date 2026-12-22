@@ -1353,7 +1353,7 @@ const CATS = [
   {k:'end', n:'סיום', i:'flag'}
 ];
 const TYPES = {
-  title:{n:'שער', c:'show', i:'full', d:'שם המצגת ותמונה גדולה'},
+  title:{n:'שער', c:'show', i:'full', d:'כותרת גדולה ותמונה, לפתיחה או לחלק חדש'},
   word:{n:'מילה ותמונה', c:'show', i:'text', d:'מילה גדולה אחת באמצע'},
   sentence:{n:'משפט ותמונה', c:'show', i:'message', d:'הסוג הנפוץ ביותר'},
   three:{n:'שלושה כרטיסים', c:'show', i:'cards', d:'אוצר מילים, אפשרויות'},
@@ -3444,7 +3444,7 @@ function sample(k){
 
 /* the short questions each type asks */
 const QUESTIONS = {
-  title:   [{label:'שם המצגת', key:'title', ph:'הסתיו בכיתה ב׳'}, {label:'תת־כותרת', key:'sub', ph:'לא חובה'}, {label:'תמונה', key:'emoji', ph:'🍂', emoji:true}],
+  title:   [{label:'הכותרת', key:'title', ph:'למשל: הסתיו בכיתה ב׳'}, {label:'תת־כותרת', key:'sub', ph:'לא חובה'}, {label:'תמונה', key:'emoji', ph:'🍂', emoji:true}],
   word:    [{label:'המילה', key:'title', ph:'סבון'}, {label:'תמונה', key:'emoji', ph:'🧼', emoji:true}],
   sentence:[{label:'המשפט', key:'title', ph:'שוטפים ידיים לפני האוכל'}, {label:'תמונה', key:'emoji', ph:'👐', emoji:true}],
   steps:   [{label:'השלבים, שורה לכל שלב', key:'lines', lines:true, ph:'פותחים את הברז\nשמים סבון\nמשפשפים'},
