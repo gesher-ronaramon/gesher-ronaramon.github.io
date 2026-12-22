@@ -2651,7 +2651,7 @@ function walkSlides(slides, o){
       lk.innerHTML = '<div class="wkh">' + ic('palette') + 'רקע לשקופית הזאת' + qm('הרקע של כל המצגת נבחר בהתחלה. כאן אפשר לתת לשקופית אחת רקע אחר, למשל חצר לשקופית על ההפסקה.') + '</div><div class="themes wkths"></div>';
       const g = lk.querySelector('.wkths');
       const fit = LOOKFIT[o.kind] || LOOKFIT.blank;
-      const firstK = [...new Set([s.th, o.theme, ...fit].filter(k => k && THEMES[k]))].slice(0, 5);
+      const firstK = [...new Set([s.th, o.theme, ...fit].filter(k => k && THEMES[k]))].slice(0, 4);
       const keys = lookMore ? firstK.concat(Object.keys(THEMES).filter(k => !firstK.includes(k))) : firstK;
       const rvl = lookReveal; lookReveal = false;
       const tile = (k, lab, bg, art, on, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'th' + (on ? ' on' : ''); x.setAttribute('aria-pressed', on);
@@ -2661,8 +2661,9 @@ function walkSlides(slides, o){
       if (one) tile('', 'כמו המצגת', 'repeating-linear-gradient(45deg,#eef3f6 0 6px,#fff 6px 12px)', '', curK === '', () => { delete s.th; repaint(); paintLook(); });
       keys.forEach(k => tile(k, k === 'hc' ? 'ניגודיות' : THEMES[k].n, SCENES[k] ? SCENES[k].bg : THEMES[k].bg, sceneSVG(k), curK === k,
         () => { bgFade(big); if (k === o.theme) delete s.th; else s.th = k; repaint(); paintLook(); }));
-      if (!lookMore) { const mo = document.createElement('button'); mo.type = 'button'; mo.className = 'link wkmore'; mo.textContent = 'עוד ' + (Object.keys(THEMES).length - keys.length) + ' רקעים';
-        mo.onclick = () => { lookMore = true; lookReveal = true; paintLook(); const f = lk.querySelector('.th.rv'); if (f) setTimeout(() => f.scrollIntoView({ block:'nearest', behavior:'smooth' }), 120); }; lk.appendChild(mo); }
+      if (!lookMore) { const rest = Object.keys(THEMES).filter(k => !keys.includes(k)); const mo = document.createElement('button'); mo.type = 'button'; mo.className = 'th thmore';
+        mo.innerHTML = '<i>' + moreArt(rest) + '</i><b>עוד ' + rest.length + ' רקעים</b>'; mo.setAttribute('aria-label', 'להראות עוד ' + rest.length + ' רקעים');
+        mo.onclick = () => { lookMore = true; lookReveal = true; paintLook(); const f = lk.querySelector('.th.rv'); if (f) setTimeout(() => f.scrollIntoView({ block:'nearest', behavior:'smooth' }), 120); }; g.appendChild(mo); }
     };
     paintLook();
     const acts = document.createElement('div'); acts.className = 'wkacts';
@@ -2946,7 +2947,7 @@ function wzRender(soft){
       '</div>' + (W.qs.length < 10 ? '<button class="b wz-add" data-qa><span class="bigplus">＋</span>עוד שאלה</button>' : '');
   }
   else if (k === 'look') {
-    const s0 = buildDeck(true); const sl = s0[Math.min(1, s0.length - 1)] || s0[0];
+    const s0 = buildDeck(true); const sl = s0[Math.min(W.pv != null && W._pvStep === W.step ? W.pv : 1, s0.length - 1)] || s0[0];
     const fit = (LOOKFIT[W.kind] || LOOKFIT.blank).filter(t => THEMES[t]);
     if (!fit.includes(W.theme) && !W.allLooks) fit.unshift(W.theme);
     const first = fit.concat(fit.includes('hc') ? [] : ['hc']);
@@ -2954,8 +2955,8 @@ function wzRender(soft){
     const list = W.allLooks ? first.concat(Object.keys(THEMES).filter(t => !first.includes(t))) : first;
     const fresh = W._lookReveal ? t => !first.includes(t) : () => false;
     body = '<h2 class="wz-h">איך המצגת תיראה?</h2><p class="wz-p">' + (W.allLooks ? 'כל הרקעים.' : 'רקעים שמתאימים ל' + (K ? K.n : 'מצגת') + '.') + ' ניגודיות גבוהה מתאימה לתלמידים שקשה להם לראות.</p><div class="wz-themes">' +
-      list.map((t, i) => '<button class="wz-theme' + (W.theme === t ? ' on' : '') + (fresh(t) ? ' rv" style="--i:' + (i - first.length) : '') + '" data-th="' + t + '" aria-pressed="' + (W.theme === t) + '"><span class="pp" data-thp="' + t + '"></span><b>' + (t === 'hc' ? 'ניגודיות גבוהה' : THEMES[t].n) + '</b></button>').join('') + '</div>' +
-      (W.allLooks ? '' : '<button class="b wz-more" data-w="alllooks">' + ic('palette') + 'עוד ' + (Object.keys(THEMES).length - list.length) + ' רקעים</button>');
+      list.map((t, i) => '<button class="wz-theme' + (W.theme === t ? ' on' : '') + (fresh(t) ? ' rv" style="--i:' + (i - first.length) : '') + '" data-th="' + t + '" aria-pressed="' + (W.theme === t) + '"><span class="pp" data-thp="' + t + '"></span><b>' + (t === 'hc' ? 'ניגודיות גבוהה' : THEMES[t].n) + '</b></button>').join('') +
+      (W.allLooks ? '' : (() => { const rest = Object.keys(THEMES).filter(t => !list.includes(t)); return '<button class="wz-theme wz-moret" data-w="alllooks" aria-label="להראות עוד ' + rest.length + ' רקעים"><span class="pp">' + moreArt(rest) + '</span><b>עוד ' + rest.length + ' רקעים</b></button>'; })()) + '</div>';
     W._lookSlide = sl;
     if (W._lookReveal) { W._lookReveal = false; setTimeout(() => { const r = document.querySelector('.wz-theme.rv'); if (r) r.scrollIntoView({ block:'nearest', behavior:'smooth' }); }, 120); }
   }
@@ -3002,6 +3003,9 @@ function wzPrev(){
   box.innerHTML = '<div class="wpl">' + ic('eye') + 'כך המצגת תיראה</div><div class="wbig"></div>' +
     '<div class="wpl2"><b>' + S.length + '</b> שקופיות</div><div class="wthumbs"></div>';
   miniInto(box.querySelector('.wbig'), S[at], W.theme);
+  /* on the look step, every background card shows the same slide as the big preview */
+  if (k === 'look' && W._lookAt !== at) { W._lookAt = at; W._lookSlide = S[at];
+    document.querySelectorAll('#wiz .pp[data-thp]').forEach(b => { b.innerHTML = ''; miniInto(b, S[at], b.dataset.thp); }); }
   const th = box.querySelector('.wthumbs');
   S.forEach((s, i) => { const b = document.createElement('button'); b.className = i === at ? 'on' : '';
     b.setAttribute('aria-label', 'שקופית ' + (i + 1)); b.onclick = () => { W.pv = i; wzPrev(); };
@@ -3525,6 +3529,8 @@ function shareDeck(d){
   const open = () => commLoad(true).then(l => { const c = l.find(x => x.id === q); if (c) openTemplate(commAsTpl(c)); else toast('המצגת הזאת כבר לא משותפת'); });
   if (window.FBX) open(); else window.addEventListener('fbready', open, { once:true }); })();
 
+/* the "more backgrounds" tile: a fan of three more scenes and how many are left, sitting in the grid itself */
+function moreArt(keys){ return '<span class="mfan">' + keys.slice(0, 3).map((k, i) => '<span style="--r:' + (i - 1) * 9 + 'deg;background:' + (SCENES[k] ? SCENES[k].bg : THEMES[k].bg) + '">' + sceneSVG(k) + '</span>').join('') + '</span>'; }
 /* a small window of the deck's slides to pick one */
 function slidePick(btn, s, onPick){
   document.querySelectorAll('.spop').forEach(n => n.remove());
@@ -5859,6 +5865,20 @@ html.a11y-cursor,html.a11y-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns=
   .askm .mfoot>span:last-child{display:none}
   .askm .qopen input,.askm .qopen textarea{width:100%;box-sizing:border-box}
 }
+</style>
+<style id="moretile">
+.mfan{position:relative;display:block;width:100%;height:100%;min-height:44px}
+.mfan span{position:absolute;top:14%;left:50%;width:56%;aspect-ratio:16/9;margin-left:-28%;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #fff,0 4px 10px rgba(20,40,55,.18);transform:rotate(var(--r));transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+.mfan span svg{width:100%;height:100%;display:block}
+.thmore:hover .mfan span,.wz-moret:hover .mfan span{transform:rotate(calc(var(--r) * 1.6)) translateY(-2px)}
+.thmore i,.wz-moret .pp{background:#f2f7fa!important;border:2px dashed #c9dbe6;box-sizing:border-box}
+.thmore b,.wz-moret b{color:var(--blue)!important}
+.thmore i{position:relative;overflow:hidden}
+.thmore .mfan span{width:50%;margin-left:-25%;top:20%;border-radius:5px}
+.thmore .mfan span:nth-child(1){translate:-14px 0}.thmore .mfan span:nth-child(3){translate:14px 0}
+.wz-moret .mfan span{width:44%;margin-left:-22%;top:22%}
+.wz-moret .mfan span:nth-child(1){translate:-34px 0}.wz-moret .mfan span:nth-child(3){translate:34px 0}
+.wz-moret .pp{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden}
 </style>
 </body>
 </html>
