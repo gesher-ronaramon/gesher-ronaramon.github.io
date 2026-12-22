@@ -1389,12 +1389,12 @@ const LAYOUTS = [
   {k:'big', n:'מילה גדולה'}, {k:'plain', n:'בלי תמונה'}
 ];
 const ACTIONS = [
-  {k:'say',    n:'להשמיע',            d:'קורא את הכיתוב בקול', i:'sound'},
-  {k:'reveal', n:'לגלות משהו',        d:'מראה הודעה מוסתרת',   i:'eye'},
-  {k:'msg',    n:'להראות הודעה',      d:'"כל הכבוד!"',          i:'message'},
-  {k:'next',   n:'לעבור לשקופית הבאה',d:'ממשיך הלאה',          i:'goto'},
-  {k:'star',   n:'להוסיף כוכב',       d:'ללוח של השיעור',       i:'star'},
-  {k:'party',  n:'לחגוג',             d:'קונפטי קצר',           i:'flag'}
+  {k:'say',    n:'להשמיע',               d:'מקריא בקול את מה שכתוב, או משפט אחר',        i:'sound'},
+  {k:'msg',    n:'להראות הודעה',         d:'הודעה עם תמונה קופצת: באמצע, ליד הכפתור או למטה', i:'message'},
+  {k:'reveal', n:'לגלות משהו מוסתר',     d:'פריט אחר בשקופית מוסתר בהתחלה ומופיע בלחיצה', i:'eye'},
+  {k:'next',   n:'לעבור לשקופית',        d:'הבאה, הקודמת, או שקופית מסוימת שבוחרים',      i:'goto'},
+  {k:'party',  n:'לחגוג',                d:'קונפטי וצליל שמח',                            i:'flag'},
+  {k:'link',   n:'לפתוח קישור',          d:'אתר או סרטון בחלון חדש',                      i:'link'}
 ];
 const PALETTE = ['#22323c','#1c89c4','#e2574c','#3e8e00','#7b4fd6','#d98324'];
 
@@ -1454,7 +1454,7 @@ function renderSlide(s, mode, thKey, stArg){
   const ST = stArg || (thKey ? {} : dstyle());
   /* highlight colour always follows the background */
   const wrap = document.createElement('div');
-  wrap.className = 'slide';
+  wrap.className = 'slide'; wrap._s = s;
   wrap.style.cssText = 'width:'+SW+'px;height:'+SH+'px;background:'+th.bg+';color:'+th.ink+
     ';position:relative;flex:none;font-weight:800;--acc:'+th.acc;
   wrap.classList.add('cs-' + (ST.card || 'white'), 'dz-' + (ST.deco || 'circles'), 'ft-' + (ST.font || 'rubik'));
@@ -1586,7 +1586,7 @@ function renderSlide(s, mode, thKey, stArg){
     const auto = s.auto !== '0', dots = s.dots !== '0';
     C.innerHTML = '<div style="font-size:42px">'+esc(T || 'איזה יום היום?')+'</div>' +
       '<div class="wdays" style="display:flex;gap:12px;justify-content:center;margin-top:10px">' +
-      days.map((d, i) => '<div class="card wpick' + (auto && i === td ? ' today' : '') + '" data-say="' + d + '"' + (i === td ? ' data-today="1"' : '') + ' style="padding:' + (dots ? '16px 0 22px' : '24px 0') + ';font-size:30px;width:124px">' +
+      days.map((d, i) => '<div class="card wpick' + (auto && i === td ? ' today' : '') + '" data-di="' + i + '" data-say="' + d + '"' + (i === td ? ' data-today="1"' : '') + ' style="padding:' + (dots ? '16px 0 22px' : '24px 0') + ';font-size:30px;width:124px">' +
         (auto && i === td ? '<b class="tbadge" style="background:'+th.acc+'">היום</b>' : '') +
         (dots ? '<span class="wdots" aria-hidden="true">' + '<i></i>'.repeat(i + 1) + '</span>' : '') + d + '</div>').join('') + '</div>' +
       (auto ? '' : '<div class="wask">' + (td > 5 ? 'היום שבת. איזה יום יהיה מחר?' : 'מי יודע איזה יום היום?') + '</div>');
@@ -1733,7 +1733,7 @@ function renderEl(s, el, mode){
     d.innerHTML = '<div style="font-size:'+el.size+'px;color:'+el.color+';font-weight:'+(el.bold?800:600)+';background:rgba(255,255,255,.9);border-radius:14px;padding:8px 16px;white-space:pre">'+esc(el.text)+'</div>';
   } else if (el.kind === 'button') {
     d.innerHTML = '<div style="height:'+(el.size*2.1)+'px;padding:0 '+(el.size*1.3)+'px;border-radius:18px;background:'+el.color+';color:#fff;font-size:'+el.size+'px;font-weight:800;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.22)">'+esc(el.text)+'</div>';
-    if (live) d.onclick = () => runAction(el);
+    if (live) d.onclick = e => { e.stopPropagation(); runAction(el, d.closest('.slide')); };
   } else if (el.kind === 'sticker') {
     d.innerHTML = '<div style="font-size:'+el.size*2+'px;line-height:1">'+el.text+'</div>';
   } else if (el.kind === 'shape') {
@@ -1747,17 +1747,68 @@ function renderEl(s, el, mode){
   if (mode === 'edit') {
     d.onpointerdown = e => startDrag(e, s, el, d);
     d.onclick = e => { e.stopPropagation(); sel = el.id; draw(); };
+    if (el.hidden) { d.classList.add('ehid'); d.title = 'מוסתר עד שלוחצים על מה שמגלה אותו'; }
+  }
+  if (live) {
+    if (el.hidden) d.classList.add('hid');
+    if (el.kind !== 'button' && el.action) { d.classList.add('acts'); d.setAttribute('role', 'button'); d.tabIndex = 0;
+      d.onclick = e => { e.stopPropagation(); runAction(el, d.closest('.slide')); };
+      d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); d.click(); } }; }
   }
   return d;
 }
 
-function runAction(el){
+/* a short happy sound, made in the browser */
+function chime(){ try { const A = chime.a = chime.a || new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
+  [523, 659, 784, 1047].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t + i * .09); g.gain.linearRampToValueAtTime(.16, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.001, t + i * .09 + .35);
+    o.connect(g); g.connect(A.destination); o.start(t + i * .09); o.stop(t + i * .09 + .4); }); } catch(_) {} }
+/* what a click on an object does, in presenting (and with "לנסות" in the editor) */
+let pHist = [];
+function elName(el){ if (!el) return ''; if (el.kind === 'sticker') return isPic(el.text) ? 'תמונה' : (el.text || 'מדבקה');
+  if (el.kind === 'shape') return el.shape === 'circle' ? 'עיגול' : el.shape === 'arrow' ? 'חץ' : 'מלבן'; return el.text || 'כיתוב'; }
+function slideById(id){ return D ? D.slides.findIndex(x => x.id === id) : -1; }
+function goSlide(i, test){
+  if (i < 0 || i >= D.slides.length) return;
+  if (test || !present) { toast('בהצגה זה יעבור לשקופית ' + (i + 1)); return; }
+  if (i === pIdx) return; pHist.push(pIdx); pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent();
+}
+function showMsg(wrap, el){
+  if (!wrap) return;
+  wrap.querySelectorAll('.amsg').forEach(n => n.remove());
+  const m = document.createElement('div'); const where = el.where || 'center';
+  m.className = 'amsg w-' + where; m.setAttribute('role', 'status');
+  m.innerHTML = (el.mpic ? '<div class="amp">' + picHTML(el.mpic) + '</div>' : '') + '<div class="amt">' + esc(el.msg || 'כל הכבוד!') + '</div>' +
+    (el.mlen === 'tap' ? '<small>לוחצים כדי לסגור</small>' : '');
+  if (where === 'near') { const below = el.y < 170; m.style.left = Math.max(20, Math.min(SW - 340, el.x - 40)) + 'px';
+    m.style.top = (below ? el.y + 90 : el.y - 14) + 'px'; if (!below) m.classList.add('up'); }
+  const bye = () => { m.classList.add('out'); setTimeout(() => m.remove(), 260); };
+  m.onclick = e => { e.stopPropagation(); bye(); };
+  wrap.appendChild(m);
+  if (el.msay !== '0') say(el.msg || 'כל הכבוד!');
+  if (el.mlen !== 'tap') setTimeout(() => { if (m.isConnected) bye(); }, 3800);
+}
+function runAction(el, wrap, test){
   const a = el.action || 'say';
-  if (a === 'say') say(el.text);
-  else if (a === 'msg' || a === 'reveal') toast(el.msg || 'כל הכבוד!');
-  else if (a === 'next') { pIdx = Math.min(pIdx + 1, D.slides.length - 1); drawPresent(); }
+  if (a === 'say') say(el.sayT || el.text || elName(el));
+  else if (a === 'msg') showMsg(wrap, el);
+  else if (a === 'reveal') {
+    const t = wrap && el.target && wrap.querySelector('.el[data-id="' + el.target + '"]');
+    if (!t) { if (test) toast('עוד לא בחרתם מה יתגלה'); return; }
+    const showing = t.classList.contains('shown');
+    if (showing && el.rtog === '1') { t.classList.remove('shown'); t.classList.add('hid'); }
+    else { t.classList.remove('hid'); t.classList.add('shown'); }
+    if (!showing && el.rsay !== '0') { const te = (wrap._s && (wrap._s.els || []).find(x => x.id === el.target)) || null; if (te && te.kind !== 'shape' && !isPic(te.text)) say(te.text); }
+  }
+  else if (a === 'next') {
+    const g = el.go || 'next';
+    if (g === 'next') goSlide((present ? pIdx : cur) + 1, test);
+    else if (g === 'prev') { if (present && !test && pHist.length) { const i = pHist.pop(); pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent(); } else goSlide((present ? pIdx : cur) - 1, test); }
+    else { const i = slideById(g); if (i < 0) { if (test) toast('השקופית שבחרתם כבר לא קיימת'); return; } goSlide(i, test); }
+  }
   else if (a === 'star') toast('⭐ כוכב נוסף');
-  else if (a === 'party') burst();
+  else if (a === 'party') { burst(); chime(); }
+  else if (a === 'link') { if (el.url) window.open(/^https?:/.test(el.url) ? el.url : 'https://' + el.url, '_blank', 'noopener'); else if (test) toast('עוד לא הדבקתם קישור'); }
 }
 
 /* ============================= drag ============================= */
@@ -2347,15 +2398,14 @@ function homeEl(){
     h.appendChild(hero);
 
     const mine = LIB.slice().sort((a, b) => b.updated - a.updated);
-    if (mine.length) { const s = strip('המצגות שלי', mine.slice(0, 8).map(deckCard));
-      const l = document.createElement('div'); l.className = 'dlink'; l.innerHTML = '<button class="b sm">לכל המצגות שלי</button>';
-      l.firstChild.onclick = () => goTab('mine'); s.insertBefore(l, s.children[1]); w.appendChild(s); }
+    /* same as the other rows: the "all" pill shows only when the row runs past the screen, over the fade */
+    if (mine.length) w.appendChild(strip('המצגות שלי', mine.slice(0, 12).map(deckCard), 'כל המצגות שלי', () => goTab('mine')));
     else {
       const s = document.createElement('section'); s.className = 'ds';
-      s.innerHTML = '<div class="dsh"><h2 class="dh2">המצגות שלי</h2></div><div class="dlink"><button class="b sm" id="allm">לכל המצגות שלי</button></div><div class="dempty"><span class="dei">' + ic('monitor') + '</span>' +
+      s.innerHTML = '<div class="dsh"><h2 class="dh2">המצגות שלי</h2></div><div class="dempty"><span class="dei">' + ic('monitor') + '</span>' +
         '<div><b>עוד אין לך מצגות</b><span>בוחרים סוג מצגת, עונים על כמה שאלות קצרות, ומציגים.</span></div>' +
         '<button class="pri" id="first"><span class="bigplus">＋</span>מצגת ראשונה</button></div>';
-      s.querySelector('#first').onclick = () => openWizard(); s.querySelector('#allm').onclick = () => goTab('mine');
+      s.querySelector('#first').onclick = () => openWizard();
       w.appendChild(s);
     }
     w.appendChild(strip('מה בונים היום?', Object.keys(KINDS).map(kindTile), 'כל הסוגים', () => openWizard()));
@@ -3248,19 +3298,7 @@ function panelElRaw(){
     const el = (s.els || []).find(e => e.id === sel);
     if (!el) {
       p.innerHTML = '<h2>מה קורה כשלוחצים?' + qm('פעולה עובדת בזמן ההצגה: לוחצים על הפריט, והפעולה קורית. למשל להשמיע מילה או לעבור לשקופית הבאה.') + '</h2><p class="sub">בוחרים דבר בשקופית, ואז בוחרים לו פעולה. אפשר להוסיף כפתור מהלשונית "הוספה".</p>';
-    } else {
-      p.innerHTML = '<h2>מה קורה כשלוחצים?</h2><p class="sub">על: ' + esc(el.text || 'הפריט שנבחר') + '</p>';
-      ACTIONS.forEach(a => {
-        const b = document.createElement('button');
-        b.className = 'act' + ((el.action || 'say') === a.k ? ' on' : '');
-        b.innerHTML = '<span>' + ic(a.i) + '</span><div><b>' + a.n + '</b><i>' + a.d + '</i></div>';
-        b.onclick = () => { el.action = a.k; save(); draw(); toast('נשמר: ' + a.n); };
-        p.appendChild(b);
-      });
-      const note = document.createElement('div'); note.className = 'note';
-      note.textContent = 'בהצגה, לחיצה על הפריט תפעיל את הפעולה הזאת.';
-      p.appendChild(note);
-    }
+    } else actionPanel(p, s, el);
   }
   else if (panel === 'type') {
     const t = TYPES[s.type] || { n:s.type, d:'' };
@@ -3273,6 +3311,161 @@ function panelElRaw(){
     p.appendChild(note);
   }
   return p;
+}
+
+/* "מה קורה כשלוחצים": pick an action, and its settings open right under it */
+function actionPanel(p, s, el){
+  const isBtn = el.kind === 'button';
+  p.innerHTML = '<h2>מה קורה כשלוחצים?' + qm('בזמן ההצגה לוחצים על הפריט והפעולה קורית. אפשר לנסות אותה כאן עם "לנסות עכשיו".') + '</h2><p class="sub">על: <b>' + esc(elName(el)) + '</b></p>';
+  const ch = () => { save(); draw(); };
+  const list = isBtn ? ACTIONS : [{k:'', n:'שום דבר', d:'רק מוצג בשקופית', i:'close'}].concat(ACTIONS);
+  const curA = el.action || (isBtn ? 'say' : '');
+  list.forEach(a => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'act' + (curA === a.k ? ' on' : ''); b.setAttribute('aria-pressed', curA === a.k);
+    b.innerHTML = '<span>' + ic(a.i) + '</span><div><b>' + a.n + '</b><i>' + a.d + '</i></div>';
+    b.onclick = () => { if (a.k) el.action = a.k; else delete el.action; ch(); };
+    p.appendChild(b);
+    if (curA === a.k && a.k) { const c = document.createElement('div'); c.className = 'actcfg'; actionCfg(c, s, el, ch); p.appendChild(c); }
+  });
+  if (curA) { const t = document.createElement('button'); t.type = 'button'; t.className = 'b acttry'; t.innerHTML = ic('play') + 'לנסות עכשיו';
+    t.onclick = () => { document.querySelectorAll('.fbar').forEach(n => n.remove()); const w = document.querySelector('#canvasWrap .slide'); runAction(el, w, true);
+      if (el.action === 'reveal' && w) setTimeout(() => { const n = w.querySelector('.el[data-id="' + el.target + '"]'); if (n) { n.classList.remove('shown'); } }, 1800); };
+    p.appendChild(t); }
+}
+function actionCfg(c, s, el, ch){
+  const H = (t, q) => { const h = document.createElement('div'); h.className = 'fh'; h.innerHTML = t + (q ? qm(q) : ''); c.appendChild(h); };
+  const inp = (val, ph, on) => { const i = document.createElement('input'); i.className = 'inp'; i.value = val || ''; i.placeholder = ph || '';
+    i.oninput = () => { on(i.value); save(); }; i.onchange = () => drawThumbs(); c.appendChild(i); return i; };
+  const seg = (opts, val, on) => { const r = document.createElement('div'); r.className = 'seg';
+    opts.forEach(([v, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.className = val === v ? 'on' : ''; b.setAttribute('aria-pressed', val === v);
+      b.onclick = () => { on(v); ch(); }; r.appendChild(b); }); c.appendChild(r); };
+  const sw = (label, on, set) => { const r = document.createElement('div'); r.className = 'swrow';
+    r.innerHTML = '<span class="swl">' + label + '</span><button type="button" class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(label) + '"><i></i></button>';
+    r.querySelector('.sw').onclick = () => { set(!on); ch(); }; c.appendChild(r); };
+  const a = el.action;
+  if (a === 'say') {
+    H('מה להשמיע');
+    seg([['own', el.kind === 'button' || el.kind === 'text' ? 'מה שכתוב עליו' : 'את שם הפריט'], ['other', 'משפט אחר']], el.sayT != null ? 'other' : 'own', v => { if (v === 'other') el.sayT = el.sayT || ''; else delete el.sayT; });
+    if (el.sayT != null) inp(el.sayT, 'למשל: בואו נשטוף ידיים', v => el.sayT = v);
+  }
+  else if (a === 'msg') {
+    H('מה כתוב בהודעה'); inp(el.msg || '', 'כל הכבוד!', v => el.msg = v);
+    H('תמונה בהודעה', 'לא חובה. תמונה גדולה מעל הכיתוב.');
+    const pr = document.createElement('div'); pr.className = 'row picrow';
+    const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'b picbtn';
+    pb.innerHTML = '<span class="pv">' + picHTML(el.mpic, '＋') + '</span><b>' + (el.mpic ? 'להחליף' : 'תמונה, סמל או אימוג׳י') + '</b>';
+    pb.onclick = () => openPic({ value:el.mpic, onPick:v => { el.mpic = v; ch(); } }); pr.appendChild(pb);
+    if (el.mpic) { const x = document.createElement('button'); x.type = 'button'; x.className = 'b iconbtn'; x.setAttribute('aria-label', 'בלי תמונה'); x.innerHTML = ic('trash'); x.onclick = () => { delete el.mpic; ch(); }; pr.appendChild(x); }
+    c.appendChild(pr);
+    H('איפה ההודעה מופיעה');
+    const W = document.createElement('div'); W.className = 'wherepick';
+    [['center','באמצע, גדולה','<rect x="2" y="2" width="56" height="32" rx="4" class="s"/><rect x="16" y="9" width="28" height="18" rx="4" class="m"/>'],
+     ['near','ליד הכפתור','<rect x="2" y="2" width="56" height="32" rx="4" class="s"/><rect x="8" y="22" width="14" height="8" rx="3" class="k"/><path d="M8 8h26v9H18l-4 4v-4H8z" class="m"/>'],
+     ['bottom','פס למטה','<rect x="2" y="2" width="56" height="32" rx="4" class="s"/><rect x="6" y="24" width="48" height="8" rx="3" class="m"/>']].forEach(([v, n, svg]) => {
+      const on = (el.where || 'center') === v; const b = document.createElement('button'); b.type = 'button'; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on);
+      b.innerHTML = '<svg viewBox="0 0 60 36" aria-hidden="true">' + svg + '</svg><b>' + n + '</b>'; b.onclick = () => { el.where = v; ch(); }; W.appendChild(b); });
+    c.appendChild(W);
+    H('כמה זמן'); seg([['3s','נעלמת לבד'],['tap','עד שלוחצים עליה']], el.mlen === 'tap' ? 'tap' : '3s', v => { if (v === 'tap') el.mlen = 'tap'; else delete el.mlen; });
+    sw('להקריא את ההודעה בקול', el.msay !== '0', v => { if (v) delete el.msay; else el.msay = '0'; });
+  }
+  else if (a === 'reveal') {
+    H('מה יתגלה?', 'הפריט שתבחרו יהיה מוסתר כשהשקופית נפתחת, ויופיע כשלוחצים כאן. בעורך הוא נראה חצי שקוף עם מסגרת מקווקוות.');
+    const others = (s.els || []).filter(x => x.id !== el.id);
+    const G = document.createElement('div'); G.className = 'revpick';
+    const pick = id => { const old = (s.els || []).find(x => x.id === el.target);
+      if (old && !(s.els || []).some(x => x !== el && x.action === 'reveal' && x.target === old.id)) delete old.hidden;
+      el.target = id; const t = (s.els || []).find(x => x.id === id); if (t) t.hidden = true; ch(); };
+    others.forEach(o => { const on = el.target === o.id; const b = document.createElement('button'); b.type = 'button'; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on);
+      b.innerHTML = '<span class="rv">' + (o.kind === 'sticker' ? picHTML(o.text) : o.kind === 'shape' ? '<i class="shp" style="background:' + o.color + '"></i>' : '<em>' + esc((o.text || '').slice(0, 14)) + '</em>') + '</span><b>' + esc(elName(o).slice(0, 18)) + '</b>';
+      b.onclick = () => pick(o.id); G.appendChild(b); });
+    const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'add';
+    nb.innerHTML = '<span class="rv">' + ic('plus') + '</span><b>כיתוב חדש שיתגלה</b>';
+    nb.onclick = () => { const t = { id:uid(), kind:'text', x:Math.min(SW - 300, el.x + 40), y:Math.min(SH - 90, el.y + 110), size:34, color:'#22323c', bold:true, text:'הפתעה!' };
+      s.els.push(t); pick(t.id); toast('נוסף כיתוב מוסתר. אפשר לגרור אותו ולשנות את מה שכתוב'); };
+    G.appendChild(nb); c.appendChild(G);
+    sw('לחיצה נוספת מסתירה אותו שוב', el.rtog === '1', v => { if (v) el.rtog = '1'; else delete el.rtog; });
+    sw('להקריא אותו כשהוא מתגלה', el.rsay !== '0', v => { if (v) delete el.rsay; else el.rsay = '0'; });
+  }
+  else if (a === 'next') {
+    H('לאן עוברים?', '"חזרה" חוזרת לשקופית שממנה הגעתם. כך אפשר לבנות תפריט: כפתורים שמובילים לשקופיות, ובכל אחת כפתור חזרה.');
+    const G = document.createElement('div'); G.className = 'gopick';
+    const g = el.go || 'next';
+    const tile = (v, inner, n) => { const on = g === v; const b = document.createElement('button'); b.type = 'button'; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on);
+      b.innerHTML = inner + '<b>' + n + '</b>'; b.onclick = () => { if (v === 'next') delete el.go; else el.go = v; ch(); }; G.appendChild(b); return b; };
+    tile('next', '<span class="gi">' + ic('goto') + '</span>', 'הבאה');
+    tile('prev', '<span class="gi flip">' + ic('goto') + '</span>', 'חזרה');
+    D.slides.forEach((x, i) => { if (x === s) return; const b = tile(x.id, '<span class="gm"></span>', (i + 1) + '. ' + esc(((TYPES[x.type] || {}).n || '').slice(0, 14)));
+      miniInto(b.querySelector('.gm'), x, D.theme, D.style || {}); });
+    c.appendChild(G);
+  }
+  else if (a === 'link') { H('הקישור'); inp(el.url || '', 'https://...', v => el.url = v.trim()); }
+  else if (a === 'party') { const n = document.createElement('p'); n.className = 'sub'; n.textContent = 'קונפטי צבעוני וצליל קצר ושמח, בכל לחיצה.'; c.appendChild(n); }
+}
+
+/* the day schedules that "which day" leads to sit aside: moving on skips them, and back from one returns to the days */
+const sideDay = x => x && x._dayOf && slideById(x._dayOf) >= 0;
+function pStep(d){
+  const L = D.slides.length, here = D.slides[pIdx];
+  if (d < 0 && sideDay(here)) return slideById(here._dayOf);
+  let j = pIdx + d; while (j >= 0 && j < L && sideDay(D.slides[j])) j += d;
+  return j < 0 || j >= L ? pIdx : j;
+}
+/* a small window of the deck's slides to pick one */
+function slidePick(btn, s, onPick){
+  document.querySelectorAll('.spop').forEach(n => n.remove());
+  const m = document.createElement('div'); m.className = 'spop'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'בחירת שקופית');
+  m.innerHTML = '<b class="spt">לאיזו שקופית?</b><div class="gopick"></div>';
+  const G = m.querySelector('.gopick');
+  D.slides.forEach((x, i) => { if (x === s) return; const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<span class="gm"></span><b>' + (i + 1) + '. ' + esc(((TYPES[x.type] || {}).n || '').slice(0, 14)) + '</b>';
+    miniInto(b.querySelector('.gm'), x, D.theme, D.style || {}); b.onclick = () => { m.remove(); onPick(x.id); }; G.appendChild(b); });
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(); m.style.top = Math.min(window.innerHeight - m.offsetHeight - 10, r.bottom + 6) + 'px';
+  m.style.left = Math.max(10, Math.min(window.innerWidth - m.offsetWidth - 10, r.left)) + 'px';
+  const off = e => { if (!m.contains(e.target) && e.target !== btn) { m.remove(); document.removeEventListener('pointerdown', off, true); } };
+  setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
+}
+/* "which day" can lead on: picking a day opens that day's own schedule slide */
+const DAYN = ['ראשון','שני','שלישי','רביעי','חמישי','שישי'];
+function dayJumps(s){
+  const box = document.createElement('div'); box.className = 'djump';
+  const on = !!s.dayGo;
+  const ch = () => { save(); draw(); };
+  box.innerHTML = '<div class="swrow"><span class="swl">לחיצה על יום פותחת את סדר היום שלו' + qm('מכינים שקופית סדר יום לכל יום. בהצגה, כשבוחרים יום, המצגת עוברת לסדר היום של אותו יום. בכל שקופית כזאת יש כפתור "חזרה".') + '</span>' +
+    '<button type="button" class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="לחיצה על יום פותחת את סדר היום שלו"><i></i></button></div>';
+  box.querySelector('.sw').onclick = () => { if (on) delete s.dayGo; else s.dayGo = {}; ch(); };
+  if (!on) return box;
+  const rows = document.createElement('div'); rows.className = 'djrows';
+  DAYN.forEach((dn, i) => {
+    const id = s.dayGo[i], j = id ? slideById(id) : -1;
+    const r = document.createElement('div'); r.className = 'djrow';
+    r.innerHTML = '<span class="djd">' + dn + '</span><span class="djar" aria-hidden="true">\u2190</span>';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'djpick' + (j >= 0 ? ' has' : '');
+    b.setAttribute('aria-label', 'השקופית של יום ' + dn);
+    b.innerHTML = j >= 0 ? '<span class="gm"></span><b>שקופית ' + (j + 1) + '</b>' : '<b>בחירת שקופית</b>';
+    if (j >= 0) miniInto(b.querySelector('.gm'), D.slides[j], D.theme, D.style || {});
+    b.onclick = () => slidePick(b, s, v => { s.dayGo[i] = v; ch(); });
+    r.appendChild(b);
+    if (j >= 0) { const x = document.createElement('button'); x.type = 'button'; x.className = 'b iconbtn djx'; x.setAttribute('aria-label', 'בלי מעבר ביום ' + dn); x.innerHTML = ic('close');
+      x.onclick = () => { delete s.dayGo[i]; ch(); }; r.appendChild(x); }
+    rows.appendChild(r);
+  });
+  box.appendChild(rows);
+  const mkb = document.createElement('button'); mkb.type = 'button'; mkb.className = 'b djmake';
+  mkb.innerHTML = ic('plus') + 'ליצור סדר יום לכל יום שחסר';
+  mkb.onclick = () => {
+    const at = D.slides.indexOf(s); let k = at + 1, n = 0;
+    while (k < D.slides.length && D.slides[k]._dayOf === s.id) k++;
+    DAYN.forEach((dn, i) => { if (s.dayGo[i] && slideById(s.dayGo[i]) >= 0) return;
+      const d = mk('day', { title:'סדר היום של יום ' + dn, items:[{e:'🧺',t:'מפגש בוקר'},{e:'📚',t:'שיעור'},{e:'🥪',t:'ארוחה'},{e:'⚽',t:'הפסקה'},{e:'🎨',t:'יצירה'}] });
+      d._dayOf = s.id;
+      d.els = [{ id:uid(), kind:'button', x:20, y:16, size:18, color:'#1c89c4', text:'חזרה לימים', action:'next', go:s.id, bold:true }];
+      D.slides.splice(k++, 0, d); s.dayGo[i] = d.id; n++; });
+    save(); draw(); toast(n ? 'נוספו ' + n + ' שקופיות סדר יום. משנים בכל אחת את הפעילויות של אותו יום' : 'לכל הימים כבר יש שקופית');
+  };
+  box.appendChild(mkb);
+  return box;
 }
 
 /* a picture row: what it is now, and a button that opens the picker */
@@ -3756,7 +3949,7 @@ function drawPresent(){
   top.appendChild(cnt);
   p.appendChild(top);
 
-  const go = d => { const n = Math.min(Math.max(pIdx + d, 0), D.slides.length - 1);
+  const go = d => { const n = pStep(d);
     if (n === pIdx) return; pDir = d > 0 ? 'next' : 'prev'; pIdx = n; drawPresent(); };
   edgeArrows(p, go);
   const spk = document.createElement('button'); spk.className = 'w'; spk.innerHTML = ic('sound'); spk.title = 'הקראה בקול'; spk.setAttribute('aria-label', 'הקראה בקול');
@@ -3777,8 +3970,8 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !present) { const all = document.querySelectorAll('.scrim:not(.closing)'); const sc = all[all.length - 1]; if (sc) { if (sc._esc) sc._esc(); else shut(sc); return; } }
   if (!present) return;
   if (e.key === 'Escape') { closePresent(); }
-  if (e.key === 'ArrowLeft' || e.key === ' ') { if (pIdx < D.slides.length - 1) { pDir = 'next'; pIdx++; drawPresent(); } }
-  if (e.key === 'ArrowRight') { if (pIdx > 0) { pDir = 'prev'; pIdx--; drawPresent(); } }
+  if (e.key === 'ArrowLeft' || e.key === ' ') { const n = pStep(1); if (n !== pIdx) { pDir = 'next'; pIdx = n; drawPresent(); } }
+  if (e.key === 'ArrowRight') { const n = pStep(-1); if (n !== pIdx) { pDir = 'prev'; pIdx = n; drawPresent(); } }
 });
 window.addEventListener('resize', () => { if (present) { const d = pDir; pDir = ''; drawPresent(); pDir = d; } });
 
@@ -4721,7 +4914,10 @@ renderSlide = function(s, mode, thKey, stArg){
       const ask = wrap.querySelector('.wask');
       if (ask && c.dataset.today) { say('נכון! היום יום ' + c.dataset.say); ask.textContent = 'נכון! היום יום ' + c.dataset.say; ask.classList.add('yes'); const q = inSlide(wrap, c); sprinkle(wrap, q.x + q.w / 2, q.y, ['⭐','✨','💛'], 8, 'a-here'); }
       else if (ask) { say(c.dataset.say); ask.textContent = 'יום ' + c.dataset.say + '? בואו נבדוק שוב'; ask.classList.remove('yes'); }
-      else say(c.dataset.say); };
+      else say(c.dataset.say);
+      /* the day leads on to its own schedule, once the right day is picked */
+      if (s.dayGo && c.dataset.di != null && s.dayGo[c.dataset.di] && (!ask || c.dataset.today)) { const id = s.dayGo[c.dataset.di];
+        setTimeout(() => { if (present && D.slides[pIdx] === s) goSlide(slideById(id)); }, 1500); } };
     c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
   if (mode === 'present' && s.type === 'feel') wrap.querySelectorAll('[data-opts] button').forEach(b => b.addEventListener('click', () => {
     const e = b.firstElementChild ? b.firstElementChild.textContent : ''; if (!e) return;
@@ -4817,6 +5013,7 @@ function moreFields(s, out){
   const ch = () => { save(); drawThumbs(); redrawStage(); };
   optSegs(s, n => out.push(n), () => { save(); draw(); }, D.theme);
   if (s.type === 'day' && s.mark === 'time') out.push(timeFill(s, () => { save(); draw(); }));
+  if (s.type === 'weather') out.push(dayJumps(s));
   const seg = (opts, val, on) => { const r = document.createElement('div'); r.className = 'seg';
     opts.forEach(([v, n]) => { const b = document.createElement('button'); b.className = (String(val) === String(v) ? 'on' : ''); b.textContent = n;
       b.setAttribute('aria-pressed', String(val) === String(v)); b.onclick = () => { on(v); save(); draw(); }; r.appendChild(b); }); out.push(r); };
@@ -5361,6 +5558,63 @@ draw();
 button[aria-label="סגירה"],.wz-x{transition:background .15s,color .15s,border-color .15s,transform .14s}
 button[aria-label="סגירה"]:hover,.wz-x:hover{background:#ffeceb!important;border-color:#f3b4af!important;color:#d64538!important}
 button[aria-label="סגירה"]:hover .ic,.wz-x:hover .ic{stroke:#d64538;color:#d64538}
+</style>
+<style id="actions2">
+.actcfg{margin:-2px 0 12px;padding:12px;border:2px solid var(--blue-l,#dcefff);border-top:0;border-radius:0 0 14px 14px;background:#f7fbfe;display:flex;flex-direction:column;gap:8px;animation:cfgIn .28s cubic-bezier(.2,.9,.3,1)}
+.actcfg .fh{margin:4px 0 0}
+.act.on{border-radius:13px 13px 0 0;margin-bottom:0}
+@keyframes cfgIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.acttry{width:100%;height:44px;justify-content:center;gap:8px;font-weight:800;margin-top:6px}
+.wherepick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wherepick button,.revpick button,.gopick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 4px;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;background:#fff;cursor:pointer;font:inherit;min-width:0}
+.wherepick button.on,.revpick button.on,.gopick button.on{border-color:var(--blue);background:var(--blue-l)}
+.wherepick svg{width:100%;max-width:70px}.wherepick .s{fill:#e7f1f7}.wherepick .m{fill:var(--blue)}.wherepick .k{fill:#f0a33a}
+.wherepick b,.revpick b,.gopick b{font-size:12px;font-weight:800;color:#3f5462;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.revpick,.gopick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.revpick .rv{height:40px;display:grid;place-items:center;font-size:30px;line-height:1}.revpick .rv .pic{height:38px;width:auto}
+.revpick .rv em{font-style:normal;font-size:13px;font-weight:800;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 6px;max-width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.revpick .rv .shp{width:26px;height:26px;border-radius:7px;display:block}
+.revpick .add{border-style:dashed}.revpick .add .rv{color:var(--green,#3e8e00)}.revpick .add .ic{width:24px;height:24px}
+.gopick .gm{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:#eef3f6}
+.gopick .gi{height:100%;min-height:46px;display:grid;place-items:center;color:var(--blue)}.gopick .gi .ic{width:26px;height:26px}.gopick .gi.flip{transform:scaleX(-1)}
+/* hidden until revealed */
+#canvasWrap .el.ehid{opacity:.5;outline:2px dashed #7b4fd6;outline-offset:5px;border-radius:12px}
+#canvasWrap .el.ehid:after{content:"מוסתר";position:absolute;top:-30px;right:0;background:#7b4fd6;color:#fff;font-size:15px;font-weight:800;border-radius:8px;padding:2px 9px}
+.slide .el.hid{opacity:0;transform:scale(.6);pointer-events:none}
+.slide .el.shown{opacity:1;transform:none;pointer-events:auto;transition:opacity .35s,transform .5s cubic-bezier(.2,1.4,.4,1)}
+.slide .el.acts{cursor:pointer}
+/* messages */
+.slide .amsg{position:absolute;z-index:20;background:#fff;color:#22323c;border-radius:26px;box-shadow:0 18px 50px rgba(20,40,55,.3),0 0 0 4px var(--acc);text-align:center;font-weight:800;cursor:pointer;animation:amIn .45s cubic-bezier(.2,1.3,.4,1)}
+.slide .amsg.w-center{left:50%;top:50%;transform:translate(-50%,-50%);min-width:380px;max-width:760px;padding:30px 44px}
+.slide .amsg.w-center .amt{font-size:52px;line-height:1.2}.slide .amsg .amp{font-size:96px;line-height:1.1}.slide .amsg .amp .pic{height:120px;width:auto}
+.slide .amsg.w-near{max-width:330px;padding:16px 22px;border-radius:22px}.slide .amsg.w-near .amt{font-size:30px}.slide .amsg.w-near .amp{font-size:54px}.slide .amsg.w-near .amp .pic{height:64px}
+.slide .amsg.w-near.up{transform:translateY(-100%)}
+.slide .amsg.w-bottom{left:30px;right:30px;bottom:24px;padding:16px 26px;display:flex;align-items:center;justify-content:center;gap:16px}.slide .amsg.w-bottom .amt{font-size:36px}.slide .amsg.w-bottom .amp{font-size:50px}.slide .amsg.w-bottom .amp .pic{height:58px}
+.slide .amsg small{display:block;font-size:16px;color:#7d909c;margin-top:8px}
+.slide .amsg.out{opacity:0;transition:opacity .25s}
+@keyframes amIn{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+@media (prefers-reduced-motion:reduce){.slide .amsg,.actcfg{animation:none}.slide .el.shown{transition:none}}
+</style>
+<style id="dayjump">
+.acttry{display:flex;align-items:center}
+.acttry .ic{width:18px;height:18px}
+.djump{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.djrows{display:flex;flex-direction:column;gap:6px}
+.djrow{display:flex;align-items:center;gap:8px}
+.djd{width:52px;font-weight:800;font-size:14px}
+.djar{color:#8aa0ad;font-weight:900}
+.djpick{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border:2px dashed var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:#3f5462}
+.djpick.has{border-style:solid}
+.djpick .gm{position:relative;display:block;width:64px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;flex:none;background:#eef3f6}
+.djx{width:34px;height:34px;padding:0;display:grid;place-items:center}
+.djmake{height:42px;justify-content:center;gap:6px;display:flex;align-items:center;font-weight:800}
+.spop{position:fixed;z-index:9000;width:340px;max-height:60vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(20,40,55,.28);padding:12px;animation:cfgIn .22s ease}
+.spop .spt{display:block;margin:0 2px 8px;font-size:14px}
+</style>
+<style id="pedge2">
+/* the side arrows take only their round button, so things on the slide near the edges stay clickable */
+.pedge{pointer-events:none}
+.pedge span{pointer-events:auto}
 </style>
 </body>
 </html>
