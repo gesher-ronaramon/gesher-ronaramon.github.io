@@ -3234,7 +3234,7 @@ function workspaceRecord(target){return target.kind==='group'?studentGroups().fi
 function workspacePatch(target,patch,persist=true){if(target.kind==='student'&&!(META.students||[]).includes(target.id))return false;if(target.kind==='group'&&!studentGroups().some(g=>g.id===target.id))return false;if(target.kind==='group'){META.studentGroups=studentGroups().map(g=>g.id===target.id?{...g,...patch}:g)}else META.sinfo={...(META.sinfo||{}),[target.id]:{...stuInfo(target.id),...patch}};if(persist)metaPut();else{META.updated=Date.now();L.put('meta',META)}}
 function studentWorkspaceHTML(name){
  const inf=stuInfo(name),groups=studentGroups(),group=groups.find(g=>g.id===inf.groupId),target={kind:'student',id:name};
- const profile=`<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="בחירת תמונה או עריכת התמונה של ${esc(name)}">${avatar(name,'sav xl')}<span>${ic('edit')}</span></button><label class="fld"><span>שם התלמיד</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img||inf.emoji?'החלפת תמונה':'בחירת תמונה'}</button>${inf.img?'<button class="flink" data-student-crop>חיתוך ומיקום</button>':''}</div><label class="fld"><span>קבוצה</span><select class="inp" id="student-group"><option value="">ללא קבוצה</option>${groups.map(g=>`<option value="${esc(g.id)}" ${inf.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}<option value="@new">＋ קבוצה חדשה</option></select></label><div class="fld"><span>צבע</span><div class="pal">${AVC.map(c=>`<button data-scol="${c}" class="${inf.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></div><div class="row"><button class="flink red" data-sdel>${ic('del')}מחיקת התלמיד</button></div></div>`;
+ const profile=`<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="בחירת תמונה או עריכת התמונה של ${esc(name)}">${avatar(name,'sav xl')}<span>${ic('edit')}</span></button><label class="fld"><span>שם התלמיד</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img||inf.emoji?'החלפה':'בחירת תמונה, סמל או אימוג׳י'}</button>${inf.img?'<button class="flink" data-student-crop>חיתוך ומיקום</button>':''}</div><label class="fld"><span>קבוצה</span><select class="inp" id="student-group"><option value="">ללא קבוצה</option>${groups.map(g=>`<option value="${esc(g.id)}" ${inf.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}<option value="@new">＋ קבוצה חדשה</option></select></label><div class="fld"><span>צבע</span><div class="pal">${AVC.map(c=>`<button data-scol="${c}" class="${inf.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></div><div class="row"><button class="flink red" data-sdel>${ic('del')}מחיקת התלמיד</button></div></div>`;
  const boardExists=Object.hasOwn(META.studentBoards||{},name);
  return `<button class="settings-back" data-sback>${ic('back')}כל התלמידים</button><header class="student-workspace-heading">${avatar(name,'sav lg')}<div><h3>${esc(name)}</h3><small>${esc(group?.name||'המרחב האישי')}</small></div><button class="student-quiet-edit" data-student-panel="profile" aria-label="עריכת פרטי תלמיד" title="עריכת פרטי תלמיד">${ic('edit')}</button></header><nav class="student-workspace-tabs" aria-label="המרחב של התלמיד">${[['overview','סקירה'],['files','קבצים'],['notes','הערות'],['profile','פרטים']].map(([id,label])=>`<button data-student-panel="${id}" aria-current="${studentPanel===id?'page':'false'}" class="${studentPanel===id?'on':''}">${label}</button>`).join('')}</nav><section class="student-workspace-content">${studentPanel==='profile'?profile:studentPanel==='notes'?workspaceNotesHTML(target):studentPanel==='files'?workspaceResourcesHTML(target):`<button class="student-board-launch" data-student-board><span class="student-board-art" aria-hidden="true">💬<i>😊</i></span><span><b>${boardExists?'פתיחת הלוח האישי':'יצירת לוח אישי'}</b><small>המילים והקטגוריות שמתאימות ל${esc(name)}</small></span><span class="workspace-chevron">${ic('back')}</span></button><div class="student-workspace-links"><button data-student-panel="files"><span><b>קבצים וקישורים</b><small>${(inf.resources||[]).length?'כל החומרים של התלמיד':'מצגות, מסמכים, תמונות וקישורים'}</small></span>${ic('back')}</button><button data-student-panel="notes"><span><b>הערות פרטיות</b><small>${inf.notes?'המשך צפייה ועריכה':'מה חשוב לזכור לקראת המפגש הבא?'}</small></span>${ic('back')}</button>${group?`<button data-student-group-open="${esc(group.id)}"><span><b>${esc(group.name)}</b><small>החומרים וההערות של הקבוצה</small></span>${ic('back')}</button>`:''}</div>`}</section><p class="snote student-privacy-note">המרחב הזה פרטי לחשבון שלך.</p>`;
 }
@@ -3278,7 +3278,7 @@ function cropStudentPhoto(source,save,back,uncropped=null){const photoOwner=AUTH
 }
 
 function studentCreateForm(draft={name:'',emoji:'',color:'#1cb0f6',img:''}){if(needAccount('להוסיף תלמידים'))return;setTabK='stu';
- modal(`<button class="settings-back" data-student-cancel>${ic('back')}התלמידים שלי</button><h2>הוספת תלמיד</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="בחירת תמונה לתלמיד" title="בחירת תמונה" style="--ac:${draft.color}">${draft.img?`<img src="${esc(draft.img)}" alt="">`:draft.emoji||'＋'}</button><label class="fld"><span>שם התלמיד</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off"></label><button class="flink" data-student-photo>${draft.img||draft.emoji?'החלפת תמונה':'בחירת תמונה'}</button><div class="fld"><span>צבע</span><div class="pal">${AVC.map(c=>`<button data-student-color="${c}" class="${draft.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></div><p class="snote">הפרטים נשמרים בחשבון שלך בלבד.</p><div class="row"><button class="btn g" data-student-save>הוספת תלמיד</button><button class="btn w" data-student-cancel>ביטול</button></div><p id="student-new-error" role="status"></p></div>`,e=>{
+ modal(`<button class="settings-back" data-student-cancel>${ic('back')}התלמידים שלי</button><h2>הוספת תלמיד</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="בחירת תמונה לתלמיד" title="בחירת תמונה" style="--ac:${draft.color}">${draft.img?`<img src="${esc(draft.img)}" alt="">`:draft.emoji||'＋'}</button><label class="fld"><span>שם התלמיד</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off"></label><button class="flink" data-student-photo>${draft.img||draft.emoji?'החלפה':'בחירת תמונה, סמל או אימוג׳י'}</button><div class="fld"><span>צבע</span><div class="pal">${AVC.map(c=>`<button data-student-color="${c}" class="${draft.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></div><p class="snote">הפרטים נשמרים בחשבון שלך בלבד.</p><div class="row"><button class="btn g" data-student-save>הוספת תלמיד</button><button class="btn w" data-student-cancel>ביטול</button></div><p id="student-new-error" role="status"></p></div>`,e=>{
  draft.name=$('#student-new-name').value;
  if(e.target.closest('[data-student-cancel]'))return settingsModal();
  if(e.target.closest('[data-student-photo]'))return studentPicture(draft,()=>studentCreateForm(draft),o=>{Object.assign(draft,o);studentCreateForm(draft)});
@@ -3828,7 +3828,7 @@ function shortcutForm(initial){
  <label class="fld"><span>לאן לעבור?</span><select class="inp" id="shortcut-target">${groups.map(([group,items])=>`<optgroup label="${esc(group)}">${items.map(([value,label])=>`<option value="${esc(value)}" ${value===shortcutValue(draft.target)?'selected':''}>${esc(group+' › '+label)}</option>`).join('')}</optgroup>`).join('')}</select></label>
  <label class="fld" id="shortcut-url-field" ${draft.target.kind==='url'?'':'hidden'}><span>כתובת האתר</span><input class="inp" id="shortcut-url" type="url" dir="ltr" placeholder="https://" value="${esc(draft.target.url||'')}"></label>
  <label class="fld"><span>השם שיופיע במסך הכניסה</span><input class="inp" id="shortcut-name" maxlength="80" value="${esc(draft.text)}"></label>
- <button class="aac-media-pick" data-shortcut-media>${boardVisual(draft)}<span>בחירת תמונה ←</span></button>
+ <button class="aac-media-pick" data-shortcut-media>${boardVisual(draft)}<span>בחירת תמונה, סמל או אימוג׳י ←</span></button>
  <div class="row aac-form-footer"><button class="btn g" data-shortcut-save>שמירה</button><button class="btn w" data-close>ביטול</button>${existing?'<button class="btn w" style="color:var(--r)" data-shortcut-remove>הסרה</button>':''}</div>`,e=>{
   draft.text=$('#shortcut-name').value.trim();
   const url=$('#shortcut-url').value.trim();if(draft.target.kind==='url')draft.target.url=url;
@@ -3854,7 +3854,7 @@ function shortcutForm(initial){
    draft.text=source.text||source.title||'';draft.emoji=source.emoji||source.items?.find(i=>i.emoji)?.emoji||'🧩';draft.img=source.img||'';$('#shortcut-name').value=draft.text;
   }else if(target.kind==='board'){draft.text='לוח תקשורת';draft.emoji='💬';draft.img='';$('#shortcut-name').value=draft.text}
   else if(target.kind==='url'){draft.text='אתר';draft.emoji='🌐';draft.img='';$('#shortcut-name').value=draft.text}
-  const preview=$('#modal .aac-media-pick');if(preview)preview.innerHTML=boardVisual(draft)+'<span>בחירת תמונה ←</span>';
+  const preview=$('#modal .aac-media-pick');if(preview)preview.innerHTML=boardVisual(draft)+'<span>בחירת תמונה, סמל או אימוג׳י ←</span>';
   if(previous.kind==='url'&&target.kind!=='url')$('#shortcut-url').value='';
  });
  $('#modal .sheet').classList.add('shortcut-form');
@@ -4124,7 +4124,7 @@ function aacForm(categoryId,itemId,draft){
  const withTopic=isCategory&&aacScope==='general',word=aacScope==='general'?'לוח':'קטגוריה',topicNow=draft.topic||READY_GROUP.get(draft.ready)||'mine';
  modal(`<h3>${existing?'עריכת':'הוספת'} ${isCategory?word:'כפתור'}</h3>
  <label class="fld"><span>${isCategory?(withTopic?'שם הלוח':'שם הקטגוריה'):'המילים שיופיעו ויושמעו'}</span><input class="inp" id="aac-label" maxlength="100" value="${esc(draft.text)}"></label>
- <button class="aac-media-pick" data-aac-media>${boardVisual(draft)}<span>${draft.img||draft.emoji?'החלפת התמונה':'בחירת תמונה'} ←</span></button>
+ <button class="aac-media-pick" data-aac-media>${boardVisual(draft)}<span>${draft.img||draft.emoji?'החלפה':'בחירת תמונה, סמל או אימוג׳י'} ←</span></button>
  ${withTopic?`<label class="fld"><span>נושא</span><select class="inp" id="aac-topic-pick">${[...AAC_TOPICS.map(t=>t.id),'mine'].map(t=>`<option value="${esc(t)}" ${t===topicNow?'selected':''}>${t==='mine'?'הלוחות שלי':esc(t)}</option>`).join('')}</select></label>`:''}${isCategory?`<label class="fld"><span>${withTopic?'נמצא בתוך':'נמצאת בתוך'}</span><select class="inp" id="aac-parent"><option value="">${withTopic?'ישר בנושא':'המסך הראשי של הלוח'}</option>${categories.filter(c=>!excludedParents.has(c.id)).map(c=>`<option value="${esc(c.id)}" ${draft.parentId===c.id?'selected':''}>${esc(c.text)}</option>`).join('')}</select></label>`:`<label class="fld"><span>קטגוריה</span><select class="inp" id="aac-destination">${categories.map(c=>`<option value="${esc(c.id)}" ${c.id===categoryId?'selected':''}>${esc(c.text)}</option>`).join('')}</select></label>`}
  <div class="row aac-form-footer"><button class="btn g" data-aac-save>שמירה</button><button class="btn w" data-close>ביטול</button>${existing?'<button class="btn w" data-aac-remove style="color:var(--r)">'+(withTopic&&draft.ready?'הסרה':'מחיקה')+'</button>':''}</div>`,e=>{
   const field=$('#aac-label');draft.text=field.value.trim();if(isCategory)draft.parentId=$('#aac-parent').value;if(withTopic){const t=$('#aac-topic-pick').value;if(t===(READY_GROUP.get(draft.ready)||'mine'))delete draft.topic;else draft.topic=t}
@@ -4556,7 +4556,7 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
  }else if(k==='content'){
   const TI=TINFO[E.type]||['פריט','פריטים','',x=>x];const its=E.items.filter(hasFace);
   body=`<h2 class="wz-h">מוסיפים ${TI[1]}</h2><p class="wz-p">${esc(TI[2]||'')}<br>כל תמונה או אימוג׳י שתוסיפו ${'= '+TI[0]} במשחק.</p>
-  <div class="wz-src one"><button class="wz-big" data-wz="lib"><span>${ic('image')}</span><b>${its.length?'הוספת עוד תמונות':'הוספת תמונות'}</b><small>מהאחסון שלכם, מהמחשב או מהטלפון, אימוג׳י או סמלים</small></button></div>
+  <div class="wz-src one"><button class="wz-big" data-wz="lib"><span>${ic('image')}</span><b>${its.length?'להוסיף עוד':'הוספת תמונות, סמלים או אימוג׳י'}</b><small>מהאחסון שלכם, מהמחשב או מהטלפון, או מהמאגר המוכן</small></button></div>
   <div class="wz-have">${its.length?`<b>נוספו ${its.length} ${TI[1]}</b><div class="wz-its">${its.slice(-30).map(it=>`<span class="wz-it">${it.img?`<img src="${esc(it.img)}" alt="">`:`<em>${esc(it.emoji||it.e||'')}</em>`}<small>${esc(it.text||'')}</small></span>`).join('')}</div>`:'<span class="wz-none">עוד לא נוספו פריטים</span>'}</div>`;
   const pr=its.length?'':'הוסיפו לפחות פריט אחד';
   foot=`<button class="btn g wz-next" data-wz="next" ${pr?'disabled':''}>הבא</button>${pr?`<span class="wz-why">${pr}</span>`:''}`;
@@ -5073,7 +5073,7 @@ function pvSend(now){
 function setPv(k,v){const focused=document.activeElement;const barKey=focused?.hasAttribute('data-pvd')?'pvd':focused?.hasAttribute('data-pvm')?'pvm':null;if(k==='mode')pvMode=v;if(k==='dev'){const ps=$('#pvs');ps&&(ps.className='pvs dev-'+v)}const sn=document.querySelector('[data-pvsnd]');if(k==='sound'&&sn)sn.checked=v;if(k==='dev'){pvDev=v;fitPv()}if(k==='sound')pvSound=v;const b=$('#pvbars');b&&(b.innerHTML=pvBars());if(barKey)b?.querySelector('[data-'+barKey+'="'+CSS.escape(focused.dataset[barKey])+'"]')?.focus({preventScroll:true});pvSend(true)}
 
 /* editor pieces */
-const thumb=(p,o,sm)=>{const s=safeSrc(o&&o.img);return `<button class="th ${sm?'sm':''} ${s||o?.emoji?'has':''}" data-a="media" data-p="${p}" aria-label="תמונה או אימוג׳י" title="תמונה או אימוג׳י">${s?`<img src="${esc(s)}" alt="">${videoOf(s)?'<i class="vbad">▶</i>':''}`:o?.emoji?`<span>${esc(o.emoji)}</span>`:`<span class="plus">+</span>${sm?'':'<small>תמונה</small>'}`}</button>`};
+const thumb=(p,o,sm)=>{const s=safeSrc(o&&o.img);return `<button class="th ${sm?'sm':''} ${s||o?.emoji?'has':''}" data-a="media" data-p="${p}" aria-label="תמונה, סמל או אימוג׳י" title="תמונה, סמל או אימוג׳י">${s?`<img src="${esc(s)}" alt="">${videoOf(s)?'<i class="vbad">▶</i>':''}`:o?.emoji?`<span>${esc(o.emoji)}</span>`:`<span class="plus">+</span>${sm?'':'<small>בחירה</small>'}`}</button>`};
 const VC=(k,opts)=>`<div class="vcs">${opts.map(([v,l,vis])=>`<button class="vc ${String(E[k])===String(v)?'on':''}" data-set="${k}" data-v="${v}" aria-pressed="${String(E[k])===String(v)}"><span class="vcv" aria-hidden="true">${vis}</span><b>${l}</b></button>`).join('')}</div>`;
 const menuId=(type,path)=>'editor-'+type+'-'+path.replaceAll('.','-');
 const tools=(path,i,n)=>{
@@ -5180,7 +5180,7 @@ function contentBody(){
  const infoStrip=`<div class="what"><span class="wi">${ic('help')}</span><div><b>${TI[2]}</b>${n?`<span>${TI[3](n)}</span>`:''}</div></div>`;
  if(g.type!=='snakes'&&g.type!=='memory')h+=n?`<details class="content-how"><summary>${esc(TI[3](n))} · איך משחקים?</summary><p>${esc(TI[2])}</p></details>`:infoStrip;
  if(g.type==='memory')h+=pairSummary(g);
- if(!n&&g.type!=='snakes'&&g.type!=='sort'&&g.type!=='meal'){h+=`<div class="emptyc drop"><b>עוד אין ${TI[1]}</b><div class="ewys one"><button class="ew" data-a="bulklib">${ic('image')}<b>הוספת תמונות</b><small>מהאחסון, מהמחשב, אימוג׳י או סמלים. אפשר גם לגרור לכאן</small></button></div></div>`}
+ if(!n&&g.type!=='snakes'&&g.type!=='sort'&&g.type!=='meal'){h+=`<div class="emptyc drop"><b>עוד אין ${TI[1]}</b><div class="ewys one"><button class="ew" data-a="bulklib">${ic('image')}<b>הוספת תמונות, סמלים או אימוג׳י</b><small>אפשר גם לגרור לכאן קבצים</small></button></div></div>`}
  
  const rows=f=>`<div class="its">${g.items.map((it,i)=>f(it,i).replace(/^<div class="(it|qc)"/,`<div data-rid="${it.id}" class="$1"`)).join('')}</div><!--ADDROW-->`;
  const P_='items.';
@@ -5531,21 +5531,12 @@ function bindLib(sel,onPick){
 /* One picture window for the whole site: my storage (with upload inside it), emoji, symbols. Every button that asks for a picture opens it. */
 const PICK_TABS=[['mine','folder','האחסון שלי'],['lib','smile','אימוג׳י'],['sym','chat','סמלים']];
 const pickTabs=(ids,on,key='mt')=>{const list=PICK_TABS.filter(t=>ids.includes(t[0]));return list.length<2?'':`<div class="mtabs mt-slide" role="tablist" aria-label="מאיפה לקחת את התמונה" style="--n:${list.length};--i:${list.findIndex(t=>t[0]===on)}"><i class="mt-pill" aria-hidden="true"></i>${list.map(([id,icon,name])=>`<button class="${id===on?'on':''}" data-${key}="${id}" role="tab" aria-selected="${id===on}">${ic(icon)}${name}</button>`).join('')}</div>`};
-/* switching a tab replaces only the content, so the window itself never jumps: the old page slides out, the new one slides in from the side of its tab */
-let swapT=0;
+/* switching a tab replaces only the content, with a short plain fade; the only thing that moves is the pill in the bar above */
 function mediaSwap(sheet,html,on){
- const box=sheet?.isConnected&&!$('#modal').classList.contains('closing')?sheet.querySelector('.media-content:not(.mt-ghost)'):null;if(!box)return false;
- const bar=sheet.querySelector('.mtabs'),tabs=bar?[...bar.querySelectorAll('[role=tab]')]:[],key=b=>b.dataset.mt||b.dataset.bt;
- const from=tabs.findIndex(b=>b.classList.contains('on')),to=tabs.findIndex(b=>key(b)===on),moved=to>=0&&from!==to;
- tabs.forEach((b,i)=>{b.classList.toggle('on',i===to);b.setAttribute('aria-selected',i===to)});if(moved)bar.style.setProperty('--i',to);
- sheet.querySelectorAll('.mt-ghost').forEach(g=>g.remove());
- const calm=document.documentElement.classList.contains('a11y-nomotion')||matchMedia('(prefers-reduced-motion:reduce)').matches;let ghost=null;
- if(moved&&!calm){ghost=box.cloneNode(true);ghost.removeAttribute('id');ghost.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));ghost.className='media-content mt-ghost';ghost.setAttribute('aria-hidden','true');ghost.inert=true;ghost.style.cssText=`top:${box.offsetTop}px;left:${box.offsetLeft}px;width:${box.offsetWidth}px;height:${box.offsetHeight}px`}
- const at=box.scrollTop,focused=box.contains(document.activeElement);box.innerHTML=html;box.scrollTop=0;
- if(moved){const dir=to>from?-1:1;sheet.style.setProperty('--dir',dir);
-  if(ghost){box.after(ghost);ghost.scrollTop=at}
-  box.classList.remove('swap');bar.classList.remove('mt-go');void box.offsetWidth;box.classList.add('swap');bar.classList.add('mt-go');clearTimeout(swapT);swapT=setTimeout(()=>{ghost?.remove();box.classList.remove('swap');bar.classList.remove('mt-go')},720)}
- if(focused)sheet.focus({preventScroll:true});return true;
+ const box=sheet?.isConnected&&!$('#modal').classList.contains('closing')?sheet.querySelector('.media-content'):null;if(!box)return false;
+ const bar=sheet.querySelector('.mtabs'),tabs=bar?[...bar.querySelectorAll('[role=tab]')]:[],to=tabs.findIndex(b=>(b.dataset.mt||b.dataset.bt)===on),same=to<0||tabs[to].classList.contains('on');
+ tabs.forEach((b,i)=>{b.classList.toggle('on',i===to);b.setAttribute('aria-selected',i===to)});if(to>=0)bar.style.setProperty('--i',to);
+ const focused=box.contains(document.activeElement);box.innerHTML=html;box.scrollTop=0;if(!same){box.classList.remove('swap');void box.offsetWidth;box.classList.add('swap')}if(focused)sheet.focus({preventScroll:true});return true;
 }
 function jumpsFade(){const jumps=$('#modal .emoji-jumps');if(!jumps)return;const fade=()=>{const end=jumps.scrollWidth-jumps.clientWidth,at=Math.abs(jumps.scrollLeft),rtl=getComputedStyle(jumps).direction==='rtl',start=at>2,more=at<end-2;jumps.classList.toggle('can-left',rtl?more:start);jumps.classList.toggle('can-right',rtl?start:more)};jumps.onscroll=fade;requestAnimationFrame(fade)}
 function bulkLib(opts={}){
@@ -5559,7 +5550,7 @@ function bulkLib(opts={}){
  const markSyms=()=>document.querySelectorAll('#symgrid [data-sym]').forEach(b=>{const on=sel.has('sym:'+b.dataset.sym);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  const draw=()=>{
   const body=tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(new Set([...sel.keys()]),'multi');
-  if(!mediaSwap(sheet,body,tab))modal(`<h3>בחירת תמונות</h3>${pickTabs(['mine','lib','sym'],tab,'bt')}<div class="media-content">${body}</div><div class="lfoot media-footer">${opts.word?'<button class="flink" data-addword>להוסיף מילה בלי תמונה</button>':''}<span id="lcount" role="status"></span><button class="btn g" data-ladd disabled>הוספה</button></div>`,e=>{
+  if(!mediaSwap(sheet,body,tab))modal(`<h3>תמונות, סמלים או אימוג׳י</h3>${pickTabs(['mine','lib','sym'],tab,'bt')}<div class="media-content">${body}</div><div class="lfoot media-footer">${opts.word?'<button class="flink" data-addword>להוסיף מילה בלי תמונה</button>':''}<span id="lcount" role="status"></span><button class="btn g" data-ladd disabled>הוספה</button></div>`,e=>{
    const bt=e.target.closest('[data-bt]');if(bt){if(bt.dataset.bt===tab)return;tab=bt.dataset.bt;return draw()}
    if(e.target.closest('[data-addword]')){closeM();return opts.word()}
    if((tab==='lib'||tab==='sym')&&handler&&handler(e))return;
@@ -5635,12 +5626,12 @@ function bindSym(onPick,painted=null){
  };
 }
 /* pick one picture. onPick gets {emoji} or {img}, with its name. photo: pictures only, no videos. back: where closing the window returns to. */
-function pickMedia({title='בחירת תמונה',tabs=['mine','lib','sym'],tab,photo=false,mx,word='',back=null,onClear=null,onPick}){
+function pickMedia({title='בחירת תמונה, סמל או אימוג׳י',tabs=['mine','lib','sym'],tab,photo=false,mx,word='',back=null,onClear=null,onPick}){
  symQ='';symFor=word.trim();mQuery='';freshMedia.clear();if(!tabs.includes(tab))tab=tabs[0];let sheet=null,h=null;
  const leave=()=>{mDismiss=null;closeM()},give=x=>{leave();onPick(x)},pickMine=m=>give({img:m.img,n:m.name,mine:true}),stored=()=>{if(tab==='mine')draw()};
  const draw=()=>{
   const body=tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(null,photo?'photo':'pick');
-  if(!mediaSwap(sheet,body,tab))modal(`<h3>${esc(title)}</h3>${pickTabs(tabs,tab)}<div class="media-content">${body}</div><div class="row media-footer">${onClear?'<button class="btn w" data-rm>הסרת התמונה</button>':''}<span style="flex:1"></span><button class="btn w" data-close>${back?'חזרה':'סגירה'}</button></div>`,e=>{
+  if(!mediaSwap(sheet,body,tab))modal(`<h3>${esc(title)}</h3>${pickTabs(tabs,tab)}<div class="media-content">${body}</div><div class="row media-footer">${onClear?'<button class="btn w" data-rm>הסרה</button>':''}<span style="flex:1"></span><button class="btn w" data-close>${back?'חזרה':'סגירה'}</button></div>`,e=>{
    const mt=e.target.closest('[data-mt]');if(mt){if(mt.dataset.mt===tab)return;tab=mt.dataset.mt;return draw()}
    if((tab==='lib'||tab==='sym')&&h&&h(e))return;
    if(tab==='mine'){if(mineCommon(e,stored))return;const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);window._pk=setTimeout(()=>{const m=MEDIA.get(it.dataset.mi);if(m&&it.isConnected)pickMine(m)},230);return}}
@@ -7803,7 +7794,7 @@ html body #aac.aac-presenting .category-mosaic.n4{grid-template-rows:minmax(0,1f
 .emoji-jumps.can-left.can-right{mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent)!important;-webkit-mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent)!important}
 .sym-jumps{scrollbar-width:none}.sym-jumps::-webkit-scrollbar{display:none}
 .media-sheet>.mtabs button{transition:background .2s,color .2s,box-shadow .2s}
-@media(prefers-reduced-motion:no-preference){.media-content.swap{animation:media-swap .24s ease-out}@keyframes media-swap{from{opacity:0}to{opacity:1}}}
+@keyframes media-swap{from{opacity:0}to{opacity:1}}
 /* AAC symbol picker */
 .sym-jumps button{flex:0 0 auto!important;width:auto!important;padding:0 14px!important;font-size:14px!important;font-weight:700;white-space:nowrap;min-height:40px;border-radius:12px}
 #symgrid{display:block;overflow:visible;max-height:none;padding:0 2px 12px;mask-image:none;-webkit-mask-image:none}
@@ -7890,24 +7881,14 @@ html body #aac .aac-add-bar .btn{flex:1;min-width:0;min-height:50px;margin:0;pad
 @media(max-width:350px){html body .aacp .pcard-art{flex-basis:108px;width:108px}html body .aacp .pcard-chat{transform:scale(.56)}}
 </style>
 <style id="pick-window">
-/* the picture window: a white pill slides between the tabs, the pages slide after it */
+/* the picture window: a white pill glides between the tabs, the pictures below only fade in */
 .media-sheet>.mtabs.mt-slide{position:relative}
-.mt-pill{position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc((100% - 8px - (var(--n) - 1)*5px)/var(--n));border-radius:10px;background:#fff;box-shadow:0 2px 7px #29475b24;transform:translateX(calc(var(--i)*(-100% - 5px)));transition:transform .46s cubic-bezier(.34,1.45,.5,1)}
+.mt-pill{position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc((100% - 8px - (var(--n) - 1)*5px)/var(--n));border-radius:10px;background:#fff;box-shadow:0 2px 7px #29475b24;transform:translateX(calc(var(--i)*(-100% - 5px)));transition:transform .34s cubic-bezier(.4,0,.2,1);will-change:transform}
 html body .media-sheet>.mtabs.mt-slide button{position:relative;z-index:1;flex:1 1 0;background:none;box-shadow:none}
-.media-sheet .mt-ghost{position:absolute;flex:none;pointer-events:none;z-index:0;margin:0}
 @media(prefers-reduced-motion:no-preference){
-.media-sheet .mt-ghost{animation:pick-out .24s ease-in both}
-.media-sheet .media-content.swap{animation:pick-in .46s cubic-bezier(.22,1.2,.36,1) both}
-.media-sheet .swap :is(.emoji-section:first-child .li,.mgrid .mi):nth-child(-n+18){animation:pick-pop .38s cubic-bezier(.34,1.5,.5,1) both;animation-delay:.13s}
-.media-sheet .swap :is(.emoji-section:first-child .li,.mgrid .mi):nth-child(3n+1){animation-delay:.05s}
-.media-sheet .swap :is(.emoji-section:first-child .li,.mgrid .mi):nth-child(3n+2){animation-delay:.09s}
-.mt-slide.mt-go .on svg{animation:pick-hop .5s cubic-bezier(.34,1.5,.5,1)}
+.media-sheet .media-content.swap{animation:media-swap .18s ease-out}
 .mi.fresh{animation:pick-fresh 1.1s ease-out 2}
 }
-@keyframes pick-in{from{opacity:0;transform:translateX(calc(var(--dir)*70px))}to{opacity:1;transform:none}}
-@keyframes pick-out{to{opacity:0;transform:translateX(calc(var(--dir)*-70px))}}
-@keyframes pick-pop{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:none}}
-@keyframes pick-hop{40%{transform:translateY(-4px) scale(1.2) rotate(-8deg)}}
 @keyframes pick-fresh{50%{box-shadow:0 0 0 5px #58cc0244}}
 .storage-browser .mi.fresh{border-color:#58cc02}
 html body #modal .storage-toolbar>[data-library-upload]{width:auto;min-height:44px;padding:0 16px!important;display:inline-flex;align-items:center;gap:8px;font-size:15px}
