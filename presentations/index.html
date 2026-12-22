@@ -4793,14 +4793,27 @@ function openPic(o){
   scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
   const done = v => { shut(scrim); o.onPick(v); };
   body.prev = null;
-  let q = '', seq = 0;
+  let q = '', seq = 0, chosen = null, extraF = [];
+  /* pressing only marks a picture; "ייבוא" brings it in. Choosing again replaces the mark */
+  const markAll = () => { m.querySelectorAll('.picbody [data-v]').forEach(b => { const on = !!chosen && b.dataset.v === chosen.v; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } });
+    const f = m.querySelector('.picsel'), go = m.querySelector('#pimp');
+    if (f) { const h = chosen ? '<span class="psv">' + picHTML(chosen.v) + '</span>נבחר: <b>' + esc(chosen.n || 'תמונה') + '</b>' : 'לוחצים על תמונה כדי לסמן אותה'; if (f._h !== h) { f._h = h; f.innerHTML = h; } }
+    if (go) go.disabled = !chosen; };
+  const markClick = e => { const b = e.target.closest('[data-v]'); if (!b) return; chosen = { v:b.dataset.v, n:b.getAttribute('aria-label') || b.title || '' }; markAll(); };
+  const bigView = e => { const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v;
+    const o2 = document.createElement('div'); o2.className = 'picbig'; o2.innerHTML = '<div class="pbin">' + (isPic(v) ? '<img src="' + v + '" alt="">' : '<span>' + esc(v) + '</span>') + '</div><button type="button" class="b iconbtn" aria-label="סגירה">' + ic('close') + '</button>';
+    const bye = () => { o2.classList.add('out'); setTimeout(() => o2.remove(), 220); document.removeEventListener('keydown', k, true); };
+    const k = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); ev.preventDefault(); bye(); } };
+    o2.onclick = ev => { if (ev.target === o2 || ev.target.closest('button')) bye(); }; document.addEventListener('keydown', k, true); m.appendChild(o2); o2.querySelector('button').focus(); };
+  new MutationObserver(() => markAll()).observe(m, { childList:true, subtree:true });
   function body(){
     const cur = o.value ? '<span class="piccur">' + picHTML(o.value) + '</span>' : '';
     m.innerHTML = '<div class="mhead"><div><h2>' + esc(o.title || 'בחירת תמונה, סמל או אימוג׳י') + '</h2><p>מהאחסון שלכם, אימוג׳י או סמל תקשורת.</p></div><span style="flex-grow:1"></span>' + cur +
       '<button class="b iconbtn" id="px" aria-label="סגירה">' + ic('close') + '</button></div>' +
       '<div class="pictabs" role="tablist">' + PTABS.map(([k, n]) =>
         '<button role="tab" data-pt="' + k + '" aria-selected="' + (picTab === k) + '" class="' + (picTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
-      '<div class="mbody picbody"></div>' + (o.value && !o.required ? '<div class="mfoot"><button class="b" id="pclear">' + ic('trash') + 'הסרה</button></div>' : '');
+      '<div class="mbody picbody"></div><div class="mfoot picfoot">' + (o.value && !o.required ? '<button class="b" id="pclear">' + ic('trash') + 'הסרה</button>' : '') +
+      '<span class="picsel" aria-live="polite"></span><button class="pri" id="pimp" disabled>ייבוא</button></div>';
     m.querySelector('#px').onclick = () => shut(scrim);
     /* moving between tabs: the white pill slides to the new tab, and the content slides in from that side */
     { const tabs = m.querySelector('.pictabs'), pill = document.createElement('span'); pill.className = 'pind'; pill.setAttribute('aria-hidden', 'true'); tabs.prepend(pill);
@@ -4813,19 +4826,33 @@ function openPic(o){
       body.prev = picTab; }
     m.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { if (b.dataset.pt === picTab) return; picTab = b.dataset.pt; q = ''; body(); });
     const cl = m.querySelector('#pclear'); if (cl) cl.onclick = () => done('');
+    m.querySelector('#pimp').onclick = () => { if (chosen) done(chosen.v); };
     const B = m.querySelector('.picbody');
     if (picTab === 'up') {
       /* the storage: folders, search, and uploading straight into it */
       B.innerHTML = '<div class="sttop"><label class="picq">' + ic('search') + '<input type="search" placeholder="חיפוש באחסון" aria-label="חיפוש באחסון"></label>' +
-        '<label class="b stup"><input type="file" accept="image/*" multiple hidden>' + ic('share') + 'העלאה לאחסון</label></div>' +
+        '<input type="file" accept="image/*" multiple hidden class="stfile"><button type="button" class="stplus" aria-label="להוסיף לאחסון" aria-haspopup="menu" title="העלאה, תיקייה או קישור">' + ic('plus') + '</button></div>' +
         '<div class="stfold" role="list"></div><div class="stgrid picgrid" aria-live="polite"></div>' +
         '<p class="stnote">התמונות כאן הן אותן תמונות של "האחסון שלי" באתר. מה שמעלים מכאן נשמר שם, ואפשר להשתמש בו גם במשחקים.</p>';
-      const I = B.querySelector('input[type=search]'), up = B.querySelector('input[type=file]'), F = B.querySelector('.stfold'), G = B.querySelector('.stgrid');
+      const I = B.querySelector('input[type=search]'), up = B.querySelector('.stfile'), F = B.querySelector('.stfold'), G = B.querySelector('.stgrid');
+      const pop = (anchor, html, wire) => { m.querySelectorAll('.stmenu').forEach(n => n.remove()); const p = document.createElement('div'); p.className = 'stmenu'; p.setAttribute('role', 'menu'); p.innerHTML = html;
+        B.querySelector('.sttop').appendChild(p); wire(p); const off = ev => { if (!p.isConnected) return document.removeEventListener('pointerdown', off, true); if (!p.contains(ev.target) && ev.target !== anchor && !anchor.contains(ev.target)) { p.remove(); document.removeEventListener('pointerdown', off, true); } };
+        document.addEventListener('pointerdown', off, true); return p; };
+      const askName = (title, ph, btn, onOk) => pop(B.querySelector('.stplus'), '<div class="stask"><b>' + title + '</b><input class="inp" placeholder="' + ph + '"><button type="button" class="pri">' + btn + '</button></div>', p => {
+        const i = p.querySelector('input'), go = () => { const v = i.value.trim(); if (v) { p.remove(); onOk(v); } }; p.querySelector('button').onclick = go; i.onkeydown = ev => { if (ev.key === 'Enter') go(); }; setTimeout(() => i.focus(), 30); });
+      B.querySelector('.stplus').onclick = ev => pop(ev.currentTarget, '<button type="button" role="menuitem" data-a="up">' + ic('share') + 'העלאת קבצים</button>' + (stFolder ? '' : '<button type="button" role="menuitem" data-a="fold">' + ic('plus') + 'תיקייה חדשה</button>') + '<button type="button" role="menuitem" data-a="link">' + ic('link') + 'הוספת קישור</button>', p => {
+        p.onclick = e2 => { const a = e2.target.closest('[data-a]'); if (!a) return; p.remove();
+          if (a.dataset.a === 'up') up.click();
+          else if (a.dataset.a === 'fold') askName('שם התיקייה', 'למשל: הכיתה שלי', 'יצירה', v => { v = v.slice(0, 30); if (!extraF.includes(v)) extraF.push(v); stFolder = v; paintS(); toast('התיקייה "' + v + '" מוכנה. מה שמעלים עכשיו נכנס אליה'); });
+          else askName('קישור לתמונה', 'https://…', 'הוספה', async v => { try { const r = await fetch(v); const bl = await r.blob(); if (!/^image\//.test(bl.type)) throw 0;
+              const f = new File([bl], (v.split('/').pop() || 'תמונה').split('?')[0], { type:bl.type }); await take([f]); }
+            catch (er) { toast('האתר הזה לא מאפשר להעתיק את התמונה. שומרים אותה במחשב ומעלים מכאן'); } }); };
+        p.querySelector('button').focus(); });
       let items = [], fresh = new Set();
       const paintS = () => {
-        const fs = [...new Set(items.map(m => m.folder || 'כללי'))].sort((a, b) => a === 'כללי' ? -1 : b === 'כללי' ? 1 : a.localeCompare(b, 'he'));
+        const fs = [...new Set(items.map(m => m.folder || 'כללי').concat(extraF))].sort((a, b) => a === 'כללי' ? -1 : b === 'כללי' ? 1 : a.localeCompare(b, 'he'));
         if (stFolder && !fs.includes(stFolder)) stFolder = '';
-        F.innerHTML = fs.length > 1 ? ['', ...fs].map(f => '<button type="button" role="listitem" data-f="' + esc(f) + '" class="' + (stFolder === f ? 'on' : '') + '" aria-pressed="' + (stFolder === f) + '">' + (f ? esc(f) : 'הכול') + '</button>').join('') : '';
+        F.innerHTML = (fs.length > 1 || extraF.length) ? ['', ...fs].map(f => '<button type="button" role="listitem" data-f="' + esc(f) + '" class="' + (stFolder === f ? 'on' : '') + '" aria-pressed="' + (stFolder === f) + '">' + (f ? esc(f) : 'הכול') + '</button>').join('') : '';
         const t = q.trim(), L = items.filter(m => (!stFolder || (m.folder || 'כללי') === stFolder) && (!t || (m.name || '').includes(t)));
         if (!items.length) { G.innerHTML = '<label class="picdrop stempty"><input type="file" accept="image/*" multiple hidden>' + ic('image') + '<b>האחסון עוד ריק</b><span>מעלים לכאן תמונות מהמחשב, ואז בוחרים מהן. אפשר גם לגרור לכאן.</span></label>';
           G.querySelector('input').onchange = e => take(e.target.files); return; }
@@ -4838,14 +4865,14 @@ function openPic(o){
         G.insertAdjacentHTML('afterbegin', '<p class="picnone">מעלים לאחסון…</p>');
         let n = 0; for (const f of L) { const url = await shrinkPic(f, 900); if (!url) continue;
           const m = { id:Date.now().toString(36) + Math.random().toString(36).slice(2, 7), img:url, name:f.name.replace(/\.[^.]+$/, '').slice(0, 40), folder:stFolder || 'כללי', created:Date.now() + n };
-          if (await mediaSave(m)) { fresh.add(m.id); n++; } }
-        if (n) toast(n === 1 ? 'התמונה נוספה לאחסון. לוחצים עליה כדי לבחור' : n + ' תמונות נוספו לאחסון');
+          if (await mediaSave(m)) { fresh.add(m.id); n++; chosen = { v:m.img, n:m.name }; } }
+        if (n) toast(n === 1 ? 'התמונה נוספה לאחסון ומסומנת. לוחצים "ייבוא"' : n + ' תמונות נוספו לאחסון');
         else toast('לא הצלחנו לשמור באחסון בדפדפן הזה');
         await load(); };
       I.oninput = () => { q = I.value; paintS(); };
       up.onchange = () => { take(up.files); up.value = ''; };
       F.onclick = e => { const b = e.target.closest('[data-f]'); if (b) { stFolder = b.dataset.f; paintS(); } };
-      G.onclick = e => { const b = e.target.closest('[data-v]'); if (b) done(b.dataset.v); };
+      G.onclick = markClick; G.ondblclick = bigView;
       B.ondragover = e => { e.preventDefault(); B.classList.add('over'); }; B.ondragleave = e => { if (!B.contains(e.relatedTarget)) B.classList.remove('over'); };
       B.ondrop = e => { e.preventDefault(); B.classList.remove('over'); take(e.dataTransfer.files); };
       G.innerHTML = '<p class="picnone">פותחים את האחסון…</p>'; load(); setTimeout(() => I.focus(), 60);
@@ -4873,7 +4900,7 @@ function openPic(o){
       G.innerHTML = all.length ? sec('תוצאות', all.map(symBtn).join('')) : '<p class="picnone">' + (found ? 'לא נמצא סמל. נסו מילה קצרה או אחרת.' : 'החיפוש לא זמין כרגע. בדקו שיש חיבור לאינטרנט.') + '</p>';
     }
     I.oninput = () => { q = I.value; paint(); };
-    G.onclick = e => { const b = e.target.closest('[data-v]'); if (b) done(b.dataset.v); };
+    G.onclick = markClick; G.ondblclick = bigView;
     paint(); setTimeout(() => I.focus(), 60);
   }
   body();
@@ -6282,5 +6309,38 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 .gover .gx{position:absolute;top:14px;left:14px;width:50px;height:50px;border:0;border-radius:15px;background:rgba(255,255,255,.95);box-shadow:0 4px 0 rgba(0,0,0,.2);display:grid;place-items:center;cursor:pointer;z-index:2}
 .gover .gx:hover{background:#ffe3e3;color:#d33}
 </style>
+<style id="picimport">
+.pk{position:relative}
+.pk.on{border-color:#58cc02!important;background:#effbe4;box-shadow:0 0 0 2px #58cc02}
+.pk.on::after{content:"";position:absolute;top:-7px;inset-inline-start:-7px;width:22px;height:22px;border-radius:50%;background:#58cc02 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.6l4.2 4.2L18.6 7.6'/%3E%3C/svg%3E") no-repeat center/14px;box-shadow:0 0 0 2px #fff;animation:popIn .2s ease both}
+.picfoot{display:flex;align-items:center;gap:10px}
+.picsel{flex:1;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picsel b{color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.picsel .psv{width:34px;height:34px;flex:none;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-size:22px;overflow:hidden}
+.picsel .psv img{max-width:90%;max-height:90%;height:auto;width:auto}
+#pimp{height:46px;padding:0 26px;font-size:16px;flex:none}
+#pimp:disabled{background:#cfd8de;box-shadow:0 5px 0 #b3bfc7;cursor:default}
+.sttop{position:relative;display:flex;gap:8px;align-items:center}
+.sttop .picq{flex:1}
+.stplus{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:46px;flex:none;border-radius:14px;background:var(--green);color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 var(--green-d)}
+.stplus:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d)}
+.stplus:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stmenu{position:absolute;top:54px;inset-inline-end:0;z-index:5;background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 12px 30px rgba(20,40,55,.16);padding:6px;display:grid;min-width:200px;animation:popIn .18s ease both}
+.stmenu>button{all:unset;cursor:pointer;display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:11px;font-weight:700;font-size:14.5px}
+.stmenu>button:hover,.stmenu>button:focus-visible{background:var(--soft)}
+.stask{display:grid;gap:8px;padding:6px;min-width:240px}.stask b{font-size:14px}.stask .pri{height:42px}
+.pgr.stg{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.pk.st{height:132px;justify-content:center}
+.pk.st img{flex:1;min-height:0;width:100%;aspect-ratio:auto;object-fit:contain;background:none}
+.picbig{position:absolute;inset:0;z-index:20;background:rgba(15,28,36,.72);display:grid;place-items:center;border-radius:inherit;animation:fadeIn .2s ease both}
+.picbig.out{animation:fadeOut .2s ease both}
+.picbig .pbin{max-width:86%;max-height:80%;background:#fff;border-radius:20px;padding:14px;display:grid;place-items:center;animation:popIn .22s ease both}
+.picbig .pbin img{max-width:100%;max-height:60vh;object-fit:contain;display:block}
+.picbig .pbin span{font-size:160px;line-height:1.1}
+.picbig .iconbtn{position:absolute;top:14px;left:14px}
+.picbig .iconbtn:hover{background:#ffe3e3;color:#d33}
+.modal.picm{position:relative}
+</style>
 </body>
+
 </html>
