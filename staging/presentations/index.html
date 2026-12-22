@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אולפן המצגות — אב טיפוס</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#22323c; --mute:#5d7180; --line:#e1e7eb; --soft:#f4f8fa;
+  --green:#3e8e00; --green-d:#2f6b00; --blue:#1c89c4; --blue-l:#eaf6ff;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Rubik,system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--soft);overflow:hidden}
+button{font:inherit;color:inherit}
+.b{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:#fff;cursor:pointer}
+.b:active{border-bottom-width:2px;transform:translateY(2px)}
+.b.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.pri{border:0;border-radius:16px;background:var(--green);box-shadow:0 5px 0 var(--green-d);color:#fff;font-weight:800;cursor:pointer}
+.pri:active{box-shadow:0 2px 0 var(--green-d);transform:translateY(3px)}
+.ic{width:1em;height:1em;display:block;flex:none}
+.app{height:100%;display:flex;flex-direction:column}
+
+/* top bar */
+.top{flex:none;height:72px;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-bottom:2px solid var(--line)}
+.top h1{margin:0;font-size:20px;font-weight:800}
+.saved{font-size:14px;font-weight:700;color:var(--green-d);display:flex;align-items:center;gap:5px}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;font-size:19px}
+
+.main{flex-grow:1;min-height:0;display:flex}
+
+/* rail */
+.rail{width:92px;flex:none;background:#fff;border-left:2px solid var(--line);padding:14px 9px;display:flex;flex-direction:column;gap:8px}
+.rail .t{border:0;background:transparent;border-radius:14px;padding:11px 0;text-align:center;color:#4a5d6a;cursor:pointer}
+.rail .t span{font-size:21px;display:flex;justify-content:center}
+.rail .t b{display:block;font-size:12.5px;font-weight:800;margin-top:4px}
+.rail .t.on{background:var(--blue-l);color:#14618c}
+
+/* panel */
+.panel{width:310px;flex:none;background:#fff;border-left:2px solid var(--line);padding:16px;overflow:auto}
+.panel h2{margin:0 0 4px;font-size:19px;font-weight:800}
+.panel p.sub{margin:0 0 12px;font-size:13.5px;color:var(--mute);line-height:1.5}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:#fff;padding:10px 4px 8px;text-align:center;cursor:pointer}
+.tile span{font-size:21px;color:#3a4c58;display:flex;justify-content:center}
+.tile b{display:block;font-size:11.5px;font-weight:700;margin-top:5px}
+.tile:hover{border-color:var(--blue)}
+.lay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lay .l{border:2px solid var(--line);border-bottom-width:4px;border-radius:13px;padding:7px;cursor:pointer;background:#fff}
+.lay .l.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.lay .l .m{height:52px;border-radius:9px;background:#f2f7fa;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px}
+.lay .l b{display:block;text-align:center;font-size:11.5px;font-weight:700;margin-top:5px}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.th{border:2px solid var(--line);border-bottom-width:4px;border-radius:13px;overflow:hidden;cursor:pointer;background:#fff}
+.th.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.th i{display:block;height:44px}
+.th b{display:block;font-size:11.5px;font-weight:700;padding:5px 0;text-align:center}
+.row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.inp{flex-grow:1;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:9px 11px;font:inherit;font-weight:700;font-size:14.5px;background:#fff}
+.inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.note{background:#fff8e2;border:2px solid #ffe6a8;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5;color:#6b5412;margin-top:12px}
+.act{display:flex;align-items:center;gap:9px;border:2px solid var(--line);border-bottom-width:4px;border-radius:13px;background:#fff;padding:9px 11px;margin-bottom:7px;cursor:pointer;width:100%;text-align:right}
+.act:hover{border-color:var(--blue)}
+.act.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.act span{font-size:19px;color:#3a4c58}
+.act b{font-size:14px;font-weight:800;display:block}
+.act i{font-style:normal;font-size:12px;color:var(--mute)}
+
+/* stage */
+.stage{flex-grow:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;position:relative;background:var(--soft)}
+
+/* slide strip */
+.strip{width:168px;flex:none;background:#fff;border-right:2px solid var(--line);padding:12px 10px;overflow:auto}
+.sthumb{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.sthumb .n{font-size:12px;font-weight:800;color:var(--mute);width:12px;text-align:center}
+.sthumb .box{flex-grow:1;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;position:relative;background:#fff}
+.sthumb.on .box{box-shadow:inset 0 0 0 3px var(--blue)}
+.sthumb .x{opacity:0;border:0;background:#fff;border-radius:8px;width:22px;height:22px;font-size:12px;cursor:pointer;color:#b23;box-shadow:0 0 0 2px var(--line)}
+.sthumb:hover .x{opacity:1}
+
+/* slide render */
+.slide{position:relative;overflow:hidden;border-radius:20px}
+.slide .card{background:#fff;color:#22323c;border-radius:22px;box-shadow:0 5px 0 rgba(20,40,55,.10)}
+.el{position:absolute;cursor:grab;user-select:none}
+.el.sel{outline:3px solid var(--blue);outline-offset:4px;border-radius:12px}
+.el.drag{cursor:grabbing}
+
+/* floating toolbar */
+.fbar{position:absolute;z-index:40;display:flex;align-items:center;gap:5px;background:#22323c;border-radius:13px;padding:6px 7px;box-shadow:0 8px 20px rgba(20,40,55,.26)}
+.fbar button{height:34px;min-width:34px;padding:0 9px;border:0;border-radius:9px;background:#354855;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.fbar button:hover{background:#44596a}
+.fbar .sw{width:17px;height:17px;border-radius:50%;border:0;padding:0;min-width:0;cursor:pointer}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(18,32,41,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:22px}
+.modal{background:#fff;border-radius:24px;width:min(1120px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(20,40,55,.3)}
+.mhead{padding:18px 22px 12px;display:flex;align-items:flex-start;gap:14px;flex:none}
+.mhead h2{margin:0 0 4px;font-size:25px;font-weight:800}
+.mhead p{margin:0;font-size:14.5px;color:var(--mute)}
+.mbody{flex-grow:1;min-height:0;display:flex;overflow:hidden}
+.cats{width:186px;flex:none;padding:0 10px 14px 6px;overflow:auto}
+.cats .c{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;font-size:14.5px;font-weight:700;color:#3a4c58;cursor:pointer;border:0;background:transparent;width:100%;text-align:right}
+.cats .c.on{background:var(--blue-l);color:#14618c}
+.cats .c span{font-size:18px;display:flex}
+.grid{flex-grow:1;min-width:0;overflow:auto;padding:2px 6px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start}
+.tcard{border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:#fff;padding:12px 13px;text-align:right;cursor:pointer}
+.tcard:hover{border-color:var(--blue)}
+.tcard.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.tcard span{font-size:23px;color:#3a4c58;display:flex}
+.tcard b{display:block;font-size:15px;font-weight:800;margin-top:6px}
+.tcard i{font-style:normal;display:block;font-size:12.5px;color:var(--mute);line-height:1.4;margin-top:3px}
+.mside{width:340px;flex:none;background:#f7fafc;border-right:2px solid #eaf0f4;padding:12px 18px 16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.search{display:flex;align-items:center;gap:9px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:#f7fafc;padding:0 14px;height:48px;margin:0 22px 12px}
+.search input{flex-grow:1;border:0;background:transparent;font:inherit;font-size:15.5px;font-weight:700;outline:none}
+.qstep{border:2px solid var(--line);border-radius:14px;background:#f7fafc;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.qstep b{font-size:14px;font-weight:800}
+.qstep .v{font-size:13.5px;color:#4a5d6a}
+.qopen{border:2px solid var(--blue);border-bottom-width:4px;border-radius:17px;padding:15px;box-shadow:0 0 0 3px var(--blue-l);margin-bottom:8px}
+.qopen h3{margin:0 0 3px;font-size:19px;font-weight:800}
+.qopen p{margin:0 0 11px;font-size:13.5px;color:var(--mute)}
+.opt{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-bottom-width:4px;border-radius:13px;background:#fff;padding:11px 12px;margin-bottom:7px;cursor:pointer;width:100%;text-align:right}
+.opt.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.opt b{font-size:14.5px;font-weight:800;display:block}
+.opt i{font-style:normal;font-size:12.5px;color:var(--mute)}
+.mfoot{flex:none;padding:12px 22px 16px;display:flex;align-items:center;gap:12px;border-top:2px solid #eef3f6}
+.link{border:0;background:transparent;color:var(--blue);font-weight:800;font-size:14px;cursor:pointer}
+
+/* present */
+.present{position:fixed;inset:0;background:#0e1b22;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.pbar{position:absolute;bottom:18px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 20px}
+.pbar .w{border:0;border-radius:16px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);height:58px;min-width:58px;padding:0 18px;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.ptop{position:absolute;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:9px}
+.ptop .w{border:0;border-radius:13px;background:rgba(255,255,255,.92);width:46px;height:46px;display:grid;place-items:center;cursor:pointer}
+.dots{margin-right:auto;display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35);display:block}
+.dots i.on{background:#fff}
+.cap{background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:8px 16px;font-size:16px;font-weight:700}
+.toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:#22323c;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;z-index:90;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.empty{text-align:center;color:var(--mute)}
+.drop{outline:3px dashed #bcd3e0;outline-offset:-3px}
+.drop.hot{outline-color:var(--green);background:#f2fde9}
+@media (max-width:1100px){.panel{width:260px}.strip{width:140px}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* ============================= icons ============================= */
+const IC = {
+ monitor:'<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+ steps:'<path d="M3 19h5v-5h5V9h5V4"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.2 2.5c-.5.2-.7.6-.7 1.1v.6"/><path d="M12 17h.01"/>',
+ game:'<rect x="2.5" y="6.5" width="19" height="11" rx="4"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13.5h.01"/>',
+ bell:'<path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9Z"/><path d="M10 18a2 2 0 0 0 4 0"/>',
+ flag:'<path d="M5 21V4M5 5h11l-2 3 2 3H5"/>',
+ star:'<path d="m12 3.6 2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8Z"/>',
+ blank:'<rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke-dasharray="3 3"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+ image:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 4.5 4 2.5-2 4 3.5"/>',
+ message:'<path d="M20.5 12.5c0 3.6-3.8 6.5-8.5 6.5-1 0-2-.1-2.9-.4L4 20.5l1.3-3.4A6.7 6.7 0 0 1 3.5 12.5C3.5 8.9 7.3 6 12 6s8.5 2.9 8.5 6.5Z"/>',
+ full:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 8.5h3m-3 0v3M17 15.5h-3m3 0v-3"/>',
+ compare:'<rect x="3" y="5.5" width="7.5" height="13" rx="2"/><rect x="13.5" y="5.5" width="7.5" height="13" rx="2"/>',
+ cards:'<rect x="2.5" y="6" width="5.5" height="12" rx="1.8"/><rect x="9.3" y="6" width="5.5" height="12" rx="1.8"/><rect x="16" y="6" width="5.5" height="12" rx="1.8"/>',
+ play:'<rect x="2.5" y="4.5" width="19" height="15" rx="4"/><path d="m10.5 9 5 3-5 3Z"/>',
+ calendar:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/>',
+ nownext:'<rect x="2.5" y="7" width="7.5" height="10" rx="2"/><rect x="14" y="7" width="7.5" height="10" rx="2"/><path d="M11.3 12h1.4m-.6-1.4 1.4 1.4-1.4 1.4"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.7"/>',
+ eye:'<path d="M2.8 12S6.6 6.3 12 6.3 21.2 12 21.2 12 17.4 17.7 12 17.7 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.6"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7L11.5 7"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 1 0 11 18.7L12.5 17"/>',
+ sort:'<path d="M3.5 8.5h6l1.5 9h-9Z"/><path d="M13.5 8.5h7l-1.5 9h-4Z"/><path d="M3 8.5h18"/>',
+ wheel:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.3 2"/>',
+ smile:'<circle cx="12" cy="12" r="8.5"/><path d="M9 14.5a4 4 0 0 0 6 0M9.2 9.8h.01M14.8 9.8h.01"/>',
+ weather:'<circle cx="9.5" cy="9.5" r="3.2"/><path d="M9.5 3.4v1.4M3.4 9.5h1.4M5.2 5.2l1 1M13.8 6.2l-1 1"/><path d="M13 20.5a3 3 0 0 1 .4-6 4.3 4.3 0 0 1 8 1.4 2.4 2.4 0 0 1-.6 4.6Z"/>',
+ text:'<path d="M5 7V5.5h14V7M12 5.5v13M9 18.5h6"/>',
+ cursor:'<path d="m6 4 12 6.5-5 1.6-2.2 5Z"/><path d="m13 14 4.5 5"/>',
+ dice:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.6 8.6h.01M15.4 8.6h.01M12 12h.01M8.6 15.4h.01M15.4 15.4h.01"/>',
+ sound:'<path d="M4.5 9.5h3L12 6v12l-4.5-3.5h-3Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>',
+ spot:'<path d="M9 3.5h6l-.8 4.2H9.8Z"/><path d="M9.8 7.7 6 20.5h12L14.2 7.7"/>',
+ pen:'<path d="M4 20.2 4.9 16 16.4 4.6a2.3 2.3 0 0 1 3.2 3.2L8.2 19.3Z"/><path d="m14.6 6.4 3 3"/>',
+ goto:'<path d="M20 12H4"/><path d="m10 6-6 6 6 6"/>',
+ note:'<path d="M5.5 3.5h13v17h-13Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ wand:'<path d="m5 19 9.5-9.5"/><path d="m16 4 .7 2.3L19 7l-2.3.7L16 10l-.7-2.3L13 7l2.3-.7Z"/>',
+ layout:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 10h18M11 10v9.5"/>',
+ palette:'<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.4 0 2-.9 2-1.8 0-1.6-1.6-1.9-1.6-3.2 0-.9.8-1.5 1.9-1.5h1.3a4.9 4.9 0 0 0 4.9-4.9c0-3.4-3.8-5.6-8.5-5.6Z"/><path d="M7.3 11.2h.01M9.8 7.6h.01M14 7.2h.01"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ sand:'<path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M7.5 3.5v3.2L12 12l-4.5 5.3v3.2M16.5 3.5v3.2L12 12l4.5 5.3v3.2"/>',
+ trophy:'<path d="M7 4.5h10v4a5 5 0 0 1-10 0Z"/><path d="M7 6H4.5v1.5A3 3 0 0 0 7.2 10M17 6h2.5v1.5A3 3 0 0 1 16.8 10M12 13.5v3M9 20.5h6l-.8-4h-4.4Z"/>',
+ center:'<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+ trash:'<path d="M4 7h16M10 7V5h4v2M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/>',
+ undo:'<path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/>',
+ back:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+ share:'<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>'
+};
+function ic(n, s){ s = s || 1.75;
+  return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+s+
+         '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||'')+'</svg>'; }
+
+/* ============================= themes & types ============================= */
+const THEMES = {
+  sky:{n:'שמיים', bg:'linear-gradient(#cfeeff,#eaf8ff 58%,#d9f3c0 58%,#cdeeb0)', ink:'#22323c'},
+  sand:{n:'חוף',  bg:'linear-gradient(#ffeccd,#fff6e6 58%,#ffe6c2 58%,#ffdca8)', ink:'#3d2e18'},
+  calm:{n:'רגוע', bg:'linear-gradient(#eef2f6,#f7fafc)', ink:'#22323c'},
+  night:{n:'ערב', bg:'linear-gradient(#2b3b57,#44557a)', ink:'#ffffff'},
+  mint:{n:'נענע', bg:'linear-gradient(#dff5ec,#f1fbf7 60%,#d8f0e6 60%,#c9e9db)', ink:'#1d3b33'},
+  hc:{n:'ניגודיות', bg:'#000000', ink:'#ffffff'}
+};
+const CATS = [
+  {k:'show', n:'להסביר ולהראות', i:'monitor'},
+  {k:'order', n:'צעדים וסדר', i:'steps'},
+  {k:'ask', n:'שאלה ותשובה', i:'help'},
+  {k:'game', n:'שקופית־משחק', i:'game'},
+  {k:'moment', n:'רגעים בשיעור', i:'bell'},
+  {k:'end', n:'סיום', i:'flag'}
+];
+const TYPES = {
+  title:{n:'שער', c:'show', i:'full', d:'שם המצגת ותמונה גדולה'},
+  word:{n:'מילה ותמונה', c:'show', i:'text', d:'מילה גדולה אחת באמצע'},
+  sentence:{n:'משפט ותמונה', c:'show', i:'message', d:'הסוג הנפוץ ביותר'},
+  three:{n:'שלושה כרטיסים', c:'show', i:'cards', d:'אוצר מילים, אפשרויות'},
+  compare:{n:'השוואה', c:'show', i:'compare', d:'שניים זה לצד זה'},
+  steps:{n:'צעדים', c:'order', i:'steps', d:'שלב אחרי שלב, עם מספר'},
+  day:{n:'סדר היום', c:'order', i:'calendar', d:'מה יהיה היום, לפי הסדר'},
+  nownext:{n:'עכשיו ואחר כך', c:'order', i:'nownext', d:'שתי תמונות, מעבר רגוע'},
+  question:{n:'שאלה ובחירה', c:'ask', i:'help', d:'שתיים עד ארבע תשובות'},
+  truefalse:{n:'נכון או לא נכון', c:'ask', i:'check', d:'שני כפתורים גדולים'},
+  reveal:{n:'חשיפת תשובה', c:'ask', i:'eye', d:'מוסתר עד שלוחצים'},
+  sort:{n:'מיון לשתי קבוצות', c:'game', i:'sort', d:'גוררים כל פריט לסל'},
+  wheel:{n:'גלגל בחירה', c:'game', i:'wheel', d:'מי התורן, מה עכשיו'},
+  dice:{n:'קובייה', c:'game', i:'dice', d:'מטילים ועושים לפי המספר'},
+  timer:{n:'טיימר', c:'moment', i:'sand', d:'זמן שנגמר מול העיניים'},
+  stars:{n:'לוח כוכבים', c:'moment', i:'star', d:'מוסיפים כוכב בלחיצה'},
+  feel:{n:'איך אני מרגיש', c:'moment', i:'smile', d:'התלמיד בוחר רגש'},
+  weather:{n:'יום ומזג אוויר', c:'moment', i:'weather', d:'לשימוש חוזר בכל בוקר'},
+  done:{n:'כל הכבוד', c:'end', i:'trophy', d:'סיום חגיגי עם קונפטי'},
+  learned:{n:'מה למדנו', c:'end', i:'note', d:'סיכום בשורות קצרות'}
+};
+const LAYOUTS = [
+  {k:'top', n:'תמונה למעלה'}, {k:'side', n:'תמונה בצד'},
+  {k:'big', n:'מילה גדולה'}, {k:'plain', n:'בלי תמונה'}
+];
+const ACTIONS = [
+  {k:'say',    n:'להשמיע',            d:'קורא את הכיתוב בקול', i:'sound'},
+  {k:'reveal', n:'לגלות משהו',        d:'מראה הודעה מוסתרת',   i:'eye'},
+  {k:'msg',    n:'להראות הודעה',      d:'"כל הכבוד!"',          i:'message'},
+  {k:'next',   n:'לעבור לשקופית הבאה',d:'ממשיך הלאה',          i:'goto'},
+  {k:'star',   n:'להוסיף כוכב',       d:'ללוח של השיעור',       i:'star'},
+  {k:'party',  n:'לחגוג',             d:'קונפטי קצר',           i:'flag'}
+];
+const PALETTE = ['#22323c','#1c89c4','#e2574c','#3e8e00','#7b4fd6','#d98324'];
+
+/* ============================= state ============================= */
+const SW = 960, SH = 540;                 // slide design size
+let D = load() || demo();
+let cur = 0, panel = 'layout', sel = null, present = false, pIdx = 0;
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function save(){ try{ localStorage.setItem('gesher-proto-v1', JSON.stringify(D)); }catch(e){} }
+function load(){ try{ const r = localStorage.getItem('gesher-proto-v1'); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function demo(){
+  return { name:'שוטפים ידיים', theme:'sky', slides:[
+    mk('title', {title:'שוטפים ידיים', sub:'כיתה ב׳', emoji:'🧼'}),
+    mk('steps', {title:'פותחים את הברז', emoji:'🚰', num:1, of:3}),
+    mk('steps', {title:'שמים סבון', emoji:'🧼', num:2, of:3}),
+    mk('steps', {title:'משפשפים ידיים', emoji:'👐', num:3, of:3}),
+    mk('question', {title:'מה עושים אחרי הסבון?', opts:[{t:'משפשפים', e:'👐', ok:true},{t:'ישנים', e:'😴'},{t:'אוכלים', e:'🍌'}]}),
+    mk('timer', {title:'משפשפים 20 שניות', secs:20}),
+    mk('sort', {title:'מיינו: פירות וירקות', bins:['פירות','ירקות'],
+        items:[{e:'🍎',b:0},{e:'🥕',b:1},{e:'🍌',b:0},{e:'🥦',b:1}]}),
+    mk('done', {title:'כל הכבוד!', emoji:'🎉'})
+  ]};
+}
+function mk(type, data){
+  return Object.assign({ id:uid(), type:type, layout:'top', els:[] }, data);
+}
+function slide(){ return D.slides[cur]; }
+
+/* ============================= slide rendering ============================= */
+/* one renderer for canvas, thumbnails and presenting */
+function renderSlide(s, mode){
+  const th = THEMES[D.theme] || THEMES.sky;
+  const wrap = document.createElement('div');
+  wrap.className = 'slide';
+  wrap.style.cssText = 'width:'+SW+'px;height:'+SH+'px;background:'+th.bg+';color:'+th.ink+
+    ';position:relative;flex:none;font-weight:800';
+  const live = mode === 'present';
+
+  const card = (inner, extra) => '<div class="card" style="padding:26px 34px;'+(extra||'')+'">'+inner+'</div>';
+  const C = document.createElement('div');
+  C.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px;text-align:center';
+  wrap.appendChild(C);
+  const T = s.title || '';
+
+  if (s.type === 'title') {
+    C.innerHTML = '<div style="font-size:150px;line-height:1">'+(s.emoji||'📽️')+'</div>' +
+      '<div class="card" style="padding:22px 46px"><div style="font-size:52px">'+esc(T)+'</div>' +
+      (s.sub ? '<div style="font-size:24px;font-weight:700;color:#5d7180;margin-top:6px">'+esc(s.sub)+'</div>' : '') + '</div>';
+  }
+  else if (s.type === 'steps') {
+    C.innerHTML = '<div class="card" style="padding:28px 40px;display:flex;align-items:center;gap:26px">' +
+      '<span style="width:84px;height:84px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:38px">'+(s.num||1)+'</span>' +
+      '<span style="font-size:96px;line-height:1">'+(s.emoji||'✅')+'</span>' +
+      '<span style="font-size:42px">'+esc(T)+'</span></div>' +
+      '<div style="font-size:20px;font-weight:700;opacity:.75">שלב '+(s.num||1)+' מתוך '+(s.of||1)+'</div>';
+  }
+  else if (s.type === 'word' || s.type === 'sentence') {
+    const em = '<div style="font-size:'+(s.type==='word'?150:120)+'px;line-height:1">'+(s.emoji||'🖼️')+'</div>';
+    const tx = card('<div style="font-size:'+(s.type==='word'?62:40)+'px">'+esc(T)+'</div>');
+    C.style.flexDirection = s.layout === 'side' ? 'row-reverse' : 'column';
+    C.innerHTML = s.layout === 'plain' ? tx : em + tx;
+  }
+  else if (s.type === 'three' || s.type === 'learned') {
+    const list = s.items || [{e:'🍎',t:'תפוח'},{e:'🍌',t:'בננה'},{e:'🍇',t:'ענבים'}];
+    C.innerHTML = '<div style="font-size:40px">'+esc(T)+'</div><div style="display:flex;gap:20px">' +
+      list.map(i => '<div class="card" style="padding:22px 26px;min-width:180px"><div style="font-size:66px">'+(i.e||'•')+'</div><div style="font-size:26px;margin-top:6px">'+esc(i.t||'')+'</div></div>').join('') +
+      '</div>';
+  }
+  else if (s.type === 'compare' || s.type === 'nownext') {
+    const a = s.a || {e:'🧥', t:'עכשיו'}, b = s.b || {e:'🎒', t:'אחר כך'};
+    C.innerHTML = '<div style="font-size:38px">'+esc(T)+'</div><div style="display:flex;gap:28px;align-items:center">' +
+      [a,b].map(x => '<div class="card" style="padding:26px 34px"><div style="font-size:88px">'+x.e+'</div><div style="font-size:28px;margin-top:4px">'+esc(x.t)+'</div></div>').join('<div style="font-size:44px">←</div>') +
+      '</div>';
+  }
+  else if (s.type === 'question' || s.type === 'truefalse' || s.type === 'feel') {
+    const opts = s.opts || (s.type === 'truefalse'
+      ? [{t:'נכון', e:'👍', ok:true},{t:'לא נכון', e:'👎'}]
+      : [{t:'שמח', e:'😀'},{t:'עצוב', e:'😢'},{t:'עייף', e:'😴'},{t:'כועס', e:'😠'}]);
+    C.innerHTML = '<div class="card" style="padding:20px 40px;font-size:40px">'+esc(T)+'</div>' +
+      '<div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center" data-opts></div>';
+    const row = C.querySelector('[data-opts]');
+    opts.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.className = 'card';
+      b.style.cssText = 'border:4px solid #e1e7eb;border-bottom-width:9px;padding:22px 26px;min-width:180px;cursor:'+(live?'pointer':'default')+';font:inherit;font-weight:800;color:inherit;background:#fff';
+      b.innerHTML = '<div style="font-size:74px;line-height:1">'+(o.e||'')+'</div><div style="font-size:28px;margin-top:6px">'+esc(o.t||'')+'</div>';
+      if (live) b.onclick = () => {
+        if (o.ok || opts.every(x => !x.ok)) { b.style.borderColor = 'var(--green)'; b.style.background = '#f2fde9'; say(o.t); burst(); }
+        else { b.style.borderColor = '#e2574c'; b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], 240); }
+      };
+      row.appendChild(b);
+    });
+  }
+  else if (s.type === 'reveal') {
+    C.innerHTML = '<div class="card" style="padding:20px 40px;font-size:40px">'+esc(T)+'</div>';
+    const box = document.createElement('button');
+    box.className = 'card';
+    box.style.cssText = 'border:0;padding:30px 54px;font:inherit;font-weight:800;font-size:44px;color:inherit;cursor:'+(live?'pointer':'default');
+    let open = false;
+    const draw = () => box.innerHTML = open ? esc(s.answer || 'התשובה!') : '<span style="font-size:90px">🎁</span><div style="font-size:22px;font-weight:700;color:#5d7180;margin-top:6px">לחצו לגלות</div>';
+    draw();
+    if (live) box.onclick = () => { open = !open; draw(); if (open) { say(s.answer||''); } };
+    C.appendChild(box);
+  }
+  else if (s.type === 'timer') {
+    C.innerHTML = '<div style="font-size:40px">'+esc(T)+'</div>';
+    const secs = s.secs || 20;
+    const ring = document.createElement('div');
+    ring.style.cssText = 'width:260px;height:260px;border-radius:50%;background:conic-gradient(var(--green) 0turn,#e8eef2 0turn);display:grid;place-items:center;box-shadow:0 6px 0 rgba(20,40,55,.12)';
+    const num = document.createElement('div');
+    num.style.cssText = 'width:212px;height:212px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:72px;color:#22323c';
+    num.textContent = secs; ring.appendChild(num); C.appendChild(ring);
+    if (live) {
+      const btn = document.createElement('button');
+      btn.className = 'pri'; btn.style.cssText = 'height:58px;padding:0 28px;font-size:19px';
+      btn.textContent = 'להתחיל';
+      let t = null;
+      btn.onclick = () => {
+        if (t) return;
+        let left = secs; btn.textContent = 'רץ…';
+        t = setInterval(() => {
+          left--; num.textContent = Math.max(left, 0);
+          ring.style.background = 'conic-gradient(var(--green) '+((secs-left)/secs)+'turn,#e8eef2 0turn)';
+          if (left <= 0) { clearInterval(t); t = null; btn.textContent = 'שוב'; num.textContent = secs; burst(); say('סיימנו'); }
+        }, 1000);
+      };
+      C.appendChild(btn);
+    }
+  }
+  else if (s.type === 'stars') {
+    C.innerHTML = '<div style="font-size:40px">'+esc(T || 'לוח הכוכבים שלנו')+'</div>';
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:14px';
+    let got = s.got || 0; const total = s.total || 5;
+    const draw = () => { row.innerHTML = ''; for (let i = 0; i < total; i++) {
+      const st = document.createElement('div');
+      st.style.cssText = 'width:92px;height:92px;border-radius:20px;background:#fff;display:grid;place-items:center;font-size:52px;box-shadow:0 4px 0 rgba(20,40,55,.12);opacity:'+(i<got?1:.35);
+      st.textContent = '⭐'; row.appendChild(st); } };
+    draw(); C.appendChild(row);
+    if (live) { const b = document.createElement('button'); b.className = 'pri';
+      b.style.cssText = 'height:56px;padding:0 26px;font-size:18px'; b.textContent = 'כוכב!';
+      b.onclick = () => { got = Math.min(got + 1, total); draw(); if (got === total) burst(); }; C.appendChild(b); }
+  }
+  else if (s.type === 'weather') {
+    const days = ['ראשון','שני','שלישי','רביעי','חמישי','שישי'];
+    C.innerHTML = '<div style="font-size:38px">'+esc(T || 'איזה יום היום?')+'</div>' +
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">' +
+      days.map(d => '<div class="card" style="padding:14px 22px;font-size:24px">'+d+'</div>').join('') + '</div>' +
+      '<div style="display:flex;gap:18px">' + ['☀️','☁️','🌧️','❄️'].map(e =>
+        '<div class="card" style="padding:16px 22px;font-size:54px">'+e+'</div>').join('') + '</div>';
+  }
+  else if (s.type === 'wheel' || s.type === 'dice') {
+    C.innerHTML = '<div style="font-size:40px">'+esc(T || (s.type==='wheel'?'מי התורן?':'מה יצא?'))+'</div>';
+    const face = document.createElement('div');
+    face.className = 'card';
+    face.style.cssText = 'padding:30px 50px;font-size:84px;min-width:260px';
+    face.textContent = s.type === 'wheel' ? '🎡' : '🎲';
+    C.appendChild(face);
+    if (live) { const b = document.createElement('button'); b.className = 'pri';
+      b.style.cssText = 'height:58px;padding:0 30px;font-size:19px';
+      b.textContent = s.type === 'wheel' ? 'לסובב' : 'להטיל';
+      const names = s.names || ['דנה','יוסי','מיכל','עומר','נועה'];
+      b.onclick = () => { face.animate([{transform:'rotate(0)'},{transform:'rotate(720deg)'}], 650);
+        setTimeout(() => { const v = s.type === 'wheel' ? names[Math.floor(Math.random()*names.length)]
+          : '⚀⚁⚂⚃⚄⚅'[Math.floor(Math.random()*6)];
+          face.style.fontSize = s.type === 'wheel' ? '46px' : '84px'; face.textContent = v; say(String(v)); }, 620); };
+      C.appendChild(b); }
+  }
+  else if (s.type === 'sort') {
+    C.innerHTML = '<div style="font-size:36px">'+esc(T)+'</div>';
+    const tray = document.createElement('div');
+    tray.style.cssText = 'display:flex;gap:14px;min-height:104px;align-items:center';
+    const bins = document.createElement('div');
+    bins.style.cssText = 'display:flex;gap:34px';
+    const items = (s.items || []).map(x => Object.assign({}, x));
+    const binEls = [];
+    (s.bins || ['א','ב']).forEach((nm, bi) => {
+      const el = document.createElement('div');
+      el.className = 'card drop';
+      el.style.cssText = 'width:260px;min-height:150px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.92)';
+      el.innerHTML = '<div style="font-size:38px">🧺</div><div style="font-size:24px">'+esc(nm)+'</div><div class="in" style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center"></div>';
+      bins.appendChild(el); binEls.push(el);
+    });
+    items.forEach((it, idx) => {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.style.cssText = 'width:96px;height:96px;display:grid;place-items:center;font-size:46px;background:#fff;cursor:'+(live?'grab':'default');
+      el.textContent = it.e;
+      if (live) {
+        el.draggable = true;
+        el.ondragstart = e => { e.dataTransfer.setData('text/plain', String(idx)); el.style.opacity = .4; };
+        el.ondragend = () => el.style.opacity = 1;
+      }
+      tray.appendChild(el);
+    });
+    if (live) binEls.forEach((bel, bi) => {
+      bel.ondragover = e => { e.preventDefault(); bel.classList.add('hot'); };
+      bel.ondragleave = () => bel.classList.remove('hot');
+      bel.ondrop = e => {
+        e.preventDefault(); bel.classList.remove('hot');
+        const i = +e.dataTransfer.getData('text/plain');
+        const it = items[i], node = tray.children[i];
+        if (!node) return;
+        if (it.b === bi) { bel.querySelector('.in').appendChild(node);
+          node.style.cssText = 'width:56px;height:56px;display:grid;place-items:center;font-size:30px;background:#fff;border-radius:12px';
+          node.draggable = false;
+          if (!tray.querySelector('[draggable]')) { burst(); say('כל הכבוד'); } }
+        else { node.animate([{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(0)'}], 250); }
+      };
+    });
+    C.appendChild(tray); C.appendChild(bins);
+  }
+  else if (s.type === 'done') {
+    C.innerHTML = '<div style="font-size:140px;line-height:1">'+(s.emoji||'🎉')+'</div>' +
+      '<div class="card" style="padding:22px 50px;font-size:52px">'+esc(T||'כל הכבוד!')+'</div>';
+    if (live) setTimeout(burst, 150);
+  }
+  else if (s.type === 'day') {
+    const list = s.items || [{e:'🧺',t:'מפגש בוקר'},{e:'📚',t:'שיעור'},{e:'🍎',t:'ארוחה'},{e:'🎨',t:'יצירה'}];
+    C.innerHTML = '<div style="font-size:38px">'+esc(T||'סדר היום')+'</div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;width:70%">' + list.map((i, n) =>
+        '<div class="card" style="padding:12px 18px;display:flex;align-items:center;gap:14px;text-align:right">' +
+        '<span style="width:46px;height:46px;border-radius:50%;background:#eaf6ff;display:grid;place-items:center;font-size:20px">'+(n+1)+'</span>' +
+        '<span style="font-size:38px">'+i.e+'</span><span style="font-size:26px">'+esc(i.t)+'</span></div>').join('') + '</div>';
+  }
+  else {
+    C.innerHTML = '<div class="card" style="padding:26px 40px;font-size:40px">'+esc(T||'שקופית')+'</div>';
+  }
+
+  /* free elements on top */
+  (s.els || []).forEach(el => wrap.appendChild(renderEl(s, el, mode)));
+  return wrap;
+}
+
+function renderEl(s, el, mode){
+  const d = document.createElement('div');
+  d.className = 'el' + (sel === el.id && mode === 'edit' ? ' sel' : '');
+  d.style.left = el.x + 'px'; d.style.top = el.y + 'px';
+  d.dataset.id = el.id;
+  const live = mode === 'present';
+  if (el.kind === 'text') {
+    d.innerHTML = '<div style="font-size:'+el.size+'px;color:'+el.color+';font-weight:'+(el.bold?800:600)+';background:rgba(255,255,255,.9);border-radius:14px;padding:8px 16px;white-space:pre">'+esc(el.text)+'</div>';
+  } else if (el.kind === 'button') {
+    d.innerHTML = '<div style="height:'+(el.size*2.1)+'px;padding:0 '+(el.size*1.3)+'px;border-radius:18px;background:'+el.color+';color:#fff;font-size:'+el.size+'px;font-weight:800;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.22)">'+esc(el.text)+'</div>';
+    if (live) d.onclick = () => runAction(el);
+  } else if (el.kind === 'sticker') {
+    d.innerHTML = '<div style="font-size:'+el.size*2+'px;line-height:1">'+el.text+'</div>';
+  } else if (el.kind === 'shape') {
+    const sz = el.size * 3;
+    d.innerHTML = el.shape === 'circle'
+      ? '<div style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+el.color+';opacity:.9"></div>'
+      : el.shape === 'arrow'
+        ? '<svg width="'+sz+'" height="'+(sz*.6)+'" viewBox="0 0 100 60"><path d="M4 30h74M58 10l22 20-22 20" fill="none" stroke="'+el.color+'" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<div style="width:'+sz+'px;height:'+(sz*.7)+'px;border-radius:14px;background:'+el.color+';opacity:.9"></div>';
+  }
+  if (mode === 'edit') {
+    d.onpointerdown = e => startDrag(e, s, el, d);
+    d.onclick = e => { e.stopPropagation(); sel = el.id; draw(); };
+  }
+  return d;
+}
+
+function runAction(el){
+  const a = el.action || 'say';
+  if (a === 'say') say(el.text);
+  else if (a === 'msg' || a === 'reveal') toast(el.msg || 'כל הכבוד!');
+  else if (a === 'next') { pIdx = Math.min(pIdx + 1, D.slides.length - 1); drawPresent(); }
+  else if (a === 'star') toast('⭐ כוכב נוסף');
+  else if (a === 'party') burst();
+}
+
+/* ============================= drag ============================= */
+let dragging = null;
+function startDrag(e, s, el, node){
+  if (e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  const changed = sel !== el.id;
+  sel = el.id;
+  document.querySelectorAll('#canvasWrap .el.sel').forEach(n => n.classList.remove('sel'));
+  node.classList.add('sel');
+  const stage = document.getElementById('canvasWrap');
+  const sc = stage ? (stage.getBoundingClientRect().width / SW) : 1;
+  dragging = { el, sx:e.clientX, sy:e.clientY, ox:el.x, oy:el.y, sc, node, moved:false };
+  node.classList.add('drag');
+  try { node.setPointerCapture(e.pointerId); } catch(_) {}
+  if (changed && panel === 'action') draw(); else placeBar();
+}
+window.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = (e.clientX - dragging.sx) / dragging.sc, dy = (e.clientY - dragging.sy) / dragging.sc;
+  const w = dragging.node.offsetWidth, h = dragging.node.offsetHeight;
+  dragging.el.x = Math.max(0, Math.min(SW - w, Math.round(dragging.ox + dx)));
+  dragging.el.y = Math.max(0, Math.min(SH - h, Math.round(dragging.oy + dy)));
+  dragging.moved = true;
+  dragging.node.style.left = dragging.el.x + 'px';
+  dragging.node.style.top  = dragging.el.y + 'px';
+  placeBar();
+});
+window.addEventListener('pointerup', () => {
+  if (!dragging) return;
+  const was = dragging; dragging = null;
+  was.node.classList.remove('drag'); save(); drawThumbs();
+  if (!was.moved && panel === 'action') draw();
+});
+
+/* ============================= helpers ============================= */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function say(t){
+  try{ if (!t || !window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(t)); u.lang = 'he-IL'; u.rate = .95;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function toast(t){
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1800);
+}
+function burst(){
+  const n = 26, host = document.body;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div');
+    const c = ['#3e8e00','#1c89c4','#e2574c','#d98324','#7b4fd6'][i % 5];
+    p.style.cssText = 'position:fixed;z-index:95;width:10px;height:14px;border-radius:3px;background:'+c+
+      ';left:50%;top:40%;pointer-events:none';
+    host.appendChild(p);
+    p.animate([{transform:'translate(0,0) rotate(0)', opacity:1},
+      {transform:'translate('+(Math.random()*620-310)+'px,'+(260+Math.random()*260)+'px) rotate('+(Math.random()*720-360)+'deg)', opacity:0}],
+      {duration:1100 + Math.random()*500, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => p.remove();
+  }
+}
+
+/* ============================= app shell ============================= */
+function draw(){
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.appendChild(topBar());
+  const main = document.createElement('div'); main.className = 'main';
+  main.appendChild(stripEl());
+  main.appendChild(stageEl());
+  main.appendChild(panelEl());
+  main.appendChild(railEl());
+  app.appendChild(main);
+  placeBar();
+}
+
+function topBar(){
+  const t = document.createElement('div'); t.className = 'top';
+  t.innerHTML =
+    '<button class="b iconbtn" title="חזרה">'+ic('back')+'</button>' +
+    '<h1 contenteditable="true" spellcheck="false" id="deckName">'+esc(D.name)+'</h1>' +
+    '<span class="saved">'+ic('check')+'נשמר</span>' +
+    '<span style="flex-grow:1"></span>' +
+    '<button class="b iconbtn" id="undo" title="ביטול">'+ic('undo')+'</button>' +
+    '<button class="b" style="height:48px;padding:0 16px;font-weight:800;display:flex;align-items:center;gap:8px" id="share">'+ic('share')+'שיתוף והורדה</button>' +
+    '<button class="pri" style="height:48px;padding:0 24px;font-size:17px;display:flex;align-items:center;gap:9px" id="play">'+ic('play')+'הצגה</button>';
+  t.querySelector('#deckName').onblur = e => { D.name = e.target.textContent.trim() || 'מצגת'; save(); };
+  t.querySelector('#play').onclick = () => { present = true; pIdx = cur; drawPresent(); };
+  t.querySelector('#share').onclick = () => toast('באב הטיפוס ההורדה עוד לא פעילה');
+  t.querySelector('#undo').onclick = () => toast('ביטול: בגרסה המלאה');
+  return t;
+}
+
+function railEl(){
+  const r = document.createElement('div'); r.className = 'rail';
+  [['layout','סידור','layout'],['design','עיצוב','palette'],['add','הוספה','plus'],
+   ['action','פעולות','cursor'],['type','סוג','game']].forEach(([k, n, i]) => {
+    const b = document.createElement('button');
+    b.className = 't' + (panel === k ? ' on' : '');
+    b.innerHTML = '<span>'+ic(i)+'</span><b>'+n+'</b>';
+    b.onclick = () => { panel = k; draw(); };
+    r.appendChild(b);
+  });
+  return r;
+}
+
+function stripEl(){
+  const w = document.createElement('div'); w.className = 'strip'; w.id = 'strip';
+  drawThumbs(w);
+  return w;
+}
+function drawThumbs(host){
+  const w = host || document.getElementById('strip');
+  if (!w) return;
+  w.innerHTML = '';
+  D.slides.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'sthumb' + (i === cur ? ' on' : '');
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = i + 1;
+    const box = document.createElement('div'); box.className = 'box';
+    const sc = 118 / SW;
+    box.style.cssText += ';width:118px;height:' + Math.round(SH * sc) + 'px';
+    const inner = renderSlide(s, 'thumb');
+    inner.style.transform = 'scale(' + sc + ')';
+    inner.style.transformOrigin = 'top right';
+    inner.style.position = 'absolute'; inner.style.top = '0'; inner.style.right = '0';
+    box.appendChild(inner);
+    box.onclick = () => { cur = i; sel = null; draw(); };
+    const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕';
+    x.title = 'מחיקת השקופית';
+    x.onclick = e => { e.stopPropagation();
+      if (D.slides.length === 1) { toast('צריך להישאר לפחות שקופית אחת'); return; }
+      D.slides.splice(i, 1); cur = Math.max(0, cur - (i <= cur ? 1 : 0)); save(); draw(); };
+    row.appendChild(n); row.appendChild(box); row.appendChild(x);
+    w.appendChild(row);
+  });
+  const add = document.createElement('button');
+  add.className = 'b';
+  add.style.cssText = 'width:100%;height:44px;font-weight:800;color:var(--blue);display:flex;align-items:center;justify-content:center;gap:6px';
+  add.innerHTML = ic('plus') + 'שקופית';
+  add.onclick = openCatalogue;
+  w.appendChild(add);
+}
+
+function stageEl(){
+  const st = document.createElement('div'); st.className = 'stage';
+  const wrap = document.createElement('div');
+  wrap.id = 'canvasWrap';
+  wrap.style.cssText = 'position:relative;box-shadow:0 7px 0 #c9d6de,0 0 0 2px var(--line);border-radius:20px';
+  const s = slide();
+  const node = renderSlide(s, 'edit');
+  wrap.appendChild(node);
+  st.appendChild(wrap);
+  const hint = document.createElement('div');
+  hint.style.cssText = 'font-size:13.5px;color:var(--mute)';
+  hint.textContent = (s.els && s.els.length) ? 'אפשר לגרור כל דבר שהוספתם לכל מקום בשקופית' : 'סוג השקופית: ' + (TYPES[s.type] ? TYPES[s.type].n : s.type);
+  st.appendChild(hint);
+  st.onclick = () => { if (sel) { sel = null; draw(); } };
+  requestAnimationFrame(fitStage);
+  return st;
+}
+function fitStage(){
+  const wrap = document.getElementById('canvasWrap');
+  if (!wrap) return;
+  const st = wrap.parentElement;
+  const availW = st.clientWidth - 40, availH = st.clientHeight - 70;
+  const sc = Math.min(availW / SW, availH / SH, 1);
+  wrap.style.width = Math.round(SW * sc) + 'px';
+  wrap.style.height = Math.round(SH * sc) + 'px';
+  const inner = wrap.firstElementChild;
+  inner.style.transform = 'scale(' + sc + ')';
+  inner.style.transformOrigin = 'top right';
+  inner.style.position = 'absolute'; inner.style.top = '0'; inner.style.right = '0';
+  placeBar();
+}
+window.addEventListener('resize', () => { if (!present) fitStage(); });
+
+/* floating toolbar over the selected element */
+function placeBar(){
+  document.querySelectorAll('.fbar').forEach(n => n.remove());
+  if (!sel || present) return;
+  const node = document.querySelector('.el[data-id="' + sel + '"]');
+  const wrap = document.getElementById('canvasWrap');
+  if (!node || !wrap) return;
+  const el = (slide().els || []).find(e => e.id === sel);
+  if (!el) return;
+  const bar = document.createElement('div'); bar.className = 'fbar';
+  const B = (html, fn, title) => { const b = document.createElement('button');
+    b.innerHTML = html; b.title = title || ''; b.onclick = e => { e.stopPropagation(); fn(); }; bar.appendChild(b); return b; };
+  B('A<sup style="font-size:10px">+</sup>', () => { el.size = Math.min(el.size + 6, 120); up(); }, 'גדול יותר');
+  B('A<sup style="font-size:9px">−</sup>',  () => { el.size = Math.max(el.size - 6, 12); up(); }, 'קטן יותר');
+  if (el.kind === 'text') B('<b style="font-family:Georgia,serif">B</b>', () => { el.bold = !el.bold; up(); }, 'מודגש');
+  const sw = document.createElement('div');
+  sw.style.cssText = 'display:flex;gap:5px;align-items:center;background:#354855;border-radius:9px;height:34px;padding:0 9px';
+  PALETTE.forEach(c => { const d = document.createElement('button');
+    d.className = 'sw'; d.style.background = c;
+    if (el.color === c) d.style.boxShadow = '0 0 0 2px #fff';
+    d.onclick = e => { e.stopPropagation(); el.color = c; up(); }; sw.appendChild(d); });
+  bar.appendChild(sw);
+  B(ic('sound'), () => say(el.text), 'להשמיע');
+  B(ic('copy'), () => { const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 26; c.y += 26;
+    slide().els.push(c); sel = c.id; up(); }, 'שכפול');
+  const del = B(ic('trash'), () => { slide().els = slide().els.filter(e => e.id !== el.id); sel = null; up(); }, 'מחיקה');
+  del.style.color = '#ffb4b4';
+  document.body.appendChild(bar);
+  const r = node.getBoundingClientRect();
+  bar.style.left = Math.max(10, Math.min(window.innerWidth - bar.offsetWidth - 10,
+                    r.left + r.width / 2 - bar.offsetWidth / 2)) + 'px';
+  bar.style.top = Math.max(10, r.top - bar.offsetHeight - 10) + 'px';
+  bar.style.position = 'fixed';
+  function up(){ save(); draw(); }
+}
+
+/* ============================= panels ============================= */
+function panelEl(){
+  const p = document.createElement('div'); p.className = 'panel';
+  const s = slide();
+  if (panel === 'layout') {
+    p.innerHTML = '<h2>סידור השקופית</h2><p class="sub">בוחרים איפה יושבים התמונה והכיתוב. התוכן נשאר.</p>';
+    const g = document.createElement('div'); g.className = 'lay';
+    LAYOUTS.forEach(l => { const b = document.createElement('div');
+      b.className = 'l' + (s.layout === l.k ? ' on' : '');
+      b.innerHTML = '<div class="m" style="flex-direction:' + (l.k === 'side' ? 'row' : 'column') + '">' +
+        (l.k === 'plain' ? '' : '<i style="width:' + (l.k === 'big' ? 30 : 22) + 'px;height:' + (l.k === 'big' ? 30 : 22) + 'px;border-radius:7px;background:#cfe3ef;display:block"></i>') +
+        '<i style="width:' + (l.k === 'big' ? 54 : 44) + 'px;height:7px;border-radius:4px;background:#dbe4ea;display:block"></i></div><b>' + l.n + '</b>';
+      b.onclick = () => { s.layout = l.k; save(); draw(); }; g.appendChild(b); });
+    p.appendChild(g);
+    const note = document.createElement('div'); note.className = 'note';
+    note.textContent = 'הכיתוב תמיד יישאר גדול וקריא, בכל סידור שתבחרו.';
+    p.appendChild(note);
+  }
+  else if (panel === 'design') {
+    p.innerHTML = '<h2>עיצוב המצגת</h2><p class="sub">לחיצה אחת מחליפה רקע וצבעים בכל השקופיות.</p>';
+    const g = document.createElement('div'); g.className = 'themes';
+    Object.keys(THEMES).forEach(k => { const b = document.createElement('div');
+      b.className = 'th' + (D.theme === k ? ' on' : '');
+      b.innerHTML = '<i style="background:' + THEMES[k].bg + '"></i><b>' + THEMES[k].n + '</b>';
+      b.onclick = () => { D.theme = k; save(); draw(); }; g.appendChild(b); });
+    p.appendChild(g);
+  }
+  else if (panel === 'add') {
+    p.innerHTML = '<h2>הוספה לשקופית</h2><p class="sub">כל דבר שמוסיפים כאן נגרר חופשי לכל מקום.</p>';
+    const g = document.createElement('div'); g.className = 'tiles';
+    const add = (kind, extra) => {
+      const el = Object.assign({ id:uid(), kind, x:120, y:120, size:34, color:'#22323c', bold:true, text:'' }, extra);
+      s.els = s.els || []; s.els.push(el); sel = el.id; save(); draw();
+    };
+    [['כיתוב','text',() => add('text',{text:'כיתוב חדש', size:34})],
+     ['כפתור','cursor',() => add('button',{text:'לחצו כאן', color:'#7b4fd6', size:22, action:'say'})],
+     ['מדבקה','smile',() => add('sticker',{text:'⭐', size:30})],
+     ['חץ','goto',() => add('shape',{shape:'arrow', color:'#e2574c', size:26})],
+     ['עיגול','palette',() => add('shape',{shape:'circle', color:'#1c89c4', size:26})],
+     ['פס','note',() => add('shape',{shape:'bar', color:'#d98324', size:26})]
+    ].forEach(([n, i, fn]) => { const b = document.createElement('div'); b.className = 'tile';
+      b.innerHTML = '<span>' + ic(i) + '</span><b>' + n + '</b>'; b.onclick = fn; g.appendChild(b); });
+    p.appendChild(g);
+    const em = document.createElement('div');
+    em.innerHTML = '<div style="font-size:13.5px;font-weight:800;margin:14px 0 7px">תמונות מהירות</div>';
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
+    '🧼👐🚰🍎🥕🎒📚☀️🌧️🎉⭐😀😴🧺🎲🔔'.match(/./gu).forEach(e => {
+      const b = document.createElement('button'); b.className = 'b';
+      b.style.cssText = 'width:42px;height:42px;font-size:21px;display:grid;place-items:center';
+      b.textContent = e; b.onclick = () => add('sticker', { text:e, size:30 }); row.appendChild(b); });
+    em.appendChild(row); p.appendChild(em);
+  }
+  else if (panel === 'action') {
+    const el = (s.els || []).find(e => e.id === sel);
+    if (!el) {
+      p.innerHTML = '<h2>מה קורה כשלוחצים?</h2><p class="sub">בוחרים דבר בשקופית, ואז בוחרים לו פעולה. אפשר להוסיף כפתור מהלשונית "הוספה".</p>';
+    } else {
+      p.innerHTML = '<h2>מה קורה כשלוחצים?</h2><p class="sub">על: ' + esc(el.text || 'הפריט שנבחר') + '</p>';
+      ACTIONS.forEach(a => {
+        const b = document.createElement('button');
+        b.className = 'act' + ((el.action || 'say') === a.k ? ' on' : '');
+        b.innerHTML = '<span>' + ic(a.i) + '</span><div><b>' + a.n + '</b><i>' + a.d + '</i></div>';
+        b.onclick = () => { el.action = a.k; save(); draw(); toast('נשמר: ' + a.n); };
+        p.appendChild(b);
+      });
+      const note = document.createElement('div'); note.className = 'note';
+      note.textContent = 'בהצגה, לחיצה על הפריט תפעיל את הפעולה הזאת.';
+      p.appendChild(note);
+    }
+  }
+  else if (panel === 'type') {
+    const t = TYPES[s.type] || { n:s.type, d:'' };
+    p.innerHTML = '<h2>סוג השקופית: ' + t.n + '</h2><p class="sub">' + esc(t.d) + '</p>';
+    const fields = typeFields(s);
+    fields.forEach(f => p.appendChild(f));
+    const note = document.createElement('div'); note.className = 'note';
+    note.textContent = 'הסוג קובע את המכניקה. גודל, צבע, מיקום וכל השאר נשארים בידיים שלכם, והמכניקה לא נשברת.';
+    p.appendChild(note);
+  }
+  return p;
+}
+
+function typeFields(s){
+  const out = [];
+  const field = (label, val, on, ph) => {
+    const r = document.createElement('div'); r.className = 'row';
+    const l = document.createElement('span');
+    l.style.cssText = 'font-size:13px;font-weight:800;width:62px;flex:none';
+    l.textContent = label;
+    const i = document.createElement('input'); i.className = 'inp'; i.value = val || ''; i.placeholder = ph || '';
+    i.oninput = () => { on(i.value); save(); drawThumbs(); redrawStage(); };
+    r.appendChild(l); r.appendChild(i); out.push(r); return i;
+  };
+  field('כיתוב', s.title, v => s.title = v, 'מה כתוב בשקופית');
+  if (['title','word','sentence','steps','done'].includes(s.type)) field('תמונה', s.emoji, v => s.emoji = v, 'אימוג׳י');
+  if (s.type === 'title') field('תת־כותרת', s.sub, v => s.sub = v);
+  if (s.type === 'timer') {
+    const i = field('שניות', s.secs, v => s.secs = Math.max(3, Math.min(300, +v || 20)));
+    i.type = 'number';
+  }
+  if (s.type === 'reveal') field('התשובה', s.answer, v => s.answer = v, 'מה מתגלה');
+  if (s.type === 'question' && s.opts) {
+    s.opts.forEach((o, i) => {
+      const r = document.createElement('div'); r.className = 'row';
+      const e = document.createElement('input'); e.className = 'inp'; e.value = o.e || '';
+      e.style.cssText += ';flex:none;width:52px;text-align:center';
+      e.oninput = () => { o.e = e.value; save(); drawThumbs(); redrawStage(); };
+      const t = document.createElement('input'); t.className = 'inp'; t.value = o.t || '';
+      t.oninput = () => { o.t = t.value; save(); drawThumbs(); redrawStage(); };
+      const ok = document.createElement('button'); ok.className = 'b';
+      ok.style.cssText = 'width:40px;height:40px;display:grid;place-items:center;color:' + (o.ok ? 'var(--green)' : '#b7c3cb');
+      ok.innerHTML = ic('check'); ok.title = 'התשובה הנכונה';
+      ok.onclick = () => { s.opts.forEach(x => x.ok = false); o.ok = true; save(); draw(); };
+      r.appendChild(e); r.appendChild(t); r.appendChild(ok); out.push(r);
+    });
+  }
+  if (s.type === 'sort' && s.items) {
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:800;margin:6px 0';
+    head.textContent = 'הפריטים והסל הנכון';
+    out.push(head);
+    s.items.forEach(it => {
+      const r = document.createElement('div'); r.className = 'row';
+      const e = document.createElement('input'); e.className = 'inp'; e.value = it.e;
+      e.style.cssText += ';flex:none;width:52px;text-align:center';
+      e.oninput = () => { it.e = e.value; save(); drawThumbs(); redrawStage(); };
+      const sel2 = document.createElement('select'); sel2.className = 'inp';
+      s.bins.forEach((b, bi) => { const o = document.createElement('option'); o.value = bi; o.textContent = b;
+        if (it.b === bi) o.selected = true; sel2.appendChild(o); });
+      sel2.onchange = () => { it.b = +sel2.value; save(); };
+      r.appendChild(e); r.appendChild(sel2); out.push(r);
+    });
+  }
+  return out;
+}
+function redrawStage(){
+  const wrap = document.getElementById('canvasWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  wrap.appendChild(renderSlide(slide(), 'edit'));
+  fitStage();
+}
+
+/* ============================= add-slide catalogue ============================= */
+function openCatalogue(){
+  document.querySelectorAll('.fbar').forEach(n => n.remove());
+  let cat = 'show', pick = null, q = '';
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const m = document.createElement('div'); m.className = 'modal';
+  scrim.appendChild(m); document.body.appendChild(scrim);
+  scrim.onclick = e => { if (e.target === scrim) scrim.remove(); };
+
+  function render(){
+    m.innerHTML =
+      '<div class="mhead"><div><h2>מה רוצים להראות בשקופית הזאת?</h2>' +
+      '<p>בוחרים סוג, ואנחנו שואלים רק את מה שצריך בשבילו. אפשר לשנות אחר כך.</p></div>' +
+      '<span style="flex-grow:1"></span><button class="b iconbtn" id="x">' + ic('close') + '</button></div>' +
+      '<div class="search">' + ic('search') + '<input id="q" placeholder="חיפוש: צעדים, שאלה, טיימר, מזג אוויר…" value="' + esc(q) + '"></div>' +
+      '<div class="mbody"><div class="cats" id="cats"></div><div class="grid" id="grid"></div>' +
+      '<div class="mside" id="side"></div></div>';
+    m.querySelector('#x').onclick = () => scrim.remove();
+    const qi = m.querySelector('#q');
+    qi.oninput = () => { q = qi.value; render(); m.querySelector('#q').focus(); };
+
+    const cats = m.querySelector('#cats');
+    CATS.forEach(c => { const b = document.createElement('button');
+      b.className = 'c' + (cat === c.k && !q ? ' on' : '');
+      b.innerHTML = '<span>' + ic(c.i) + '</span>' + c.n;
+      b.onclick = () => { cat = c.k; q = ''; render(); }; cats.appendChild(b); });
+
+    const grid = m.querySelector('#grid');
+    Object.keys(TYPES).forEach(k => {
+      const t = TYPES[k];
+      const hit = q ? (t.n + ' ' + t.d).includes(q) : t.c === cat;
+      if (!hit) return;
+      const b = document.createElement('button');
+      b.className = 'tcard' + (pick === k ? ' on' : '');
+      b.innerHTML = '<span>' + ic(t.i) + '</span><b>' + t.n + '</b><i>' + t.d + '</i>';
+      b.onclick = () => { pick = k; render(); };
+      grid.appendChild(b);
+    });
+    if (!grid.children.length) grid.innerHTML = '<div class="empty" style="padding:30px">לא נמצא סוג כזה. נסו מילה אחרת.</div>';
+
+    const side = m.querySelector('#side');
+    if (!pick) {
+      side.innerHTML = '<div class="empty" style="margin:auto;padding:20px;font-size:14px">בוחרים סוג כדי לראות איך הוא נראה ומה נשאל</div>';
+      return;
+    }
+    const t = TYPES[pick];
+    side.innerHTML = '<div style="font-size:13px;font-weight:800;color:var(--mute)">כך נראית שקופית "' + t.n + '"</div>';
+    const box = document.createElement('div');
+    box.style.cssText = 'border-radius:14px;overflow:hidden;position:relative;width:296px;height:' + Math.round(296 * SH / SW) + 'px;box-shadow:0 0 0 2px var(--line)';
+    const prev = renderSlide(sample(pick), 'thumb');
+    prev.style.transform = 'scale(' + (296 / SW) + ')';
+    prev.style.transformOrigin = 'top right';
+    prev.style.position = 'absolute'; prev.style.top = 0; prev.style.right = 0;
+    box.appendChild(prev); side.appendChild(box);
+    const qs = QUESTIONS[pick] || [{ label:'כיתוב', key:'title', ph:'מה כתוב בשקופית' }];
+    const list = document.createElement('div');
+    list.innerHTML = '<div style="font-size:13.5px;font-weight:800;margin:4px 0 6px">נשאל אתכם ' +
+      (qs.length === 1 ? 'שאלה אחת' : qs.length + ' שאלות קצרות') + '</div>' +
+      qs.map((x, i) => '<div style="display:flex;gap:8px;font-size:14px;color:#3a4c58;margin-bottom:4px">' +
+        '<b style="color:var(--blue)">' + (i + 1) + '</b>' + esc(x.label) + '</div>').join('');
+    side.appendChild(list);
+    const go = document.createElement('button');
+    go.className = 'pri'; go.id = 'add'; go.style.cssText = 'height:54px;margin-top:auto;font-size:17px';
+    go.textContent = 'להוסיף שקופית ' + t.n;
+    go.onclick = () => { scrim.remove(); askQuestions(pick); };
+    side.appendChild(go);
+  }
+  render();
+}
+
+/* sample content so every type has a real preview */
+function sample(k){
+  const S = {
+    title:{title:'הסתיו בכיתה ב׳', sub:'שיעור ראשון', emoji:'🍂'},
+    word:{title:'סבון', emoji:'🧼'},
+    sentence:{title:'שוטפים ידיים לפני האוכל', emoji:'👐'},
+    three:{title:'מה אוכלים בחורף?', items:[{e:'🍊',t:'תפוז'},{e:'🍵',t:'תה'},{e:'🍲',t:'מרק'}]},
+    compare:{title:'לפני ואחרי', a:{e:'🧥',t:'לפני'}, b:{e:'👕',t:'אחרי'}},
+    steps:{title:'שמים סבון', emoji:'🧼', num:2, of:5},
+    day:{title:'סדר היום'},
+    nownext:{title:'עכשיו ואחר כך', a:{e:'📚',t:'עכשיו'}, b:{e:'🥪',t:'אחר כך'}},
+    question:{title:'איזה בעל חיים זה?', opts:[{t:'פרה',e:'🐄',ok:true},{t:'חתול',e:'🐈'}]},
+    truefalse:{title:'לשטוף ידיים זה חשוב'},
+    reveal:{title:'כמה זה 3 ועוד 4?', answer:'7'},
+    sort:{title:'מיינו: פירות וירקות', bins:['פירות','ירקות'], items:[{e:'🍎',b:0},{e:'🥕',b:1}]},
+    wheel:{title:'מי התורן?'},
+    dice:{title:'מה יצא?'},
+    timer:{title:'מסדרים את הכיתה', secs:30},
+    stars:{title:'לוח הכוכבים שלנו', got:2, total:5},
+    feel:{title:'איך אני מרגיש היום?'},
+    weather:{title:'איזה יום היום?'},
+    done:{title:'כל הכבוד!', emoji:'🎉'},
+    learned:{title:'מה למדנו', items:[{e:'🧼',t:'סבון'},{e:'💧',t:'מים'},{e:'🧻',t:'לנגב'}]}
+  };
+  return mk(k, S[k] || { title:'שקופית' });
+}
+
+/* the short questions each type asks */
+const QUESTIONS = {
+  title:   [{label:'שם המצגת', key:'title', ph:'הסתיו בכיתה ב׳'}, {label:'תת־כותרת', key:'sub', ph:'לא חובה'}, {label:'תמונה', key:'emoji', ph:'🍂', emoji:true}],
+  word:    [{label:'המילה', key:'title', ph:'סבון'}, {label:'תמונה', key:'emoji', ph:'🧼', emoji:true}],
+  sentence:[{label:'המשפט', key:'title', ph:'שוטפים ידיים לפני האוכל'}, {label:'תמונה', key:'emoji', ph:'👐', emoji:true}],
+  steps:   [{label:'השלבים, שורה לכל שלב', key:'lines', lines:true, ph:'פותחים את הברז\nשמים סבון\nמשפשפים'},
+            {label:'איך להציג', key:'mode', opts:[
+              {v:'each', n:'שלב אחד בכל שקופית', d:'הכי ברור לתלמיד', rec:true},
+              {v:'one', n:'כל השלבים בשקופית אחת', d:'רשימה מסודרת'}]}],
+  question:[{label:'השאלה', key:'title', ph:'מה עושים אחרי הסבון?'},
+            {label:'התשובות, שורה לכל תשובה', key:'lines', lines:true, ph:'משפשפים\nישנים\nאוכלים'},
+            {label:'מה התשובה הנכונה', key:'correct', fromLines:true}],
+  truefalse:[{label:'המשפט', key:'title', ph:'לשטוף ידיים זה חשוב'},
+            {label:'מה נכון', key:'correct2', opts:[{v:'0', n:'נכון', rec:true},{v:'1', n:'לא נכון'}]}],
+  reveal:  [{label:'השאלה', key:'title', ph:'כמה זה 3 ועוד 4?'}, {label:'התשובה שמתגלה', key:'answer', ph:'7'}],
+  sort:    [{label:'שמות שני הסלים', key:'bins', lines:true, ph:'פירות\nירקות'},
+            {label:'הפריטים, שורה לכל אחד', key:'lines', lines:true, ph:'🍎\n🥕\n🍌\n🥦'}],
+  timer:   [{label:'כמה שניות', key:'secs', num:true, ph:'20'}, {label:'מה כתוב', key:'title', ph:'מסדרים את הכיתה'}],
+  stars:   [{label:'כמה כוכבים', key:'total', num:true, ph:'5'}, {label:'מה כתוב', key:'title', ph:'לוח הכוכבים שלנו'}],
+  three:   [{label:'הכותרת', key:'title', ph:'מה אוכלים בחורף?'}, {label:'שלושת הכרטיסים', key:'lines', lines:true, ph:'תפוז\nתה\nמרק'}],
+  learned: [{label:'הכותרת', key:'title', ph:'מה למדנו'}, {label:'השורות', key:'lines', lines:true, ph:'סבון\nמים\nלנגב'}],
+  day:     [{label:'הכותרת', key:'title', ph:'סדר היום'}, {label:'מה יהיה היום', key:'lines', lines:true, ph:'מפגש בוקר\nשיעור\nארוחה'}],
+  compare: [{label:'הכותרת', key:'title', ph:'לפני ואחרי'}, {label:'שני הצדדים', key:'lines', lines:true, ph:'לפני\nאחרי'}],
+  nownext: [{label:'הכותרת', key:'title', ph:'עכשיו ואחר כך'}, {label:'שני הצדדים', key:'lines', lines:true, ph:'שיעור\nהפסקה'}],
+  wheel:   [{label:'הכותרת', key:'title', ph:'מי התורן?'}, {label:'השמות', key:'lines', lines:true, ph:'דנה\nיוסי\nמיכל'}],
+  dice:    [{label:'הכותרת', key:'title', ph:'מה יצא?'}],
+  feel:    [{label:'הכותרת', key:'title', ph:'איך אני מרגיש היום?'}],
+  weather: [{label:'הכותרת', key:'title', ph:'איזה יום היום?'}],
+  done:    [{label:'מה כתוב', key:'title', ph:'כל הכבוד!'}, {label:'תמונה', key:'emoji', ph:'🎉', emoji:true}]
+};
+
+function askQuestions(type){
+  document.querySelectorAll('.fbar').forEach(n => n.remove());
+  const qs = QUESTIONS[type] || [{label:'כיתוב', key:'title'}];
+  const ans = {};
+  let step = 0;
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const m = document.createElement('div'); m.className = 'modal'; m.style.maxWidth = '960px';
+  scrim.appendChild(m); document.body.appendChild(scrim);
+
+  function preview(){
+    const s = buildSlide(type, ans, true);
+    const box = document.createElement('div');
+    box.style.cssText = 'border-radius:16px;overflow:hidden;position:relative;width:420px;height:' + Math.round(420 * SH / SW) + 'px;box-shadow:0 0 0 2px var(--line)';
+    const n = renderSlide(s, 'thumb');
+    n.style.transform = 'scale(' + (420 / SW) + ')'; n.style.transformOrigin = 'top right';
+    n.style.position = 'absolute'; n.style.top = 0; n.style.right = 0;
+    box.appendChild(n); return box;
+  }
+
+  function render(){
+    m.innerHTML =
+      '<div class="mhead"><div><h2>' + TYPES[type].n + '</h2>' +
+      '<p>' + (step >= qs.length ? 'הכול מוכן' : (qs.length - step === 1 ? 'שאלה אחרונה, ואז השקופית מוכנה' : 'עוד ' + (qs.length - step) + ' שאלות קצרות')) + '</p></div>' +
+      '<span style="flex-grow:1"></span><button class="b iconbtn" id="x">' + ic('close') + '</button></div>' +
+      '<div class="mbody" style="padding:0 22px 6px;gap:26px">' +
+      '<div style="width:430px;flex:none;overflow:auto" id="qs"></div>' +
+      '<div style="flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px" id="pv"></div></div>' +
+      '<div class="mfoot"><button class="pri" id="go" style="height:54px;padding:0 26px;font-size:17px"></button>' +
+      '<button class="b" id="skip" style="height:50px;padding:0 18px;font-weight:800">לדלג ולסדר בעצמי</button>' +
+      '<span style="flex-grow:1"></span><span style="font-size:13.5px;color:var(--mute)">אפשר לשנות הכול אחר כך</span></div>';
+    m.querySelector('#x').onclick = () => scrim.remove();
+    const host = m.querySelector('#qs');
+
+    qs.forEach((qq, i) => {
+      if (i < step) {
+        const d = document.createElement('div'); d.className = 'qstep';
+        d.innerHTML = '<span style="width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800">✓</span>' +
+          '<div style="flex-grow:1"><b>' + esc(qq.label) + '</b><div class="v">' + esc(String(ans[qq.key] || '—').replace(/\n/g, ' · ').slice(0, 42)) + '</div></div>';
+        const ch = document.createElement('button'); ch.className = 'link'; ch.textContent = 'שינוי';
+        ch.onclick = () => { step = i; render(); };
+        d.appendChild(ch); host.appendChild(d);
+      } else if (i === step) {
+        const d = document.createElement('div'); d.className = 'qopen';
+        d.innerHTML = '<h3>' + esc(qq.label) + '</h3><p>אפשר לשנות גם אחרי שהשקופית נוספה.</p>';
+        if (qq.opts) {
+          qq.opts.forEach(o => { const b = document.createElement('button');
+            b.className = 'opt' + (ans[qq.key] === o.v ? ' on' : '');
+            b.innerHTML = '<div style="flex-grow:1"><b>' + o.n + '</b>' + (o.d ? '<i>' + o.d + '</i>' : '') + '</div>' +
+              (o.rec ? '<span style="font-size:11.5px;font-weight:800;color:#14618c;background:var(--blue-l);border-radius:999px;padding:4px 9px">מומלץ</span>' : '');
+            b.onclick = () => { ans[qq.key] = o.v; render(); }; d.appendChild(b); });
+        } else if (qq.fromLines) {
+          const lines = String(ans.lines || '').split('\n').filter(Boolean);
+          (lines.length ? lines : ['—']).forEach((t, li) => {
+            const b = document.createElement('button');
+            b.className = 'opt' + (String(ans[qq.key]) === String(li) ? ' on' : '');
+            b.innerHTML = '<b>' + esc(t) + '</b>';
+            b.onclick = () => { ans[qq.key] = li; render(); }; d.appendChild(b); });
+        } else {
+          const inp = document.createElement(qq.lines ? 'textarea' : 'input');
+          inp.className = 'inp'; inp.style.width = '100%';
+          if (qq.lines) { inp.rows = 5; inp.style.lineHeight = '1.6'; inp.style.fontWeight = '700'; }
+          if (qq.num) inp.type = 'number';
+          inp.placeholder = qq.ph || '';
+          inp.value = ans[qq.key] || '';
+          inp.oninput = () => { ans[qq.key] = inp.value; drawPv(); };
+          d.appendChild(inp);
+          setTimeout(() => inp.focus(), 30);
+        }
+        host.appendChild(d);
+      }
+    });
+
+    const go = m.querySelector('#go');
+    go.textContent = step >= qs.length - 1 ? 'סיימתי, להוסיף' : 'הבא';
+    go.onclick = () => {
+      if (step < qs.length - 1) { step++; render(); }
+      else { commit(); }
+    };
+    m.querySelector('#skip').onclick = commit;
+    drawPv();
+    function drawPv(){
+      const pv = m.querySelector('#pv');
+      if (!pv) return;
+      pv.innerHTML = '<span style="font-size:13.5px;font-weight:700;color:var(--mute)">כך זה ייראה בכיתה</span>';
+      pv.appendChild(preview());
+      const s = buildSlide(type, ans, true);
+      if (Array.isArray(s)) {} // steps may produce several
+      const n = document.createElement('div');
+      n.style.cssText = 'font-size:13px;color:var(--mute)';
+      const many = countSlides(type, ans);
+      n.textContent = many > 1 ? (many + ' שקופיות ייווצרו. אפשר לשנות או למחוק כל אחת') : '';
+      pv.appendChild(n);
+    }
+  }
+  function commit(){
+    const made = makeSlides(type, ans);
+    D.slides.splice(cur + 1, 0, ...made);
+    cur = cur + 1; sel = null; panel = 'type'; save(); scrim.remove(); draw();
+    toast(made.length > 1 ? (made.length + ' שקופיות נוספו') : 'השקופית נוספה');
+  }
+  render();
+}
+
+function lines(ans){ return String(ans.lines || '').split('\n').map(s => s.trim()).filter(Boolean); }
+function countSlides(type, ans){
+  if (type === 'steps' && (ans.mode || 'each') === 'each') return Math.max(1, lines(ans).length);
+  return 1;
+}
+function buildSlide(type, ans, forPreview){
+  const made = makeSlides(type, ans, forPreview);
+  return made[0];
+}
+function makeSlides(type, ans, forPreview){
+  const L = lines(ans);
+  const base = sample(type);
+  const t = (ans.title || '').trim();
+  if (type === 'steps') {
+    const items = L.length ? L : (forPreview ? ['פותחים את הברז','שמים סבון','משפשפים'] : ['שלב ראשון']);
+    if ((ans.mode || 'each') === 'one')
+      return [mk('day', { title:'השלבים', items: items.map((x, i) => ({ e:'•', t:x })) })];
+    return items.map((x, i) => mk('steps', { title:x, emoji: guessEmoji(x), num:i + 1, of:items.length }));
+  }
+  if (type === 'question') {
+    const opts = (L.length ? L : ['משפשפים','ישנים','אוכלים'])
+      .map((x, i) => ({ t:x, e:guessEmoji(x), ok: String(ans.correct) === String(i) || (ans.correct == null && i === 0) }));
+    return [mk('question', { title: t || base.title, opts })];
+  }
+  if (type === 'truefalse')
+    return [mk('question', { title: t || base.title,
+      opts:[{ t:'נכון', e:'👍', ok: (ans.correct2 || '0') === '0' }, { t:'לא נכון', e:'👎', ok:(ans.correct2) === '1' }] })];
+  if (type === 'sort') {
+    const bins = String(ans.bins || '').split('\n').map(s => s.trim()).filter(Boolean);
+    const items = (L.length ? L : ['🍎','🥕']).map((x, i) => ({ e:x, b: i % Math.max(1, bins.length || 2) }));
+    return [mk('sort', { title: t || 'מיינו', bins: bins.length >= 2 ? bins.slice(0, 2) : ['קבוצה א׳','קבוצה ב׳'], items })];
+  }
+  if (['three','learned','day','wheel'].includes(type)) {
+    const items = (L.length ? L : ['אחד','שתיים','שלוש']).map(x => ({ e:guessEmoji(x), t:x }));
+    const s = mk(type === 'wheel' ? 'wheel' : type, { title: t || base.title, items });
+    if (type === 'wheel') s.names = L.length ? L : ['דנה','יוסי'];
+    return [s];
+  }
+  if (['compare','nownext'].includes(type)) {
+    const a = L[0] || 'לפני', b = L[1] || 'אחרי';
+    return [mk(type, { title: t || base.title, a:{ e:guessEmoji(a), t:a }, b:{ e:guessEmoji(b), t:b } })];
+  }
+  const s = mk(type, {});
+  Object.keys(ans).forEach(k => { if (!['lines','mode','correct','correct2','bins'].includes(k)) s[k] = ans[k]; });
+  if (!s.title) s.title = base.title;
+  if (!s.emoji && base.emoji) s.emoji = base.emoji;
+  if (type === 'timer') s.secs = +ans.secs || 20;
+  if (type === 'stars') { s.total = +ans.total || 5; s.got = 0; }
+  if (type === 'reveal' && !s.answer) s.answer = base.answer;
+  return [s];
+}
+const EMAP = [['סבון','🧼'],['ידיים','👐'],['ברז','🚰'],['מים','💧'],['מנגב','🧻'],['נגב','🧻'],
+  ['תפוז','🍊'],['תפוח','🍎'],['בננה','🍌'],['גזר','🥕'],['ברוקולי','🥦'],['מרק','🍲'],['תה','🍵'],
+  ['ספר','📚'],['שיעור','📚'],['ארוחה','🥪'],['אוכל','🍽️'],['יצירה','🎨'],['מפגש','🧺'],['הפסקה','⚽'],
+  ['ישן','😴'],['שמח','😀'],['עצוב','😢'],['כועס','😠'],['פרה','🐄'],['חתול','🐈'],['כלב','🐕'],
+  ['שן','🪥'],['שיניים','🪥'],['בוקר','🌅'],['לילה','🌙'],['גשם','🌧️'],['שמש','☀️'],['חורף','🧥'],['קיץ','👕']];
+function guessEmoji(t){
+  const s = String(t);
+  if (/\p{Extended_Pictographic}/u.test(s)) return s.match(/\p{Extended_Pictographic}/u)[0];
+  for (const [k, e] of EMAP) if (s.includes(k)) return e;
+  return '•';
+}
+
+/* ============================= present ============================= */
+function drawPresent(){
+  document.querySelectorAll('.present').forEach(n => n.remove());
+  document.querySelectorAll('.fbar').forEach(n => n.remove());
+  if (!present) { draw(); return; }
+  const p = document.createElement('div'); p.className = 'present';
+  const s = D.slides[pIdx];
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:relative;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)';
+  const node = renderSlide(s, 'present');
+  const sc = Math.min((window.innerWidth - 60) / SW, (window.innerHeight - 190) / SH);
+  holder.style.width = Math.round(SW * sc) + 'px';
+  holder.style.height = Math.round(SH * sc) + 'px';
+  node.style.transform = 'scale(' + sc + ')'; node.style.transformOrigin = 'top right';
+  node.style.position = 'absolute'; node.style.top = 0; node.style.right = 0;
+  holder.appendChild(node);
+  p.appendChild(holder);
+
+  const top = document.createElement('div'); top.className = 'ptop';
+  [['close','יציאה', () => { present = false; drawPresent(); }],
+   ['pen','עט', () => toast('עט: בגרסה המלאה')],
+   ['spot','זרקור', () => toast('זרקור: בגרסה המלאה')],
+   ['wheel','בחירת תלמיד', () => toast('בחירת תלמיד: בגרסה המלאה')]
+  ].forEach(([i, a, fn]) => { const b = document.createElement('button'); b.className = 'w';
+    b.title = a; b.setAttribute('aria-label', a); b.innerHTML = ic(i); b.onclick = fn; top.appendChild(b); });
+  const dots = document.createElement('div'); dots.className = 'dots';
+  D.slides.forEach((_, i) => { const d = document.createElement('i'); if (i === pIdx) d.className = 'on'; dots.appendChild(d); });
+  top.appendChild(dots);
+  p.appendChild(top);
+
+  const bar = document.createElement('div'); bar.className = 'pbar';
+  const mkb = (html, fn, label, cls) => { const b = document.createElement('button');
+    b.className = 'w' + (cls || ''); b.innerHTML = html;
+    if (label) { b.title = label; b.setAttribute('aria-label', label); } b.onclick = fn; return b; };
+  // in Hebrew the deck moves leftwards: the big green button is at the far left
+  const next = mkb('<span style="font-size:26px">\u2190</span>', () => { pIdx = Math.min(pIdx + 1, D.slides.length - 1); drawPresent(); }, '\u05d4\u05d1\u05d0\u05d4');
+  next.style.cssText = 'background:var(--green);color:#fff;box-shadow:0 5px 0 var(--green-d);height:66px;min-width:104px';
+  bar.appendChild(next);
+  ['\u05db\u05df \ud83d\udc4d','\u05dc\u05d0 \ud83d\udc4e','\u05e2\u05d6\u05e8\u05d4 \u270b','\u05e2\u05d5\u05d3 \u2795'].forEach(x =>
+    bar.appendChild(mkb(x, () => say(x.replace(/[^\u0590-\u05FF ]/g, '').trim()))));
+  bar.appendChild(mkb(ic('sound', 2.2), () => say(s.title || ''), '\u05d4\u05e7\u05e8\u05d0\u05d4'));
+  bar.appendChild(mkb('<span style="font-size:24px">\u2192</span>', () => { pIdx = Math.max(0, pIdx - 1); drawPresent(); }, '\u05d4\u05e7\u05d5\u05d3\u05dd'));
+  p.appendChild(bar);
+
+  document.body.appendChild(p);
+}
+window.addEventListener('keydown', e => {
+  if (!present) return;
+  if (e.key === 'Escape') { present = false; drawPresent(); }
+  if (e.key === 'ArrowLeft' || e.key === ' ') { pIdx = Math.min(pIdx + 1, D.slides.length - 1); drawPresent(); }
+  if (e.key === 'ArrowRight') { pIdx = Math.max(0, pIdx - 1); drawPresent(); }
+});
+window.addEventListener('resize', () => { if (present) drawPresent(); });
+
+draw();
+</script>
+</body>
+</html>
