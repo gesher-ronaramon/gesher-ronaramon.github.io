@@ -6,5 +6,6 @@ cd "$(dirname "$0")/.."
 git pull -q --rebase
 cp staging/index.html index.html
 cp staging/site-menu.js site-menu.js
+mkdir -p timer && cp staging/timer/index.html timer/index.html
 node tools/build-legacy.js
 echo "index.html now matches staging/index.html. Review git diff --stat, then commit and push."

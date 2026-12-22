@@ -1,4 +1,4 @@
-/* The site's top menu: בית / תפריט / עדכונים. Shared by index.html and presentations/index.html.
+/* The site's top menu: בית / תפריט / עדכונים. Shared by index.html, presentations/index.html and timer/index.html.
    To add an area to the site, add one line to AREAS. Everything else follows.
    Plain ES5 on purpose: old iPads load this file as is. */
 (function () {
@@ -8,6 +8,7 @@
     { key: 'games', name: 'משחקים', about: 'יוצרים ומשחקים בכיתה', icon: 'gamepad', c: '#1cb0f6', d: '#1289c3', href: '#games' },
     { key: 'boards', name: 'לוחות תקשורת', about: 'מילים ותמונות כדי לדבר', icon: 'chat', c: '#58cc02', d: '#46a302', href: '#boards' },
     { key: 'slides', name: 'מצגות', about: 'בונים ומציגים לכיתה', icon: 'screen', c: '#ff9600', d: '#d17a00', href: 'presentations/' },
+    { key: 'timer', name: 'טיימר', about: 'רואים כמה זמן נשאר', icon: 'clock', c: '#f2636a', d: '#c23a41', href: 'timer/' },
     { key: 'community', name: 'קהילת המורים', about: 'רעיונות ממורות אחרות', icon: 'people', c: '#a560e8', d: '#8443c4', href: '#community' },
     { key: 'admin', name: 'ניהול', about: 'בקשות ודיווחים', icon: 'flag', c: '#6b8392', d: '#526674', href: '#admin', only: true } /* only: shown when the page allows it */
   ];
@@ -18,6 +19,7 @@
     gamepad: '<path F d="M7.5 6h9a5.5 5.5 0 0 1 5.4 6.5l-.8 4.3a2.5 2.5 0 0 1-4.3 1.2l-2.3-2.5h-5L7.2 18a2.5 2.5 0 0 1-4.3-1.2l-.8-4.3A5.5 5.5 0 0 1 7.5 6Z"/><path d="M8 9.5v4M6 11.5h4"/><circle cx="15.5" cy="10.3" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.7" cy="12.7" r="1.1" fill="currentColor" stroke="none"/>',
     chat: '<path F d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 9h8M8 13h5"/>',
     screen: '<path F d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1Z"/><path d="M9 21h6M12 17.5V21"/><path d="M10.3 9.2v4.6l4-2.3Z" fill="currentColor"/>',
+    clock: '<circle F cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2" stroke="#fff"/><path d="m3 6 3-2.5M21 6l-3-2.5M7 20l-1.5 1.5M17 20l1.5 1.5"/>',
     people: '<circle F cx="9" cy="8" r="3.5"/><path F d="M3 20v-.5a6 6 0 0 1 12 0v.5Z"/><circle F cx="17" cy="9" r="2.5"/><path F d="M17 14a4.5 4.5 0 0 1 4.5 4.5V20H17.5v-.5c0-2-.6-3.8-1.8-5.2A4.4 4.4 0 0 1 17 14Z"/>',
     flag: '<path d="M5 3v18"/><path F d="M5 4h12l-2.5 4.5L17 13H5Z"/>'
   };
