@@ -1107,6 +1107,8 @@ html.mopen #transfer-progress{z-index:50}#transfer-progress{pointer-events:none;
 </style>
 
 <style>
+/* preview: the parts of a new wallpaper glide into place, as in the creation wizard */
+@media(prefers-reduced-motion:no-preference){body.pv #play{transition:background .3s}}
 #play{--is:1;position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background-color:var(--pbg);background-size:cover;background-position:center;color:var(--hink);font-family:var(--ff);font-size:calc(18px*var(--fs));overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;--ff:Rubik,"Segoe UI",Arial,sans-serif}
 #play.f-noto{--ff:"Noto Sans Hebrew",Arial,sans-serif}#play.f-varela{--ff:"Varela Round",Rubik,Arial,sans-serif}#play.f-secular{--ff:"Secular One",Rubik,Arial,sans-serif}
 #play.no-title .pt{visibility:hidden}#play.no-bar .bar{visibility:hidden}#play.in-pv #p-f{display:none}
@@ -2364,7 +2366,7 @@ const ART={
 };
 
 /* ---------- data ---------- */
-const DEF={design:'',pick:0,pzPeek:0,type:'memory',kind:'game',title:'',folder:'',instr:'',focus:'',endMsg:'כל הכבוד!',theme:'fun',bgArt:'',colorMode:'item',color:'#1cb0f6',size:2,font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,music:false,confetti:true,hints:true,autoSolve:0,levels:false,startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pub:false,cBg:'',cCard:'',cInk:'',cGood:'',pattern:'',bgImg:'',shape:'',depth:'',scale:0,imgScale:1,showTitle:true,showBar:true,coins:[1,2,5,10],showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pkinds:['AB','AAB','ABC'],pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',fav:false,wait:0,rep:1,oddN:4,plateBad:3,plateN:6,mealPer:2};
+const DEF={design:'',pick:0,stages:1,pzPeek:0,type:'memory',kind:'game',title:'',folder:'',instr:'',focus:'',endMsg:'כל הכבוד!',theme:'fun',bgArt:'',colorMode:'item',color:'#1cb0f6',size:2,font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,music:false,confetti:true,hints:true,autoSolve:0,levels:false,startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pub:false,cBg:'',cCard:'',cInk:'',cGood:'',pattern:'',bgImg:'',shape:'',depth:'',scale:0,imgScale:1,showTitle:true,showBar:true,coins:[1,2,5,10],showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pkinds:['AB','AAB','ABC'],pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',fav:false,wait:0,rep:1,oddN:4,plateBad:3,plateN:6,mealPer:2};
 function norm(g){
  g=Object.assign({id:uid()},clone(DEF),{updated:Date.now()},g||{});
  if(!T[g.type])g.type='memory';
@@ -3219,7 +3221,7 @@ function settingsModal(){
   if(e.target.closest('[data-im]')){closeM();importModal()}
  });
  $('#modal .sheet').classList.add('wide','setsheet');
- bindStudentWorkspace();bindSettingsNavFade();const activeNav=$('.setsheet .snav [aria-current=page]');if(activeNav&&$('.setsheet .snav').scrollWidth>$('.setsheet .snav').clientWidth)activeNav.scrollIntoView({block:'nearest',inline:'center'});
+ bindStudentWorkspace();bindSettingsNavFade();bgGlide($('.setsheet .lpv'),'defaults');const activeNav=$('.setsheet .snav [aria-current=page]');if(activeNav&&$('.setsheet .snav').scrollWidth>$('.setsheet .snav').clientWidth)activeNav.scrollIntoView({block:'nearest',inline:'center'});
  if(setTabK==='files'){bindMine(settingsModal);mDbl=null;const move=$('#storage-move');if(move)move.onchange=()=>{if(!move.value)return;for(const id of storageSelection){const item=MEDIA.get(id);if(item){item.folder=move.value;mediaPut(item)}}storageSelection.clear();settingsModal()}}
  if(!sectionChanged){document.querySelectorAll('.setsheet .setting-details').forEach(x=>x.open=settingsOpen.includes(x.querySelector('summary').textContent));$('.setsheet .sbody').scrollTop=oldSettingsScroll;if(focusKey)[...document.querySelectorAll('.setsheet [data-def],.setsheet [data-deft]')].find(x=>(x.dataset.def||x.dataset.deft)===focusKey&&x.dataset.v===focusValue)?.focus({preventScroll:true})}else{$('.setsheet .sbody h3')?.setAttribute('tabindex','-1');$('.setsheet .sbody h3')?.focus({preventScroll:true})}
  const addStu=()=>{const v=($('#stn').value||'').trim().slice(0,30);if(!v)return;META.students=[...(META.students||[]).filter(s=>s!==v),v];metaPut();settingsModal();setTimeout(()=>$('#stn')&&$('#stn').focus(),0)};
@@ -4606,7 +4608,7 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
   const N=E.items.filter(hasFace).length;
   body=`<h2 class="wz-h">איך המשחק יתנהל?</h2><p class="wz-p">${esc(HOWTO[E.type]||T[E.type].d)} כאן מתאימים את הקצב והקושי.</p><div class="wz-gopts">${WZT[E.type].map(key=>{const [l,o]=WZC[key];const cur=E[key]??DEF[key];const lim=WZL[key],lo=lim?lim[0]:0,hi=lim?(lim[1]==='N'?Math.max(N,lo):lim[1]):0,needs=lim&&lim[1]==='N';
    const known=o.some(([v])=>String(v)===String(cur));
-   return `<div class="wz-gopt"><b>${l}<span class="wz-q" tabindex="0" role="note" data-tip="${esc(WZH[key]||'')}" aria-label="${esc(WZH[key]||'')}">?</span></b><div class="wz-chips">${o.map(([v,t])=>{const over=needs&&typeof v==='number'&&v>N&&v!==0;return `<button class="wz-chip ${String(cur)===String(v)?'on':''}${over?' off':''}" ${over?'disabled title="אין מספיק פריטים. הוסיפו עוד בשלב התמונות"':''} data-wzk="${key}" data-v="${v}">${t}</button>`}).join('')}${lim?`<button class="wz-chip wz-cu ${!known&&cur?'on':''}" data-numo="${key}" data-lo="${lo}" data-hi="${hi}" data-cur="${!known&&cur?cur:''}" data-label="${esc(l)}"><span>אחר${!known&&cur?': '+cur:''}</span></button>`:''}</div>${needs&&N<(o.map(x=>x[0]).filter(v=>typeof v==='number').pop()||0)?`<small class="wz-lim">יש כרגע ${N} פריטים, ולכן אי אפשר לבחור יותר. <button class="wz-lk" data-wz="more">להוספת פריטים</button></small>`:''}</div>`}).join('')}</div>`;
+   return `<div class="wz-gopt"><b>${l}<span class="wz-q" tabindex="0" role="note" data-tip="${esc(WZH[key]||'')}" aria-label="${esc(WZH[key]||'')}">?</span></b><div class="wz-chips">${o.map(([v,t])=>{const over=needs&&typeof v==='number'&&v>N&&v!==0;return `<button class="wz-chip ${String(cur)===String(v)?'on':''}${over?' off':''}" ${over?'disabled title="אין מספיק פריטים. הוסיפו עוד בשלב התמונות"':''} data-wzk="${key}" data-v="${v}">${t}</button>`}).join('')}${lim?`<button class="wz-chip wz-cu ${!known&&cur?'on':''}" data-numo="${key}" data-lo="${lo}" data-hi="${hi}" data-cur="${!known&&cur?cur:''}" data-label="${esc(l)}"><span>אחר${!known&&cur?': '+cur:''}</span></button>`:''}</div>${needs&&N<(o.map(x=>x[0]).filter(v=>typeof v==='number').pop()||0)?`<small class="wz-lim">יש כרגע ${N} פריטים, ולכן אי אפשר לבחור יותר. <button class="wz-lk" data-wz="more">להוספת פריטים</button></small>`:''}${key==='stages'?stageNote(E,'small'):''}</div>`}).join('')}</div>`;
   foot=`<button class="btn g wz-next" data-wz="next">הבא</button>`;
  }else if(k==='opts'){
   const TG=(key,label,sub)=>`<button class="wz-opt ${E[key]?'on':''}" data-wzo="${key}" aria-pressed="${!!E[key]}"><span class="wz-sw"><i></i></span><span><b>${label}</b><small>${sub}</small></span></button>`;
@@ -5239,6 +5241,7 @@ function contentBody(){
   h+=`<div class="its">${g.items.map((it,i)=>`<div class="qc" data-rid="${it.id}"><div class="qh">${thumb(P_+i,it)}<textarea class="inp" data-f="items.${i}.text" placeholder="השאלה" aria-label="שאלה ${i+1}">${esc(it.text)}</textarea>${tools(P_+i,i,n)}</div><div class="ol">${it.opts.map((o,j)=>`<div class="or ${it.ans===j?'on':''}"><input type="radio" name="ans${i}" data-f="items.${i}.ans" data-num value="${j}" ${it.ans===j?'checked':''} aria-label="תשובה נכונה">${inp(`items.${i}.opts.${j}.text`,o.text,j===it.ans?'התשובה הנכונה':'תשובה שגויה')}${it.opts.length>2?`<button class="tb del" data-a="delopt" data-p="items.${i}.opts.${j}" aria-label="מחיקת תשובה">${ic('x')}</button>`:''}</div>`).join('')}${it.opts.length<4?`<div><button class="btn w sm" data-a="addopt" data-p="items.${i}">${ic('plus')}תשובה</button></div>`:''}</div></div>`).join('')}</div>`;
  }
  if(['shadow','listen','vanish'].includes(g.type))h+=rows((it,i)=>`<div class="it">${g.type==='shadow'?dot(P_+i,it,i):''}${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,g.type==='listen'?'מה המשחק אומר (למשל: כלב)':'שם (לא חובה)')}${tools(P_+i,i,n)}</div>`);
+ if(g.type==='shadow')h+=`${H4('כמה סיבובים','stages')}${chipSet('stages',WZC.stages[1])}${stageNote(g,'p')}`;
  if(g.type==='vanish')h+=`${H4('כמה תמונות בכל פעם','vshow')}${chipSet('vshow',[[3,'3'],[4,'4'],[5,'5'],[6,'6']])}${H4('כמה זמן מסתכלים','vsec')}${chipSet('vsec',[[3,'3 שניות'],[5,'5 שניות'],[8,'8 שניות']])}<h4>כמה סיבובים</h4>${chipSet('rounds',[[4,'4'],[6,'6'],[8,'8']])}`;
  if(g.type==='pattern'){h+=rows((it,i)=>`<div class="it">${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,'שם (לא חובה)')}${tools(P_+i,i,n)}</div>`);h+=`${H4('אילו רצפים','pkinds')}<div class="chips">${[['AB','🔴🔵🔴🔵'],['AAB','🔴🔴🔵🔴🔴🔵'],['ABB','🔴🔵🔵🔴🔵🔵'],['ABC','🔴🔵🟡🔴🔵🟡']].map(([v,l])=>`<button class="chip ${(g.pkinds||[]).includes(v)?'on':''}" aria-pressed="${(g.pkinds||[]).includes(v)}" data-a="pk" data-v="${v}">${l}</button>`).join('')}</div><h4>איפה יופיע החלק החסר?</h4>${chipSet('pmiss',[['last','תמיד בסוף'],['any','בכל מקום']])}<h4>כמה סיבובים</h4>${chipSet('rounds',[[4,'4'],[6,'6'],[8,'8']])}`}
  if(g.type==='odd'){h+=rows((it,i)=>`<div class="it">${dot(P_+i,it,i)}${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,'שם (לא חובה)')}${seg(`items.${i}.ok`,it.ok,[[1,'שייך'],[0,'לא שייך',1]])}${tools(P_+i,i,n)}</div>`);h+=`<h4>כמה סיבובים</h4>${chipSet('rounds',[[4,'4'],[6,'6'],[8,'8'],[12,'12']])}`}
@@ -5288,6 +5291,7 @@ const HELP={
  starsByMist:'כבוי: תמיד 3 כוכבים, כי ההצלחה היא שסיימו. דלוק: 3 כוכבים עם טעות אחת לכל היותר, 2 עד 4 טעויות, ו־1 ביותר.'+X('★★★ 0–1','★★ 2–4','★ 5+'),
  tryMsg:'המשפט שמופיע אחרי טעות. כדאי משהו מעודד וקצר.',
  lockExit:'כדי לצאת מהמשחק צריך להחזיק את כפתור ה־X לחוץ בערך שנייה. ככה ילדים לא יוצאים בטעות.',
+ stages:'התמונות מתחלקות בין הסיבובים, וכל סיבוב מציג תמונות אחרות. בכל סיבוב יש לפחות 2 תמונות.',
  preview:'בתחילת המשחק כל הקלפים פתוחים לכמה שניות, ואז נסגרים. עוזר לילדים שמתקשים לזכור.',
  ghost:'במשבצות מופיעות אותיות שקופות, והילד מתאים אות לאות. מתאים למי שעוד לא יודע לאיית לבד.',
  ghostp:'התמונה המלאה מופיעה שקופה על הלוח, וכך קל יותר לדעת איפה כל חלק.',
@@ -6128,7 +6132,7 @@ function lookExample(g){
  return `<div id="look-example" aria-label="דוגמה מתוך המשחק">${g.type==='memory'?`<span class="example-back" style="background:${esc(g.colorMode==='none'?'#7a8a96':g.color)}" aria-label="גב הקלף">?</span>`:''}<span>${visual}${word}</span></div>`;
 }
 function refreshLookExample(){
- const sample=$('#look-example');if(sample){applyLook(sample,E);sample.style.fontFamily=(FONTS.find(f=>f[0]===E.font)||FONTS[0])[2]+',sans-serif'}
+ const sample=$('#look-example');if(sample){applyLook(sample,E);sample.style.fontFamily=(FONTS.find(f=>f[0]===E.font)||FONTS[0])[2]+',sans-serif';bgGlide(sample,'game-'+E.id)}
 }
 function positionRowMenu(menu){
  const trigger=ed.querySelector('[popovertarget="'+menu.id+'"]');if(!trigger)return;
@@ -6295,6 +6299,14 @@ function applyLook(pl,g){
 
 }
 
+/* a redrawn preview remembers where its wallpaper was, so a new one glides into place */
+const BGAT={};
+function bgGlide(el,key){
+ if(!el)return;const K=['backgroundColor','backgroundPosition','backgroundSize'],c=getComputedStyle(el),now=K.map(k=>c[k]),was=BGAT[key];BGAT[key]=now;
+ if(!was||was.join()===now.join()||RM())return;
+ const own=K.map(k=>el.style[k]);el.style.transition='none';K.forEach((k,i)=>el.style[k]=was[i]);void el.offsetWidth;el.style.transition='background .3s';K.forEach((k,i)=>el.style[k]=own[i]);
+}
+
 /* ---------- play ---------- */
 const S={g:null,base:null,from:'home',mist:0,done:0,total:0,drop:null,sel:null,won:false,level:'full',student:'',t0:0,ro:null};
 const colr=(g,o,i)=>g.colorMode==='item'?(o.color||P[i%P.length]):g.colorMode==='one'?g.color:'';
@@ -6302,7 +6314,7 @@ const cAttr=c=>c?`style="--c:${esc(c)}"`:'';
 const face=(o,txt=true)=>{const s=safeSrc(o.img);const vis=isSym(s)?symImg(o,'em',o.text||''):s?`<img src="${esc(s)}" alt="${esc(o.text||'')}" draggable="false">${vbadge(s)}`:o.emoji?`<span class="em">${esc(o.emoji)}</span>`:'';const showT=txt&&o.text&&(!vis||!S.g||S.g.showText!==false);const tx=showT?`<span class="tx">${esc(o.text)}</span>`:'';return `<div class="fc ${vis?'':'only'}">${vis}${tx}</div>`};
 const praise=()=>{const l=String(S.g.praise||'').split(/[,،]/).map(s=>s.trim()).filter(Boolean);return l.length?l[Math.floor(Math.random()*l.length)]:['יופי!','כל הכבוד!','מצוין!','נכון!','בדיוק!','איזה יופי!'][Math.floor(Math.random()*6)]};
 function bubble(m,ok){const b=document.createElement('div');b.className='bub'+(ok?' ok':'');b.textContent=m;$('#play').append(b);setTimeout(()=>b.remove(),1250)}
-function prog(){const i=$('#pbar');i&&(i.style.width=(S.total?Math.min(100,S.done/S.total*100):0)+'%')}
+function prog(){const i=$('#pbar'),n=S.all||S.total;i&&(i.style.width=(n?Math.min(100,((S.off||0)+S.done)/n*100):0)+'%')}
 function burst(el,n,cols,glyph){try{if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const g=S.g;if(g&&g.theme==='calm')return;const host=$('#play');if(!host||host.hidden)return;const r=el.getBoundingClientRect();if(!r.width)return;const cx=r.left+r.width/2,cy=r.top+r.height/2,C=cols||P;
  for(let i=0;i<(n||10);i++){const d=document.createElement('i');d.className='fxp'+(glyph&&i%4===0?' fxg':'');const a=Math.PI*2*i/(n||10)+Math.random()*.6,dist=(r.width*.55+30)+Math.random()*(r.width*.5+30);
   d.style.cssText=`left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist-20}px;--c:${C[i%C.length]};--s:${6+Math.random()*8}px;--rt:${Math.random()*360}deg`;if(glyph&&i%4===0)d.textContent=glyph;host.append(d);setTimeout(()=>d.remove(),900)}}catch(e){}}
@@ -6410,11 +6422,27 @@ function begin(lv,who,team){
  $('#pst').textContent=[who,g.levels&&SCORED(g.type)?LV[lv]:''].filter(Boolean).join(' · ');
  const st=$('#stage');st.onclick=null;st.style.removeProperty('--is');S.world='';S.gr=null;st.classList.remove('wfull');document.body.classList.remove('wplay');
  teamBar(true);
- ENG[g.type](g,st);
+ runGame(g,st);
  setupWait(g,st);
  startMusic();
  prog();
  if(g.speak)setTimeout(()=>say(g.instr),200);
+}
+/* rounds for a game that shows all its pictures at once: they are split between the rounds, and win() goes on to the next one */
+WZC.stages=['כמה סיבובים',[[1,'הכול יחד'],[2,'2'],[3,'3'],[4,'4'],[5,'5']]];WZT.shadow=['stages'];WZH.stages='התמונות מתחלקות בין הסיבובים, וכל סיבוב מציג תמונות אחרות. בכל סיבוב יש לפחות 2 תמונות.';
+const stagesOf=(g,n)=>g.type==='shadow'?Math.max(1,Math.min(+g.stages||1,Math.floor(n/2))):1;
+const stageNote=(g,tag)=>{const n=g.items.filter(hasVis).length,k=stagesOf(g,n);return (+g.stages||1)>k?`<${tag} class="${tag==='p'?'hint':'wz-lim'}">יש כרגע ${n} תמונות, ולכן ${k<2?'הן יוצגו יחד':'יהיו '+k+' סיבובים'}. כדי להוסיף סיבובים צריך עוד תמונות.</${tag}>`:''};
+function runGame(g,st){
+ S.next=null;S.off=S.all=0;const its=g.items.filter(hasVis),k=stagesOf(g,its.length);if(k<2)return ENG[g.type](g,st);
+ const all=(g.shuffle?shuffle(its.slice()):its).map(it=>({...it,color:it.color||P[g.items.indexOf(it)%P.length]})),pst=$('#pst').textContent;let at=0;
+ const show=i=>{const n=Math.ceil((all.length-at)/(k-i)),part={...g,items:all.slice(at,at+n)};st.style.removeProperty('--is');st.classList.remove('wfull');st.scrollTop=0;
+  Object.assign(S,{g:part,world:'',gr:null,drop:null,sel:null,done:0,off:at,all:all.length});at+=n;
+  $('#pst').textContent=[pst,`סיבוב ${i+1} מתוך ${k}`].filter(Boolean).join(' · ');
+  ENG[g.type](part,st);prog();
+  S.next=i+1<k?()=>{const go=()=>{if(S.g!==part)return;show(i+1);if(!RM()&&st.animate)st.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})};sfx('ok');document.querySelectorAll('#play .bub').forEach(b=>b.remove());bubble(`כל הכבוד! סיבוב ${i+2} מתוך ${k}`,true);
+   setTimeout(()=>{if(S.g!==part)return;if(RM()||!st.animate)return go();st.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=e=>{go();e.target.cancel()}},650)}:null;
+ };
+ show(0);
 }
 let SAVEASK=null;
 function ownOpen(g){if(!g)return;modal(`<h3>${esc(g.title||'משחק')}</h3><p class="hint">מה תרצו לעשות?</p><div class="copick"><button class="btn g" data-cp="play"><span aria-hidden="true">▶</span> לשחק עכשיו</button><button class="btn w" data-cp="edit"><span aria-hidden="true">⚙️</span> להגדרות המשחק</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='play')play(g,'home');else edit(g)})}
@@ -6449,6 +6477,7 @@ $('#play').addEventListener('click',e=>{
  if(b.dataset.gset!=null){const src=games.get(S.base.id)||S.base;SAVEASK=null;exitPlay();setTimeout(()=>edit(src),30);return}
 });
 function win(extra=''){
+ if(S.next){const go=S.next;S.next=null;S.done=S.total;prog();return go()}
  musicResume=false;stopMusic();
  if(S.won)return;S.won=true;S.done=S.total;prog();
  const g=S.g;sfx('win');
@@ -7112,7 +7141,7 @@ function pvMsg(e){
  const pr=problem(g),pl=$('#play');
  if(pr){applyLook(pl,g);pl.hidden=false;S.g=null;pl.innerHTML=`<div class="pvmsg">${esc(pr)}<small>הוסיפו תוכן בעורך, והמשחק יופיע כאן.</small></div>`;return}
  play(g,'kiosk');
- if(d.mode!=='start'){begin('full','');if(d.mode==='win'){S.mist=0;win()}}
+ if(d.mode!=='start'){begin('full','');if(d.mode==='win'){S.mist=0;S.next=null;win()}}
 }
 let accountBooted=false,localCacheReady=false,pendingAccountSync=null;
 function startAccount(){if(accountBooted)return;accountBooted=true;
@@ -7896,6 +7925,16 @@ html body #aac .aac-add-bar .btn{flex:1;min-width:0;min-height:50px;margin:0;pad
 @media(max-width:350px){html body .aacp .pcard-art{flex-basis:108px;width:108px}html body .aacp .pcard-chat{transform:scale(.56)}}
 </style>
 <style id="pick-window">
+/* create buttons in the games area: same lift and icon hop as in presentations */
+#home .h3b,[data-game-create]{transition:transform .14s cubic-bezier(.3,.9,.3,1.3),filter .15s}
+@media(hover:hover){#home .h3b:hover,[data-game-create]:hover{transform:translateY(-2px);filter:brightness(1.04)}
+#home .h3b:hover>span:first-child,[data-game-create]:hover>span[aria-hidden]{display:inline-block;animation:ctaPlus .45s cubic-bezier(.3,.9,.3,1.3)}
+#home .h3b:hover>svg{animation:ctaHop .45s cubic-bezier(.3,.9,.3,1.4)}}
+#home .h3b:active,[data-game-create]:active{transform:translateY(2px)}
+@keyframes ctaPlus{from{transform:rotate(-90deg) scale(.7)}}
+@keyframes ctaHop{40%{transform:translateY(-3px) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){#home .h3b,[data-game-create]{transition:none}#home .h3b:hover>*,[data-game-create]:hover>*{animation:none!important}}
+
 /* the picture window: a white pill glides between the tabs, the pictures below only fade in */
 .media-sheet>.mtabs.mt-slide{position:relative}
 .mt-pill{position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc((100% - 8px - (var(--n) - 1)*5px)/var(--n));border-radius:10px;background:#fff;box-shadow:0 2px 7px #29475b24;transform:translateX(calc(var(--i)*(-100% - 5px)));transition:transform .34s cubic-bezier(.4,0,.2,1);will-change:transform}
