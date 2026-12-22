@@ -1288,6 +1288,8 @@ const IC = {
  dice:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.6 8.6h.01M15.4 8.6h.01M12 12h.01M8.6 15.4h.01M15.4 15.4h.01"/>',
  sound:'<path d="M4.5 9.5h3L12 6v12l-4.5-3.5h-3Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>',
  spot:'<path d="M9 3.5h6l-.8 4.2H9.8Z"/><path d="M9.8 7.7 6 20.5h12L14.2 7.7"/>',
+ pencil:'<path d="M4 20l1.1-4.6L15.6 4.9a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.6 18.9Z"/><path d="m13.9 6.6 3.5 3.5M5.1 15.4l3.5 3.5"/>',
+ mute:'<path d="M4.5 9.5h3L12 6v12l-4.5-3.5h-3Z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
  pen:'<path d="M4 20.2 4.9 16 16.4 4.6a2.3 2.3 0 0 1 3.2 3.2L8.2 19.3Z"/><path d="m14.6 6.4 3 3"/>',
  goto:'<path d="M20 12H4"/><path d="m10 6-6 6 6 6"/>',
  note:'<path d="M5.5 3.5h13v17h-13Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
@@ -1372,6 +1374,8 @@ const TYPES = {
   feel:{n:'איך אני מרגיש', c:'moment', i:'smile', d:'התלמיד בוחר רגש'},
   weather:{n:'איזה יום היום', c:'moment', i:'calendar', d:'ימי השבוע, היום מסומן'},
   outside:{n:'מזג האוויר בחוץ', c:'moment', i:'weather', d:'שמש, ענן, גשם, רוח או קור'},
+  month:{n:'לוח החודש', c:'moment', i:'calendar', d:'החודש מתעדכן לבד, עם חגים, ימי הולדת ואירועים'},
+  season:{n:'איזו עונה עכשיו', c:'moment', i:'weather', d:'ארבע העונות, העונה של עכשיו מסומנת'},
   music:{n:'שיר או מוזיקה', c:'moment', i:'sound', d:'שיר בוקר, מוזיקת רקע'},
   change:{n:'היום לא יהיה', c:'daily', i:'nochange', d:'שינוי בתוכנית, ומה במקום'},
   remind:{n:'לא לשכוח', c:'daily', i:'check', d:'מה מביאים, מה לוקחים'},
@@ -1442,6 +1446,7 @@ function demo(){
     mk('done', {title:'כל הכבוד!', emoji:'🎉'})
   ]};
 }
+const CHK = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.6l4.2 4.2L18.6 7.6"/></svg>';
 function mk(type, data){
   return Object.assign({ id:uid(), type:type, layout:'top', els:[] }, data);
 }
@@ -1591,6 +1596,14 @@ function renderSlide(s, mode, thKey, stArg){
         (dots ? '<span class="wdots" aria-hidden="true">' + '<i></i>'.repeat(i + 1) + '</span>' : '') + d + '</div>').join('') + '</div>' +
       (auto ? '' : '<div class="wask">' + (td > 5 ? 'היום שבת. איזה יום יהיה מחר?' : 'מי יודע איזה יום היום?') + '</div>');
   }
+  else if (s.type === 'month') renderMonth(C, s, th, live);
+  else if (s.type === 'season') {
+    const now = seasonOf(new Date()), auto = s.auto !== '0';
+    C.innerHTML = '<div style="font-size:42px">' + esc(T || 'איזו עונה עכשיו?') + '</div><div style="display:flex;gap:16px;justify-content:center;margin-top:8px">' +
+      SEASONS.map((z, i) => '<div class="card wpick sea' + (auto && i === now ? ' today' : '') + '" data-say="' + z.n + '"' + (i === now ? ' data-today="1"' : '') + ' style="padding:18px 0 16px;width:176px;background:' + z.bg + '">' +
+        (auto && i === now ? '<b class="tbadge" style="background:' + th.acc + '">עכשיו</b>' : '') +
+        '<div style="font-size:80px;line-height:1.1">' + z.e + '</div><div style="font-size:30px;margin-top:6px">' + z.n + '</div><div class="seaw">' + z.w + '</div></div>').join('') + '</div>';
+  }
   else if (s.type === 'outside') {
     const ws = s.opts || [{e:'☀️',t:'שמש',w:'sun'},{e:'⛅',t:'קצת עננים',w:'part'},{e:'☁️',t:'מעונן',w:'cloud'},{e:'🌧️',t:'גשם',w:'rain'},{e:'💨',t:'רוח',w:'wind'},{e:'🥶',t:'קר',w:'cold'}];
     C.innerHTML = '<div style="font-size:42px">'+esc(T || 'מה מזג האוויר בחוץ?')+'</div>' +
@@ -1688,7 +1701,7 @@ function renderSlide(s, mode, thKey, stArg){
       r.classList.toggle('past', n < now);
       r.style.boxShadow = n === now ? '0 0 0 4px ' + th.acc + ',0 6px 0 rgba(20,40,55,.09)' : '';
       r.querySelector('.nowtag').style.display = n === now ? 'block' : 'none';
-      r.querySelector('.mk').textContent = n < now ? '✓' : (s.mark === 'time' ? (list[n].time || '--:--') : (n + 1));
+      r.querySelector('.mk').innerHTML = n < now ? CHK : esc(String(s.mark === 'time' ? (list[n].time || '--:--') : (n + 1)));
       r.querySelector('.mk').style.background = n < now ? '#dff0d2' : '#eef4f8';
     });
     if (live) rows.forEach((r, n) => { r.style.cursor = 'pointer';
@@ -1759,7 +1772,8 @@ function renderEl(s, el, mode){
 }
 
 /* a short happy sound, made in the browser */
-function chime(){ try { const A = chime.a = chime.a || new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
+function pMuted(){ try { return localStorage.getItem('gesher-slides-mute') === '1'; } catch(e){ return false; } }
+function chime(){ if (present && pMuted()) return; try { const A = chime.a = chime.a || new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
   [523, 659, 784, 1047].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.type = 'triangle'; o.frequency.value = f;
     g.gain.setValueAtTime(0, t + i * .09); g.gain.linearRampToValueAtTime(.16, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.001, t + i * .09 + .35);
     o.connect(g); g.connect(A.destination); o.start(t + i * .09); o.stop(t + i * .09 + .4); }); } catch(_) {} }
@@ -1929,6 +1943,7 @@ async function sayCloud(t, my){
 }
 function hushSay(){ saySeq++; try { sayAud && sayAud.pause(); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} }
 function say(t){
+  if (present && pMuted()) return;
   const clean = sayClean(t).slice(0, 400); if (!clean || !/[\p{L}\p{N}]/u.test(clean)) return;
   hushSay(); const my = saySeq, spoken = sayFix(clean);
   if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); });
@@ -2205,11 +2220,12 @@ const KGROUPS = [
   {n:'או מתחילים ממסלול מוכן', c:'#e08600', k:['morning','routine','words','lesson','story','quiz']}
 ];
 /* building blocks for "from zero": a block is one slide or a ready set, and they chain into one deck */
-const LIVE = { weather:'לוחצים', outside:'אנימציה', feel:'לוחצים', day:'לוחצים', nownext:'לוחצים', staffin:'לוחצים', kidsin:'לוחצים', class:'לוחצים',
+const LIVE = { season:'לוחצים', weather:'לוחצים', outside:'אנימציה', feel:'לוחצים', day:'לוחצים', nownext:'לוחצים', staffin:'לוחצים', kidsin:'לוחצים', class:'לוחצים',
   stars:'לוחצים', music:'מוזיקה', question:'משחק', truefalse:'משחק', reveal:'משחק', sort:'משחק', wheel:'משחק', dice:'משחק', timer:'אנימציה', quiet:'אנימציה', done:'אנימציה' };
 const SETS = [
   { k:'hello', n:'בוקר טוב', d:'פתיחה חמה עם שמש עולה', e:'☀️', mk:() => [mk('title', { title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️' })] },
   { k:'whoin', n:'מי כאן היום', d:'צוות ותלמידים, עם תמונות', e:'🙋', mk:() => [sample('staffin'), sample('kidsin')] },
+  { k:'cal', n:'לוח שנה וחגים', d:'החודש עם החגים, ימי הולדת ואירועים, החודש הבא והעונה', e:'📅', mk:() => [sample('month'), Object.assign(sample('month'), { off:1, events:[] }), sample('season')] },
   { k:'dayout', n:'איזה יום ומה בחוץ', d:'ימי השבוע, ומזג אוויר שמשנה את השמיים', e:'🌦️', mk:() => [sample('weather'), sample('outside')] },
   { k:'music', n:'מוזיקה', d:'שירים שמתנגנים בלחיצה', e:'🎵', mk:() => [mk('music', { title:'מוזיקת בוקר', emoji:'🎵', songs:[{e:'☀️',t:'בוקר טוב',url:''},{e:'🎶',t:'שיר הימים',url:''}] })] },
   { k:'feel', n:'איך אני מרגיש', d:'כל ילד בוחר רגש', e:'😊', mk:() => [sample('feel')] },
@@ -2224,7 +2240,9 @@ function blockOf(b){ if (b.set) { const x = SETS.find(z => z.k === b.set); retur
 function kArt(k){ return '<svg viewBox="0 0 120 80" aria-hidden="true">' + KART[k] + '</svg>'; }
 
 /* ============================= presentations area: tabs like the games area ============================= */
-let HT = ({'#mine':'mine', '#tpl':'tpl', '#comm':'comm'})[location.hash] || 'home';
+/* shared decks move to the site's teachers' community page. Until that page is live, the live copy keeps its own tab */
+const COMM_TAB = !/\/staging\//.test(location.pathname) && !window.COMM_ON_SITE;
+let HT = ({'#mine':'mine', '#tpl':'tpl', '#comm':COMM_TAB ? 'comm' : 'home'})[location.hash] || 'home';
 let TF = 'all', TT = '', TQ = '';
 const TGI = { all:['🖥️','#1cb0f6'], morning:['☀️','#ff9600'], routine:['🪥','#1cb0f6'], learn:['📚','#58cc02'], quiz:['❓','#ff4b4b'],
   social:['💛','#e0a800'], event:['🎉','#ce82ff'], season:['🍂','#d98324'] };
@@ -2367,14 +2385,14 @@ function homeEl(){
   h.appendChild(siteHeader());
   nav.innerHTML = '<div class="gwrap">' +
     '<nav class="gtabs" role="tablist" aria-label="בתוך אזור המצגות">' +
-      [['home','סקירה'],['mine','המצגות שלי'],['tpl','תבניות'],['comm','מהקהילה']].map(([k, n]) =>
+      [['home','סקירה'],['mine','המצגות שלי'],['tpl','תבניות']].concat(COMM_TAB ? [['comm','מהקהילה']] : []).map(([k, n]) =>
         '<button role="tab" data-ht="' + k + '" aria-selected="' + (HT === k) + '"' + (HT === k ? ' class="on"' : '') + '>' + n +
         '</button>').join('') + '</nav>' +
     '<span class="gsp"></span><button class="pri gnew" id="gnew" aria-label="יצירת מצגת"><span aria-hidden="true" class="bigplus">＋</span><span class="gl">יצירת מצגת</span></button></div>';
   nav.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => goTab(b.dataset.ht));
   nav.querySelector('.gtabs').onkeydown = e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const ks = ['home','mine','tpl','comm']; const i = ks.indexOf(HT) + (e.key === 'ArrowLeft' ? 1 : -1);
+    const ks = ['home','mine','tpl'].concat(COMM_TAB ? ['comm'] : []); const i = ks.indexOf(HT) + (e.key === 'ArrowLeft' ? 1 : -1);
     if (ks[i]) { goTab(ks[i]); const n = document.querySelector('[data-ht="' + ks[i] + '"]'); if (n) n.focus(); } };
   nav.querySelector('#gnew').onclick = () => openWizard();
   { const tabs = nav.querySelector('.gtabs'), ind = document.createElement('span'); ind.className = 'ind'; ind.setAttribute('aria-hidden', 'true'); tabs.appendChild(ind);
@@ -3497,21 +3515,19 @@ function shareDeck(d){
   m.innerHTML = '<div class="mhead"><div><h2>שיתוף בקהילת המורים</h2><p>מורים אחרים יוכלו להציג אותה ולשמור עותק. המצגת שלכם לא משתנה.</p></div><span style="flex-grow:1"></span>' +
     '<button class="b iconbtn" id="x" aria-label="סגירה">' + ic('close') + '</button></div>' +
     '<div class="shbody"><div class="shpv"></div><div class="shf">' +
-    '<label class="fh" for="sht">שם המצגת בקהילה</label><input class="inp" id="sht" maxlength="60" value="' + esc(d.name) + '">' +
-    '<div class="fh">נושא</div><div class="ctops shtops">' + CTOPICS.map(([k, n, e]) => '<button type="button" data-t="' + k + '"><span>' + e + '</span>' + n + '</button>').join('') + '</div>' +
+    '<div class="shrow"><div><label class="fh" for="sht">שם המצגת בקהילה</label><input class="inp" id="sht" maxlength="60" value="' + esc(d.name) + '"></div>' +
+    '<div><label class="fh" for="shc">נושא</label><select class="inp shsel" id="shc"><option value="">בוחרים נושא</option>' + CTOPICS.map(([k, n, e]) => '<option value="' + k + '">' + e + ' ' + n + '</option>').join('') + '</select></div></div>' +
     '<label class="fh" for="shd">כמה מילים עליה (לא חובה)</label><input class="inp" id="shd" maxlength="140" placeholder="למשל: מפגש בוקר לגן, עם שירים ומזג אוויר">' +
     (hasPhotos ? '<p class="shnote">' + ic('person') + 'התמונות של התלמידים והצוות נשארות רק אצלכם. בקהילה יופיע במקומן סמל.</p>' : '') +
     '<p class="shst" role="status"></p><button class="pri" id="go">' + ic('share') + 'לשתף</button></div></div>';
   miniInto(m.querySelector('.shpv'), d.slides[0], d.theme, d.style || {});
   let topic = d.kind === 'morning' ? 'morning' : '';
-  const tops = m.querySelectorAll('[data-t]');
-  const mark = () => tops.forEach(b => { b.classList.toggle('on', b.dataset.t === topic); b.setAttribute('aria-pressed', b.dataset.t === topic); });
-  tops.forEach(b => b.onclick = () => { topic = b.dataset.t; mark(); }); mark();
+  const sel = m.querySelector('#shc'); sel.value = topic; sel.onchange = () => { topic = sel.value; sel.classList.toggle('empty', !topic); }; sel.classList.toggle('empty', !topic);
   m.querySelector('#x').onclick = () => shut(scrim);
   m.querySelector('#go').onclick = async () => {
     const st = m.querySelector('.shst'), title = m.querySelector('#sht').value.trim();
     if (!title) { st.textContent = 'כותבים שם למצגת.'; return m.querySelector('#sht').focus(); }
-    if (!topic) { st.textContent = 'בוחרים נושא, כדי שמורים ימצאו אותה.'; return; }
+    if (!topic) { st.textContent = 'בוחרים נושא, כדי שמורים ימצאו אותה.'; return sel.focus(); }
     const deck = JSON.stringify(cloudStrip({ name:title, theme:d.theme, style:d.style || null, kind:d.kind || null, slides:d.slides }));
     if (deck.length > 900000) { st.textContent = 'המצגת גדולה מדי לשיתוף. אפשר לשתף עותק עם פחות תמונות.'; return; }
     const id = 'deck-' + d.id + '-' + window.CU.uid.slice(0, 6), now = Date.now();
@@ -3520,10 +3536,14 @@ function shareDeck(d){
     const go = m.querySelector('#go'); go.disabled = true; st.textContent = 'משתפים…';
     try { if (window.CSTG) throw Error('staging'); await FBX.db.doc('community/' + id).set(post);
       COMMD = (COMMD || []).filter(c => c.id !== id); COMMD.unshift(post);
-      shut(scrim); toast('המצגת שותפה בקהילה. תודה!'); if (view === 'home' && HT === 'comm') draw();
+      shut(scrim, () => confirmBox({ title:'המצגת שותפה בקהילת המורים', text:'מורים אחרים יכולים עכשיו למצוא אותה בקהילה, להציג אותה ולשמור עותק. תודה!', yes:'לראות בקהילה', no:'סגירה', ok:() => { location.href = COMM_TAB ? './#comm' : '../#community-deck'; if (COMM_TAB) { HT = 'comm'; COMMD = null; draw(); } } }));
     } catch (e) { go.disabled = false; st.textContent = window.CSTG ? 'בגרסת הבדיקה אין שיתוף אמיתי.' : 'השיתוף לא הצליח. בודקים את החיבור ומנסים שוב.'; }
   };
 }
+/* ?share=1 opens "which deck to share?" (the community page links here) */
+(function () { if (new URLSearchParams(location.search).get('share') !== '1') return;
+  setTimeout(() => { const mine = (typeof LIB !== 'undefined' ? LIB : []).filter(d => !d._new);
+    if (!mine.length) toast('עוד אין לכם מצגת שמורה לשתף. יוצרים מצגת ושומרים אותה, ואז משתפים'); else pickToShare(mine); }, 400); })();
 /* a link to one shared deck: /presentations/?deck=<id> */
 (function () { const q = new URLSearchParams(location.search).get('deck'); if (!q) return;
   const open = () => commLoad(true).then(l => { const c = l.find(x => x.id === q); if (c) openTemplate(commAsTpl(c)); else toast('המצגת הזאת כבר לא משותפת'); });
@@ -3563,10 +3583,12 @@ function dayJumps(s){
     r.innerHTML = '<span class="djd">' + dn + '</span><span class="djar" aria-hidden="true">\u2190</span>';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'djpick' + (j >= 0 ? ' has' : '');
     b.setAttribute('aria-label', 'השקופית של יום ' + dn);
-    b.innerHTML = j >= 0 ? '<span class="gm"></span><b>שקופית ' + (j + 1) + '</b>' : '<b>בחירת שקופית</b>';
-    if (j >= 0) miniInto(b.querySelector('.gm'), D.slides[j], D.theme, D.style || {});
-    b.onclick = () => slidePick(b, s, v => { s.dayGo[i] = v; ch(); });
+    b.innerHTML = j >= 0 ? '<span class="gm"></span><b>שקופית ' + (j + 1) + '</b><i class="djopen">לפתוח</i>' : ic('plus') + '<b>ליצור סדר יום</b>';
+    if (j >= 0) { miniInto(b.querySelector('.gm'), D.slides[j], D.theme, D.style || {}); b.onclick = () => { cur = j; sel = null; panel = 'type'; panelAnim = true; draw(); }; }
+    else { b.classList.add('mk'); b.onclick = () => dayOpen(s, i); }
     r.appendChild(b);
+    if (j < 0) { const pk = document.createElement('button'); pk.type = 'button'; pk.className = 'b iconbtn djalt'; pk.innerHTML = ic('cards'); pk.title = 'או לבחור שקופית שכבר יש';
+      pk.setAttribute('aria-label', 'לבחור שקופית קיימת ליום ' + dn); pk.onclick = () => slidePick(pk, s, v => { s.dayGo[i] = v; ch(); }); r.appendChild(pk); }
     if (j >= 0) { const x = document.createElement('button'); x.type = 'button'; x.className = 'b iconbtn djx'; x.setAttribute('aria-label', 'בלי מעבר ביום ' + dn); x.innerHTML = ic('close');
       x.onclick = () => { delete s.dayGo[i]; ch(); }; r.appendChild(x); }
     rows.appendChild(r);
@@ -3575,17 +3597,135 @@ function dayJumps(s){
   const mkb = document.createElement('button'); mkb.type = 'button'; mkb.className = 'b djmake';
   mkb.innerHTML = ic('plus') + 'ליצור סדר יום לכל יום שחסר';
   mkb.onclick = () => {
-    const at = D.slides.indexOf(s); let k = at + 1, n = 0;
-    while (k < D.slides.length && D.slides[k]._dayOf === s.id) k++;
-    DAYN.forEach((dn, i) => { if (s.dayGo[i] && slideById(s.dayGo[i]) >= 0) return;
-      const d = mk('day', { title:'סדר היום של יום ' + dn, items:[{e:'🧺',t:'מפגש בוקר'},{e:'📚',t:'שיעור'},{e:'🥪',t:'ארוחה'},{e:'⚽',t:'הפסקה'},{e:'🎨',t:'יצירה'}] });
-      d._dayOf = s.id;
-      d.els = [{ id:uid(), kind:'button', x:20, y:16, size:18, color:'#1c89c4', text:'חזרה לימים', action:'next', go:s.id, bold:true }];
-      D.slides.splice(k++, 0, d); s.dayGo[i] = d.id; n++; });
+    let n = 0;
+    DAYN.forEach((dn, i) => { if (s.dayGo[i] && slideById(s.dayGo[i]) >= 0) return; dayMake(s, i); n++; });
     save(); draw(); toast(n ? 'נוספו ' + n + ' שקופיות סדר יום. משנים בכל אחת את הפעילויות של אותו יום' : 'לכל הימים כבר יש שקופית');
   };
   box.appendChild(mkb);
   return box;
+}
+
+/* ---- the month calendar: Hebrew-calendar holidays by themselves, plus the class's own birthdays and events ---- */
+const SEASONS = [{n:'חורף', e:'⛄', w:'מעיל וגשם', bg:'#e6f2fb'},{n:'אביב', e:'🌸', w:'פרחים ופריחה', bg:'#fdeef4'},{n:'קיץ', e:'☀️', w:'כובע ומים', bg:'#fff4d6'},{n:'סתיו', e:'🍂', w:'עלים נושרים', bg:'#fbeedd'}];
+function seasonOf(d){ const m = d.getMonth(); return m === 11 || m < 2 ? 0 : m < 5 ? 1 : m < 8 ? 2 : 3; }
+const HMON = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+let _hebF = null, _hebY = null;
+function hebDay(d){ try { _hebF = _hebF || new Intl.DateTimeFormat('en-u-ca-hebrew', { day:'numeric', month:'long' });
+  const [n, ...m] = _hebF.format(d).split(' '); return { d:+n, m:m.join(' ') }; } catch(e){ return null; } }
+function hebMonthName(d){ try { _hebY = _hebY || new Intl.DateTimeFormat('he-u-ca-hebrew', { month:'long' }); return _hebY.format(d); } catch(e){ return ''; } }
+/* returns the holiday that starts on (or runs through) this date */
+function holidayOn(d){
+  const h = hebDay(d); if (!h) return null; const wd = d.getDay(), M = h.m, n = h.d;
+  const adar = M === 'Adar' || M === 'Adar II';
+  const T = { Tishri:{1:['ראש השנה','🍎'],10:['יום כיפור','🕊️'],15:['סוכות','🌿'],22:['שמחת תורה','📜']}, Kislev:{25:['חנוכה','🕎']}, Shevat:{15:['ט״ו בשבט','🌳']}, Nisan:{15:['פסח','🫓']}, Iyar:{18:['ל״ג בעומר','🔥']}, Sivan:{6:['שבועות','🧺']} };
+  if (T[M] && T[M][n]) return { t:T[M][n][0], e:T[M][n][1], first:true };
+  if (adar && n === 14) return { t:'פורים', e:'🎭', first:true };
+  /* memorial days and independence day move so they never touch Shabbat */
+  if (M === 'Nisan') { const yh = (n === 27 && wd !== 5 && wd !== 0) || (n === 26 && wd === 4) || (n === 28 && wd === 1); if (yh) return { t:'יום השואה', e:'🕯️', first:true, sad:true }; }
+  if (M === 'Iyar') { const ind = (n === 5 && wd !== 5 && wd !== 6 && wd !== 1) || (n === 4 && wd === 4) || (n === 3 && wd === 4) || (n === 6 && wd === 2);
+    if (ind) return { t:'יום העצמאות', e:'🇮🇱', first:true };
+    const nd = new Date(d); nd.setDate(nd.getDate() + 1); const nh = hebDay(nd), nw = nd.getDay();
+    if (nh && nh.m === 'Iyar' && ((nh.d === 5 && nw !== 5 && nw !== 6 && nw !== 1) || (nh.d === 4 && nw === 4) || (nh.d === 3 && nw === 4) || (nh.d === 6 && nw === 2))) return { t:'יום הזיכרון', e:'🕯️', first:true, sad:true }; }
+  const run = { Tishri:[15, 21, 'סוכות', '🌿'], Nisan:[15, 21, 'פסח', '🫓'] }[M];
+  if (run && n > run[0] && n <= run[1]) return { t:run[2], e:run[3] };
+  if ((M === 'Kislev' && n > 25) || (M === 'Tevet' && n <= 3)) { const b = new Date(d); for (let k = 1; k <= 7; k++) { b.setDate(b.getDate() - 1); const bh = hebDay(b); if (bh && bh.m === "Kislev" && bh.d === 25) return { t:'חנוכה', e:'🕎' }; } }
+  return null;
+}
+function monthOf(s){ const n = new Date(); return new Date(n.getFullYear(), n.getMonth() + (+s.off || 0), 1); }
+function eventsOn(s, d){ const out = [], md = (d.getMonth() + 1) + '-' + d.getDate();
+  (s.events || []).forEach(ev => { if (!ev.d) return; const [y, m, dd] = ev.d.split('-').map(Number);
+    if ((ev.y ? '' : y + '-') + m + '-' + dd === (ev.y ? '' : d.getFullYear() + '-') + md) out.push(ev); }); return out; }
+function renderMonth(C, s, th, live){
+  const first = monthOf(s), Y = first.getFullYear(), Mo = first.getMonth(), days = new Date(Y, Mo + 1, 0).getDate();
+  const today = new Date(), isNow = today.getFullYear() === Y && today.getMonth() === Mo;
+  const hol = s.hol !== '0', heb = s.heb !== '0', sea = s.sea !== '0';
+  const hm = heb ? [hebMonthName(first), hebMonthName(new Date(Y, Mo, days))].filter((v, i, a) => v && a.indexOf(v) === i).join(' – ') : '';
+  const z = SEASONS[seasonOf(new Date(Y, Mo, 15))];
+  let cells = '', list = [];
+  ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].forEach(w => cells += '<b class="mw">' + w + '</b>');
+  for (let i = 0; i < first.getDay(); i++) cells += '<i class="mx"></i>';
+  for (let n = 1; n <= days; n++) { const d = new Date(Y, Mo, n), h = hol ? holidayOn(d) : null, ev = eventsOn(s, d);
+    const tod = isNow && n === today.getDate();
+    const mark = ev.length ? ev[0].e : h ? h.e : '';
+    if (h && h.first) list.push({ n, e:h.e, t:h.t, d });
+    ev.forEach(x => list.push({ n, e:x.e || '⭐', t:x.t || 'אירוע', d, own:true }));
+    cells += '<span class="md' + (tod ? ' now' : '') + (d.getDay() === 6 ? ' sat' : '') + (mark ? ' has' : '') + (h && !h.first && !ev.length ? ' run' : '') + '"' + (mark ? ' data-say="' + esc(n + ' ב' + HMON[Mo] + ', ' + (ev[0] ? ev[0].t : h.t)) + '"' : '') + '>' +
+      '<b>' + n + '</b>' + (mark ? '<em>' + mark + '</em>' : '') + (tod ? '<u style="background:' + th.acc + '">היום</u>' : '') + '</span>'; }
+  list.sort((a, b) => a.n - b.n);
+  const up = isNow ? list.filter(x => x.n >= today.getDate()) : list;
+  C.innerHTML = '<div class="mcal"><div class="mhd"><div><div class="mtt">' + esc(s.title || HMON[Mo] + ' ' + Y) + '</div>' +
+      (s.title ? '<div class="mst">' + HMON[Mo] + ' ' + Y + '</div>' : '') + (hm ? '<div class="mst">' + esc(hm) + '</div>' : '') + '</div>' +
+      (sea ? '<span class="msea" style="background:' + z.bg + '"><i>' + z.e + '</i>' + z.n + '</span>' : '') + '</div>' +
+    '<div class="mbody2"><div class="mgrid2">' + cells + '</div><div class="mlist"><div class="mlh">' + (isNow ? 'מה קרוב' : 'מה יהיה החודש') + '</div>' +
+      (up.length ? up.slice(0, 5).map(x => '<div class="mli' + (x.own ? ' own' : '') + '" data-say="' + esc(x.n + ' ב' + HMON[Mo] + ', ' + x.t) + '"><span class="mle">' + x.e + '</span><span class="mlt"><b>' + esc(x.t) + '</b><i>' + x.n + ' ב' + HMON[Mo] + (isNow && x.n === today.getDate() ? ' · היום' : '') + '</i></span></div>').join('') + (up.length > 5 ? '<div class="mlmore">ועוד ' + (up.length - 5) + '</div>' : '')
+        : '<div class="mlno">אין חגים או אירועים ' + (isNow ? 'עד סוף החודש' : 'בחודש הזה') + '</div>') +
+    '</div></div></div>';
+}
+/* content panel: which month, and the class's own dates */
+function monthFields(s){
+  const box = document.createElement('div'); box.className = 'mfields';
+  const ch = () => { save(); draw(); };
+  const add = document.createElement('div'); add.className = 'mfadd';
+  [['🎂', 'יום הולדת', 1, 'יום הולדת'], ['⭐', 'אירוע', 0, 'אירוע']].forEach(([e, n, y, t]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'b';
+    b.innerHTML = ic('plus') + '<span class="mfe">' + e + '</span>' + n;
+    b.onclick = () => { const f = monthOf(s), dd = new Date(); const day = (+s.off ? 1 : dd.getDate());
+      (s.events = s.events || []).push({ d:f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0'), e, t:y ? 'יום הולדת ל' : t, y });
+      ch(); setTimeout(() => { const l = document.querySelectorAll('.mfrow .inp.t'); const i = l[l.length - 1]; if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 60); };
+    add.appendChild(b); });
+  const h = document.createElement('div'); h.className = 'fh'; h.innerHTML = 'ימי הולדת ואירועים' + qm('החגים מופיעים בלוח לבד. כאן מוסיפים את התאריכים של הכיתה: יום הולדת חוזר בכל שנה, אירוע מופיע פעם אחת.');
+  box.appendChild(h);
+  (s.events || []).forEach((ev, i) => { const r = document.createElement('div'); r.className = 'mfrow';
+    const e = document.createElement('button'); e.type = 'button'; e.className = 'b ebtn'; e.innerHTML = picHTML(ev.e, '⭐'); e.setAttribute('aria-label', 'החלפת ציור');
+    e.onclick = () => emojiPop(e, s, 'events.' + i + '.e');
+    const d = document.createElement('input'); d.type = 'date'; d.className = 'inp d'; d.value = ev.d || ''; d.setAttribute('aria-label', 'תאריך');
+    d.onchange = () => { ev.d = d.value; ch(); };
+    const tx = document.createElement('input'); tx.className = 'inp t'; tx.value = ev.t || ''; tx.placeholder = ev.y ? 'יום הולדת ל...' : 'מה יהיה'; tx.setAttribute('aria-label', 'מה יהיה');
+    tx.oninput = () => { ev.t = tx.value; save(); drawThumbs(); redrawStage(); };
+    const rp = document.createElement('button'); rp.type = 'button'; rp.className = 'b mfy' + (ev.y ? ' on' : ''); rp.textContent = ev.y ? 'כל שנה' : 'פעם אחת';
+    rp.title = 'לחיצה מחליפה בין "כל שנה" ל"פעם אחת"'; rp.onclick = () => { ev.y = ev.y ? 0 : 1; ch(); };
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרה');
+    x.onclick = () => { s.events.splice(i, 1); ch(); };
+    const l1 = document.createElement('div'); l1.className = 'mfl'; l1.append(e, tx, x);
+    const l2 = document.createElement('div'); l2.className = 'mfl2'; l2.append(d, rp);
+    r.append(l1, l2); box.appendChild(r); });
+  box.appendChild(add);
+  const nx = document.createElement('button'); nx.type = 'button'; nx.className = 'b mfnext';
+  const f = monthOf(s), nm = HMON[(f.getMonth() + 1) % 12];
+  nx.innerHTML = ic('plus') + 'להוסיף שקופית של ' + nm;
+  nx.onclick = () => { const at = D.slides.indexOf(s), c = mk('month', { off:(+s.off || 0) + 1, events:JSON.parse(JSON.stringify(s.events || [])).filter(ev => ev.y), hol:s.hol, heb:s.heb, sea:s.sea, bg:s.bg, deco:s.deco });
+    D.slides.splice(at + 1, 0, c); cur = at + 1; sel = null; panel = 'type'; panelAnim = true; save(); draw(); toast('נוספה שקופית של ' + nm + '. ימי ההולדת עברו איתה'); };
+  box.appendChild(nx);
+  return box;
+}
+
+/* make (if missing) the schedule slide of day i, in day order, and open it to fill in */
+function dayMake(s, i){
+  const have = s.dayGo[i] && slideById(s.dayGo[i]);
+  if (have >= 0) return have;
+  let k = D.slides.indexOf(s) + 1;
+  while (k < D.slides.length && D.slides[k]._dayOf === s.id && DAYN.findIndex((_, x) => s.dayGo[x] === D.slides[k].id) < i) k++;
+  const dn = DAYN[i];
+  const d = mk('day', { title:'סדר היום של יום ' + dn, items:[{e:'🧺',t:'מפגש בוקר'},{e:'📚',t:'שיעור'},{e:'🥪',t:'ארוחה'},{e:'⚽',t:'הפסקה'},{e:'🎨',t:'יצירה'}] });
+  d._dayOf = s.id;
+  d.els = [{ id:uid(), kind:'button', x:20, y:16, size:18, color:'#1c89c4', text:'חזרה לימים', action:'next', go:s.id, bold:true }];
+  D.slides.splice(k, 0, d); s.dayGo[i] = d.id; return k;
+}
+function dayOpen(s, i){ const k = dayMake(s, i); cur = k; sel = null; panel = 'type'; panelAnim = true; save(); draw();
+  requestAnimationFrame(() => document.querySelectorAll('.panel').forEach(p => { p.scrollTop = 0; })); }
+/* on a day's own schedule slide: which day it is, and the way on to the next day */
+function dayNav(s){
+  const w = slideById(s._dayOf), ws = w >= 0 ? D.slides[w] : null; if (!ws || !ws.dayGo) return null;
+  const i = DAYN.findIndex((_, x) => ws.dayGo[x] === s.id); if (i < 0) return null;
+  const box = document.createElement('div'); box.className = 'djnav';
+  box.innerHTML = '<div class="djnow"><span class="djd">' + DAYN[i] + '</span><div><b>סדר היום של יום ' + DAYN[i] + '</b><i>משנים כאן את הפעילויות של היום הזה</i></div></div>';
+  const row = document.createElement('div'); row.className = 'djgo';
+  const back = document.createElement('button'); back.type = 'button'; back.className = 'b'; back.textContent = 'לכל הימים';
+  back.onclick = () => { cur = w; sel = null; panel = 'type'; panelAnim = true; draw(); }; row.appendChild(back);
+  if (i < DAYN.length - 1) { const nx = DAYN[i + 1], has = ws.dayGo[i + 1] && slideById(ws.dayGo[i + 1]) >= 0;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'b pri djnext';
+    b.innerHTML = '<span>' + (has ? 'ליום ' + nx : 'ליצור יום ' + nx) + '</span><span aria-hidden="true">\u2190</span>';
+    b.onclick = () => dayOpen(ws, i + 1); row.appendChild(b); }
+  box.appendChild(row); return box;
 }
 
 /* a picture row: what it is now, and a button that opens the picker */
@@ -3748,6 +3888,8 @@ function sample(k){
     stars:{title:'לוח הכוכבים שלנו', got:2, total:5},
     feel:{title:'איך אני מרגיש היום?'},
     weather:{title:'איזה יום היום?'},
+    month:{title:'', off:0, events:[{d:'', e:'🎂', t:'יום הולדת', y:1}]},
+    season:{title:'איזו עונה עכשיו?'},
     outside:{title:'מה מזג האוויר בחוץ?'},
     music:{title:'שיר בוקר טוב', emoji:'🎵'},
     done:{title:'כל הכבוד!', emoji:'🎉'},
@@ -3792,6 +3934,8 @@ const QUESTIONS = {
   dice:    [{label:'הכותרת', key:'title', ph:'מה יצא?'}],
   feel:    [{label:'הכותרת', key:'title', ph:'איך אני מרגיש היום?'}],
   weather: [{label:'הכותרת', key:'title', ph:'איזה יום היום?'}],
+  month:   [{label:'הכותרת', key:'title', ph:'החודש שלנו'}],
+  season:  [{label:'הכותרת', key:'title', ph:'איזו עונה עכשיו?'}],
   outside: [{label:'הכותרת', key:'title', ph:'מה מזג האוויר בחוץ?'}],
   music:   [{label:'מה שומעים', key:'title', ph:'שיר בוקר טוב'},
             {label:'קישור לשיר (אפשר להשאיר ריק)', key:'url', ph:'https://...'}],
@@ -3849,7 +3993,7 @@ function askQuestions(type){
     qs.forEach((qq, i) => {
       if (i < step) {
         const d = document.createElement('div'); d.className = 'qstep';
-        d.innerHTML = '<span style="width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800">✓</span>' +
+        d.innerHTML = '<span style="width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800">' + CHK + '</span>' +
           '<div style="flex-grow:1"><b>' + esc(qq.label) + '</b><div class="v">' + (qq.emoji ? '<span class="qpv">' + picHTML(ans[qq.key] || qq.ph || '') + '</span>' : esc(String(ans[qq.key] || '—').replace(/\n/g, ' · ').slice(0, 42))) + '</div></div>';
         const ch = document.createElement('button'); ch.className = 'link'; ch.textContent = 'שינוי';
         ch.onclick = () => { step = i; render(); };
@@ -4052,10 +4196,10 @@ function drawPresent(){
   const top = document.createElement('div'); top.className = 'ptop';
   const tool = k => { pTool = (pTool === k) ? null : k; drawPresent(); };
   [['close','\u05d9\u05e6\u05d9\u05d0\u05d4', closePresent, false],
-   ['pen','\u05e2\u05d8 \u05dc\u05e1\u05d9\u05de\u05d5\u05df \u05e2\u05dc \u05d4\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea', () => tool('pen'), pTool === 'pen'],
+   ['pencil','\u05e2\u05d9\u05e4\u05e8\u05d5\u05df \u05dc\u05e1\u05d9\u05de\u05d5\u05df \u05e2\u05dc \u05d4\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea', () => tool('pen'), pTool === 'pen'],
    ['spot','\u05d6\u05e8\u05e7\u05d5\u05e8: \u05de\u05d0\u05d9\u05e8 \u05e8\u05e7 \u05d0\u05ea \u05de\u05d4 \u05e9\u05de\u05e8\u05d0\u05d9\u05dd', () => tool('spot'), pTool === 'spot']
   ].forEach(([i, a, fn, on]) => { const b = document.createElement('button'); b.className = 'w' + (on ? ' on' : '');
-    b.title = a; b.setAttribute('aria-label', a); b.innerHTML = ic(i) + '<span class="pl">' + ({close:'יציאה', pen:'עט', spot:'זרקור'})[i] + '</span>'; b.onclick = fn; top.appendChild(b); });
+    b.title = a; b.setAttribute('aria-label', a); b.innerHTML = ic(i) + (i === 'close' ? '' : '<span class="pl">' + ({pencil:'עיפרון', spot:'זרקור'})[i] + '</span>'); if (i === 'close') b.classList.add('px'); b.onclick = fn; top.appendChild(b); });
   if (pTool === 'pen') { const cl = document.createElement('button');
     cl.className = 'w'; cl.style.width = 'auto'; cl.style.padding = '0 14px'; cl.style.fontWeight = '800'; cl.style.fontSize = '15px';
     cl.textContent = '\u05dc\u05e0\u05e7\u05d5\u05ea'; cl.onclick = () => drawPresent(); top.appendChild(cl); }
@@ -4073,8 +4217,20 @@ function drawPresent(){
   const go = d => { const n = pStep(d);
     if (n === pIdx) return; pDir = d > 0 ? 'next' : 'prev'; pIdx = n; drawPresent(); };
   edgeArrows(p, go);
-  const spk = document.createElement('button'); spk.className = 'w'; spk.innerHTML = ic('sound'); spk.title = 'הקראה בקול'; spk.setAttribute('aria-label', 'הקראה בקול');
-  spk.onclick = () => say(s.title || ''); top.insertBefore(spk, top.children[1]);
+  /* like PowerPoint: a click on an empty spot of the slide moves on. Anything that does something keeps its own click */
+  let pdn = null; holder.addEventListener('pointerdown', e => { pdn = [e.clientX, e.clientY, Date.now()]; }, true);
+  holder.addEventListener('click', e => { if (!pdn || Math.hypot(e.clientX - pdn[0], e.clientY - pdn[1]) > 8 || Date.now() - pdn[2] > 800) return; if (pTool || e.defaultPrevented || window.getSelection && String(window.getSelection())) return;
+    for (let n = e.target; n && n !== holder; n = n.parentElement) {
+      if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT|IFRAME|VIDEO|AUDIO|LABEL)$/.test(n.tagName) || n.onclick || n.onpointerdown || n.isContentEditable || n.hasAttribute('data-say') || n.draggable) return;
+      const c = getComputedStyle(n).cursor; if (c === 'pointer' || c === 'grab' || c === 'move') return; }
+    go(1); });
+  const spk = document.createElement('button'); spk.className = 'w pmute';
+  const spkSet = () => { const m = pMuted(); spk.classList.toggle('on', m); spk.innerHTML = ic(m ? 'mute' : 'sound');
+    const a = m ? 'הצלילים מושתקים. לחיצה מחזירה אותם' : 'השתקת הצלילים במצגת'; spk.title = a; spk.setAttribute('aria-label', a); spk.setAttribute('aria-pressed', String(m)); };
+  spkSet();
+  spk.onclick = () => { const m = !pMuted(); try { localStorage.setItem('gesher-slides-mute', m ? '1' : ''); } catch(e){}
+    if (m) { try { hushSay(); } catch(e){} } spkSet(); toast(m ? 'הצלילים במצגת מושתקים' : 'הצלילים חזרו'); };
+  top.insertBefore(spk, top.children[1]);
 
   document.body.appendChild(p);
   if (opening && !document.fullscreenElement && document.documentElement.requestFullscreen)
@@ -4826,7 +4982,7 @@ function renderClass(C, s, th, live, wrap){
   C.style.gap = '14px';
   C.innerHTML = '<div style="font-size:40px">' + esc(s.title || (only === 'staff' ? 'מי מהצוות כאן היום?' : only ? 'מי מהתלמידים כאן היום?' : 'מי בכיתה היום?')) + '</div>';
   const av = p => '<span class="avw" style="width:' + big + 'px;height:' + big + 'px">' + (p.img ? '<img src="' + p.img + '" alt="">' : '<span style="font-size:' + Math.round(big * .56) + 'px">' + (p.e || '🙂') + '</span>') +
-    '<i class="ok" aria-hidden="true">\u2713</i></span>';
+    '<i class="ok" aria-hidden="true">' + CHK + '</i></span>';
   const grp = (lab, list, col) => { if (!list.length) return; const g = document.createElement('div'); g.className = 'pgrp';
     g.innerHTML = '<b class="plab" style="background:' + col + '">' + lab + '</b><div class="prow"></div>';
     list.forEach(p => { const c = document.createElement('div'); c.className = 'pers' + (live ? ' away' : '');
@@ -4842,7 +4998,7 @@ function renderClass(C, s, th, live, wrap){
     const rh = Math.min(70, Math.floor((360 - (rows - 1) * 10) / rows)), av2 = rh - 14, fs = Math.min(28, Math.round(rh * .42));
     const L = document.createElement('div'); L.className = 'plist'; L.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,' + (cols === 1 ? 520 : cols === 2 ? 380 : 270) + 'px))';
     ppl.forEach(p => { const r = document.createElement('div'); r.className = 'prow2' + (live ? ' away' : '');
-      r.innerHTML = '<span class="pbox" aria-hidden="true">\u2713</span><span class="pav" style="width:' + av2 + 'px;height:' + av2 + 'px;font-size:' + Math.round(av2 * .6) + 'px">' +
+      r.innerHTML = '<span class="pbox" aria-hidden="true">' + CHK + '</span><span class="pav" style="width:' + av2 + 'px;height:' + av2 + 'px;font-size:' + Math.round(av2 * .6) + 'px">' +
         (p.img ? '<img src="' + p.img + '" alt="">' : (p.e || '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
       if (live) { r.setAttribute('role', 'checkbox'); r.tabIndex = 0; r.setAttribute('aria-checked', 'false'); r.setAttribute('aria-label', p.n || '');
         r.onclick = () => { const here = r.classList.toggle('here'); r.classList.toggle('away', !here); r.setAttribute('aria-checked', here);
@@ -4861,13 +5017,42 @@ function renderClass(C, s, th, live, wrap){
   cnt();
 }
 /* a photo stays on this computer only: shrunk and kept inside the presentation, never uploaded */
+/* a photo always fills its frame without stretching: the teacher sees it first, and can zoom and move it */
+function cropPhoto(img, cb){
+  const V = 260, OUT = 320, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, base = Math.max(V / iw, V / ih);
+  let z = 1, x = 0, y = 0;
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const m = document.createElement('div'); m.className = 'ask crop'; scrim.appendChild(m); document.body.appendChild(scrim);
+  m.innerHTML = '<h3>איך התמונה תיראה</h3><p>גוררים כדי להזיז, ומגדילים עם הפס. מה שבתוך העיגול יופיע בשקופית.</p>' +
+    '<div class="cropv" tabindex="0" aria-label="התמונה. אפשר להזיז עם החצים"><img alt="" draggable="false"><i class="cropring" aria-hidden="true"></i></div>' +
+    '<div class="cropz"><span aria-hidden="true">' + ic('image') + '</span><input type="range" min="1" max="3" step="0.01" value="1" aria-label="הגדלה"><span class="big" aria-hidden="true">' + ic('image') + '</span></div>' +
+    '<div class="row2"><button class="no">ביטול</button><button class="yes">לשים את התמונה</button></div>';
+  wireDialog(scrim, m, 'איך התמונה תיראה');
+  const v = m.querySelector('.cropv'), im = v.querySelector('img'), rg = m.querySelector('input'); im.src = img.src;
+  const lim = () => { const w = iw * base * z, h = ih * base * z, mx = (w - V) / 2, my = (h - V) / 2; x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)); return [w, h]; };
+  const paint = () => { const [w, h] = lim(); im.style.width = w + 'px'; im.style.height = h + 'px'; im.style.transform = 'translate(' + (x - w / 2 + V / 2) + 'px,' + (y - h / 2 + V / 2) + 'px)'; };
+  paint();
+  rg.oninput = () => { z = +rg.value; paint(); };
+  let drag = null;
+  v.addEventListener('pointerdown', e => { drag = { sx:e.clientX, sy:e.clientY, x, y }; v.setPointerCapture(e.pointerId); v.classList.add('on'); });
+  v.addEventListener('pointermove', e => { if (!drag) return; x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; paint(); });
+  const up = () => { drag = null; v.classList.remove('on'); }; v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
+  v.addEventListener('wheel', e => { e.preventDefault(); z = Math.max(1, Math.min(3, z - e.deltaY / 600)); rg.value = z; paint(); }, { passive:false });
+  v.addEventListener('keydown', e => { const k = { ArrowLeft:[8,0], ArrowRight:[-8,0], ArrowUp:[0,8], ArrowDown:[0,-8] }[e.key]; if (!k) return; e.preventDefault(); x += k[0]; y += k[1]; paint(); });
+  const done = ok => shut(scrim, () => { if (!ok) return cb(null);
+    const c = document.createElement('canvas'); c.width = c.height = OUT; const [w, h] = lim(), r = OUT / V;
+    c.getContext('2d').drawImage(img, (x - w / 2 + V / 2) * r, (y - h / 2 + V / 2) * r, w * r, h * r);
+    cb(c.toDataURL('image/jpeg', .85)); });
+  scrim.onclick = e => { if (e.target === scrim) done(false); };
+  m.querySelector('.no').onclick = () => done(false);
+  m.querySelector('.yes').onclick = () => done(true);
+  m.querySelector('.yes').focus();
+}
 function pickPhoto(cb){
   const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
   f.onchange = () => { const file = f.files && f.files[0]; if (!file) return;
     const img = new Image(); const url = URL.createObjectURL(file);
-    img.onload = () => { const z = 220, c = document.createElement('canvas'); c.width = c.height = z; const k = Math.max(z / img.width, z / img.height);
-      const w = img.width * k, h = img.height * k; c.getContext('2d').drawImage(img, (z - w) / 2, (z - h) / 2, w, h);
-      URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', .82)); };
+    img.onload = () => cropPhoto(img, d => { URL.revokeObjectURL(url); if (d) cb(d); });
     img.onerror = () => toast('את התמונה הזאת לא הצלחנו לפתוח. אפשר לנסות תמונה אחרת.');
     img.src = url; };
   f.click();
@@ -5059,6 +5244,11 @@ renderSlide = function(s, mode, thKey, stArg){
 const SOPTS = {
   day:[{k:'mark', vis:true, set:(s, v) => { s.mark = v; if (v === 'time') fillTimes(s); }, full:true, h:'מה מופיע ליד כל פעילות', q:'מספר מראה את הסדר. שעה מתאימה לכיתה שעובדת עם שעון. אפשר גם בלי כלום.', o:[['num','מספר'],['time','שעה'],['none','בלי']], d:'num'},
        {k:'play', vis:true, h:'מה עושים איתו בכיתה', q:'"מסמנים עכשיו": לוחצים על הפעילות שקורה עכשיו. "משחק סידור": הילדים גוררים כל פעילות למקום הנכון שלה ביום.', o:[['tap','מסמנים עכשיו'],['drag','משחק סידור']], d:'tap'}],
+  month:[{k:'off', vis:true, h:'איזה חודש', q:'הלוח מתעדכן לבד: "החודש" הוא תמיד החודש של היום, ו"החודש הבא" מתחלף בתחילת כל חודש.', o:[['0','החודש'],['1','החודש הבא'],['2','בעוד חודשיים']], d:'0'},
+         {k:'hol', sw:true, h:'חגים וימים מיוחדים', q:'ראש השנה, סוכות, חנוכה, ט״ו בשבט, פורים, פסח, יום השואה, יום הזיכרון, יום העצמאות, ל״ג בעומר ושבועות. מחושבים לפי הלוח העברי.', o:[['1','עם'],['0','בלי']], d:'1'},
+         {k:'heb', sw:true, h:'החודש העברי', o:[['1','עם'],['0','בלי']], d:'1'},
+         {k:'sea', sw:true, h:'העונה', o:[['1','עם'],['0','בלי']], d:'1'}],
+  season:[{k:'auto', sw:true, h:'העונה של עכשיו מסומנת', q:'כשהעונה לא מסומנת, התלמידים מחפשים אותה בעצמם.', o:[['1','כן'],['0','לא']], d:'1'}],
   weather:[{k:'auto', sw:true, h:'היום מסומן מראש', q:'כשהיום לא מסומן, התלמידים מחפשים אותו בעצמם, ומקבלים "נכון!" כשהם מוצאים.', o:[['1','כן'],['0','לא']], d:'1'},
            {k:'dots', sw:true, h:'נקודות מעל כל יום', q:'ראשון נקודה אחת, שני שתיים, שלישי שלוש. עוזר למי שעוד לא קורא.', o:[['1','עם'],['0','בלי']], d:'1'}],
   staffin:[{k:'fmt', vis:true, h:'איך זה נראה', q:'כרטיסים גדולים עם תמונות, או רשימה שמסמנים בה V ליד מי שהגיע.', o:[['cards','כרטיסים'],['list','רשימה עם V']], d:'cards'}]
@@ -5136,6 +5326,8 @@ function moreFields(s, out){
   optSegs(s, n => out.push(n), () => { save(); draw(); }, D.theme);
   if (s.type === 'day' && s.mark === 'time') out.push(timeFill(s, () => { save(); draw(); }));
   if (s.type === 'weather') out.push(dayJumps(s));
+  if (s.type === 'month') out.push(monthFields(s));
+  if (s._dayOf) { const n = dayNav(s); if (n) out.unshift(n); }
   const seg = (opts, val, on) => { const r = document.createElement('div'); r.className = 'seg';
     opts.forEach(([v, n]) => { const b = document.createElement('button'); b.className = (String(val) === String(v) ? 'on' : ''); b.textContent = n;
       b.setAttribute('aria-pressed', String(val) === String(v)); b.onclick = () => { on(v); save(); draw(); }; r.appendChild(b); }); out.push(r); };
@@ -5879,6 +6071,84 @@ html.a11y-cursor,html.a11y-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns=
 .wz-moret .mfan span{width:44%;margin-left:-22%;top:22%}
 .wz-moret .mfan span:nth-child(1){translate:-34px 0}.wz-moret .mfan span:nth-child(3){translate:34px 0}
 .wz-moret .pp{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden}
+</style>
+<style id="dayflow">
+.djpick.mk{border-style:solid;border-color:#bfe0f1;background:#eef8fd;color:#1c6e9c;justify-content:center}
+.djpick.mk .ic{width:18px;height:18px}
+.djpick .djopen{font-style:normal;margin-inline-start:auto;font-size:12px;color:var(--blue);font-weight:800}
+.djalt{flex:none}
+.djnav{border:2px solid #bfe0f1;background:#eef8fd;border-radius:16px;padding:12px;margin:0 0 14px;display:grid;gap:10px;animation:riseIn .3s ease both}
+.djnow{display:flex;align-items:center;gap:10px}.djnow b{display:block;font-size:15px}.djnow i{font-style:normal;font-size:12.5px;color:var(--mute)}
+.djnow .djd{flex:none;min-width:58px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;font-weight:900;color:#1c6e9c;box-shadow:0 3px 0 #bfe0f1}
+.djgo{display:flex;gap:8px}.djgo .b{flex:1;height:42px;justify-content:center;font-weight:800;white-space:nowrap;font-size:14px;padding:0 10px}.djgo .djnext{flex:1.3}
+.djnext{display:flex;align-items:center;gap:8px}
+</style>
+<style id="ptools">
+.ptop .w.px{width:46px;padding:0}
+.ptop .w.px:hover{background:#ffe3e3;color:#d33}
+.ptop .w.pmute.on{background:#ffe9d6;color:#b85a12}
+</style>
+<style id="monthcal">
+.slide .mcal{width:880px;display:flex;flex-direction:column;gap:12px;text-align:start}
+.slide .mhd{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.slide .mtt{font-size:44px;line-height:1.1}
+.slide .mst{font-size:19px;opacity:.7;font-weight:700;margin-top:2px}
+.slide .msea{display:flex;align-items:center;gap:8px;border-radius:99px;padding:8px 18px 8px 14px;font-size:22px;font-weight:800;color:#3a4a55;box-shadow:0 3px 0 rgba(20,40,55,.12)}
+.slide .msea i{font-style:normal;font-size:30px}
+.slide .mbody2{display:grid;grid-template-columns:1fr 290px;gap:16px;align-items:start}
+.slide .mgrid2{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:rgba(255,255,255,.9);border-radius:22px;padding:10px;box-shadow:0 4px 0 rgba(20,40,55,.12)}
+.slide .mgrid2 .mw{font-size:16px;text-align:center;opacity:.6;padding:2px 0}
+.slide .md{position:relative;height:50px;border-radius:12px;background:#f4f8fb;display:flex;align-items:center;justify-content:center;gap:2px;font-size:19px;color:#2a3a45}
+.slide .md b{font-weight:800}
+.slide .md.sat{background:#eef1f4;color:#7a8a95}
+.slide .md em{font-style:normal;font-size:20px;line-height:1}
+.slide .md.has{background:#fff6dc;box-shadow:inset 0 0 0 2px #f3d27a}
+.slide .md.run{background:#fffaeb}.slide .md.run em{opacity:.55;font-size:15px}
+.slide .md.now{box-shadow:inset 0 0 0 3px #1c89c4;background:#e3f3fc}
+.slide .md u{position:absolute;top:-9px;left:50%;transform:translateX(-50%);text-decoration:none;color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px;white-space:nowrap}
+.slide .mlist{background:rgba(255,255,255,.92);border-radius:22px;padding:12px;box-shadow:0 4px 0 rgba(20,40,55,.12);display:grid;gap:7px}
+.slide .mlh{font-size:19px;font-weight:800;opacity:.7;margin:0 4px}
+.slide .mli{display:flex;align-items:center;gap:10px;background:#f6f9fb;border-radius:14px;padding:6px 10px}
+.slide .mli.own{background:#fdf0f6}
+.slide .mle{font-size:30px;flex:none;width:38px;text-align:center}
+.slide .mlt b{display:block;font-size:19px;line-height:1.15}.slide .mlt i{font-style:normal;font-size:14px;opacity:.65;font-weight:700}
+.slide .mlmore{font-size:14px;font-weight:800;opacity:.6;text-align:center}
+.slide .mlno{font-size:16px;opacity:.6;padding:16px 6px;text-align:center}
+.slide .sea .seaw{font-size:16px;opacity:.65;font-weight:700;margin-top:2px}
+.mfields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:6px;min-width:0;max-width:100%}
+.mfields .inp{width:auto;min-width:0}
+.mfadd .b,.mfnext{min-width:0;white-space:nowrap}
+.mfrow{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border:2px solid var(--line);border-radius:14px;padding:8px;animation:riseIn .25s ease both}
+.mfl{display:flex;gap:6px;align-items:center}.mfl .inp{flex:1;min-width:0}
+.mfl2{display:flex;gap:6px}.mfl2 .inp.d{flex:1;min-width:0;direction:ltr;text-align:right}
+.mfy{height:38px;padding:0 12px;font-size:13px;font-weight:800;flex:none}.mfy.on{background:#fdf0f6;border-color:#f5c2da;color:#b03a73}
+.mfadd{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mfadd .b{height:42px;justify-content:center;font-weight:800;gap:5px;display:flex;align-items:center}
+.mfe{font-size:17px}
+.mfnext{height:44px;justify-content:center;font-weight:800;display:flex;align-items:center;gap:6px;margin-top:4px;border-style:dashed}
+</style>
+<style id="shdrop">
+.shrow{display:grid;grid-template-columns:1fr 210px;gap:10px;align-items:end}
+.shrow .fh{display:block}
+.shsel{appearance:none;-webkit-appearance:none;cursor:pointer;font-weight:700;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d7180' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 12px center/16px;padding-left:36px}
+.shsel.empty{color:var(--mute)}
+@media (max-width:620px){.shrow{grid-template-columns:1fr}}
+</style>
+<style id="cropbox">
+.ask.crop{width:min(360px,92vw);text-align:center}
+.cropv{position:relative;width:260px;height:260px;margin:4px auto 12px;border-radius:22px;overflow:hidden;background:#e9eef2;cursor:grab;touch-action:none;outline:none}
+.cropv.on{cursor:grabbing}
+.cropv:focus-visible{box-shadow:0 0 0 3px var(--blue)}
+.cropv img{position:absolute;top:0;left:0;max-width:none;user-select:none;pointer-events:none}
+.cropv .cropring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px rgba(20,35,45,.42);border:3px solid #fff;pointer-events:none}
+.ask.crop .yes{background:var(--green);box-shadow:0 5px 0 var(--green-d)}.ask.crop .yes:active{box-shadow:0 2px 0 var(--green-d)}
+.cropz{display:flex;align-items:center;gap:10px;margin:0 6px 16px;color:var(--mute)}
+.cropz input{flex:1;accent-color:var(--blue)}
+.cropz .ic{width:16px;height:16px}.cropz .big .ic{width:24px;height:24px}
+</style>
+<style id="ckc">
+svg.ck{width:62%;height:62%;display:block;margin:auto}
+.slide .prow2 .pbox{color:transparent}.slide .prow2.here .pbox{color:#fff}
+.slide .prow2 .pbox svg.ck{width:70%;height:70%}
 </style>
 </body>
 </html>
