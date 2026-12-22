@@ -381,6 +381,7 @@ tr:last-child td{border-bottom:0}
    <label class="fl"><span>חיפוש</span><input class="inp" id="tq" type="search" placeholder="חיפוש תבנית…"></label>
    <div class="fl"><span>נושא</span><select class="inp" id="ftopic" aria-label="נושא"></select></div>
    <div class="fl"><span>סוג משחק</span><select class="inp" id="ftype" aria-label="סוג משחק"></select></div>
+   <div class="fl"><span>רמת קושי</span><select class="inp" id="flevel" aria-label="רמת קושי"></select></div>
    <div id="topics" hidden></div><div id="tfold" hidden></div>
   </aside>
   <div class="tmain"><div class="tbar2"><h2 id="ttl">כל התבניות</h2><span id="tcount"></span></div><div id="tpanel"></div><div class="grid g4" id="tpls"></div>
@@ -1926,11 +1927,14 @@ body{-webkit-user-select:text;user-select:text}button,.btn,.site-nav,.gc2,.ty,.a
 <style>
 :is(.setting-details,.media-filter,.filter-pick,.filter-group)>summary:after{content:'';border:0!important;width:18px;height:18px;flex:none;margin:0 4px;background:#537b92;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transform:none;transition:transform .2s}:is(.setting-details,.media-filter,.filter-pick,.filter-group)[open]>summary:after{transform:rotate(180deg)}.filter-pick .filter-group>summary:after{transform:rotate(90deg)}.filter-pick .filter-group[open]>summary:after{transform:none}@media(prefers-reduced-motion:reduce){:is(.setting-details,.media-filter,.filter-pick,.filter-group)>summary:after{transition:none}}
 html body .tplw .filt{align-items:stretch;padding:0;background:none;border:0;gap:12px}
+@media(min-width:701px){html body .tplw .filt:has(#flevel){grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,.9fr)}html body .tplw .filt .filter-pick>summary{white-space:nowrap}}
+@media(min-width:701px) and (max-width:980px){html body .tplw .filt .fl .filter-pick>summary::before{content:none!important}}
 html body .tplw .filt .fl>span{display:none}
 html body .tplw .filt .fl{margin:0}
 html body .tplw .filt #tq,html body .tplw .filt .filter-pick>summary{height:52px;min-height:52px;box-sizing:border-box;border-radius:16px;font-size:16px;font-weight:700}
 html body .tplw .filt #tq{width:100%;padding-block:0;padding-inline:46px 14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23537b92' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat right 14px center/22px}
 html body .tplw .filt .filter-pick>summary::before{content:'סוג משחק:';color:#6b8799;font-weight:700;margin-inline-end:6px}
+html body .tplw .filt .fl:has(#flevel) .filter-pick>summary::before{content:'רמת קושי:'}
 html body .tplw .filt .filter-pick>summary{justify-content:flex-start}
 html body .tplw .filt .filter-pick>summary::after{margin-inline-start:auto}
 html body .tplw .tbar2,html body .tplw #tpanel{display:none}
@@ -2076,10 +2080,11 @@ html[data-az="130"] #play .hpill,html[data-az="150"] #play .hpill{height:calc(46
 @media(max-width:700px){
  html body .tplw .filt{display:flex!important;flex-direction:row!important;gap:10px!important;align-items:stretch!important}
  html body .tplw .filt .fl:has(#tq){flex:1;min-width:0}
- html body .tplw .filt .fl:has(#ftype){flex:none;width:56px;position:static}
+ html body .tplw .filt .fl:is(:has(#ftype),:has(#flevel)){flex:none;width:56px;position:static}
  html body .tplw .filt .filter-pick{position:static}
  html body .tplw .filt .filter-pick>summary{width:56px;min-width:56px;padding:0;justify-content:center;font-size:0!important;position:relative}
  html body .tplw .filt .filter-pick>summary::before{content:'';margin:0;width:24px;height:24px;background:#2b6a8c;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18l-7 8v6l-4 2v-8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18l-7 8v6l-4 2v-8z'/%3E%3C/svg%3E") center/contain no-repeat}
+ html body .tplw .filt .fl:has(#flevel) .filter-pick>summary::before{content:'';margin:0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='14' width='4.6' height='7' rx='1.6'/%3E%3Crect x='9.7' y='9' width='4.6' height='12' rx='1.6'/%3E%3Crect x='16.4' y='3' width='4.6' height='18' rx='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='14' width='4.6' height='7' rx='1.6'/%3E%3Crect x='9.7' y='9' width='4.6' height='12' rx='1.6'/%3E%3Crect x='16.4' y='3' width='4.6' height='18' rx='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
  html body .tplw .filt .filter-pick>summary::after{display:none!important}
  html body .tplw .filt .fl.has-val .filter-pick>summary::before{background:#1cb0f6}
  html body .tplw .filt .fl.has-val .filter-pick>summary{border-color:#1cb0f6!important;background:#eaf7ff}
@@ -3448,7 +3453,7 @@ $('#b-set').onclick=settingsModal;
 $('#b-media').onclick=()=>mediaManager();
 
 /* ---------- home ---------- */
-let view='home',curFolder='',tplType='';
+let view='home',curFolder='',tplType='',tplLevel='';
 /* ---------- communication board ---------- */
 const AAC_DEFAULTS=[
  ['feelings','איך אני מרגיש','😊',[['שמח','😊'],['עצוב','😢'],['כועס','😠'],['מפחד','😨'],['עייף','😴'],['רגוע','😌'],['כואב לי','🤕'],['מתרגש','🤩']]],
@@ -4956,6 +4961,41 @@ function fitRows(root){root.querySelectorAll('.hs-track').forEach(t=>{fitRow(t);
 const fmtD=t=>{const d=new Date(t);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
 const fmtS=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+' שנ׳';
 const LV={easy:'קל',mid:'בינוני',full:'מלא'};
+/* difficulty in the templates tab: which templates suit a level, and the settings a template opens with at that level. No level chosen = the template's own settings */
+const DLV={easy:'קל',mid:'בינוני',hard:'קשה'};
+const DFIT={flash:'e',wheel:'e',spell:'mh',clock:'mh',snakes:'mh',meal:'mh',
+ 'b-feeltf':'em','b-sounds':'em','b-sent':'mh','b-emerg':'mh','b-letters':'mh','b-nquiz':'mh','b-ntf':'mh','b-sent2':'mh','b-days':'mh','b-nums':'em','b-money':'em','b-money2':'mh','b-money3':'h','b-race':'em','b-seasons':'emh','b-nmatch':'mh','b-count2':'mh'};
+const fitsLevel=(g,lv)=>!lv||(DFIT[g.id]||DFIT[g.type]||'emh').includes(lv[0]);
+function atLevel(src,lv){
+ if(!DLV[lv])return src;const g=norm(clone(src)),i=['easy','mid','hard'].indexOf(lv),by=(...v)=>v[i],its=g.items.filter(hasFace),n=its.length;
+ g.levels=false;g.hints=lv!=='hard';g.autoSolve=by(3,4,0);
+ const part=min=>i===2?0:Math.min(n,Math.max(min,Math.ceil(n*by(.45,.7)))),cut=k=>{if(k&&n>k)g.items=its.slice(0,k)};
+ switch(g.type){
+  case 'memory':cut(part(3));g.preview=by(5,3,0);break;
+  case 'order':if(i===0&&!g._sentence&&g.id!=='b-sent2')cut(part(3));g.showNums=i<2;break;
+  case 'sort':g.pick=part(4);break;
+  case 'match':g.pick=part(3);break;
+  case 'find':g.pick=part(4);break;
+  case 'balloon':g.pick=part(4);g.bspeed=by('slow','mid','fast');break;
+  case 'quiz':case 'snakes':g.items.forEach(q=>{const keep=by(1,2,9),right=q.opts[q.ans];if(!right)return;let w=0;q.opts=q.opts.filter((o,k)=>k===q.ans||hasFace(o)&&w++<keep);q.ans=q.opts.indexOf(right)});if(g.type==='quiz')g.pick=part(3);else{g.board=by(20,30,40)}break;
+  case 'tf':g.pick=part(3);break;
+  case 'count':{const small=its.filter(x=>x.n<=5);if(i===0&&small.length>1)g.items=small;g.countOpts=by(2,3,5);break}
+  case 'listen':g.countOpts=by(2,3,4);break;
+  case 'math':g.max=Math.min(+g.max||10,by(5,10,20));g.countOpts=by(3,4,5);g.mathVis=i<2;break;
+  case 'clock':g.countOpts=by(3,3,5);break;
+  case 'spell':g.ghost=i<2;g.extraLetters=by(0,2,4);break;
+  case 'money':g.showSum=i<2;break;
+  case 'puzzle':g.pieces=by(4,6,12);g.ghost=i<1;g.pzPeek=by(0,5,0);break;
+  case 'shadow':g.stages=by(Math.max(1,Math.floor(n/2)),2,1);break;
+  case 'pattern':g.pkinds=by(['AB'],['AB','AAB'],['AAB','ABB','ABC']);g.pmiss=i<2?'last':'any';break;
+  case 'odd':g.oddN=by(3,4,6);break;
+  case 'vanish':g.vshow=by(3,4,6);g.vsec=by(8,5,4);break;
+  case 'more':g.max=by(5,10,10);break;
+  case 'plate':g.plateN=by(4,6,8);g.plateBad=by(1,2,4);break;
+  case 'meal':g.mealPer=by(1,1,2);break;
+ }
+ return g}
+const tplAt=g=>g&&tplLevel&&(g.builtin||g.kind==='template')?atLevel(g,tplLevel):g;
 function renderHome(){
  if(KIOSK)return;
  const q=$('#q').value.trim();
@@ -4978,11 +5018,12 @@ function renderHome(){
  fT.innerHTML=`<option value="">כל הנושאים</option>`+TOPICS.map(t=>`<option value="${t.id}" ${curTopic===t.id?'selected':''}>${t.e} ${esc(t.n)}</option>`).join('');
  const tt=[...new Set(TP.map(g=>g.type))];if(tplType&&!tt.includes(tplType))tplType='';
  fY.innerHTML=`<option value="">כל הסוגים</option>`+TGROUPS.map(gr=>`<optgroup label="${gr.n}">${gr.k.filter(k=>tt.includes(k)).map(k=>`<option value="${k}" ${tplType===k?'selected':''}>${T[k].n}</option>`).join('')}</optgroup>`).join('');
- enhanceFilter(fT);enhanceFilter(fY);
+ const fL=$('#flevel');fL.innerHTML=`<option value="">כל הרמות</option>`+Object.entries(DLV).map(([k,n])=>`<option value="${k}" ${tplLevel===k?'selected':''}>${n}</option>`).join('');
+ enhanceFilter(fT);enhanceFilter(fY);enhanceFilter(fL);
  const TO=TOPICS.find(t=>t.id===curTopic),tq=($('#tq').value||'').trim();
  let list=TO?[...TP.filter(g=>!g.builtin&&g.folder===TO.n),...TO.t.map(id=>BUILT.find(b=>b.id===id)).filter(Boolean)]:TP;
- list=list.filter(g=>(!tplType||g.type===tplType)&&(!tq||(g.title||'').includes(tq)||T[g.type].n.includes(tq)));
- $('#frs').hidden=!(curTopic||tplType||tq);
+ list=list.filter(g=>(!tplType||g.type===tplType)&&fitsLevel(g,tplLevel)&&(!tq||(g.title||'').includes(tq)||T[g.type].n.includes(tq)));
+ $('#frs').hidden=!(curTopic||tplType||tplLevel||tq);
  $('#ttl').textContent=TO?`${TO.e} ${TO.n}`:tplType?T[tplType].n:'כל התבניות';
  $('#tcount').textContent=`${list.length} תבניות`;
  $('#tcats').innerHTML=`<button class="tcat ${!curTopic?'on':''}" role="listitem" data-tcat="" style="--c:#1cb0f6"><i>🎮</i><b>הכול</b></button>`+TOPICS.map(t=>`<button class="tcat ${curTopic===t.id?'on':''}" role="listitem" data-tcat="${t.id}" style="--c:${t.c}"><i>${t.e}</i><b>${esc(t.n)}</b></button>`).join('');
@@ -5058,7 +5099,8 @@ document.addEventListener('change',e=>{const n=e.target.closest&&e.target.closes
 {const mo=new MutationObserver(()=>{document.querySelectorAll('#modal select.inp:not([multiple]):not([data-enh])').forEach(sel=>{try{enhanceFilter(sel)}catch(e){}})});mo.observe($('#modal'),{childList:true,subtree:true})}
 $('#ftopic').addEventListener('change',e=>{curTopic=e.target.value;renderHome()});
 $('#ftype').addEventListener('change',e=>{tplType=e.target.value;renderHome()});
-$('#frs').onclick=()=>{curTopic='';tplType='';$('#tq').value='';renderHome()};
+$('#flevel').addEventListener('change',e=>{tplLevel=e.target.value;renderHome()});
+$('#frs').onclick=()=>{curTopic='';tplType='';tplLevel='';$('#tq').value='';renderHome()};
 let fDir='',fileSelecting=false;const fileSelection=new Set();
 function renderFiles(){
  const b=$('#fbody');if(!b)return;
@@ -5153,7 +5195,7 @@ $('#home').addEventListener('click',e=>{
  {const gt=e.target.closest('[data-goto]');if(gt){setTab(gt.dataset.goto,'top');return}
   const tg=e.target.closest('[data-tgo]');if(tg){curTopic=tg.dataset.tgo;tplType='';renderHome();setTab('tpl','top');return}
   if(e.target.closest('[data-dset]')){setTabK='stu';stuEdit=null;return settingsModal()}}
- {const ca=e.target.closest('article[data-use],article[data-edit]');if(ca&&!e.target.closest('button')){if(ca.dataset.edit)return ownOpen(getG(ca.dataset.edit));const src=getG(ca.dataset.use);if(!canCreate())return play(src,'home');return chooseOpen(src,false)}}
+ {const ca=e.target.closest('article[data-use],article[data-edit]');if(ca&&!e.target.closest('button')){if(ca.dataset.edit)return ownOpen(getG(ca.dataset.edit));const src=ca.closest('#tpls')?tplAt(getG(ca.dataset.use)):getG(ca.dataset.use);if(!canCreate())return play(src,'home');return chooseOpen(src,false)}}
  const ob=e.target.closest('[data-onb]');if(ob){const k=ob.dataset.onb;return k==='quick'?quickCreate():setTab(k,'force')}
  if(e.target.closest('#b-quick'))return;
  const f=e.target.closest('[data-fold]');if(f){curFolder=f.dataset.fold;return renderHome()}
@@ -5163,9 +5205,10 @@ $('#home').addEventListener('click',e=>{
  if(e.target.closest('[data-newgame]'))return newGameModal();
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.new){if(!b.dataset.tf&&T[b.dataset.new]&&typeof canCreate==='function'&&canCreate()){const ty=b.dataset.new;newGameModal();newGame(ty);if(E){DRAFTS.add(E.id);draftSave();WZ.type=ty;E.title=E.title||T[ty].n;WZ.step=1;wizRender();return}return}return newGame(b.dataset.new,b.dataset.tf)}
- if(b.dataset.play){SAVEASK=null;return play(getG(b.dataset.play),'home')}
+ const lvG=id=>b.closest('#tpls')?tplAt(getG(id)):getG(id);
+ if(b.dataset.play){SAVEASK=null;return play(lvG(b.dataset.play),'home')}
  if(b.dataset.edit)return edit(getG(b.dataset.edit));
- if(b.dataset.use){if(!canCreate())return needAccess();const src=getG(b.dataset.use);const c=copyOf(src,'game');persist(c);return edit(games.get(c.id),true)}
+ if(b.dataset.use){if(!canCreate())return needAccess();const src=lvG(b.dataset.use);const c=copyOf(src,'game');persist(c);return edit(games.get(c.id),true)}
  if(b.dataset.more)return moreMenu(getG(b.dataset.more));
  if(b.dataset.fav){const g=games.get(b.dataset.fav);if(g){g.fav=!g.fav;persist(g);renderHome();toast(g.fav?'נוסף למועדפים, עכשיו הוא ראשון ברשימה':'הוסר מהמועדפים')}return}
 });
@@ -6682,7 +6725,7 @@ function runGame(g,st){
 }
 let SAVEASK=null;
 function ownOpen(g){if(!g)return;modal(`<h3>${esc(g.title||'משחק')}</h3><p class="hint">מה תרצו לעשות?</p><div class="copick"><button class="btn g" data-cp="play"><span aria-hidden="true">▶</span> לשחק עכשיו</button><button class="btn w" data-cp="edit"><span aria-hidden="true">⚙️</span> להגדרות המשחק</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='play')play(g,'home');else edit(g)})}
-function chooseOpen(src,comm){modal(`<h3>${esc(src.title||'משחק')}</h3><p class="hint">מה תרצו לעשות?</p><div class="copick"><button class="btn g" data-cp="play"><span aria-hidden="true">▶</span> לשחק עכשיו</button><button class="btn w" data-cp="edit"><span aria-hidden="true">⚙️</span> להגדרות המשחק</button></div><div class="row"><button class="btn w" data-close>ביטול</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='edit'){const m=$('#modal');m.classList.add('inst');setTimeout(()=>m.classList.remove('inst'),500)}if(b.dataset.cp==='play'){setTimeout(()=>{SAVEASK=src;play(src,'home')},260);return}
+function chooseOpen(src,comm){modal(`<h3>${esc(src.title||'משחק')}</h3><p class="hint">${!comm&&tplLevel&&HTAB==='tpl'?`המשחק ייפתח ברמת קושי: <b>${DLV[tplLevel]}</b>`:'מה תרצו לעשות?'}</p><div class="copick"><button class="btn g" data-cp="play"><span aria-hidden="true">▶</span> לשחק עכשיו</button><button class="btn w" data-cp="edit"><span aria-hidden="true">⚙️</span> להגדרות המשחק</button></div><div class="row"><button class="btn w" data-close>ביטול</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='edit'){const m=$('#modal');m.classList.add('inst');setTimeout(()=>m.classList.remove('inst'),500)}if(b.dataset.cp==='play'){setTimeout(()=>{SAVEASK=src;play(src,'home')},260);return}
  const c=copyOf(src,'game');if(comm)['uid','author','ccat','cdesc','cdate','cupd'].forEach(k=>delete c[k]);persist(c);edit(games.get(c.id),true)})}
 function askSave(src){if(!src||!canCreate())return;askName('לשמור במשחקים שלי? בחרו שם',src.title||'',v=>{const c=copyOf(src,'game');['uid','author','ccat','cdesc','cdate','cupd'].forEach(k=>delete c[k]);c.title=v;persist(c);closeM();toast('נשמר במשחקים שלי');try{renderHome()}catch(e){}})}
 function exitPlay(){
