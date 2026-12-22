@@ -3330,7 +3330,12 @@ function panelElRaw(){
         b.className = 'th' + (on ? ' on' : ''); b.setAttribute('aria-pressed', on);
         b.innerHTML = '<i class="thmini"></i><b>' + (k === 'hc' ? 'ניגודיות' : THEMES[k].n) + '</b>';
         miniInto(b.querySelector('.thmini'), s, k, D.style || {}, true);
-        b.onclick = () => { bgFade(document.getElementById('canvasWrap')); if (oneMode) s.th = k; else D.theme = k; save(); draw(); }; g.appendChild(b); });
+        b.onclick = () => { const go = clear => { bgFade(document.getElementById('canvasWrap')); if (oneMode) s.th = k; else { D.theme = k; if (clear) D.slides.forEach(x => delete x.th); } save(); draw(); };
+          const own = oneMode ? [] : D.slides.filter(x => x.th && x.th !== k);
+          if (!own.length) return go(true);
+          confirmBox({ title:'ל-' + (own.length === 1 ? 'שקופית אחת' : own.length + ' שקופיות') + ' כבר בחרתם רקע משלהן',
+            text:'אם תמשיכו, כל המצגת תקבל את הרקע "' + (k === 'hc' ? 'ניגודיות' : THEMES[k].n) + '", גם ' + (own.length === 1 ? 'השקופית שבחרתם לה' : 'השקופיות שבחרתם להן') + ' רקע אחר. להחליף בכולן?',
+            preview:own[0], theme:D.theme, yes:'כן, להחליף בכולן', no:'לא, ביטול', ok:() => go(true) }); }; g.appendChild(b); });
       p.appendChild(g); };
     const ks = Object.keys(THEMES);
     H('מקומות ומצבים', 'רקע שמספר איפה אנחנו: כיתה, חצר, בית, מטבח, ים ועוד. מתאים לשקופית על אותו מקום.'); grid(ks.filter(k => THEMES[k].g === 'place'), oneMode);
@@ -5041,7 +5046,7 @@ const DSTYLE = {
   font:[['rubik','עגול'],['bold','כבד'],['hand','כתב יד']]
 };
 const ACCS = ['','#1c89c4','#e2574c','#46a302','#7b4fd6','#d98324','#e0457b','#12a37f'];
-let designScope = 'all', designScopePrev = null;
+let designScope = 'one', designScopePrev = null;   /* a background change touches only this slide unless the teacher asks for the whole deck */
 function dstyle(){ return (D && D.style) || {}; }
 
 /* ============================= little moments: particles, activity effects, songs, who is in class ============================= */
