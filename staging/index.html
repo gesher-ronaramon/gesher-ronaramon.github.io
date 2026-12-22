@@ -1015,6 +1015,10 @@ header.top #htabs.mainnav{position:relative}header.top #htabs.mainnav button::af
 .setsheet .setw{grid-template-columns:205px minmax(0,1fr);gap:30px;min-height:470px}.setsheet .snav{border-inline-end:1px solid var(--line);gap:7px}.setsheet .snav button{font-size:15px;line-height:1.55;min-height:48px;border-radius:10px;transition:background .18s,color .18s}.setsheet .snav button.on{background:#edf5fa;color:#285d78}.setsheet .sbody{max-height:calc(65vh / var(--az,1));padding:0 4px 8px 6px}.setsheet .sbody h3{font-size:26px;line-height:1.35;margin-bottom:12px;outline:none}.setsheet .slead{font-size:16px;margin-bottom:22px}.default-scope{padding:14px 18px;background:#f0f5f8;border-radius:12px;color:#536774;font-size:14px;margin-bottom:24px}.settings-links{display:grid}.settings-links button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:88px;border-bottom:1px solid var(--line);padding:16px 8px;transition:background .18s,padding .18s}.settings-links button:hover{background:#f5f9fc;padding-inline:14px}.settings-links b{display:block;font-size:18px}.settings-links small{display:block;font-size:14px;color:var(--mut);margin-top:4px}.setting-arrow{font-size:22px;color:#618196}.settings-back{all:unset;cursor:pointer;display:block;min-height:44px;color:#416c83;font-size:14px;font-weight:700}.scope-label{font-size:13px;color:#637886;margin:0 0 22px}.settings-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.settings-footer>span{font-size:13px;color:var(--mut)}.setting-details{border-bottom:1px solid var(--line);padding:12px 0}.setting-details summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:17px;font-weight:700;list-style:none}.setting-details summary::-webkit-details-marker{display:none}.setting-details summary:after{content:'';width:8px;height:8px;border-right:2px solid #7290a0;border-bottom:2px solid #7290a0;transform:rotate(45deg);transition:transform .2s;margin-inline:10px}.setting-details[open]>summary:after{transform:rotate(180deg)}.setting-details[open]>*:not(summary){animation:settings-in .2s ease-out}.setting-details .bgseg{margin-top:12px}.setsheet .tg.big{padding:16px 0;border-bottom:1px solid var(--line)}.setsheet .tg.big small{max-width:42ch;font-size:14px;font-weight:400}.setting-rates{padding:2px 0 10px 0}.rate-choice{display:flex;border:1px solid var(--line);border-radius:12px;padding:5px;margin:8px 0;align-items:center;justify-content:space-between;gap:8px}.rate-pick,.rate-listen{font:inherit;border:0;cursor:pointer;min-height:44px;border-radius:8px;padding:8px 14px;background:none}.rate-pick{font-weight:700;min-width:130px;text-align:start}.rate-pick.on{background:#e8f3fa;color:#285e7b}.rate-listen{font-size:14px;color:#3b6b83}.rate-listen:hover{background:#f1f6f9}.settings-enter{animation:settings-in .2s ease-out}.settings-links button:focus-visible,.settings-back:focus-visible{outline:3px solid var(--b);outline-offset:2px}@keyframes settings-in{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* The reveal and title form one uninterrupted surface. */
 .gc2 .gov{background:#fff;border:0;backdrop-filter:none;bottom:-1px}.gc2 .gb{background:#fff}.gc2 .gv{border-bottom:0}.gc2 .gov:before,.gc2 .gov:after{display:none}
+/* type cards: the description slides up from behind the title, the title covers its lower edge, so no line of the card colour shows between them */
+.dty>b,.tyg .ty b{position:relative;z-index:2;background:var(--card)}
+.dty>small,.tyg .ty span{bottom:36px;padding:12px 14px 14px!important;background:var(--card);opacity:1;clip-path:none;z-index:1;transform:translateY(100%);visibility:hidden;transition:transform .18s ease,visibility 0s .18s}
+.dty:hover>small,.dty:focus-visible>small,.tyg .ty:hover span,.tyg .ty:focus-visible span{padding:12px 14px 14px!important;transform:none;visibility:visible;transition:transform .18s ease}
 @media(max-width:760px){.setsheet .setw{grid-template-columns:1fr;gap:18px;min-height:0}.setsheet .snav{flex-direction:row;overflow:auto;padding-bottom:8px;border-bottom:1px solid var(--line)}.setsheet .snav button{white-space:nowrap}.setsheet .sbody{max-height:none;overflow:visible}.setsheet .settings-footer{position:sticky;bottom:-1px;background:#fff}.rate-choice{flex-wrap:wrap}.rate-listen{font-size:13px}}
 
 .page-banner{background:radial-gradient(ellipse at 15% 25%,#ffffffb3,transparent 65%),var(--banner);position:relative}.page-banner>.wrap{min-height:270px;padding-block:30px;position:relative}.page-banner h1{font-size:clamp(32px,calc(4vw / var(--az,1)),48px);font-weight:800;letter-spacing:-.6px;max-width:17ch}.page-banner p{font-size:18px;max-width:40ch;line-height:1.65}.page-banner .banner-art{width:min(43%,480px);height:auto;aspect-ratio:520/300;transform:none;overflow:visible}.page-banner .banner-art>svg{width:100%;height:100%;fill:initial;filter:drop-shadow(0 7px 7px #243b530a)}.page-banner:after{content:'';position:absolute;bottom:-20px;left:-5%;width:110%;height:32px;background:var(--bg);border-radius:50% 50% 0 0;pointer-events:none}
@@ -2620,7 +2624,7 @@ const BUILT=[
  {id:'b-nmatch',type:'match',title:'מה זה נותן לגוף?',instr:'גררו לכל מאכל את מה שהוא נותן לגוף',items:[mkI('🥛','',{b:{text:'עצמות חזקות'}}),mkI('🍌','',{b:{text:'אנרגיה'}}),mkI('🥕','',{b:{text:'ראייה טובה'}}),mkI('🍊','',{b:{text:'הגנה מהצטננות'}}),mkI('💧','',{b:{text:'מרווה צמא'}}),mkI('🥦','',{b:{text:'גוף בריא'}})]},
  {id:'b-nquiz',type:'quiz',title:'מה עדיף לבחור?',instr:'בחרו את המאכל הבריא יותר',focus:'בוחרים בריא, ומדי פעם מותר גם ממתק',items:[mkI('🤔','מה בריא יותר?',{opts:['תפוח','סוכרייה'],ans:0}),mkI('🤔','מה בריא יותר?',{opts:['צ׳יפס','גזר'],ans:1}),mkI('🥵','מה שותים כשצמאים?',{opts:['משקה מתוק','מים','עוגה'],ans:1}),mkI('🌅','מה טוב לארוחת בוקר?',{opts:['שוקולד','דייסה','סוכרייה'],ans:1}),mkI('🏫','מה לוקחים לבית הספר?',{opts:['ענבים','סופגנייה'],ans:0}),mkI('🍿','איזה נשנוש בריא?',{opts:['מלפפון','גלידה','ממתק'],ans:0})]},
  {id:'b-ntf',type:'tf',title:'נכון או לא נכון? אוכל ובריאות',instr:'האם זה נכון?',items:[mkI('💧','צריך לשתות מים כל יום',{ans:1}),mkI('🍬','אפשר לאכול רק ממתקים',{ans:0}),mkI('🥦','ירקות עוזרים לגוף לגדול',{ans:1}),mkI('🥤','משקה מתוק הוא הכי טוב לצמא',{ans:0}),mkI('🦷','מצחצחים שיניים אחרי האוכל',{ans:1}),mkI('🍳','ארוחת בוקר היא לא חשובה',{ans:0}),mkI('🍎','פירות הם נשנוש בריא',{ans:1})]},
- {id:'b-nodd',type:'odd',title:'מה לא בריא?',instr:'מצאו את המאכל שלא בריא',oddQ:'מה לא בריא?',rounds:6,items:[mkI('🥕','גזר',{ok:1}),mkI('🥦','ברוקולי',{ok:1}),mkI('🍎','תפוח',{ok:1}),mkI('🍌','בננה',{ok:1}),mkI('🥒','מלפפון',{ok:1}),mkI('🍅','עגבנייה',{ok:1}),mkI('🍟','צ׳יפס'),mkI('🍔','המבורגר'),mkI('🍭','סוכרייה'),mkI('🍩','סופגנייה'),mkI('🍫','שוקולד')]},
+ {id:'b-nodd',type:'odd',title:'מה לא בריא?',instr:'מצאו את המאכל שלא בריא',rounds:6,items:[mkI('🥕','גזר',{ok:1}),mkI('🥦','ברוקולי',{ok:1}),mkI('🍎','תפוח',{ok:1}),mkI('🍌','בננה',{ok:1}),mkI('🥒','מלפפון',{ok:1}),mkI('🍅','עגבנייה',{ok:1}),mkI('🍟','צ׳יפס'),mkI('🍔','המבורגר'),mkI('🍭','סוכרייה'),mkI('🍩','סופגנייה'),mkI('🍫','שוקולד')]},
  {id:'b-nballoon',type:'balloon',title:'פוצצו רק אוכל בריא',instr:'פוצצו רק את הבלונים עם האוכל הבריא',items:[mkI('🥕','גזר',{ok:1}),mkI('🥦','ברוקולי',{ok:1}),mkI('🍎','תפוח',{ok:1}),mkI('🍌','בננה',{ok:1}),mkI('🥒','מלפפון',{ok:1}),mkI('🍟','צ׳יפס'),mkI('🍔','המבורגר'),mkI('🍭','סוכרייה'),mkI('🍩','סופגנייה')]},
  {id:'b-nmem',type:'memory',title:'זיכרון ירקות',memPair:'same',items:[mkI('🥕','גזר'),mkI('🥦','ברוקולי'),mkI('🍅','עגבנייה'),mkI('🥒','מלפפון'),mkI('🌽','תירס'),mkI('🥬','חסה')]},
  {id:'b-nfind',type:'find',title:'מצאו מקורות לחלבון',instr:'לחצו על כל מה שיש בו חלבון',items:[mkI('🥚','ביצה',{ok:1}),mkI('🐟','דג',{ok:1}),mkI('🍗','עוף',{ok:1}),mkI('🧀','גבינה',{ok:1}),mkI('🥛','חלב',{ok:1}),mkI('🍬','ממתק'),mkI('🍭','סוכרייה'),mkI('🍟','צ׳יפס')]},
@@ -6849,12 +6853,14 @@ function pickPool(g){const n=+g.pick||0;if(!n||!PICK_T.includes(g.type))return g
  else if(g.type==='find'||g.type==='balloon'){const ok=its.filter(i=>+i.ok),no=its.filter(i=>!+i.ok);const ko=Math.max(1,Math.min(ok.length,Math.round(n*ok.length/its.length)));out=[...take(ok,ko),...take(no,n-ko)]}
  else out=take(its,n);
  g.items=out;return g}
+/* the line above the game already says it, so the game does not ask it again in other words (odd, more, plate). In 'listen' it is the other way round: the big button says it */
+const ownAsk=(g,q)=>q.trim()===String(g.instr||'').trim()?'':`<div class="qt">${esc(q)}</div>`;
 function begin(lv,who,team){
  clearInterval(S.timer);S.team=team&&team.length>1?team:null;S.pts={};S.turn=0;
  const g=pickPool(applyLevel(norm(clone(S.base)),lv));
  Object.assign(S,{g,level:lv,student:who||'',pos:[],mist:0,done:0,total:0,drop:null,sel:null,won:false,t0:Date.now()});
  $('.win')&&$('.win').remove();
- $('#pinw').hidden=false;$('#pin').textContent=g.instr;
+ $('#pinw').hidden=false;$('#pinw').classList.toggle('in-game',g.type==='listen');$('#pin').textContent=g.instr;
  $('#pst').textContent=[who,g.levels&&SCORED(g.type)?LV[lv]:''].filter(Boolean).join(' · ');
  const st=$('#stage');st.onclick=null;st.style.removeProperty('--is');S.world='';S.gr=null;st.classList.remove('wfull');document.body.classList.remove('wplay');
  teamBar(true);
@@ -7419,7 +7425,7 @@ const ENG={
   const show=()=>{
    const r=order[ri],s={busy:false,m:0},k=Math.min(+g.countOpts||3,its.length);
    const opts=placeRight(shuffle([r,...shuffle(its.filter(x=>x.id!==r.id)).slice(0,k-1)]),o=>o.id===r.id);
-   st.innerHTML=`<div class="qz"><button class="bigsay pc" data-sy aria-label="להשמיע שוב">${ic('snd')}<span>הקשיבו ולחצו על התמונה</span></button><div class="opts lis">${opts.map(o=>`<button class="opt pc" data-k="${o.id}">${face({img:o.img,emoji:o.emoji},false)}</button>`).join('')}</div></div>`;
+   st.innerHTML=`<div class="qz"><button class="bigsay pc" data-sy aria-label="להשמיע שוב">${ic('snd')}<span>${esc(g.instr||T.listen.ins)}</span></button><div class="opts lis">${opts.map(o=>`<button class="opt pc" data-k="${o.id}">${face({img:o.img,emoji:o.emoji},false)}</button>`).join('')}</div></div>`;
    st.querySelector('[data-sy]').onclick=()=>say(r.text,true);
    setTimeout(()=>{if(S.g===g)say(r.text,true)},ri?350:1800);
    const corr=st.querySelector(`.opt[data-k="${r.id}"]`);
@@ -7447,8 +7453,8 @@ const ENG={
   const A=g.items.filter(i=>hasFace(i)&&+i.ok),B=g.items.filter(i=>hasFace(i)&&!+i.ok),R=Math.min(+g.rounds||5,30);S.total=R;let ri=0;const bq=shuffle(B.slice());
   const show=()=>{
    const odd=bq[ri%bq.length],cards=placeRight(shuffle([...shuffle(A.slice()).slice(0,Math.max(2,(+g.oddN||4)-1)),odd]),o=>o.id===odd.id),s={busy:false,m:0};
-   st.innerHTML=`<div class="qz"><div class="qt">${esc(g.oddQ||(g.instr&&g.instr!==T.odd.ins?g.instr:'מה לא שייך?'))}</div><div class="opts oddg">${cards.map(o=>`<button class="opt pc" data-k="${o.id}">${face(o)}</button>`).join('')}</div></div>`;
-   if(g.speak&&ri>0)say(g.oddQ||(g.instr&&g.instr!==T.odd.ins?g.instr:'מה לא שייך?'));
+   st.innerHTML=`<div class="qz"><div class="opts oddg">${cards.map(o=>`<button class="opt pc" data-k="${o.id}">${face(o)}</button>`).join('')}</div></div>`;
+   if(g.speak&&ri>0)say(g.instr||T.odd.ins);
    const corr=st.querySelector(`.opt[data-k="${odd.id}"]`);
    const ok=(b,quiet)=>{s.busy=true;b.classList.add('good');good(b,quiet);if(odd.text)say(odd.text);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})};
    st.querySelector('.oddg').onclick=e=>{const b=e.target.closest('.opt');if(!b||s.busy)return;if(b.dataset.k===odd.id)return ok(b);wrongPick(b,corr,s,ok,true)};
@@ -7482,7 +7488,7 @@ const ENG={
    const foods=shuffle([...pb,...pg]),n=foods.length;
    const fs0=n<=3?30:n<=4?27:n<=5?24:n<=6?22:n<=7?20:n<=8?19:n<=10?17:15,fs=pl.r.t==='m'?fs0*.85:fs0;
    const pts=plateSpots(pl,n,fs),idx=foods.map((_,i)=>i).sort((a,b)=>pts[a].y-pts[b].y);let left=pb.length;
-   st.innerHTML=`<div class="qz plq"><div class="qt">${esc(g.plateQ||g.instr||'הוציאו מהצלחת את מה שלא בריא')}</div><div class="pllf" id="pllf" aria-live="polite"></div><div class="plt ${pl.tbl}"><div class="plw" id="plw">${pl.svg(ri+'x'+Math.floor(Math.random()*9999))}${idx.map(i=>{const f=foods[i],q=pts[i];return `<button class="pf" data-k="${f.id}" data-ok="${+f.ok?1:0}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--r:${q.r}deg;--s:${q.s};--fs:${fs.toFixed(1)}" aria-label="${esc(f.text||'מאכל')}">${face(f,false)}</button>`}).join('')}</div><div class="plbin" id="plbin" aria-hidden="true">🗑️</div></div></div>`;
+   st.innerHTML=`<div class="qz plq">${ownAsk(g,g.plateQ||g.instr||'הוציאו מהצלחת את מה שלא בריא')}<div class="pllf" id="pllf" aria-live="polite"></div><div class="plt ${pl.tbl}"><div class="plw" id="plw">${pl.svg(ri+'x'+Math.floor(Math.random()*9999))}${idx.map(i=>{const f=foods[i],q=pts[i];return `<button class="pf" data-k="${f.id}" data-ok="${+f.ok?1:0}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--r:${q.r}deg;--s:${q.s};--fs:${fs.toFixed(1)}" aria-label="${esc(f.text||'מאכל')}">${face(f,false)}</button>`}).join('')}</div><div class="plbin" id="plbin" aria-hidden="true">🗑️</div></div></div>`;
    const upd=()=>{const el=$('#pllf');if(el)el.innerHTML=left>0?`נשארו להוציא: <b>${left}</b>`:'<b>✓ הצלחת בריאה!</b>'};upd();
    if(g.speak&&ri>0)say(g.plateQ||g.instr||'הוציאו מהצלחת את מה שלא בריא');
    const s={busy:false};
@@ -7537,7 +7543,7 @@ const ENG={
    let a=1+Math.floor(Math.random()*mx),b;do{b=1+Math.floor(Math.random()*mx)}while(b===a);
    const q=g.cmode==='both'?(Math.random()<.5?'more':'less'):(g.cmode||'more'),em=EM[Math.floor(Math.random()*EM.length)],s={busy:false,m:0};
    let right=q==='more'?(a>b?0:1):(a<b?0:1);{const h=(S.pos=S.pos||[]);if(h.length>1&&h[h.length-1]===right&&h[h.length-2]===right){const t=a;a=b;b=t;right=1-right}h.push(right);if(h.length>8)h.shift()}
-   st.innerHTML=`<div class="qz"><div class="qt">${q==='more'?'איפה יש יותר?':'איפה יש פחות?'}</div><div class="cmpw">${[a,b].map((n,i)=>`<button class="opt pc cmpb" data-i="${i}"><span class="cmpi">${em.repeat(n)}</span></button>`).join('')}</div></div>`;
+   st.innerHTML=`<div class="qz">${g.cmode==='both'?`<div class="qt">${q==='more'?'איפה יש יותר?':'איפה יש פחות?'}</div>`:''}<div class="cmpw">${[a,b].map((n,i)=>`<button class="opt pc cmpb" data-i="${i}"><span class="cmpi">${em.repeat(n)}</span></button>`).join('')}</div></div>`;
    if(g.speak)setTimeout(()=>say(q==='more'?'איפה יש יותר?':'איפה יש פחות?'),ri?200:1800);
    const corr=st.querySelector(`.cmpb[data-i="${right}"]`);
    const ok=(bt,quiet)=>{s.busy=true;bt.classList.add('good');good(bt,quiet);say(`${a} ו־${b}`);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})};
@@ -8165,7 +8171,7 @@ html body .bal.nope .bb{animation:nopeb .45s}
 html body .bal .bb:after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:10px;margin-left:-6px;background:var(--bc);clip-path:polygon(50% 0,0 100%,100% 100%);filter:brightness(.85)}}
 
 /* game feel layer */
-html body #pinw{justify-content:center;text-align:center}
+html body #pinw{justify-content:center;text-align:center}html body #pinw.in-game{display:none}
 html body #pin{font-size:clamp(18px,calc(4.6vw / var(--az,1)),26px);font-weight:800}
 html body .opt:active,html body .fo:active,html body .mc:active,html body .cmpb:active{transform:scale(.96)}
 html body .mb{background-image:radial-gradient(circle at 30% 25%,#ffffff55,transparent 45%),repeating-linear-gradient(45deg,#ffffff14 0 10px,transparent 10px 20px)}
