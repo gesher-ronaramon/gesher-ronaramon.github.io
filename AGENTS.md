@@ -45,7 +45,7 @@
 - הקראה: `say(t)` ו-`webSay(t, lang)`. `webSay` בוחר קול לפי השפה.
 - חשבון: `renderAcct`, `acctMenu`, `loginModal`, `login`, `logout`, `switchAcct`.
 - סנכרון: `syncAll`.
-- מדיה: `procImg`, `procVideo`, `cloudUp`. Storage: עד 10MB לתמונה ועד 100MB לסרטון, ו-5GB לכל מורה.
+- מדיה: `procImg`, `procVideo`, `cloudUp`. Storage: עד 10MB לתמונה ועד 100MB לסרטון, ו-5GB משותפים לכל האתר (לא לכל מורה). הבדיקה לפני העלאה עדיין משווה רק את השימוש של המורה עצמה.
 - קהילה: `commOpen`, `commPublish`.
 
 ## עולמות למשחקים
