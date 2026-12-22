@@ -1346,6 +1346,7 @@ const THEMES = {
   hc:{n:'ניגודיות', bg:'#000000', ink:'#ffffff', acc:'#ffd400', d:'transparent'}
 };
 const CATS = [
+  {k:'sitegame', n:'משחק מהאתר', i:'game', hot:true},
   {k:'show', n:'להסביר ולהראות', i:'monitor'},
   {k:'order', n:'צעדים וסדר', i:'steps'},
   {k:'ask', n:'שאלה ותשובה', i:'help'},
@@ -1374,6 +1375,7 @@ const TYPES = {
   feel:{n:'איך אני מרגיש', c:'moment', i:'smile', d:'התלמיד בוחר רגש'},
   weather:{n:'איזה יום היום', c:'moment', i:'calendar', d:'ימי השבוע, היום מסומן'},
   outside:{n:'מזג האוויר בחוץ', c:'moment', i:'weather', d:'שמש, ענן, גשם, רוח או קור'},
+  sgame:{n:'משחק מהאתר', c:'sitegame', i:'game', d:'משחק מ"המשחקים שלי" שנפתח בתוך המצגת'},
   month:{n:'לוח החודש', c:'moment', i:'calendar', d:'החודש מתעדכן לבד, עם חגים, ימי הולדת ואירועים'},
   season:{n:'איזו עונה עכשיו', c:'moment', i:'weather', d:'ארבע העונות, העונה של עכשיו מסומנת'},
   music:{n:'שיר או מוזיקה', c:'moment', i:'sound', d:'שיר בוקר, מוזיקת רקע'},
@@ -1597,6 +1599,14 @@ function renderSlide(s, mode, thKey, stArg){
       (auto ? '' : '<div class="wask">' + (td > 5 ? 'היום שבת. איזה יום יהיה מחר?' : 'מי יודע איזה יום היום?') + '</div>');
   }
   else if (s.type === 'month') renderMonth(C, s, th, live);
+  else if (s.type === 'sgame') {
+    const pics = (s.pics || []).slice(0, 4);
+    C.innerHTML = '<div class="sgm"><div class="sgpics">' + (pics.length ? pics : ['🎮']).map((e, i) => '<span style="animation-delay:' + (i * .4) + 's">' + picHTML(e, '🎮') + '</span>').join('') + '</div>' +
+      '<div class="sgtx"><span class="sgchip">' + ic('game') + esc(GTN[s.gtype] || 'משחק') + '</span><div class="sgt2">' + esc(s.title || 'משחק') + '</div>' +
+      '<button type="button" class="pri sgplay"' + (live ? '' : ' tabindex="-1"') + '>' + ic('play') + 'לשחק</button></div></div>';
+    const pb = C.querySelector('.sgplay');
+    pb.onclick = e => { e.stopPropagation(); if (!live) return toast('בזמן ההצגה המשחק נפתח כאן, על כל המסך'); playSiteGame(s); };
+  }
   else if (s.type === 'season') {
     const now = seasonOf(new Date()), auto = s.auto !== '0';
     C.innerHTML = '<div style="font-size:42px">' + esc(T || 'איזו עונה עכשיו?') + '</div><div style="display:flex;gap:16px;justify-content:center;margin-top:8px">' +
@@ -3698,6 +3708,83 @@ function monthFields(s){
   return box;
 }
 
+/* ---- games from the site inside a deck ---- */
+const GTN = {memory:'זיכרון',sort:'מיון לקבוצות',order:'סידור לפי סדר',match:'התאמה',quiz:'בחירה והשלמה',tf:'נכון או לא נכון',find:'מצאו את',spell:'בניית מילה',count:'ספירה',flash:'כרטיסיות',wheel:'גלגל מזל',money:'קניות בשקלים',math:'תרגילי חשבון',clock:'מה השעה?',puzzle:'פאזל',snakes:'סולמות ונחשים',shadow:'מה הצל?',listen:'מה שמעת?',pattern:'מה חסר בדוגמה?',odd:'מה לא שייך?',vanish:'מה נעלם?',balloon:'בלונים',plate:'צלחת בריאה',meal:'בונים ארוחה',more:'איפה יש יותר?',draw:'ציור'};
+const STG = /\/staging\//.test(location.pathname);
+function myGames(){ return new Promise(res => { let r; try { r = indexedDB.open(STG ? 'mishakiya-stg' : 'mishakiya'); } catch(e){ return res([]); }
+  r.onupgradeneeded = () => { try { r.transaction.abort(); } catch(e){} };
+  r.onerror = () => res([]);
+  r.onsuccess = () => { const db = r.result; try { const q = db.transaction('g').objectStore('g').getAll();
+    q.onsuccess = () => { db.close(); res((q.result || []).filter(g => g && g.id && g.kind !== 'template' && !g.builtin).sort((a, b) => (b.updated || 0) - (a.updated || 0))); };
+    q.onerror = () => { db.close(); res([]); }; } catch(e){ db.close(); res([]); } }; }); }
+function gamePics(g){ const out = []; (g.items || []).forEach(it => { [it, it.b].forEach(x => { if (x && x.emoji && out.length < 4 && !out.includes(x.emoji)) out.push(x.emoji); }); });
+  (g.cols || []).forEach(c => { if (c.emoji && out.length < 4 && !out.includes(c.emoji)) out.push(c.emoji); }); return out; }
+function gameSlide(g){ return mk('sgame', { title:g.title || 'משחק', gid:g.id, gtype:g.type, pics:gamePics(g) }); }
+function gamePickGrid(grid, side, scrim, onGame){
+  grid.classList.add('gpick');
+  grid.innerHTML = '<button type="button" class="gnew"><span class="gni">' + ic('plus') + '</span><b>ליצור משחק חדש</b><i>בונים אותו באזור המשחקים. הוא נשמר גם ב"המשחקים שלי", ונכנס לכאן לבד</i></button><div class="gload">טוענים את המשחקים שלכם…</div>';
+  side.innerHTML = '<div class="gside"><div class="gsart">' + ic('game') + '</div><b>משחק באמצע המצגת</b><p>בוחרים משחק שכבר הכנתם, או יוצרים חדש. בזמן ההצגה לוחצים "לשחק", המשחק נפתח על כל המסך, ובסיום חוזרים לשקופית.</p></div>';
+  /* creating from here needs the games area's "for a deck" route, which is on staging first */
+  if (!STG && !window.GAME_FORDECK) { const n = grid.querySelector('.gnew'); n.classList.add('soon'); n.querySelector('i').textContent = 'בקרוב: בונים משחק ישר מכאן. בינתיים יוצרים אותו באזור המשחקים, והוא יופיע כאן'; n.onclick = () => window.open('../#games-home', '_blank'); }
+  else grid.querySelector('.gnew').onclick = () => shut(scrim, newGameForDeck);
+  myGames().then(list => { const l = grid.querySelector('.gload'); if (!l) return;
+    if (!list.length) { l.outerHTML = '<div class="gnone">עוד אין משחקים ב"המשחקים שלי" בדפדפן הזה. יוצרים משחק חדש, או פותחים פעם אחת את אזור המשחקים כשאתם מחוברים.</div>'; return; }
+    l.remove();
+    list.forEach((g, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gcard'; b.style.animationDelay = Math.min(i * 25, 300) + 'ms';
+      const pics = gamePics(g);
+      b.innerHTML = '<span class="gcp">' + (pics.length ? pics : ['🎮']).map(e => '<u>' + picHTML(e, '🎮') + '</u>').join('') + '</span><b>' + esc(g.title || 'משחק בלי שם') + '</b><i>' + esc(GTN[g.type] || 'משחק') + '</i>';
+      b.onclick = () => { grid.querySelectorAll('.gcard').forEach(x => x.classList.toggle('on', x === b));
+        side.innerHTML = '<div style="font-size:13px;font-weight:800;color:var(--mute)">כך תיראה השקופית</div>';
+        const box = document.createElement('div'); box.style.cssText = 'border-radius:14px;overflow:hidden;position:relative;width:296px;height:' + Math.round(296 * SH / SW) + 'px;box-shadow:0 0 0 2px var(--line)';
+        side.appendChild(box); miniInto(box, gameSlide(g), D.theme);
+        const go = document.createElement('button'); go.className = 'pri'; go.id = 'add'; go.style.cssText = 'height:54px;margin-top:auto;font-size:17px'; go.textContent = onGame ? 'להחליף לזה' : 'להוסיף את המשחק';
+        go.onclick = () => shut(scrim, () => { if (onGame) return onGame(g); D.slides.splice(cur + 1, 0, gameSlide(g)); cur++; sel = null; panel = 'type'; save(); draw(); toast('המשחק נוסף למצגת'); });
+        side.appendChild(go); };
+      grid.appendChild(b); }); });
+}
+/* creating a new game: the deck is saved first, then the games area opens; it sends the new game back here */
+function newGameForDeck(){
+  const go = () => { try { localStorage.setItem('gesher-slides-pendgame', JSON.stringify({ deck:D.id, at:cur, t:Date.now() })); } catch(e){}
+    location.href = '../?fordeck=1#games-new'; };
+  if (dirty || D._new) confirmBox({ title:'לשמור את המצגת ולעבור ליצירת משחק?', text:'המצגת נשמרת ב"המצגות שלי". כשהמשחק מוכן, חוזרים לכאן והוא כבר בתוך המצגת.', yes:'לשמור ולהמשיך', no:'לא עכשיו', ok:() => { saveDeck(true); go(); } });
+  else go();
+}
+/* back from the games area with ?gameadded=<id> */
+(function () { const id = new URLSearchParams(location.search).get('gameadded');
+  let pend = null; try { pend = JSON.parse(localStorage.getItem('gesher-slides-pendgame') || 'null'); } catch(e){}
+  if (pend && Date.now() - (+pend.t || 0) > 3 * 3600e3) pend = null;
+  if (!id && !pend) return;
+  try { localStorage.removeItem('gesher-slides-pendgame'); } catch(e){}
+  if (!id) { /* came back without a game: return to the deck that was waiting */
+    setTimeout(() => { const d = LIB.find(x => x.id === pend.deck); if (d && view === 'home') { openDeck(d); cur = Math.min(+pend.at || 0, D.slides.length - 1); draw(); } }, 500); return; }
+  history.replaceState(null, '', location.pathname);
+  setTimeout(() => myGames().then(list => { const g = list.find(x => x.id === id); const d = pend && LIB.find(x => x.id === pend.deck);
+    if (!d) { toast('המשחק נשמר ב"המשחקים שלי". פותחים מצגת ומוסיפים אותו מ"משחק מהאתר"'); return; }
+    openDeck(d); const at = Math.min(Math.max(+pend.at || 0, 0), D.slides.length - 1);
+    D.slides.splice(at + 1, 0, g ? gameSlide(g) : mk('sgame', { title:'המשחק החדש', gid:id, gtype:'', pics:[] })); cur = at + 1; panel = 'type'; save(); draw(); toast('המשחק החדש נכנס למצגת. שומרים כשמוכנים'); }), 500); })();
+function gameFields(s){
+  const box = document.createElement('div'); box.className = 'gfield';
+  box.innerHTML = '<div class="fh">המשחק</div><div class="gfrow"><span class="gcp sm">' + ((s.pics || []).length ? s.pics : ['🎮']).slice(0, 4).map(e => '<u>' + picHTML(e, '🎮') + '</u>').join('') + '</span><div><b>' + esc(s.title || 'משחק') + '</b><i>' + esc(GTN[s.gtype] || 'משחק') + '</i></div></div>';
+  const row = document.createElement('div'); row.className = 'gfbtns';
+  const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'b'; sw.innerHTML = ic('swap') + 'משחק אחר';
+  sw.onclick = () => openCatalogue('sitegame', g => { const n = gameSlide(g); Object.assign(s, { title:n.title, gid:n.gid, gtype:n.gtype, pics:n.pics }); save(); draw(); toast('המשחק הוחלף'); });
+  const pl = document.createElement('button'); pl.type = 'button'; pl.className = 'b'; pl.innerHTML = ic('play') + 'לנסות';
+  pl.onclick = () => playSiteGame(s);
+  row.append(sw, pl); box.appendChild(row);
+  return box;
+}
+function playSiteGame(s){
+  if (!s.gid) return toast('זאת דוגמה. בוחרים משחק אמיתי מ"המשחקים שלי"');
+  const o = document.createElement('div'); o.className = 'gover'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', s.title || 'משחק');
+  o.innerHTML = '<iframe title="' + esc(s.title || 'משחק') + '" allow="autoplay; fullscreen" src="../?embed=1#play-' + encodeURIComponent(s.gid) + '"></iframe><button type="button" class="gx" aria-label="חזרה למצגת" title="חזרה למצגת">' + ic('close') + '</button>';
+  (document.querySelector('.present') || document.body).appendChild(o);
+  const close = () => { o.classList.add('out'); setTimeout(() => o.remove(), 260); removeEventListener('message', msg); document.removeEventListener('keydown', key, true); };
+  const msg = e => { if (e.origin !== location.origin || !e.data) return; if (e.data.mkgame === 'exit') close(); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } };
+  addEventListener('message', msg); document.addEventListener('keydown', key, true);
+  o.querySelector('.gx').onclick = close; o.querySelector('iframe').focus();
+}
+
 /* make (if missing) the schedule slide of day i, in day order, and open it to fill in */
 function dayMake(s, i){
   const have = s.dayGo[i] && slideById(s.dayGo[i]);
@@ -3797,9 +3884,9 @@ function redrawStage(){
 }
 
 /* ============================= add-slide catalogue ============================= */
-function openCatalogue(){
+function openCatalogue(startCat, onGame){
   document.querySelectorAll('.fbar').forEach(n => n.remove());
-  let cat = 'show', pick = null, q = '';
+  let cat = typeof startCat === 'string' ? startCat : 'show', pick = null, q = '';
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const m = document.createElement('div'); m.className = 'modal';
   scrim.appendChild(m); document.body.appendChild(scrim);
@@ -3820,12 +3907,13 @@ function openCatalogue(){
 
     const cats = m.querySelector('#cats');
     CATS.forEach(c => { const b = document.createElement('button');
-      b.className = 'c' + (cat === c.k && !q ? ' on' : '');
-      b.innerHTML = '<span>' + ic(c.i) + '</span>' + c.n;
+      b.className = 'c' + (cat === c.k && !q ? ' on' : '') + (c.hot ? ' hot' : '');
+      b.innerHTML = '<span>' + ic(c.i) + '</span>' + c.n + (c.hot ? '<em class="cnew">חדש</em>' : '');
       b.onclick = () => { cat = c.k; q = ''; render(); }; cats.appendChild(b); });
 
     const grid = m.querySelector('#grid');
-    Object.keys(TYPES).forEach(k => {
+    if (cat === 'sitegame' && !q) { gamePickGrid(grid, m.querySelector('#side'), scrim, onGame); return; }
+    Object.keys(TYPES).forEach(k => { if (k === 'sgame') return;
       const t = TYPES[k];
       const hit = q ? (t.n + ' ' + t.d).includes(q) : t.c === cat;
       if (!hit) return;
@@ -3888,6 +3976,7 @@ function sample(k){
     stars:{title:'לוח הכוכבים שלנו', got:2, total:5},
     feel:{title:'איך אני מרגיש היום?'},
     weather:{title:'איזה יום היום?'},
+    sgame:{title:'משחק זיכרון', gid:'', gtype:'memory', pics:['🍎','🐶','⭐','🚗']},
     month:{title:'', off:0, events:[{d:'', e:'🎂', t:'יום הולדת', y:1}]},
     season:{title:'איזו עונה עכשיו?'},
     outside:{title:'מה מזג האוויר בחוץ?'},
@@ -3935,6 +4024,7 @@ const QUESTIONS = {
   feel:    [{label:'הכותרת', key:'title', ph:'איך אני מרגיש היום?'}],
   weather: [{label:'הכותרת', key:'title', ph:'איזה יום היום?'}],
   month:   [{label:'הכותרת', key:'title', ph:'החודש שלנו'}],
+  sgame:   [{label:'השם שמופיע בשקופית', key:'title', ph:'משחק'}],
   season:  [{label:'הכותרת', key:'title', ph:'איזו עונה עכשיו?'}],
   outside: [{label:'הכותרת', key:'title', ph:'מה מזג האוויר בחוץ?'}],
   music:   [{label:'מה שומעים', key:'title', ph:'שיר בוקר טוב'},
@@ -5327,6 +5417,7 @@ function moreFields(s, out){
   if (s.type === 'day' && s.mark === 'time') out.push(timeFill(s, () => { save(); draw(); }));
   if (s.type === 'weather') out.push(dayJumps(s));
   if (s.type === 'month') out.push(monthFields(s));
+  if (s.type === 'sgame') out.push(gameFields(s));
   if (s._dayOf) { const n = dayNav(s); if (n) out.unshift(n); }
   const seg = (opts, val, on) => { const r = document.createElement('div'); r.className = 'seg';
     opts.forEach(([v, n]) => { const b = document.createElement('button'); b.className = (String(val) === String(v) ? 'on' : ''); b.textContent = n;
@@ -6149,6 +6240,47 @@ html.a11y-cursor,html.a11y-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns=
 svg.ck{width:62%;height:62%;display:block;margin:auto}
 .slide .prow2 .pbox{color:transparent}.slide .prow2.here .pbox{color:#fff}
 .slide .prow2 .pbox svg.ck{width:70%;height:70%}
+</style>
+<style id="sitegame">
+.cats .c.hot{position:relative}
+.cats .c .cnew{font-style:normal;font-size:11px;font-weight:800;background:#58cc02;color:#fff;border-radius:99px;padding:1px 7px;margin-inline-start:6px}
+.grid.gpick{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-content:start}
+.gnew,.gcard{all:unset;box-sizing:border-box;cursor:pointer;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px;transition:transform .18s,box-shadow .18s,border-color .18s;animation:riseIn .3s ease both}
+.gnew{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;background:#effbe4;border:2px dashed #9fd86b;padding:14px 16px}
+.gnew b{font-size:17px;display:block}.gnew i{font-style:normal;font-size:13px;color:var(--mute);display:block}
+.gnew .gni{width:46px;height:46px;flex:none;border-radius:14px;background:#58cc02;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #46a302}
+.gnew:hover{transform:translateY(-2px);border-color:#58cc02}
+.gcard{border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:#fff}
+.gcard:hover{transform:translateY(-3px)}
+.gcard.on{border-color:var(--blue);box-shadow:0 4px 0 var(--blue)}
+.gcard b{font-size:15px;line-height:1.25}.gcard i{font-style:normal;font-size:12.5px;color:var(--mute)}
+.gcp{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--soft);border-radius:12px;padding:8px;aspect-ratio:16/10}
+.gcp u{text-decoration:none;display:grid;place-items:center;font-size:30px;background:#fff;border-radius:9px}
+.gcp u img{max-width:80%;max-height:80%}
+.gcp.sm{width:88px;flex:none;aspect-ratio:auto;padding:5px;gap:3px}.gcp.sm u{font-size:18px;height:30px}
+.gload,.gnone{grid-column:1/-1;color:var(--mute);font-size:14px;padding:16px;text-align:center}
+.gside{margin:auto;text-align:center;display:grid;gap:8px;justify-items:center;padding:10px}
+.gside .gsart{width:74px;height:74px;border-radius:22px;background:#effbe4;color:#46a302;display:grid;place-items:center}.gside .gsart .ic{width:40px;height:40px}
+.gside b{font-size:17px}.gside p{margin:0;font-size:14px;color:var(--mute);line-height:1.5}
+.gfield{display:grid;gap:8px;margin-top:4px}
+.gfrow{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px}
+.gfrow b{display:block;font-size:15px}.gfrow i{font-style:normal;font-size:12.5px;color:var(--mute)}
+.gfbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gfbtns .b{height:42px;justify-content:center;display:flex;align-items:center;gap:6px;font-weight:800}
+.slide .sgm{display:flex;align-items:center;gap:40px;justify-content:center}
+.slide .sgpics{display:grid;grid-template-columns:repeat(2,130px);gap:14px;transform:rotate(-3deg)}
+.slide .sgpics span{height:130px;border-radius:26px;background:#fff;display:grid;place-items:center;font-size:72px;box-shadow:0 6px 0 rgba(20,40,55,.13);animation:pwBob 3.2s ease-in-out infinite}
+.slide .sgpics span img{max-width:78%;max-height:78%}
+.slide .sgtx{display:grid;gap:14px;justify-items:start;max-width:380px;text-align:start}
+.slide .sgchip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:99px;padding:6px 14px;font-size:18px;font-weight:800;color:#46a302}
+.slide .sgchip .ic{width:22px;height:22px}
+.slide .sgt2{font-size:50px;line-height:1.1}
+.slide .sgplay{height:72px;padding:0 34px;font-size:28px;display:flex;align-items:center;gap:10px;border-radius:22px}
+.slide .sgplay .ic{width:28px;height:28px}
+.gover{position:fixed;inset:0;z-index:400;background:#000;animation:fadeIn .25s ease both}
+.gover.out{animation:fadeOut .25s ease both}
+.gover iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.gover .gx{position:absolute;top:14px;left:14px;width:50px;height:50px;border:0;border-radius:15px;background:rgba(255,255,255,.95);box-shadow:0 4px 0 rgba(0,0,0,.2);display:grid;place-items:center;cursor:pointer;z-index:2}
+.gover .gx:hover{background:#ffe3e3;color:#d33}
 </style>
 </body>
 </html>
