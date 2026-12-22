@@ -1116,6 +1116,7 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <div class="app" id="app"></div>
+<script src="../site-menu.js"></script>
 <script>
 /* ============================= icons ============================= */
 const IC = {
@@ -4259,6 +4260,8 @@ function siteHeader(){
   const h = document.createElement('header'); h.className = 'shead';
   h.innerHTML = '<div class="swrap"><a class="slogo" href="../" aria-label="גשר רונה רמון, לדף הבית"><img class="lgmark" src="../logo.svg" alt="" width="40" height="40">גשר<small class="brsub">רונה רמון</small></a>' +
     '<nav class="snav site-nav" aria-label="ניווט ראשי">' + SITE_NAV + '</nav><span class="sh-sp"></span></div>';
+  /* the shared top menu; SITE_NAV above stays only as a fallback when the file is missing */
+  if (window.SiteMenu) SiteMenu.mount(h.querySelector('.snav'), { root: '../', current: () => 'slides' });
   return h;
 }
 

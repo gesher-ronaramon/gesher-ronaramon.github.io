@@ -34,6 +34,7 @@
   - `MEDIA`, `games` (מסוג Map).
   - `BUILT`: 66 תבניות. `T`: 23 סוגי משחקים. `TOPICS`, `THEMES`.
   - `BGART`: טפטים מאוירים. `artURL(k)` מחזיר את כתובת הרקע של טפט.
+- תפריט עליון (בית / תפריט / עדכונים): `site-menu.js`, משותף לאתר ולאזור המצגות. **אזור חדש באתר = שורה אחת ב-`AREAS`** בקובץ הזה, ואם הוא נפתח בתוך `index.html` גם ב-`navigateSite`, `siteArea` ו-`route`. עובדים על `staging/site-menu.js`; `promote.sh` מעתיק אותו לאתר החי. ES5 בלבד (אייפדים ישנים).
 - ניווט: `setTab(t)` עם הלשוניות home, mine, tpl, new, files, comm, prog.
 - דף הבית: `renderHome`, `renderDash`, `hrow`, `card(g)`, `miniViz(g)`.
 - עורך המשחק: `renderEd`, `design()`.
