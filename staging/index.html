@@ -2300,7 +2300,7 @@ const hasFace=o=>!!(o&&(safeSrc(o.img)||o.emoji||(o.text&&String(o.text).trim())
 const hasVis=o=>!!(o&&(safeSrc(o.img)||o.emoji));
 const race=p=>Promise.race([Promise.resolve(p),new Promise((_,r)=>setTimeout(()=>r('timeout'),10000))]);
 
-const IC={home:'M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7',chat:'M4 3h16v13H9l-5 5V3M8 7h8M8 11h5',people:'M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',gamepad:'M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01',search:'M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',upload:'M12 16V3M7 8l5-5 5 5M4 16v5h16v-5',link:'M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2',back:'M9 5l7 7-7 7',x:'M6 6l12 12M18 6L6 18',play:'M8 5v14l11-7z',edit:'M4 20h4L19 9l-4-4L4 16v4z',more:'M5 12h.01M12 12h.01M19 12h.01',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3',snd:'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12',rst:'M3 12a9 9 0 103-6.7L3 8M3 3v5h5',shrink:'M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5',full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',up:'M6 15l6-6 6 6',dn:'M6 9l6 6 6-6',plus:'M12 5v14M5 12h14',chk:'M5 12l5 5 9-10',copy:'M8 8h12v12H8zM4 16V4h12',palette:'M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01',image:'M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01',shape:'M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',flag:'M5 21V4h11l-1.5 4L16 12H5',bmark:'M6 3h12v18l-6-4-6 4z',help:'M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01',level:'M4 20v-6M10 20V9M16 20V4',hand:'M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12',lines:'M4 6h16M4 12h10M4 18h7',dots:'M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01',desk:'M3 4h18v12H3zM8 20h8M12 16v4',tab:'M5 3h14v18H5zM11 18h2',phone:'M8 3h8v18H8zM11.5 18h1'};
+const IC={folder:'M3 5h6l2.5 3H21v12H3z',smile:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01',home:'M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7',chat:'M4 3h16v13H9l-5 5V3M8 7h8M8 11h5',people:'M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',gamepad:'M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01',search:'M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',upload:'M12 16V3M7 8l5-5 5 5M4 16v5h16v-5',link:'M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2',back:'M9 5l7 7-7 7',x:'M6 6l12 12M18 6L6 18',play:'M8 5v14l11-7z',edit:'M4 20h4L19 9l-4-4L4 16v4z',more:'M5 12h.01M12 12h.01M19 12h.01',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3',snd:'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12',rst:'M3 12a9 9 0 103-6.7L3 8M3 3v5h5',shrink:'M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5',full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',up:'M6 15l6-6 6 6',dn:'M6 9l6 6 6-6',plus:'M12 5v14M5 12h14',chk:'M5 12l5 5 9-10',copy:'M8 8h12v12H8zM4 16V4h12',palette:'M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01',image:'M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01',shape:'M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',flag:'M5 21V4h11l-1.5 4L16 12H5',bmark:'M6 3h12v18l-6-4-6 4z',help:'M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01',level:'M4 20v-6M10 20V9M16 20V4',hand:'M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12',lines:'M4 6h16M4 12h10M4 18h7',dots:'M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01',desk:'M3 4h18v12H3zM8 20h8M12 16v4',tab:'M5 3h14v18H5zM11 18h2',phone:'M8 3h8v18H8zM11.5 18h1'};
 const ic=(k,ex='')=>`<svg class="i" viewBox="0 0 24 24" ${k==='play'?'style="fill:currentColor"':''} ${k==='more'?'style="stroke-width:4.5"':''}><path d="${IC[k]}"/></svg>${ex}`;
 IC.mute='M4 10v4h4l5 4V6L8 10zM17 9l5 6M22 9l-5 6';
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
@@ -3212,9 +3212,7 @@ function settingsModal(){
   if(e.target.closest('[data-aslist]')){const ns=($('#stlist').value||'').split(/\n|,/).map(x=>x.trim().slice(0,30)).filter(Boolean);if(!ns.length)return;META.students=[...new Set([...(META.students||[]),...ns])];metaPut();toast('נוספו '+ns.length+' תלמידים');return settingsModal()}
   const se=e.target.closest('[data-sedit]');if(se){const selection=window.getSelection();if(selection&&!selection.isCollapsed&&se.contains(selection.anchorNode))return;stuEdit=se.dataset.sedit;studentPanel='overview';return settingsModal()}
   if(e.target.closest('[data-sback]')){stuEdit=null;return settingsModal()}
-  const em=e.target.closest('[data-semo]');if(em){setStuInfo(stuEdit,{emoji:em.dataset.semo,img:''});return settingsModal()}
   const co=e.target.closest('[data-scol]');if(co){setStuInfo(stuEdit,{color:co.dataset.scol});return settingsModal()}
-  if(e.target.closest('[data-snoimg]')){setStuInfo(stuEdit,{img:'',emoji:''});return settingsModal()}
   if(e.target.closest('[data-sphoto]'))return pickStudentPhoto(stuEdit);
   if(e.target.closest('[data-sdel]'))return ask(`למחוק את ${stuEdit} מהרשימה? ההתקדמות שכבר נרשמה תישאר.`,'מחיקה',()=>{META.students=(META.students||[]).filter(x=>x!==stuEdit);const removedInfo=stuInfo(stuEdit),si={...(META.sinfo||{})};delete si[stuEdit];META.sinfo=si;if(META.studentBoards)delete META.studentBoards[stuEdit];META.shortcuts=(META.shortcuts||[]).filter(x=>x.target?.scope!==stuEdit);metaPut();forgetWorkspaceResources(removedInfo);stuEdit=null;settingsModal()},true,settingsModal);
   if(e.target.closest('[data-bk]')){closeM();backup()}
@@ -3236,7 +3234,7 @@ function workspaceRecord(target){return target.kind==='group'?studentGroups().fi
 function workspacePatch(target,patch,persist=true){if(target.kind==='student'&&!(META.students||[]).includes(target.id))return false;if(target.kind==='group'&&!studentGroups().some(g=>g.id===target.id))return false;if(target.kind==='group'){META.studentGroups=studentGroups().map(g=>g.id===target.id?{...g,...patch}:g)}else META.sinfo={...(META.sinfo||{}),[target.id]:{...stuInfo(target.id),...patch}};if(persist)metaPut();else{META.updated=Date.now();L.put('meta',META)}}
 function studentWorkspaceHTML(name){
  const inf=stuInfo(name),groups=studentGroups(),group=groups.find(g=>g.id===inf.groupId),target={kind:'student',id:name};
- const profile=`<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="בחירת תמונה או עריכת התמונה של ${esc(name)}">${avatar(name,'sav xl')}<span>${ic('edit')}</span></button><label class="fld"><span>שם התלמיד</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img?'החלפת תמונה':'העלאת תמונה'}</button>${inf.img?'<button class="flink" data-student-crop>חיתוך ומיקום</button>':''}${inf.img||inf.emoji?'<button class="flink" data-snoimg>הסרה</button>':''}</div><label class="fld"><span>קבוצה</span><select class="inp" id="student-group"><option value="">ללא קבוצה</option>${groups.map(g=>`<option value="${esc(g.id)}" ${inf.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}<option value="@new">＋ קבוצה חדשה</option></select></label><details class="setting-details"><summary>בחירת דמות וצבע</summary><div class="avpick">${AVE.map(e=>`<button class="${inf.emoji===e&&!inf.img?'on':''}" data-semo="${e}" aria-label="${e}">${e}</button>`).join('')}</div><div class="pal">${AVC.map(c=>`<button data-scol="${c}" class="${inf.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></details><div class="row"><button class="flink red" data-sdel>${ic('del')}מחיקת התלמיד</button></div></div>`;
+ const profile=`<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="בחירת תמונה או עריכת התמונה של ${esc(name)}">${avatar(name,'sav xl')}<span>${ic('edit')}</span></button><label class="fld"><span>שם התלמיד</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img||inf.emoji?'החלפת תמונה':'בחירת תמונה'}</button>${inf.img?'<button class="flink" data-student-crop>חיתוך ומיקום</button>':''}</div><label class="fld"><span>קבוצה</span><select class="inp" id="student-group"><option value="">ללא קבוצה</option>${groups.map(g=>`<option value="${esc(g.id)}" ${inf.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}<option value="@new">＋ קבוצה חדשה</option></select></label><div class="fld"><span>צבע</span><div class="pal">${AVC.map(c=>`<button data-scol="${c}" class="${inf.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></div><div class="row"><button class="flink red" data-sdel>${ic('del')}מחיקת התלמיד</button></div></div>`;
  const boardExists=Object.hasOwn(META.studentBoards||{},name);
  return `<button class="settings-back" data-sback>${ic('back')}כל התלמידים</button><header class="student-workspace-heading">${avatar(name,'sav lg')}<div><h3>${esc(name)}</h3><small>${esc(group?.name||'המרחב האישי')}</small></div><button class="student-quiet-edit" data-student-panel="profile" aria-label="עריכת פרטי תלמיד" title="עריכת פרטי תלמיד">${ic('edit')}</button></header><nav class="student-workspace-tabs" aria-label="המרחב של התלמיד">${[['overview','סקירה'],['files','קבצים'],['notes','הערות'],['profile','פרטים']].map(([id,label])=>`<button data-student-panel="${id}" aria-current="${studentPanel===id?'page':'false'}" class="${studentPanel===id?'on':''}">${label}</button>`).join('')}</nav><section class="student-workspace-content">${studentPanel==='profile'?profile:studentPanel==='notes'?workspaceNotesHTML(target):studentPanel==='files'?workspaceResourcesHTML(target):`<button class="student-board-launch" data-student-board><span class="student-board-art" aria-hidden="true">💬<i>😊</i></span><span><b>${boardExists?'פתיחת הלוח האישי':'יצירת לוח אישי'}</b><small>המילים והקטגוריות שמתאימות ל${esc(name)}</small></span><span class="workspace-chevron">${ic('back')}</span></button><div class="student-workspace-links"><button data-student-panel="files"><span><b>קבצים וקישורים</b><small>${(inf.resources||[]).length?'כל החומרים של התלמיד':'מצגות, מסמכים, תמונות וקישורים'}</small></span>${ic('back')}</button><button data-student-panel="notes"><span><b>הערות פרטיות</b><small>${inf.notes?'המשך צפייה ועריכה':'מה חשוב לזכור לקראת המפגש הבא?'}</small></span>${ic('back')}</button>${group?`<button data-student-group-open="${esc(group.id)}"><span><b>${esc(group.name)}</b><small>החומרים וההערות של הקבוצה</small></span>${ic('back')}</button>`:''}</div>`}</section><p class="snote student-privacy-note">המרחב הזה פרטי לחשבון שלך.</p>`;
 }
@@ -3269,29 +3267,27 @@ function workspaceResourceAction(e,target,back){
 function workspaceAddResource(target,back){let busy=false;const scopeOwner=AUTH?.uid||'local';modal(`<h3>הוספה למרחב ${target.kind==='group'?'הקבוצה':'התלמיד'}</h3><button class="workspace-upload-choice" data-workspace-upload>${ic('upload')}<span><b>קבצים מהמכשיר</b><small>מצגות, מסמכים, PDF ותמונות</small></span></button><input id="workspace-upload" type="file" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv" hidden><label class="fld"><span>או קישור</span><input class="inp" type="url" id="workspace-url" dir="ltr" placeholder="https://"></label><label class="fld"><span>שם לקישור</span><input class="inp" id="workspace-url-name" maxlength="120" placeholder="למשל: המצגת למפגש"></label><p id="workspace-upload-status" role="status" class="snote"></p><progress id="workspace-upload-progress" max="1" value="0" hidden aria-label="התקדמות העלאה"></progress><div class="row"><button class="btn g" data-workspace-url-save>שמירת קישור</button><button class="btn w" data-workspace-back>חזרה</button></div>`,e=>{if(e.target.closest('[data-workspace-back]'))return back();if(e.target.closest('[data-workspace-upload]'))return $('#workspace-upload').click();if(e.target.closest('[data-workspace-url-save]')){let url;try{url=new URL($('#workspace-url').value);if(!['https:','http:'].includes(url.protocol))throw Error('url')}catch(error){$('#workspace-upload-status').textContent='הדביקו כתובת תקינה שמתחילה ב־https://';return $('#workspace-url').focus()}studentResourceAdd(target,{id:uid(),kind:'link',url:url.href,name:$('#workspace-url-name').value.trim()||url.hostname,date:Date.now()});back()}});const owner=$('#modal .sheet');owner.classList.add('student-resource-sheet');mDismiss=back;
  $('#workspace-upload').onchange=async e=>{const files=[...e.target.files];if(!files.length||busy)return;const job=beginTransfer(files.length,'הוספת קבצים למרחב');if(!job)return;busy=true;owner.querySelectorAll('button,input').forEach(el=>el.disabled=true);const progress=$('#workspace-upload-progress'),status=$('#workspace-upload-status');progress.hidden=false;let done=0,failed=0,local=0;const types=new Set(['pdf','doc','docx','ppt','pptx','xls','xlsx','txt','csv','jpg','jpeg','png','gif','webp','avif','heic']);for(const file of files){job.progress(0,file.name);const ext=file.name.split('.').pop().toLowerCase();if(!types.has(ext)||file.size>100*1024*1024){failed++;done++;job.step(false);continue}status.textContent='מעלה '+(done+1)+' מתוך '+files.length;let resource={id:uid(),kind:'file',name:file.name.slice(0,180),mime:file.type,size:file.size,date:Date.now(),local:!cloudOK()};let succeeded=false;try{if(cloudOK()){try{resource.url=await cloudUp(file,ext,f=>{progress.value=(done+f)/files.length;job.progress(f,file.name)})}catch(error){resource.local=true}}if(scopeOwner!==(AUTH?.uid||'local'))throw Error('account changed');if(resource.local){await studentBlobPut(resource.id,file);local++}if(!studentResourceAdd(target,resource))throw Error('workspace removed');succeeded=true}catch(error){failed++}done++;job.step(succeeded);progress.value=done/files.length}job.finish();busy=false;if(owner.isConnected){back();toast(failed?`${files.length-failed} קבצים נוספו; ${failed} לא נוספו. תמיכה במסמכים, מצגות, PDF ותמונות עד 100MB.`:local?'הקבצים נוספו. חלקם נשמרו במכשיר הזה בלבד.':'הקבצים נוספו למרחב')}};
 }
-function pickStudentPhoto(name){const input=document.createElement('input');input.type='file';input.accept='image/*';input.hidden=true;document.body.append(input);input.oncancel=()=>input.remove();input.onchange=()=>{const file=input.files[0];input.remove();if(file)cropStudentPhoto(file,img=>{if((META.students||[]).includes(name))setStuInfo(name,{img,emoji:''});settingsModal()},settingsModal)};input.click()}
-function cropStudentPhoto(source,save,back){const photoOwner=AUTH?.uid||'local';
+function studentPicture(cur,back,done){pickMedia({photo:true,tab:pickTabOf(cur),back,onClear:cur.img||cur.emoji?()=>done({img:'',emoji:''}):null,onPick:x=>x.mine?cropStudentPhoto(x.img,img=>done({img,emoji:''}),back,()=>done({img:x.img,emoji:''})):done({img:x.img||'',emoji:x.emoji||''})})}
+function pickStudentPhoto(name){studentPicture(stuInfo(name),settingsModal,o=>{if((META.students||[]).includes(name))setStuInfo(name,o);settingsModal()})}
+function cropStudentPhoto(source,save,back,uncropped=null){const photoOwner=AUTH?.uid||'local';
  modal(`<button class="settings-back" data-crop-back>${ic('back')}חזרה</button><h3>התאמת תמונת התלמיד</h3><p class="hint">גוררים למיקום הרצוי ומשנים את ההגדלה.</p><div class="student-crop-stage"><canvas id="student-crop" width="400" height="400" tabindex="0" aria-label="מיקום התמונה: גררו או השתמשו בחצים במקלדת"></canvas></div><label class="student-crop-zoom"><span>הגדלה</span><input id="student-crop-zoom" type="range" min="1" max="3" value="1" step="0.05"><output id="student-crop-value">100%</output></label><div class="student-crop-tools"><button class="flink" data-crop-reset>איפוס</button><button class="flink" data-crop-rotate>סיבוב</button></div><p class="snote" id="student-crop-status" role="status">טוען תמונה…</p><div class="row"><button class="btn g" data-crop-save disabled>שמירת התמונה</button><button class="btn w" data-crop-back>ביטול</button></div>`,async e=>{if(e.target.closest('[data-crop-back]'))return back();if(e.target.closest('[data-crop-reset]')){zoom=1;x=y=0;$('#student-crop-zoom').value=1;return draw()}if(e.target.closest('[data-crop-rotate]')&&picture){const rotated=document.createElement('canvas');rotated.width=picture.height;rotated.height=picture.width;const c=rotated.getContext('2d');c.translate(rotated.width/2,rotated.height/2);c.rotate(Math.PI/2);c.drawImage(picture,-picture.width/2,-picture.height/2);picture=rotated;zoom=1;x=y=0;$('#student-crop-zoom').value=1;return draw()}if(e.target.closest('[data-crop-save]')&&picture){const button=e.target.closest('[data-crop-save]');button.disabled=true;button.textContent='שומר…';try{let result=canvas.toDataURL('image/jpeg',.88);if(cloudOK()){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88));if(!blob)throw Error('image');try{result=await cloudUp(blob,'webp')}catch(error){toast('התמונה נשמרה בדפדפן. ההעלאה לענן לא הצליחה.')}}if(owner.isConnected&&photoOwner===(AUTH?.uid||'local'))save(result)}catch(error){if(owner.isConnected){$('#student-crop-status').textContent='לא הצלחנו לשמור. נסו להעלות את התמונה מחדש.';button.disabled=false;button.textContent='שמירת התמונה'}}}});
  const owner=$('#modal .sheet');owner.classList.add('student-crop-sheet');mDismiss=back;const canvas=$('#student-crop'),context=canvas.getContext('2d'),image=new Image();let picture=null,zoom=1,x=0,y=0,drag=null;
  const draw=()=>{if(!picture||!canvas.isConnected)return;const scale=Math.max(400/picture.width,400/picture.height)*zoom,limitX=(picture.width*scale-400)/2,limitY=(picture.height*scale-400)/2;x=Math.max(-limitX,Math.min(limitX,x));y=Math.max(-limitY,Math.min(limitY,y));context.clearRect(0,0,400,400);context.drawImage(picture,(400-picture.width*scale)/2+x,(400-picture.height*scale)/2+y,picture.width*scale,picture.height*scale);$('#student-crop-value').textContent=Math.round(zoom*100)+'%'};
  $('#student-crop-zoom').oninput=e=>{zoom=+e.target.value;draw()};canvas.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,offsetX:x,offsetY:y};canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const ratio=400/canvas.getBoundingClientRect().width;x=drag.offsetX+(e.clientX-drag.x)*ratio;y=drag.offsetY+(e.clientY-drag.y)*ratio;draw()};canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null;canvas.onkeydown=e=>{const delta={ArrowRight:[8,0],ArrowLeft:[-8,0],ArrowDown:[0,8],ArrowUp:[0,-8]}[e.key];if(delta){e.preventDefault();x+=delta[0];y+=delta[1];draw()}};
- const temporary=source instanceof Blob?URL.createObjectURL(source):null;if(!temporary)image.crossOrigin='anonymous';image.onload=()=>{if(temporary)URL.revokeObjectURL(temporary);if(!owner.isConnected)return;picture=image;draw();$('#student-crop-status').textContent='';$('[data-crop-save]').disabled=false};image.onerror=()=>{if(temporary)URL.revokeObjectURL(temporary);if(owner.isConnected)$('#student-crop-status').textContent='התמונה לא נטענה. נסו קובץ תמונה אחר.'};image.src=temporary||source;
+ const temporary=source instanceof Blob?URL.createObjectURL(source):null;if(!temporary)image.crossOrigin='anonymous';image.onload=()=>{if(temporary)URL.revokeObjectURL(temporary);if(!owner.isConnected)return;picture=image;draw();$('#student-crop-status').textContent='';$('[data-crop-save]').disabled=false};image.onerror=()=>{if(temporary)URL.revokeObjectURL(temporary);if(owner.isConnected){if(uncropped)return uncropped();$('#student-crop-status').textContent='התמונה לא נטענה. נסו קובץ תמונה אחר.'}};image.src=temporary||source;
 }
 
 function studentCreateForm(draft={name:'',emoji:'',color:'#1cb0f6',img:''}){if(needAccount('להוסיף תלמידים'))return;setTabK='stu';
- modal(`<button class="settings-back" data-student-cancel>${ic('back')}התלמידים שלי</button><h2>הוספת תלמיד</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="בחירת תמונה לתלמיד" title="בחירת תמונה" style="--ac:${draft.color}">${draft.img?`<img src="${esc(draft.img)}" alt="">`:draft.emoji||'＋'}</button><label class="fld"><span>שם התלמיד</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off"></label><button class="flink" data-student-photo>העלאת תמונה</button><input type="file" id="student-new-photo" accept="image/*" hidden><details class="setting-details" ${draft.emoji?'open':''}><summary>בחירת דמות וצבע</summary><div class="avpick">${AVE.map(e=>`<button data-student-emoji="${e}" class="${draft.emoji===e?'on':''}" aria-label="${e}">${e}</button>`).join('')}</div><div class="pal">${AVC.map(c=>`<button data-student-color="${c}" class="${draft.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></details><p class="snote">הפרטים נשמרים בחשבון שלך בלבד.</p><div class="row"><button class="btn g" data-student-save>הוספת תלמיד</button><button class="btn w" data-student-cancel>ביטול</button></div><p id="student-new-error" role="status"></p></div>`,e=>{
+ modal(`<button class="settings-back" data-student-cancel>${ic('back')}התלמידים שלי</button><h2>הוספת תלמיד</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="בחירת תמונה לתלמיד" title="בחירת תמונה" style="--ac:${draft.color}">${draft.img?`<img src="${esc(draft.img)}" alt="">`:draft.emoji||'＋'}</button><label class="fld"><span>שם התלמיד</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off"></label><button class="flink" data-student-photo>${draft.img||draft.emoji?'החלפת תמונה':'בחירת תמונה'}</button><div class="fld"><span>צבע</span><div class="pal">${AVC.map(c=>`<button data-student-color="${c}" class="${draft.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></div><p class="snote">הפרטים נשמרים בחשבון שלך בלבד.</p><div class="row"><button class="btn g" data-student-save>הוספת תלמיד</button><button class="btn w" data-student-cancel>ביטול</button></div><p id="student-new-error" role="status"></p></div>`,e=>{
  draft.name=$('#student-new-name').value;
  if(e.target.closest('[data-student-cancel]'))return settingsModal();
- if(e.target.closest('[data-student-photo]'))return $('#student-new-photo').click();
- const emoji=e.target.closest('[data-student-emoji]'),color=e.target.closest('[data-student-color]');
- if(emoji){draft.emoji=emoji.dataset.studentEmoji;draft.img='';return studentCreateForm(draft)}
+ if(e.target.closest('[data-student-photo]'))return studentPicture(draft,()=>studentCreateForm(draft),o=>{Object.assign(draft,o);studentCreateForm(draft)});
+ const color=e.target.closest('[data-student-color]');
  if(color){draft.color=color.dataset.studentColor;return studentCreateForm(draft)}
  if(e.target.closest('[data-student-save]')){const name=draft.name.trim();if(!name){$('#student-new-error').textContent='מה שם התלמיד?';return $('#student-new-name').focus()}if((META.students||[]).includes(name)){ $('#student-new-error').textContent='כבר יש תלמיד בשם הזה. בחרו שם אחר.';return}META.students=[...(META.students||[]),name];setStuInfo(name,{emoji:draft.emoji,color:draft.color,img:draft.img,groupId:studentGroupFilter||''});stuEdit=name;studentPanel='overview';settingsModal();toast('התלמיד נוסף')}
  });
  $('#modal .sheet').classList.add('student-create-sheet');
- $('#student-new-photo').onchange=e=>{const file=e.target.files[0];if(!file)return;draft.name=$('#student-new-name').value;cropStudentPhoto(file,img=>{draft.img=img;draft.emoji='';studentCreateForm(draft)},()=>studentCreateForm(draft))};
 }
-const AVE=['🦁','🐯','🐻','🐼','🐨','🦊','🐰','🐸','🐵','🦄','🐙','🐢','🦋','🐝','🐬','🦉','🐱','🐶','⭐','🌈','🚀','⚽','🎨','🌻'];
 const AVC=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2bb3a3'];
 const stuInfo=n=>(META.sinfo||{})[n]||{};
 function avatar(n,cls='sav'){const i=stuInfo(n),src=safeSrc(i.img),c=i.color||AVC[[...String(n)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%AVC.length];
@@ -3318,15 +3314,16 @@ function a11yModal(){
  ${SEC('ctrl','שליטה',`<div class="wz-opts">${T_('bigTargets','כפתורים גדולים יותר','אזורי לחיצה גדולים, נוח למי שקשה לו לדייק')}${T_('scan','סריקה בכפתור אחד','ההדגשה עוברת לבד בין הכפתורים. לוחצים על רווח, Enter או על כפתור הבחירה הגדול כדי לבחור')}${T_('scanSpeak','להקריא כל אפשרות בסריקה','כשההדגשה מגיעה לכפתור, קוראים את שמו בקול')}</div><div class="az-seg az-seg3">${[[1500,'סריקה מהירה'],[2500,'בינונית'],[4000,'איטית']].map(([v,l])=>`<button class="${+A11Y.scanMs===v?'on':''}" data-azms="${v}"><span>${l}</span></button>`).join('')}</div>`)}
  ${SEC('words','מילים קבועות',`<p class="hint" style="margin:0 0 8px">שורה שנשארת תמיד באותו מקום בראש הלוח, כדי שהילד יידע איפה למצוא "אני רוצה" או "עזרה".</p>
  <div class="wz-opts">${T_('qw','להציג את השורה בלוחות','')}${T_('qwSound','עם צליל (הקראה בקול)','כבוי: המילה מופיעה על המסך בלי קול')}${T_('qwFab','כפתור מילים צף בכל מסך','כפתור 💬 בפינה שפותח את המילים הקבועות בכל מקום באתר ובמשחקים')}</div>
- <div class="a11y-qw">${QW.map((q,i)=>`<span class="a11y-chip"><span>${esc(q.e||'')}</span>${esc(q.t)}<button data-azdel="${i}" aria-label="הסרת ${esc(q.t)}">✕</button></span>`).join('')||'<small class="hint">אין מילים. אפשר להוסיף למטה.</small>'}</div>
- <div class="a11y-add"><input class="inp" id="az-e" maxlength="4" placeholder="🙂" aria-label="אימוג׳י" style="width:70px;text-align:center"><input class="inp" id="az-t" maxlength="30" placeholder="מילה או משפט קצר" aria-label="מילה להוספה"><button class="btn g sm" data-azadd>הוספה</button></div>`)}
+ <div class="a11y-qw">${QW.map((q,i)=>`<span class="a11y-chip"><span>${qwFace(q)}</span>${esc(q.t)}<button data-azdel="${i}" aria-label="הסרת ${esc(q.t)}">✕</button></span>`).join('')||'<small class="hint">אין מילים. אפשר להוסיף למטה.</small>'}</div>
+ <div class="a11y-add"><button class="qw-eb" data-azface aria-label="בחירת תמונה למילה" title="בחירת תמונה">${qwFace({e:QWD.emoji,img:QWD.img})}</button><input class="inp" id="az-t" maxlength="30" value="${esc(QWD.text||'')}" placeholder="מילה או משפט קצר" aria-label="מילה להוספה"><button class="btn g sm" data-azadd>הוספה</button></div>`)}
  <div class="row" style="margin-top:12px"><button class="btn w sm" data-azreset>איפוס המילים הקבועות</button><button class="btn w sm" data-azall>איפוס כל הגדרות הנגישות</button><button class="btn w sm" data-azstmt>הצהרת נגישות</button></div></div>`,e=>{
   const ii=e.target.closest('[data-azi]');if(ii){e.stopPropagation();const row=ii.closest('.wz-opt');row.classList.toggle('showinfo');return}
   const t=e.target.closest('[data-azt]');if(t){A11Y[t.dataset.azt]=!A11Y[t.dataset.azt];a11ySave();a11yApply();scanApply();qwFab();a11yModal();if(typeof view!=='undefined'&&view==='aac')renderBoard();return}
   const sm=e.target.closest('[data-azms]');if(sm){A11Y.scanMs=+sm.dataset.azms;a11ySave();scanApply();a11yModal();return}
   const sz=e.target.closest('[data-azs]');if(sz){A11Y.size=+sz.dataset.azs;a11ySave();a11yApply();a11yModal();return}
   const d=e.target.closest('[data-azdel]');if(d){QW.splice(+d.dataset.azdel,1);a11ySave();qwFab();a11yModal();if(view==='aac')renderBoard();return}
-  if(e.target.closest('[data-azadd]')){const tx=($('#az-t').value||'').trim();if(!tx)return toast('כתבו מילה להוספה');QW.push({e:($('#az-e').value||'').trim(),t:tx});a11ySave();a11yModal();if(view==='aac')renderBoard();return}
+  if(e.target.closest('[data-azface]')){QWD.text=$('#az-t').value;const typed=QWD.text;return pickMedia({tab:pickTabOf(QWD),word:typed,back:a11yModal,onPick:x=>{QWD={emoji:x.emoji||'',img:x.img||'',text:typed||x.n||''};a11yModal()}})}
+  if(e.target.closest('[data-azadd]')){const tx=($('#az-t').value||'').trim();if(!tx)return toast('כתבו מילה להוספה');QW.push({e:QWD.img?'':QWD.emoji,img:QWD.img||'',t:tx});QWD={emoji:'🙂',img:'',text:''};a11ySave();a11yModal();if(view==='aac')renderBoard();return}
   if(e.target.closest('[data-azall]')){A11Y={...A11Y_DEF};a11ySave();a11yApply();scanApply();a11yModal();return}
   if(e.target.closest('[data-azstmt]')){modal(`<h3>הצהרת נגישות</h3><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר. האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר, וכולל: שינוי גודל טקסט, ניגודיות גבוהה, גופן קריא, ביטול אנימציות, סמן גדול, כתוביות למה שמוקרא, סריקה בכפתור אחד, ניווט מלא במקלדת, הקראה בקול ותמיכה בקוראי מסך.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. אם נתקלתם בבעיה, פנו אלינו דרך אזור העזרה באתר ונתקן.</p><div class="row"><button class="btn w" data-azback>חזרה</button></div>`,e2=>{if(e2.target.closest('[data-azback]'))a11yModal()});return}
   if(e.target.closest('[data-azreset]')){QW=QW_DEF.map(([e,t])=>({e,t}));a11ySave();a11yModal();if(view==='aac')renderBoard();return}
@@ -3831,7 +3828,7 @@ function shortcutForm(initial){
  <label class="fld"><span>לאן לעבור?</span><select class="inp" id="shortcut-target">${groups.map(([group,items])=>`<optgroup label="${esc(group)}">${items.map(([value,label])=>`<option value="${esc(value)}" ${value===shortcutValue(draft.target)?'selected':''}>${esc(group+' › '+label)}</option>`).join('')}</optgroup>`).join('')}</select></label>
  <label class="fld" id="shortcut-url-field" ${draft.target.kind==='url'?'':'hidden'}><span>כתובת האתר</span><input class="inp" id="shortcut-url" type="url" dir="ltr" placeholder="https://" value="${esc(draft.target.url||'')}"></label>
  <label class="fld"><span>השם שיופיע במסך הכניסה</span><input class="inp" id="shortcut-name" maxlength="80" value="${esc(draft.text)}"></label>
- <button class="aac-media-pick" data-shortcut-media>${boardVisual(draft)}<span>בחירת תמונה או אימוג׳י ←</span></button>
+ <button class="aac-media-pick" data-shortcut-media>${boardVisual(draft)}<span>בחירת תמונה ←</span></button>
  <div class="row aac-form-footer"><button class="btn g" data-shortcut-save>שמירה</button><button class="btn w" data-close>ביטול</button>${existing?'<button class="btn w" style="color:var(--r)" data-shortcut-remove>הסרה</button>':''}</div>`,e=>{
   draft.text=$('#shortcut-name').value.trim();
   const url=$('#shortcut-url').value.trim();if(draft.target.kind==='url')draft.target.url=url;
@@ -3857,7 +3854,7 @@ function shortcutForm(initial){
    draft.text=source.text||source.title||'';draft.emoji=source.emoji||source.items?.find(i=>i.emoji)?.emoji||'🧩';draft.img=source.img||'';$('#shortcut-name').value=draft.text;
   }else if(target.kind==='board'){draft.text='לוח תקשורת';draft.emoji='💬';draft.img='';$('#shortcut-name').value=draft.text}
   else if(target.kind==='url'){draft.text='אתר';draft.emoji='🌐';draft.img='';$('#shortcut-name').value=draft.text}
-  const preview=$('#modal .aac-media-pick');if(preview)preview.innerHTML=boardVisual(draft)+'<span>בחירת תמונה או אימוג׳י ←</span>';
+  const preview=$('#modal .aac-media-pick');if(preview)preview.innerHTML=boardVisual(draft)+'<span>בחירת תמונה ←</span>';
   if(previous.kind==='url'&&target.kind!=='url')$('#shortcut-url').value='';
  });
  $('#modal .sheet').classList.add('shortcut-form');
@@ -4127,7 +4124,7 @@ function aacForm(categoryId,itemId,draft){
  const withTopic=isCategory&&aacScope==='general',word=aacScope==='general'?'לוח':'קטגוריה',topicNow=draft.topic||READY_GROUP.get(draft.ready)||'mine';
  modal(`<h3>${existing?'עריכת':'הוספת'} ${isCategory?word:'כפתור'}</h3>
  <label class="fld"><span>${isCategory?(withTopic?'שם הלוח':'שם הקטגוריה'):'המילים שיופיעו ויושמעו'}</span><input class="inp" id="aac-label" maxlength="100" value="${esc(draft.text)}"></label>
- <button class="aac-media-pick" data-aac-media>${boardVisual(draft)}<span>${draft.img||draft.emoji?'החלפת התמונה':'בחירת סמל, תמונה או אימוג׳י'} ←</span></button>
+ <button class="aac-media-pick" data-aac-media>${boardVisual(draft)}<span>${draft.img||draft.emoji?'החלפת התמונה':'בחירת תמונה'} ←</span></button>
  ${withTopic?`<label class="fld"><span>נושא</span><select class="inp" id="aac-topic-pick">${[...AAC_TOPICS.map(t=>t.id),'mine'].map(t=>`<option value="${esc(t)}" ${t===topicNow?'selected':''}>${t==='mine'?'הלוחות שלי':esc(t)}</option>`).join('')}</select></label>`:''}${isCategory?`<label class="fld"><span>${withTopic?'נמצא בתוך':'נמצאת בתוך'}</span><select class="inp" id="aac-parent"><option value="">${withTopic?'ישר בנושא':'המסך הראשי של הלוח'}</option>${categories.filter(c=>!excludedParents.has(c.id)).map(c=>`<option value="${esc(c.id)}" ${draft.parentId===c.id?'selected':''}>${esc(c.text)}</option>`).join('')}</select></label>`:`<label class="fld"><span>קטגוריה</span><select class="inp" id="aac-destination">${categories.map(c=>`<option value="${esc(c.id)}" ${c.id===categoryId?'selected':''}>${esc(c.text)}</option>`).join('')}</select></label>`}
  <div class="row aac-form-footer"><button class="btn g" data-aac-save>שמירה</button><button class="btn w" data-close>ביטול</button>${existing?'<button class="btn w" data-aac-remove style="color:var(--r)">'+(withTopic&&draft.ready?'הסרה':'מחיקה')+'</button>':''}</div>`,e=>{
   const field=$('#aac-label');draft.text=field.value.trim();if(isCategory)draft.parentId=$('#aac-parent').value;if(withTopic){const t=$('#aac-topic-pick').value;if(t===(READY_GROUP.get(draft.ready)||'mine'))delete draft.topic;else draft.topic=t}
@@ -4558,8 +4555,8 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
   body=`<h2 class="wz-h">איזה משחק ניצור?</h2><p class="wz-p">עברו עם העכבר על משחק כדי לראות איך הוא עובד, ולחצו כדי לבחור.</p>${TGROUPS.map((g,gi)=>`<section class="wz-grp" style="--gc:${WZ_GC[gi%6]}"><h3><span>${g.e}</span>${g.n}</h3><div class="wz-tys">${g.k.filter(x=>T[x]).map(x=>`<button class="wz-ty" data-wzt="${x}" style="--c:${T[x].c}"><span class="art">${ART[x]}</span><b>${T[x].n}</b><small>${T[x].d}</small></button>`).join('')}</div></section>`).join('')}`;
  }else if(k==='content'){
   const TI=TINFO[E.type]||['פריט','פריטים','',x=>x];const its=E.items.filter(hasFace);
-  body=`<h2 class="wz-h">מוסיפים ${TI[1]}</h2><p class="wz-p">${esc(TI[2]||'')}<br>כל תמונה או אימוג׳י שתוסיפו ${'= '+TI[0]} במשחק. אפשר להוסיף מכמה מקורות.</p>
-  <div class="wz-src"><button class="wz-big" data-wz="lib"><span>${ic('dots')}</span><b>בחירה מהספרייה</b><small>מאות אימוג׳י מוכנים, כל אחד עם השם שלו בעברית</small></button><button class="wz-big" data-wz="up"><span>${ic('image')}</span><b>העלאת תמונות</b><small>תמונות מהמחשב או מהטלפון. אחרי ההעלאה אפשר לכתוב לכל תמונה שם</small></button></div>
+  body=`<h2 class="wz-h">מוסיפים ${TI[1]}</h2><p class="wz-p">${esc(TI[2]||'')}<br>כל תמונה או אימוג׳י שתוסיפו ${'= '+TI[0]} במשחק.</p>
+  <div class="wz-src one"><button class="wz-big" data-wz="lib"><span>${ic('image')}</span><b>${its.length?'הוספת עוד תמונות':'הוספת תמונות'}</b><small>מהאחסון שלכם, מהמחשב או מהטלפון, אימוג׳י או סמלים</small></button></div>
   <div class="wz-have">${its.length?`<b>נוספו ${its.length} ${TI[1]}</b><div class="wz-its">${its.slice(-30).map(it=>`<span class="wz-it">${it.img?`<img src="${esc(it.img)}" alt="">`:`<em>${esc(it.emoji||it.e||'')}</em>`}<small>${esc(it.text||'')}</small></span>`).join('')}</div>`:'<span class="wz-none">עוד לא נוספו פריטים</span>'}</div>`;
   const pr=its.length?'':'הוסיפו לפחות פריט אחד';
   foot=`<button class="btn g wz-next" data-wz="next" ${pr?'disabled':''}>הבא</button>${pr?`<span class="wz-why">${pr}</span>`:''}`;
@@ -4647,7 +4644,6 @@ function wizClick(e){const w=$('#wiz');wzDemoHide();
  if(v==='close'){if(E&&DRAFTS.has(E.id)){const id=E.id;modal(`<h3>לשמור את המשחק שיצרתם?</h3><p class="hint">אם לא נשמור, המשחק הזה יימחק.</p><div class="row"><button class="btn g" data-wdn>לא, בלי לשמור</button><button class="btn w" data-wdy>כן, לשמור</button></div>`,ev=>{if(ev.target.closest('[data-wdn]')){DRAFTS.delete(id);draftSave();remove(id);E=null;closeM();wizClose();show('home');renderHome()}else if(ev.target.closest('[data-wdy]')){DRAFTS.delete(id);draftSave();persist(games.get(id)||E);E=null;closeM();wizClose();show('home');renderHome()}});return}wizClose();if(E){E=null;show('home');renderHome()}return}
  if(v==='more'){WZ.step=wizSteps().indexOf('content');return wizRender()}
  if(v==='lib')return bulkLib();
- if(v==='up'){pickTarget=null;$('#fimg').multiple=true;return $('#fimg').click()}
  if(v==='back'){WZ.step--;if(WZ.step===0){WZ.type=null}return wizRender()}
  if(v==='next'){WZ.step++;return wizRender()}
  if(v==='edit'||v==='done'){if(E){DRAFTS.delete(E.id);draftSave()}const n=$('#wzname');if(n){E.title=n.value.trim()||T[E.type].n}change();persist(E);wizClose();
@@ -5184,7 +5180,7 @@ function contentBody(){
  const infoStrip=`<div class="what"><span class="wi">${ic('help')}</span><div><b>${TI[2]}</b>${n?`<span>${TI[3](n)}</span>`:''}</div></div>`;
  if(g.type!=='snakes'&&g.type!=='memory')h+=n?`<details class="content-how"><summary>${esc(TI[3](n))} · איך משחקים?</summary><p>${esc(TI[2])}</p></details>`:infoStrip;
  if(g.type==='memory')h+=pairSummary(g);
- if(!n&&g.type!=='snakes'&&g.type!=='sort'&&g.type!=='meal'){h+=`<div class="emptyc drop"><b>עוד אין ${TI[1]}</b><span>איך להתחיל?</span><div class="ewys"><button class="ew" data-a="pick">${ic('image')}<b>להעלות תמונות</b><small>כל תמונה = ${TI[0]}. אפשר גם לגרור לכאן</small></button><button class="ew" data-a="bulklib">${ic('dots')}<b>לבחור מהספרייה</b><small>מאות אימוג׳י עם שמות בעברית</small></button></div></div>`}
+ if(!n&&g.type!=='snakes'&&g.type!=='sort'&&g.type!=='meal'){h+=`<div class="emptyc drop"><b>עוד אין ${TI[1]}</b><div class="ewys one"><button class="ew" data-a="bulklib">${ic('image')}<b>הוספת תמונות</b><small>מהאחסון, מהמחשב, אימוג׳י או סמלים. אפשר גם לגרור לכאן</small></button></div></div>`}
  
  const rows=f=>`<div class="its">${g.items.map((it,i)=>f(it,i).replace(/^<div class="(it|qc)"/,`<div data-rid="${it.id}" class="$1"`)).join('')}</div><!--ADDROW-->`;
  const P_='items.';
@@ -5532,29 +5528,47 @@ function bindLib(sel,onPick){
  };
 }
 
-/* switching a tab inside an open picker replaces only its content, so the window itself never jumps or re-opens */
+/* One picture window for the whole site: my storage (with upload inside it), emoji, symbols. Every button that asks for a picture opens it. */
+const PICK_TABS=[['mine','folder','האחסון שלי'],['lib','smile','אימוג׳י'],['sym','chat','סמלים']];
+const pickTabs=(ids,on,key='mt')=>{const list=PICK_TABS.filter(t=>ids.includes(t[0]));return list.length<2?'':`<div class="mtabs mt-slide" role="tablist" aria-label="מאיפה לקחת את התמונה" style="--n:${list.length};--i:${list.findIndex(t=>t[0]===on)}"><i class="mt-pill" aria-hidden="true"></i>${list.map(([id,icon,name])=>`<button class="${id===on?'on':''}" data-${key}="${id}" role="tab" aria-selected="${id===on}">${ic(icon)}${name}</button>`).join('')}</div>`};
+/* switching a tab replaces only the content, so the window itself never jumps: the old page slides out, the new one slides in from the side of its tab */
+let swapT=0;
 function mediaSwap(sheet,html,on){
- const box=sheet?.isConnected&&!$('#modal').classList.contains('closing')?sheet.querySelector('.media-content'):null;if(!box)return false;
- const was=sheet.querySelector('.mtabs .on'),same=was&&(was.dataset.mt||was.dataset.bt)===on;
- sheet.querySelectorAll('.mtabs [role=tab]').forEach(b=>{const active=(b.dataset.mt||b.dataset.bt)===on;b.classList.toggle('on',active);b.setAttribute('aria-selected',active)});
- const focused=box.contains(document.activeElement);box.innerHTML=html;box.scrollTop=0;box.classList.remove('swap');if(!same){void box.offsetWidth;box.classList.add('swap')}if(focused)sheet.focus({preventScroll:true});return true;
+ const box=sheet?.isConnected&&!$('#modal').classList.contains('closing')?sheet.querySelector('.media-content:not(.mt-ghost)'):null;if(!box)return false;
+ const bar=sheet.querySelector('.mtabs'),tabs=bar?[...bar.querySelectorAll('[role=tab]')]:[],key=b=>b.dataset.mt||b.dataset.bt;
+ const from=tabs.findIndex(b=>b.classList.contains('on')),to=tabs.findIndex(b=>key(b)===on),moved=to>=0&&from!==to;
+ tabs.forEach((b,i)=>{b.classList.toggle('on',i===to);b.setAttribute('aria-selected',i===to)});if(moved)bar.style.setProperty('--i',to);
+ sheet.querySelectorAll('.mt-ghost').forEach(g=>g.remove());
+ const calm=document.documentElement.classList.contains('a11y-nomotion')||matchMedia('(prefers-reduced-motion:reduce)').matches;let ghost=null;
+ if(moved&&!calm){ghost=box.cloneNode(true);ghost.removeAttribute('id');ghost.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));ghost.className='media-content mt-ghost';ghost.setAttribute('aria-hidden','true');ghost.inert=true;ghost.style.cssText=`top:${box.offsetTop}px;left:${box.offsetLeft}px;width:${box.offsetWidth}px;height:${box.offsetHeight}px`}
+ const at=box.scrollTop,focused=box.contains(document.activeElement);box.innerHTML=html;box.scrollTop=0;
+ if(moved){const dir=to>from?-1:1;sheet.style.setProperty('--dir',dir);
+  if(ghost){box.after(ghost);ghost.scrollTop=at}
+  box.classList.remove('swap');bar.classList.remove('mt-go');void box.offsetWidth;box.classList.add('swap');bar.classList.add('mt-go');clearTimeout(swapT);swapT=setTimeout(()=>{ghost?.remove();box.classList.remove('swap');bar.classList.remove('mt-go')},720)}
+ if(focused)sheet.focus({preventScroll:true});return true;
 }
 function jumpsFade(){const jumps=$('#modal .emoji-jumps');if(!jumps)return;const fade=()=>{const end=jumps.scrollWidth-jumps.clientWidth,at=Math.abs(jumps.scrollLeft),rtl=getComputedStyle(jumps).direction==='rtl',start=at>2,more=at<end-2;jumps.classList.toggle('can-left',rtl?more:start);jumps.classList.toggle('can-right',rtl?start:more)};jumps.onscroll=fade;requestAnimationFrame(fade)}
-function bulkLib(){
- const sel=new Map();let tab=MEDIA.size?'mine':'lib',sheet=null,handler=null;
+function bulkLib(opts={}){
+ const sel=new Map(),target=E;let tab=MEDIA.size?'mine':'lib',sheet=null,handler=null;symQ='';symFor='';mQuery='';freshMedia.clear();
  const toItem=x=>{const o={emoji:x.e||'',img:x.img||''};return QUIZLIKE(E.type)?{...o,text:'',opts:[x.n,'',''],ans:0}:E.type==='count'?{...o,n:3,text:''}:E.type==='match'?{...o,b:{text:x.n}}:E.type==='money'?{...o,text:x.n,price:5}:{...o,text:x.n}};
- const foot=()=>{const n=sel.size,c=$('#lcount'),b=$('[data-ladd]');if(c)c.textContent=n?`נבחרו ${n}`:'בחרו כמה שרוצים';if(b){b.disabled=!n;b.textContent=n?`הוספה (${n})`:'הוספה'}};
+ const foot=()=>{const n=sel.size,c=$('#lcount'),b=$('[data-ladd]');if(c)c.textContent=n?`נבחרו ${n}`:opts.word?'':'אפשר לבחור כמה יחד';if(b){b.disabled=!n;b.textContent=n?`הוספה (${n})`:'הוספה'}};
+ /* what was just uploaded from here is already chosen */
+ const takeFresh=()=>{for(const id of freshMedia){const m=MEDIA.get(id);if(m)sel.set(m.id,{img:m.img,n:m.name})}freshMedia.clear()};
+ const toggle=(id,x,btn)=>{if(sel.has(id))sel.delete(id);else sel.set(id,x);btn.classList.toggle('on',sel.has(id));btn.setAttribute('aria-pressed',sel.has(id));sfx('tap');foot()};
+ const stored=()=>{takeFresh();if(tab==='mine')draw();else foot()};
+ const markSyms=()=>document.querySelectorAll('#symgrid [data-sym]').forEach(b=>{const on=sel.has('sym:'+b.dataset.sym);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  const draw=()=>{
-  const body=tab==='lib'?libHTML(false):mineHTML(new Set([...sel.keys()]),'multi');
-  if(!mediaSwap(sheet,body,tab))modal(`<h3>בחירה מהספרייה</h3><p class="hint">אפשר לבחור כמה פריטים ולהוסיף אותם יחד.</p><div class="mtabs" role="tablist" aria-label="מקור הפריטים"><button class="${tab==='lib'?'on':''}" role="tab" aria-selected="${tab==='lib'}" data-bt="lib">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" role="tab" aria-selected="${tab==='mine'}" data-bt="mine">${ic('bmark')}האחסון שלי</button></div><div class="media-content">${body}</div><div class="lfoot media-footer"><span id="lcount"></span><button class="btn g" data-ladd disabled>הוספה</button></div>`,e=>{
-   const bt=e.target.closest('[data-bt]');if(bt){tab=bt.dataset.bt;return draw()}
-   if(tab==='lib'&&handler&&handler(e))return;
-   if(tab==='mine'){if(mineCommon(e,draw))return;const it=e.target.closest('[data-mi]');if(it){const m=MEDIA.get(it.dataset.mi);if(!m)return;if(sel.has(m.id)){sel.delete(m.id);it.classList.remove('on')}else{sel.set(m.id,{img:m.img,n:m.name});it.classList.add('on')}it.setAttribute('aria-pressed',sel.has(m.id));sfx('tap');return foot()}}
-   if(e.target.closest('[data-ladd]')){const list=[...sel.values()];addRecent(list.filter(x=>x.e));closeM();const out=list.map(toItem);flip(()=>{addItems(out);change()});toast(`נוספו ${out.length}`)}
+  const body=tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(new Set([...sel.keys()]),'multi');
+  if(!mediaSwap(sheet,body,tab))modal(`<h3>בחירת תמונות</h3>${pickTabs(['mine','lib','sym'],tab,'bt')}<div class="media-content">${body}</div><div class="lfoot media-footer">${opts.word?'<button class="flink" data-addword>להוסיף מילה בלי תמונה</button>':''}<span id="lcount" role="status"></span><button class="btn g" data-ladd disabled>הוספה</button></div>`,e=>{
+   const bt=e.target.closest('[data-bt]');if(bt){if(bt.dataset.bt===tab)return;tab=bt.dataset.bt;return draw()}
+   if(e.target.closest('[data-addword]')){closeM();return opts.word()}
+   if((tab==='lib'||tab==='sym')&&handler&&handler(e))return;
+   if(tab==='mine'){if(mineCommon(e,stored))return;const it=e.target.closest('[data-mi]');if(it){const m=MEDIA.get(it.dataset.mi);if(m)toggle(m.id,{img:m.img,n:m.name},it);return}}
+   if(e.target.closest('[data-ladd]')){if(E!==target)return closeM();const list=[...sel.values()];addRecent(list.filter(x=>x.e));closeM();const out=list.map(toItem);flip(()=>{addItems(out);change()});toast(`נוספו ${out.length}`)}
   });
   sheet=$('#modal .sheet');sheet.classList.add('wide','media-sheet');
-  if(tab==='mine')bindMine(draw);
-  handler=tab==='lib'?bindLib(sel,(x,btn)=>{if(sel.has(x.e)){sel.delete(x.e);btn.classList.remove('on')}else{sel.set(x.e,x);btn.classList.add('on')}btn.setAttribute('aria-pressed',sel.has(x.e));sfx('tap');foot()}):null;
+  if(tab==='mine')bindMine(stored);
+  handler=tab==='sym'?bindSym((x,btn)=>toggle('sym:'+x.id,{img:symURL(x.id),n:x.n},btn),markSyms):tab==='lib'?bindLib(sel,(x,btn)=>toggle(x.e,x,btn)):null;
   foot();
  };
  draw();
@@ -5597,56 +5611,62 @@ async function symSearch(q){
 }
 function symHTML(){return `<div class="emoji-controls sym-controls"><div class="lhead"><input class="inp" id="sq" type="search" enterkeyhint="search" placeholder="חיפוש סמל, למשל: כאב בטן" value="${esc(symQ)}" aria-label="חיפוש סמל תת״ח"></div><nav class="emoji-jumps sym-jumps" aria-label="קפיצה לנושא">${Object.keys(SYMSRC).map(cat=>`<button data-sym-jump="${esc(cat)}">${esc(cat)}</button>`).join('')}</nav></div><div class="lgrid emoji-sections sym-grid" id="symgrid" aria-live="polite"></div>`}
 const symCard=s=>`<button class="li sym" data-sym="${s.id}" data-sn="${esc(s.n)}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${symURL(s.id)}" alt="" loading="lazy" onerror="this.closest('button').hidden=true"><small>${esc(s.n)}</small></button>`;
+let symPainted=null;
 async function symGrid(){
  const grid=$('#symgrid'),q=symQ.trim(),seq=++symSeq;if(!grid)return;const section=(cat,items)=>`<section class="emoji-section" data-sym-section="${esc(cat)}"><h4>${esc(cat)}</h4><div class="emoji-section-grid">${items.map(symCard).join('')}</div></section>`;
  if(!q){
   const near=symLocal(symFor),fits=list=>list.length?section('מתאים ל״'+symFor+'״',list):'';
-  grid.innerHTML=`<div id="symfits">${fits(near.slice(0,12))}</div>`+Object.keys(SYMSRC).map(cat=>section(cat,SYMS.filter(s=>s.c===cat))).join('');
+  grid.innerHTML=`<div id="symfits">${fits(near.slice(0,12))}</div>`+Object.keys(SYMSRC).map(cat=>section(cat,SYMS.filter(s=>s.c===cat))).join('');symPainted?.();
   if(symFor&&near.length<4){const found=await symSearch(symFor),box=$('#symfits');if(seq===symSeq&&box&&found?.length)box.innerHTML=fits([...near,...found.filter(s=>!near.some(n=>n.id===s.id))].slice(0,12))}
   return}
  const local=symLocal(q),ready=symCache.get(q);
- const paint=(list,note)=>{const ids=new Set(local.map(s=>s.id)),items=[...local,...list.filter(s=>!ids.has(s.id))];grid.innerHTML=(items.length?section('תוצאות חיפוש',items):'')+(note?`<p class="hint sym-note">${note}</p>`:'')};
+ const paint=(list,note)=>{const ids=new Set(local.map(s=>s.id)),items=[...local,...list.filter(s=>!ids.has(s.id))];grid.innerHTML=(items.length?section('תוצאות חיפוש',items):'')+(note?`<p class="hint sym-note">${note}</p>`:'');symPainted?.()};
  if(ready)return paint(ready,ready.length||local.length?'':'לא נמצא סמל. נסו מילה קצרה או אחרת.');
  paint([],'מחפשים סמלים…');await new Promise(r=>setTimeout(r,320));if(seq!==symSeq||!grid.isConnected)return;
  const found=await symSearch(q);if(seq!==symSeq||!grid.isConnected)return;
  paint(found||[],!found?'החיפוש לא זמין כרגע. בדקו שיש חיבור לאינטרנט.':found.length||local.length?'':'לא נמצא סמל. נסו מילה קצרה או אחרת.');
 }
-function bindSym(onPick){
- symGrid();jumpsFade();const input=$('#sq');input?.addEventListener('input',()=>{symQ=input.value;symGrid()});input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}});
+function bindSym(onPick,painted=null){
+ symPainted=painted;symGrid();jumpsFade();const input=$('#sq');input?.addEventListener('input',()=>{symQ=input.value;symGrid()});input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}});
  return e=>{
   const jump=e.target.closest('[data-sym-jump]');if(jump){if(symQ){symQ='';input.value='';symGrid()}const box=jump.closest('.media-content'),target=$('#symgrid [data-sym-section="'+CSS.escape(jump.dataset.symJump)+'"]');if(box&&target)box.scrollTo({top:Math.max(0,target.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-($('.sym-controls')?.offsetHeight||0)-8),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});document.querySelectorAll('[data-sym-jump]').forEach(b=>b.setAttribute('aria-current',b===jump?'true':'false'));return true}
-  const s=e.target.closest('[data-sym]');if(s){onPick({id:symId(s.dataset.sym),n:s.dataset.sn});return true}
+  const s=e.target.closest('[data-sym]');if(s){onPick({id:symId(s.dataset.sym),n:s.dataset.sn},s);return true}
   return false;
  };
 }
-function mediaModal(p,context){
- const game=context?.game||E;const commit=()=>{if(context){closeM();context.onChange()}else{change();closeM()}};
- const o=getP(game,p),board=!!context&&game.folder==='לוח תקשורת';let tab=isSym(o.img)||board&&!safeSrc(o.img)?'sym':MEDIA.size||safeSrc(o.img)?'mine':'lib';symQ='';symFor=(o.text||'').trim();let sheet=null,h=null;
- const pn=(LIB.find(l=>l.e===o.emoji)||{}).n,emp=v=>!v||v===pn;
- const auto=x=>{if(p.startsWith('cols.')){if(emp(o.title))o.title=x.n}else if(p.includes('.opts.')||p.endsWith('.b')){if(emp(o.text))o.text=x.n}else if(game.type==='match'){if(emp(o.b.text))o.b.text=x.n}else if(!['quiz','count','snakes'].includes(game.type)&&emp(o.text))o.text=x.n};
- const pickMine=m=>{o.img=m.img;o.emoji='';auto({n:m.name});commit()};
+/* pick one picture. onPick gets {emoji} or {img}, with its name. photo: pictures only, no videos. back: where closing the window returns to. */
+function pickMedia({title='בחירת תמונה',tabs=['mine','lib','sym'],tab,photo=false,mx,word='',back=null,onClear=null,onPick}){
+ symQ='';symFor=word.trim();mQuery='';freshMedia.clear();if(!tabs.includes(tab))tab=tabs[0];let sheet=null,h=null;
+ const leave=()=>{mDismiss=null;closeM()},give=x=>{leave();onPick(x)},pickMine=m=>give({img:m.img,n:m.name,mine:true}),stored=()=>{if(tab==='mine')draw()};
  const draw=()=>{
-  const body=tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(null,'pick');
-  if(!mediaSwap(sheet,body,tab))modal(`<h3>${board?'בחירת תמונה לכרטיס':'סמל, תמונה, סרטון או אימוג׳י'}</h3><div class="mtabs" role="tablist"><button class="${tab==='sym'?'on':''}" data-mt="sym" role="tab" aria-selected="${tab==='sym'}">${ic('chat')}סמלי תת״ח</button><button class="${tab==='lib'?'on':''}" data-mt="lib" role="tab" aria-selected="${tab==='lib'}">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" data-mt="mine" role="tab" aria-selected="${tab==='mine'}">${ic('bmark')}האחסון שלי</button></div><div class="media-content">${body}</div><div class="row media-footer">${context?`<button class="btn w" data-media-return>${ic('back')}חזרה לכפתור</button>`:''}${o.img||o.emoji?'<button class="btn w" data-rm>הסרה</button>':''}<span style="flex:1"></span><button class="btn" data-close>סיום</button></div>`,e=>{
-   if(e.target.closest('[data-media-return]')){closeM();return context.onChange()}
-   const mt=e.target.closest('[data-mt]');if(mt){tab=mt.dataset.mt;return draw()}
+  const body=tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(null,photo?'photo':'pick');
+  if(!mediaSwap(sheet,body,tab))modal(`<h3>${esc(title)}</h3>${pickTabs(tabs,tab)}<div class="media-content">${body}</div><div class="row media-footer">${onClear?'<button class="btn w" data-rm>הסרת התמונה</button>':''}<span style="flex:1"></span><button class="btn w" data-close>${back?'חזרה':'סגירה'}</button></div>`,e=>{
+   const mt=e.target.closest('[data-mt]');if(mt){if(mt.dataset.mt===tab)return;tab=mt.dataset.mt;return draw()}
    if((tab==='lib'||tab==='sym')&&h&&h(e))return;
-   if(tab==='mine'){if(mineCommon(e,draw))return;const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);window._pk=setTimeout(()=>{const m=MEDIA.get(it.dataset.mi);if(m)pickMine(m)},230);return}}
-   if(e.target.closest('[data-rm]')){o.img='';o.emoji='';commit()}
+   if(tab==='mine'){if(mineCommon(e,stored))return;const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);window._pk=setTimeout(()=>{const m=MEDIA.get(it.dataset.mi);if(m&&it.isConnected)pickMine(m)},230);return}}
+   if(onClear&&e.target.closest('[data-rm]')){leave();onClear()}
   });
-  sheet=$('#modal .sheet');sheet.classList.add('wide','media-sheet');if(tab==='mine')bindMine(draw);
+  sheet=$('#modal .sheet');sheet.classList.add('wide','media-sheet');if(back)mDismiss=()=>{leave();back()};if(tab==='mine')bindMine(stored,{photo,mx});
   mDbl=tab==='mine'?(e=>{const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);mediaPreview(it.dataset.mi,draw,pickMine)}}):null;
-  h=tab==='sym'?bindSym(x=>{o.img=symURL(x.id);o.emoji='';if(board){o.plain=false;if(!o.text)o.text=x.n}else auto(x);commit()}):tab==='lib'?bindLib(null,x=>{o.emoji=x.e;o.img='';auto(x);addRecent([x]);commit()}):null;
+  h=tab==='sym'?bindSym(x=>give({img:symURL(x.id),n:x.n,sym:true})):tab==='lib'?bindLib(null,x=>{addRecent([x]);give({emoji:x.e,n:x.n})}):null;
  };
  draw();
 }
+const pickTabOf=o=>isSym(o.img)?'sym':safeSrc(o.img)?'mine':o.emoji?'lib':MEDIA.size?'mine':'lib';
+function mediaModal(p,context){
+ const game=context?.game||E,o=getP(game,p),board=!!context&&game.folder==='לוח תקשורת',done=()=>context?context.onChange():change();
+ const pn=(LIB.find(l=>l.e===o.emoji)||{}).n,emp=v=>!v||v===pn;
+ const auto=x=>{if(p.startsWith('cols.')){if(emp(o.title))o.title=x.n}else if(p.includes('.opts.')||p.endsWith('.b')){if(emp(o.text))o.text=x.n}else if(game.type==='match'){if(emp(o.b.text))o.b.text=x.n}else if(!['quiz','count','snakes'].includes(game.type)&&emp(o.text))o.text=x.n};
+ pickMedia({tab:board&&!safeSrc(o.img)&&!o.emoji?'sym':pickTabOf(o),word:o.text||'',back:context?context.onChange:null,onClear:o.img||o.emoji?()=>{o.img='';o.emoji='';done()}:null,
+  onPick:x=>{o.img=x.img||'';o.emoji=x.emoji||'';if(board&&x.sym){o.plain=false;if(!o.text)o.text=x.n}else auto(x);done()}});
+}
 /* ---------- my images library ---------- */
-const MEDIA=new Map();let mDbl=null;
+const MEDIA=new Map(),freshMedia=new Set();let mDbl=null;
 $('#modal').addEventListener('dblclick',e=>{mDbl&&mDbl(e)});
 const mFolders=()=>[...new Set([...(META.mfolders||[]),...[...MEDIA.values()].map(m=>m.folder||'כללי')])].sort((a,b)=>a==='כללי'?-1:b==='כללי'?1:a.localeCompare(b,'he'));
 function mediaPut(m){MEDIA.set(m.id,m);L.put('media',m);if(DB&&PRIV){const P=PRIV;Promise.resolve().then(()=>DB.doc(P+'/lists/media/'+m.id).set(cleanDoc(m))).then(()=>{m._sp=P;L.put('media',m)}).catch(()=>{})}}
 function mediaDel(id){const _m=MEDIA.get(id);if(_m)setTimeout(()=>cloudFree(_m.img),50);MEDIA.delete(id);L.del('media',id);if(DB&&PRIV)Promise.resolve().then(()=>DB.doc(PRIV+'/lists/media/'+id).delete()).catch(()=>{})}
-function addToLib(img,name,folder){const targetFolder=folder||'כללי';if(!img||[...MEDIA.values()].some(m=>m.img===img&&(m.folder||'כללי')===targetFolder))return;mediaPut({id:uid(),img,name:(name||'תמונה').slice(0,40),folder:targetFolder,created:Date.now()})}
+function addToLib(img,name,folder){const targetFolder=folder||'כללי';if(!img)return '';const same=[...MEDIA.values()].find(m=>m.img===img&&(m.folder||'כללי')===targetFolder);if(same)return same.id;const id=uid();mediaPut({id,img,name:(name||'תמונה').slice(0,40),folder:targetFolder,created:Date.now()});return id}
 async function syncMedia(db){
  try{const s=await race(db.collection(PRIV+'/lists/media').get());const ids=new Set();
   (s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){ids.add(r.id);r._sp=PRIV;MEDIA.set(r.id,r);L.put('media',r)}});
@@ -5657,16 +5677,16 @@ async function syncMedia(db){
 let mFolder='',mQuery='';
 const storageFolderIcon='<svg viewBox="0 0 72 58" fill="none" aria-hidden="true"><path d="M5 12a6 6 0 0 1 6-6h17l7 8h26a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6Z" fill="#e6b75e"/><rect x="5" y="19" width="62" height="36" rx="6" fill="#ffdda0"/></svg>';
 function mineHTML(sel,mode){
- const fs=mFolders(),items=[...MEDIA.values()];
+ const fs=mFolders(),items=[...MEDIA.values()].filter(m=>mode!=='photo'||!videoOf(m.img));
  if(mFolder&&!fs.includes(mFolder))mFolder='';
  const list=items.filter(m=>(mQuery?!mFolder||(m.folder||'כללי')===mFolder:mFolder?(m.folder||'כללי')===mFolder:!(m.folder&&m.folder!=='כללי'&&fs.includes(m.folder)))&&(!mQuery||String(m.name||'').toLocaleLowerCase().includes(mQuery.toLocaleLowerCase()))).sort((a,b)=>(b.created||0)-(a.created||0));
  const dirs=!mFolder?fs.filter(f=>f!=='כללי'&&(!mQuery||f.includes(mQuery))):[];
- return `<div class="storage-browser"><div class="storage-toolbar"><button class="btn g ic sm" data-storage-add-menu aria-label="הוספה לאחסון" title="הוספה לאחסון" aria-haspopup="menu" aria-expanded="false">${ic('plus')}</button><nav class="storage-path" aria-label="מיקום באחסון">${mFolder?`<button data-mf="" aria-label="חזרה לאחסון הראשי">${ic('back')}</button><button data-mf="">האחסון שלי</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b>`:'<b>האחסון שלי</b>'}</nav></div>
+ return `<div class="storage-browser"><div class="storage-toolbar">${mQuery||list.length||dirs.length?`<button class="btn g sm" data-library-upload>${ic('upload')}<span>העלאה</span></button>`:''}<nav class="storage-path" aria-label="מיקום באחסון">${mFolder?`<button data-mf="" aria-label="חזרה לאחסון הראשי">${ic('back')}</button><button data-mf="">האחסון שלי</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b>`:mode==='manage'?'<b>האחסון שלי</b>':''}</nav><button class="btn w sm" data-storage-add-menu aria-label="תיקייה חדשה או קישור" title="תיקייה חדשה או קישור" aria-haspopup="menu" aria-expanded="false">${ic('more')}</button></div>
  ${items.length||fs.some(f=>f!=='כללי')?`<label class="storage-search-field"><span aria-hidden="true">${ic('search')}</span><input class="inp storage-search" id="storage-search" type="search" value="${esc(mQuery)}" placeholder="חיפוש באחסון" aria-label="חיפוש קבצים באחסון"></label>`:''}
- <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map(f=>`<button class="mi storage-directory" data-dir="${esc(f)}" title="פתיחת התיקייה ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join('')}${list.map(m=>`<button class="mi ${sel&&sel.has(m.id)?'on':''}" ${sel?`aria-pressed="${sel.has(m.id)}"`:''} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img)?'<i class="vbad">▶</i>':''}</span><small>${esc(m.name)}</small></button>`).join('')}${!list.length&&!dirs.length?`<div class="mempty">${ic('image')}<b>${mQuery?'לא נמצאו קבצים':mFolder||items.length?'התיקייה ריקה':'האחסון שלכם מתחיל כאן'}</b><span>${mQuery?'נסו לחפש בשם אחר.':'לחצו על הפלוס כדי להוסיף קבצים או תיקיות.'}</span></div>`:''}</div></div>`;
+ <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map(f=>`<button class="mi storage-directory" data-dir="${esc(f)}" title="פתיחת התיקייה ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join('')}${list.map(m=>`<button class="mi ${sel&&sel.has(m.id)?'on':''} ${freshMedia.has(m.id)?'fresh':''}" ${sel?`aria-pressed="${sel.has(m.id)}"`:''} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img)?'<i class="vbad">▶</i>':''}</span><small>${esc(m.name)}</small></button>`).join('')}${!list.length&&!dirs.length?(mQuery?`<div class="mempty">${ic('search')}<b>לא נמצאו קבצים</b><span>נסו לחפש בשם אחר.</span></div>`:`<button class="mempty mdrop" data-library-upload>${ic('upload')}<b>${mode==='photo'?'העלאת תמונות':'העלאת תמונות וסרטונים'}</b><span>מהמחשב או מהטלפון. אפשר גם לגרור לכאן.</span></button>`):''}</div></div>`;
 }
-function bindMine(redraw){
- libraryDrop={owner:$('#modal .sheet'),redraw,folder:mFolder||'כללי'};syncTransferUI();
+function bindMine(redraw,options={}){
+ libraryDrop={...options,owner:$('#modal .sheet'),redraw,folder:mFolder||'כללי'};syncTransferUI();if(freshMedia.size)setTimeout(()=>{freshMedia.clear();document.querySelectorAll('.mi.fresh').forEach(x=>x.classList.remove('fresh'))},5000);
  for(const image of document.querySelectorAll('.storage-browser .mimg img')){const fallback=()=>{if(!image.isConnected)return;const mark=document.createElement('span');mark.className='storage-image-fallback';mark.innerHTML=videoOf(image.getAttribute('src'))?ic('play'):ic('image');image.replaceWith(mark)};image.onerror=fallback;if(image.complete&&!image.naturalWidth)fallback()}
 
  const search=$('#storage-search');if(search)search.oninput=()=>{mQuery=search.value;const caret=search.selectionStart;redraw();const input=$('#storage-search');if(input){input.focus({preventScroll:true});try{input.setSelectionRange(caret,caret)}catch(e){}}};
@@ -5684,17 +5704,18 @@ function libraryLink(back){
    else if(/\.(mp4|webm|ogg|mov)$/i.test(url.pathname)){const svg='<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" rx="16" fill="#dfeef6"/><path d="m65 35 42 25-42 25Z" fill="#3183aa"/></svg>';image='data:image/svg+xml;base64,'+btoa(svg)+'#v='+encodeURIComponent(url.href)}
    else if(/\.(png|jpe?g|webp|gif|avif)$/i.test(url.pathname)){const response=await fetch(url.href,{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error();const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error();image=await procImg(new File([blob],name||'תמונה',{type:blob.type}))}
    else{if(owner.isConnected){$('#storage-link-status').textContent='זהו קישור לדף. השתמשו בקישור מיוטיוב או בקישור ישיר לתמונה או לסרטון.';button.disabled=false}return}
-   addToLib(image,name||(id?'סרטון מיוטיוב':videoOf(image)?'סרטון':'תמונה'),folder);if(owner.isConnected)back();else toast('הקישור נשמר באחסון');
+   const saved=addToLib(image,name||(id?'סרטון מיוטיוב':videoOf(image)?'סרטון':'תמונה'),folder);if(owner.isConnected){freshMedia.add(saved);back()}else toast('הקישור נשמר באחסון');
   }catch(error){if(owner.isConnected){$('#storage-link-status').textContent='לא ניתן לטעון את הקישור. בדקו שהוא נגיש, או העלו את הקובץ מהמכשיר.';button.disabled=false}}
  });$('#storage-link').focus();
 }
 function chooseLibraryUpload(redraw){
- const owner=$('#modal .sheet'),folder=mFolder||'כללי',input=document.createElement('input');input.type='file';input.accept='image/*,video/*';input.multiple=true;
- input.onchange=()=>{if(input.files.length)uploadToLib(input.files,{folder,onDone:()=>{if(owner?.isConnected){mQuery='';redraw()}}})};input.click();
+ const owner=$('#modal .sheet'),folder=mFolder||'כללי',input=document.createElement('input'),{photo,mx}=libraryDrop?.owner===owner?libraryDrop:{};input.type='file';input.accept=photo?'image/*':'image/*,video/*';input.multiple=true;
+ input.hidden=true;document.body.append(input);input.oncancel=()=>input.remove(); /* Safari can lose a file input that is not in the page */
+ input.onchange=()=>{const files=[...input.files];input.remove();if(files.length)uploadToLib(files,{folder,photo,mx,onDone:ids=>{if(owner?.isConnected){mQuery='';ids.forEach(id=>freshMedia.add(id));redraw()}}})};input.click();
 }
 function askName(title,val,cb,back=null){modal(`<h3>${esc(title)}</h3><input class="inp" id="nmi" aria-label="${esc(title)}" value="${esc(val||'')}" placeholder="למשל: חיות, הכיתה שלנו, אוכל"><div class="row"><button class="btn g" data-ok>שמירה</button><button class="btn w" ${back?'data-name-back':'data-close'}>ביטול</button></div>`,e=>{if(e.target.closest('[data-name-back]'))return back();if(e.target.closest('[data-ok]'))go()});if(back)mDismiss=back;const go=()=>{const v=$('#nmi').value.trim().slice(0,30);if(v)cb(v)};$('#nmi').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#nmi')&&$('#nmi').focus(),40)}
 function mineCommon(e,redraw){
- const add=e.target.closest('[data-storage-add-menu]');if(add){const rect=add.getBoundingClientRect();openStorageMenu(rect.left,rect.bottom+6);return true}
+ const add=e.target.closest('[data-storage-add-menu]');if(add){const rect=add.getBoundingClientRect();openStorageMenu(rect.left,rect.bottom+6,true);return true}
  if(e.target.closest('[data-library-link]')){libraryLink(redraw);return true}
  if(e.target.closest('[data-library-upload]')){chooseLibraryUpload(redraw);return true}
  const dir=e.target.closest('[data-dir]');if(dir){if(e.detail===0||e.detail>=2||e.pointerType==='touch'||matchMedia('(pointer:coarse)').matches){mFolder=dir.dataset.dir;mQuery='';redraw()}return true}
@@ -5736,13 +5757,13 @@ function mediaManager(){setTabK='files';stuEdit=null;settingsModal()}
 let libRedraw=null,libraryDrop=null;
 const mdz=$('#modal');
 function closeStorageMenu(){mdz.querySelector('.storage-context')?.remove();mdz.querySelector('[data-storage-add-menu]')?.setAttribute('aria-expanded','false')}
-function openStorageMenu(x,y){if(!libraryDrop?.owner.isConnected)return;closeStorageMenu();const menu=document.createElement('div');menu.className='storage-context';menu.setAttribute('role','menu');menu.innerHTML=`<button role="menuitem" data-library-upload>${ic('upload')}העלאת קבצים</button><button role="menuitem" data-mnew>${storageFolderIcon}תיקייה חדשה</button><button role="menuitem" data-library-link>${ic('link')}הוספת קישור</button>`;menu.style.left=Math.max(8,Math.min(x,innerWidth-201))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-156))+'px';libraryDrop.owner.append(menu);mdz.querySelector('[data-storage-add-menu]')?.setAttribute('aria-expanded','true');syncTransferUI();menu.querySelector('button').focus()}
+function openStorageMenu(x,y,more){if(!libraryDrop?.owner.isConnected)return;closeStorageMenu();const menu=document.createElement('div');menu.className='storage-context';menu.setAttribute('role','menu');menu.innerHTML=`${more?'':`<button role="menuitem" data-library-upload>${ic('upload')}העלאת קבצים</button>`}<button role="menuitem" data-mnew>${storageFolderIcon}תיקייה חדשה</button><button role="menuitem" data-library-link>${ic('link')}הוספת קישור</button>`;menu.style.left=Math.max(8,Math.min(x,innerWidth-201))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-156))+'px';libraryDrop.owner.append(menu);mdz.querySelector('[data-storage-add-menu]')?.setAttribute('aria-expanded','true');syncTransferUI();menu.querySelector('button').focus()}
 mdz.addEventListener('contextmenu',e=>{if(!libraryDrop?.owner.isConnected||!e.target.closest('.storage-browser'))return;e.preventDefault();openStorageMenu(e.clientX,e.clientY)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.storage-context,[data-storage-add-menu]'))closeStorageMenu()},true);
 document.addEventListener('keydown',e=>{const menu=mdz.querySelector('.storage-context');if(e.key==='Escape'&&menu){e.preventDefault();e.stopImmediatePropagation();closeStorageMenu();mdz.querySelector('[data-storage-add-menu]')?.focus()}else if(menu&&['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();const buttons=[...menu.querySelectorAll('button')],index=buttons.indexOf(document.activeElement);buttons[(index+(e.key==='ArrowDown'?1:buttons.length-1))%buttons.length].focus()}},true);
 mdz.addEventListener('click',e=>{if(!e.target.closest('[data-storage-add-menu]'))closeStorageMenu()});
 mdz.addEventListener('dragover',e=>{if(libraryDrop?.owner.isConnected&&e.target.closest('.storage-browser'))e.preventDefault()});
-mdz.addEventListener('drop',e=>{const target=libraryDrop;if(!target?.owner.isConnected||!e.target.closest('.storage-browser'))return;e.preventDefault();uploadToLib(e.dataTransfer.files,{folder:target.folder,onDone:()=>{if(target.owner.isConnected){mQuery='';target.redraw()}}})});
+mdz.addEventListener('drop',e=>{const target=libraryDrop;if(!target?.owner.isConnected||!e.target.closest('.storage-browser'))return;e.preventDefault();uploadToLib(e.dataTransfer.files,{folder:target.folder,photo:target.photo,mx:target.mx,onDone:ids=>{if(target.owner.isConnected){mQuery='';ids.forEach(id=>freshMedia.add(id));target.redraw()}}})});
 let transferBusy=false,transferCloseTimer;
 function syncTransferUI(){const source=$('#transfer-progress');for(const panel of document.querySelectorAll('.storage-transfer')){panel.hidden=!source||source.hidden;if(source&&!source.hidden)panel.innerHTML=source.innerHTML}document.querySelectorAll('[data-library-upload]').forEach(button=>button.disabled=transferBusy)}
 function beginTransfer(total,label){if(transferBusy){toast('כבר מתבצעת העברה. המתינו לסיום ואז בחרו קבצים נוספים.');return null}transferBusy=true;clearTimeout(transferCloseTimer);let box=$('#transfer-progress');if(!box){box=document.createElement('aside');box.id='transfer-progress';box.innerHTML='<b></b><p class="transfer-detail"></p><progress max="100" value="0" aria-label="התקדמות העברת קבצים"></progress><p class="transfer-status" role="status" aria-live="polite"></p>';document.body.append(box)}box.hidden=false;box.querySelector('b').textContent=label;let done=0,ok=0,failed=0,currentName='';const failedNames=[];
@@ -5750,11 +5771,11 @@ function beginTransfer(total,label){if(transferBusy){toast('כבר מתבצעת 
  return {progress:(p,name)=>update(p,name),step:(success=true)=>{done++;if(success)ok++;else{failed++;failedNames.push(currentName)}update()},finish:()=>{transferBusy=false;box.querySelector('progress').value=100;box.querySelector('.transfer-detail').textContent=failedNames.slice(0,4).join(' · ');box.querySelector('.transfer-status').textContent=failed?`${ok} הושלמו · ${failed} לא הושלמו. אפשר לנסות אותם שוב.`:`הושלם · ${ok} קבצים`;syncTransferUI();transferCloseTimer=setTimeout(()=>{box.hidden=true;syncTransferUI()},failed?12000:5500)}};
 }
 async function uploadToLib(files,options={}){
- const fl=[...files].filter(f=>/^(image|video)\//.test(f.type));if(!fl.length)return toast('בחרו תמונות או סרטונים להעלאה.');if(fl.length<files.length)toast('קבצים שאינם תמונה או סרטון לא נוספו.');
+ const fl=[...files].filter(f=>(options.photo?/^image\//:/^(image|video)\//).test(f.type));if(!fl.length)return toast(options.photo?'בחרו תמונות להעלאה.':'בחרו תמונות או סרטונים להעלאה.');if(fl.length<files.length)toast(options.photo?'כאן אפשר להעלות רק תמונות.':'קבצים שאינם תמונה או סרטון לא נוספו.');
  const job=beginTransfer(fl.length,'הוספת קבצים לאחסון');if(!job)return;
- const folder=options.folder||mFolder||'כללי';
- try{for(const f of fl){job.progress(0,'מכין את '+f.name);try{const img=await procImg(f,undefined,p=>job.progress(p,f.name));addToLib(img,nameOf(f)||'תמונה',folder);job.step()}catch(e){job.step(false)}}}
- finally{job.finish();if(options.onDone)options.onDone();else libRedraw&&$('.mgrid')&&libRedraw();typeof HTAB!=='undefined'&&HTAB==='files'&&view==='home'&&renderFiles()}
+ const folder=options.folder||mFolder||'כללי',added=[];
+ try{for(const f of fl){job.progress(0,'מכין את '+f.name);try{const img=await procImg(f,options.mx,p=>job.progress(p,f.name));added.push(addToLib(img,nameOf(f)||'תמונה',folder));job.step()}catch(e){job.step(false)}}}
+ finally{job.finish();if(options.onDone)options.onDone(added);else libRedraw&&$('.mgrid')&&libRedraw();typeof HTAB!=='undefined'&&HTAB==='files'&&view==='home'&&renderFiles()}
 }
 
 /* ---------- quick create & convert ---------- */
@@ -6080,9 +6101,7 @@ async function printWord(html){
 let edBgMode='';let pickTarget=null;try{const fi=document.getElementById('fimg');fi.dataset.oacc=fi.accept}catch(e){}
 $('#fimg').onchange=async e=>{
  const fs=[...e.target.files];e.target.value='';$('#fimg').multiple=true;
- if(typeof pickTarget==='string'&&pickTarget.startsWith('@stu:')){const n=pickTarget.slice(5);pickTarget=null;$('#fimg').accept=$('#fimg').dataset.oacc||$('#fimg').accept;if(!fs[0])return;toast('מעלה תמונה…');try{const img=await procImg(fs[0],400);setStuInfo(n,{img,emoji:''});toast('התמונה נשמרה');if(!$('#modal').hidden&&stuEdit===n)settingsModal()}catch(er){toast('התמונה לא נטענה')}return}
  if(pickTarget==='@lib'){pickTarget=null;return uploadToLib(fs)}
- if(pickTarget==='@bg'){const target=E;pickTarget=null;if(!fs[0])return;toast('מעלה תמונת רקע…');try{const img=await procImg(fs[0],ASSETS?1400:900);if(E!==target)return;E.bgImg=img;change()}catch(er){toast('התמונה לא נטענה')}return}
  if(pickTarget){const p=pickTarget;pickTarget=null;if(!fs[0])return;toast('מעלה תמונה…');try{const o=getP(E,p);o.img=await procImg(fs[0]);o.emoji='';addToLib(o.img,nameOf(fs[0])||o.text,E.folder||'כללי');if(!o.text&&!p.includes('opts')&&!['match','count','quiz'].includes(E.type)&&!p.startsWith('cols')&&!p.endsWith('.b'))o.text=nameOf(fs[0]);change();closeM()}catch(er){toast('התמונה לא נטענה')}return}
  addFiles(fs);
 };
@@ -6178,8 +6197,7 @@ ed.addEventListener('click',e=>{
  if(a==='play'){persist(E);const pr=problem(E);if(pr)return toast(pr);return play(clone(E),'editor')}
  if(a==='undo')return undo();if(a==='redo')return redo();
  if(a==='sayi')return say(E.instr||T[E.type].ins,true);
- if(a==='pick'){pickTarget=null;$('#fimg').multiple=true;return $('#fimg').click()}
- if(a==='bgimg'){pickTarget='@bg';$('#fimg').multiple=false;return $('#fimg').click()}
+ if(a==='bgimg'){const target=E;return pickMedia({title:'תמונת רקע',tabs:['mine'],photo:true,mx:1400,onPick:x=>{if(E!==target)return;E.bgImg=x.img;change()}})}
  if(a==='bgrm'){E.bgImg='';return change()}
  if(a==='media')return mediaModal(p);
  if(a==='shortcut'){persist(E);return pinGame(E)}
@@ -6189,7 +6207,7 @@ ed.addEventListener('click',e=>{
  if(a==='bulklib')return bulkLib();
  if(a==='shareopen'){SHARE_OPEN=!SHARE_OPEN;if(!SHARE_OPEN)SHARE_SUB='';return renderEd()}
  if(a==='stuwheel'){const st=META.students||[];if(!st.length){closeM();setTabK='stu';return settingsModal()}flip(()=>{E.items=[];addItems(st.map(n=>{const i=stuInfo(n);return{text:n,img:i.img||'',emoji:i.img?'':(i.emoji||'')}}));if(!E.title||/גלגל/.test(E.title))E.title='גלגל התורות של הכיתה';change()});return toast('הגלגל מולא ב־'+st.length+' תלמידים')}
- if(a==='add'&&!b.dataset.raw&&!['quiz','spell','tf','money'].includes(E.type)){const TI=TINFO[E.type]||['פריט','פריטים'];modal(`<div class="addpick"><h3>הוספת ${TI[0]}</h3><p class="hint">מאיפה להביא את ה${TI[0]} החדש?</p><div class="ewys"><button class="ew" data-ap="lib">${ic('dots')}<b>בחירה מהספרייה</b><small>אימוג׳י מוכנים, עם השם בעברית. אפשר לבחור כמה</small></button><button class="ew" data-ap="up">${ic('image')}<b>העלאת תמונה</b><small>מהמחשב או מהטלפון</small></button></div><button class="addpick-txt" data-ap="txt">או להוסיף שורה עם מילה בלבד</button></div>`,e=>{const p=e.target.closest('[data-ap]');if(!p)return;const k=p.dataset.ap;closeM();setTimeout(()=>{if(k==='lib')bulkLib();else if(k==='up'){pickTarget=null;$('#fimg').multiple=true;$('#fimg').click()}else{const r=document.createElement('button');r.dataset.a='add';r.dataset.raw='1';r.hidden=true;ed.append(r);r.click();r.remove()}},k==='up'?0:60)});return}
+ if(a==='add'&&!b.dataset.raw&&!['quiz','spell','tf','money'].includes(E.type))return bulkLib({word:()=>setTimeout(()=>{const r=document.createElement('button');r.dataset.a='add';r.dataset.raw='1';r.hidden=true;ed.append(r);r.click();r.remove()},60)});
  if(a==='add'){if(E.type==='memory'&&E.memPair==='custom'){flip(()=>{addItems([{}]);change()});ed.querySelector('[data-f="items.'+(E.items.length-1)+'.text"]')?.focus();return}flip(()=>{addItems([{}]);change()});setTimeout(()=>{const ins=ed.querySelectorAll('.its .inp');ins.length&&ins[ins.length-1].focus()},30);return}
  if(a==='quick')return quickAdd();
  if(a==='openq'){
@@ -7870,6 +7888,39 @@ html body #aac.aac-presenting .aac-add-bar{display:none}
 html body #aac .aac-add-bar .btn{flex:1;min-width:0;min-height:50px;margin:0;padding-inline:8px;justify-content:center;font-size:16px;white-space:nowrap}
 }
 @media(max-width:350px){html body .aacp .pcard-art{flex-basis:108px;width:108px}html body .aacp .pcard-chat{transform:scale(.56)}}
+</style>
+<style id="pick-window">
+/* the picture window: a white pill slides between the tabs, the pages slide after it */
+.media-sheet>.mtabs.mt-slide{position:relative}
+.mt-pill{position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc((100% - 8px - (var(--n) - 1)*5px)/var(--n));border-radius:10px;background:#fff;box-shadow:0 2px 7px #29475b24;transform:translateX(calc(var(--i)*(-100% - 5px)));transition:transform .46s cubic-bezier(.34,1.45,.5,1)}
+html body .media-sheet>.mtabs.mt-slide button{position:relative;z-index:1;flex:1 1 0;background:none;box-shadow:none}
+.media-sheet .mt-ghost{position:absolute;flex:none;pointer-events:none;z-index:0;margin:0}
+@media(prefers-reduced-motion:no-preference){
+.media-sheet .mt-ghost{animation:pick-out .24s ease-in both}
+.media-sheet .media-content.swap{animation:pick-in .46s cubic-bezier(.22,1.2,.36,1) both}
+.media-sheet .swap :is(.emoji-section:first-child .li,.mgrid .mi):nth-child(-n+18){animation:pick-pop .38s cubic-bezier(.34,1.5,.5,1) both;animation-delay:.13s}
+.media-sheet .swap :is(.emoji-section:first-child .li,.mgrid .mi):nth-child(3n+1){animation-delay:.05s}
+.media-sheet .swap :is(.emoji-section:first-child .li,.mgrid .mi):nth-child(3n+2){animation-delay:.09s}
+.mt-slide.mt-go .on svg{animation:pick-hop .5s cubic-bezier(.34,1.5,.5,1)}
+.mi.fresh{animation:pick-fresh 1.1s ease-out 2}
+}
+@keyframes pick-in{from{opacity:0;transform:translateX(calc(var(--dir)*70px))}to{opacity:1;transform:none}}
+@keyframes pick-out{to{opacity:0;transform:translateX(calc(var(--dir)*-70px))}}
+@keyframes pick-pop{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pick-hop{40%{transform:translateY(-4px) scale(1.2) rotate(-8deg)}}
+@keyframes pick-fresh{50%{box-shadow:0 0 0 5px #58cc0244}}
+.storage-browser .mi.fresh{border-color:#58cc02}
+html body #modal .storage-toolbar>[data-library-upload]{width:auto;min-height:44px;padding:0 16px!important;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+html body #modal .storage-toolbar>[data-library-upload] svg{width:20px;height:20px}
+html.mopen:has(#modal .media-sheet) #transfer-progress{display:none}
+.storage-path:empty{visibility:hidden}
+@media(max-width:600px){html body .media-sheet>.mtabs.mt-slide button{white-space:nowrap;padding:8px 2px;gap:5px;font-size:14px}}
+.storage-browser button.mempty span{max-width:none}.storage-browser button.mempty{font:inherit;color:var(--mut);background:#f7fbfe;border:3px dashed #c9dfec;border-radius:20px;cursor:pointer;min-height:240px}
+.storage-browser button.mempty:hover{border-color:#1cb0f6;background:#eef8ff}
+#modal .sym-grid .li.sym.on{border-color:#1688b5;background:#eaf6fd}
+.media-footer [data-addword]{margin-inline-end:auto}
+.wz-src.one{grid-template-columns:minmax(0,400px);justify-content:center}.ewys.one{grid-template-columns:minmax(0,340px);justify-content:center}
+.a11y-chip .qwimg{width:26px;height:26px;object-fit:contain;vertical-align:middle}
 </style>
 <script id="tcatjs">(function(){var w=document.querySelector('.tcw'),c=document.getElementById('tcats');if(!w||!c)return;
 function upd(){var m=c.scrollWidth-c.clientWidth,x=Math.abs(c.scrollLeft);w.classList.toggle('at-start',x<4);w.classList.toggle('at-end',x>m-4);w.classList.toggle('no-scroll',m<4)}
