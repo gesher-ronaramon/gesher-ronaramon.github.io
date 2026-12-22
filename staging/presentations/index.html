@@ -2832,15 +2832,15 @@ function wzRender(soft){
         '<span class="ch-tools"><button class="b sm" data-cmv="' + i + '" data-d="-1" aria-label="להקדים" ' + (i ? '' : 'disabled') + '>\u2192</button>' +
         '<button class="b sm" data-cx="' + i + '" aria-label="להסיר את ' + esc(nm) + '">' + ic('close') + '</button>' +
         '<button class="b sm" data-cmv="' + i + '" data-d="1" aria-label="לדחות" ' + (i < W.chain.length - 1 ? '' : 'disabled') + '>\u2190</button></span></div>'; }).join('');
-    const tabs = '<div class="seg ch-seg" role="tablist"><button role="tab" data-lib="sets" aria-selected="' + (W.lib === 'sets') + '" class="' + (W.lib === 'sets' ? 'on' : '') + '">סטים מוכנים</button>' +
+    const tabs = '<div class="seg ch-seg" role="tablist" data-on="' + (W._libPrev || W.lib) + '"><button role="tab" data-lib="sets" aria-selected="' + (W.lib === 'sets') + '" class="' + (W.lib === 'sets' ? 'on' : '') + '">סטים מוכנים</button>' +
       '<button role="tab" data-lib="one" aria-selected="' + (W.lib === 'one') + '" class="' + (W.lib === 'one' ? 'on' : '') + '">שקופית אחת</button></div>';
-    const card = (attr, nm, d, n, live, e) => '<button class="ch-blk" ' + attr + '><span class="pp"></span><span class="ch-tx"><b>' + (e ? '<i aria-hidden="true">' + e + '</i>' : '') + esc(nm) + '</b><small>' + esc(d) + '</small>' +
+    const card = (attr, nm, d, n, live, e) => '<button class="ch-blk' + (n > 1 ? ' many' : '') + '" ' + attr + ' title="' + esc(d) + '"><span class="ppw">' + (n > 1 ? '<span class="pp2"></span>' : '') + '<span class="pp"></span><span class="ppd">' + esc(d) + '</span></span><span class="ch-tx"><b>' + (e ? '<i aria-hidden="true">' + e + '</i>' : '') + esc(nm) + '</b>' +
       '<span class="ch-meta">' + (n > 1 ? n + ' שקופיות' : 'שקופית אחת') + chip(live) + '</span></span><span class="ch-add" aria-hidden="true">＋</span></button>';
-    const lib = W.lib === 'sets'
+    const lib = '<div class="ch-lib' + (W._libPrev && W._libPrev !== W.lib ? (W.lib === 'one' ? ' pin-f' : ' pin-b') : '') + '">' + (W.lib === 'sets'
       ? '<div class="ch-grid">' + SETS.map(x => { const sl = x.mk(); const lv = [...new Set(sl.map(z => LIVE[z.type]).filter(Boolean))][0];
           return card('data-addset="' + x.k + '" aria-label="להוסיף ' + x.n + '"', x.n, x.d, sl.length, lv, x.e); }).join('') + '</div>'
       : CATS.map(c => { const ks = Object.keys(TYPES).filter(t => TYPES[t].c === c.k && t !== 'class'); if (!ks.length) return '';
-          return '<h3 class="ch-h">' + c.n + '</h3><div class="ch-grid">' + ks.map(t => card('data-addone="' + t + '" aria-label="להוסיף ' + TYPES[t].n + '"', TYPES[t].n, TYPES[t].d, 1, LIVE[t])).join('') + '</div>'; }).join('');
+          return '<h3 class="ch-h">' + c.n + '</h3><div class="ch-grid">' + ks.map(t => card('data-addone="' + t + '" aria-label="להוסיף ' + TYPES[t].n + '"', TYPES[t].n, TYPES[t].d, 1, LIVE[t])).join('') + '</div>'; }).join('')) + '</div>';
     body = '<h2 class="wz-h">מה יהיה במצגת, לפי הסדר?</h2><p class="wz-p">לוחצים על מה שרוצים, והוא מתחבר לסוף השרשרת. אפשר לגרור כדי לשנות סדר.</p>' +
       '<div class="ch-bar"><div class="ch-row" role="list" aria-label="השרשרת שלי">' + (links || '<div class="ch-empty">' + ic('plus') + 'כאן תיבנה המצגת. בוחרים מלמטה מה יהיה ראשון, למשל "בוקר טוב".</div>') + '</div>' +
       (W.chain.length ? '<div class="ch-sum" aria-live="polite"><b>' + total + '</b> שקופיות</div>' : '') + '</div>' +
@@ -2916,8 +2916,9 @@ function wzRender(soft){
   card.querySelectorAll('.pp[data-pp]').forEach(b => miniInto(b, b.dataset.pp === 'title' ? mk('title', {title:'בוקר טוב', sub:'', emoji:'☀️'}) : sample(b.dataset.pp), W.theme));
   card.querySelectorAll('.pp[data-thp]').forEach(b => miniInto(b, W._lookSlide, b.dataset.thp));
   card.querySelectorAll('.pp[data-chi]').forEach(b => miniInto(b, blockOf(W.chain[+b.dataset.chi])[0], W.theme));
-  card.querySelectorAll('[data-addset] .pp').forEach(b => miniInto(b, SETS.find(z => z.k === b.parentNode.dataset.addset).mk()[0], W.theme));
-  card.querySelectorAll('[data-addone] .pp').forEach(b => miniInto(b, sample(b.parentNode.dataset.addone), W.theme));
+  card.querySelectorAll('[data-addset]').forEach(c => { const sl = SETS.find(z => z.k === c.dataset.addset).mk();
+    miniInto(c.querySelector('.pp'), sl[0], W.theme); const b2 = c.querySelector('.pp2'); if (b2 && sl[1]) miniInto(b2, sl[1], W.theme); });
+  card.querySelectorAll('[data-addone] .pp').forEach(b => miniInto(b, sample(b.closest('[data-addone]').dataset.addone), W.theme));
   if (k === 'chain') { const row = card.querySelector('.ch-row'); let from = null;
     sortable(row, '.ch-link', (f, t) => { const [x] = W.chain.splice(f, 1); W.chain.splice(t, 0, x); wzRender(true); }, { skip:'.ch-tools' });
     if (W._chainAdded) { const last = row.querySelector('.ch-link:last-of-type'); if (last) { last.classList.add('fresh'); last.scrollIntoView({ inline:'end', block:'nearest', behavior:'smooth' }); } W._chainAdded = false; } }
@@ -2958,7 +2959,9 @@ function wzWire(card, k){
     if (d.w === 'back') { W.step--; if (wzSteps()[W.step] === 'kind') W.kind = null, W.step = 0; return wzRender(); }
     if (d.w === 'next') { W.step++; return wzRender(); }
     if (d.w === 'alllooks') { W.allLooks = true; W._lookReveal = true; return wzRender(true); }
-    if (d.lib) { W.lib = d.lib; return wzRender(true); }
+    if (d.lib) { if (d.lib === W.lib) return; W._libPrev = W.lib; W.lib = d.lib; wzRender(true);
+      const sg = document.querySelector('#wiz .ch-seg'); requestAnimationFrame(() => requestAnimationFrame(() => { if (sg) sg.dataset.on = W.lib; }));
+      W._libPrev = null; return; }
     if (d.w === 'morepic') return openPic({ value:W.emoji, onPick:v => { W.emoji = v; wzRender(true); } });
     if (d.pic) { const r = W.rows[d.pic][+d.i]; return openPic({ value:r.e, onPick:v => { r.e = v; wzRender(true); } }); }
     if (d.addset || d.addone) { W.chain.push(d.addset ? { set:d.addset } : { one:d.addone }); W._chainAdded = true; wzFocus = null; return wzRender(true); }
@@ -5115,6 +5118,45 @@ draw();
 .slide .sgt .sgv .ytp svg{width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.qtip,.sw,.sw i,.walk .wkins{transition:none}.walk .wkins.near{animation:none}}
 @media (max-width:760px){.walk .wkpv .wklook .wkths{grid-template-columns:repeat(3,1fr)}.vispick.v3{grid-template-columns:repeat(2,1fr)}.walk .wktrow{grid-template-columns:1fr}}
+</style>
+<style id="chain2">
+/* building blocks: a big, real picture of what each block puts in the deck */
+.ch-grid{grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:14px}
+.ch-blk{position:relative;flex-direction:column;align-items:stretch;gap:10px;padding:10px 10px 12px}
+.ch-blk .ppw{position:relative;display:block;padding:0}
+.ch-blk.many .ppw{padding:0 0 0 0;margin-top:8px}
+.ch-blk .pp{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:12px;box-shadow:0 0 0 2px var(--line);z-index:1;background:#eef3f6}
+.ch-blk .pp2{position:absolute;inset:-8px 12px auto -12px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px var(--line);opacity:.75;transform:rotate(-3deg);transform-origin:bottom left;background:#eef3f6;transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+.ch-blk:hover .pp2{transform:rotate(-6deg) translate(-4px,-2px)}
+.ch-blk .ppn{position:absolute;z-index:2;bottom:8px;inset-inline-start:8px;background:rgba(34,50,60,.82);color:#fff;font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px}
+.ch-blk .ch-tx{padding:0 4px}
+.ch-blk .ch-tx b{font-size:16.5px}
+.ch-blk .ch-tx b i{font-size:19px}
+.ch-blk .ch-tx small{font-size:13px}
+.ch-blk .ch-add{position:absolute;z-index:3;top:16px;inset-inline-end:16px;width:38px;height:38px;background:#fff;box-shadow:0 3px 10px rgba(20,40,55,.18)}
+.ch-blk.many .ch-add{top:24px}
+.ch-blk:hover .ch-add{background:var(--green);color:#fff}
+@media (max-width:760px){.ch-grid{grid-template-columns:repeat(2,1fr);gap:10px}.ch-blk .ch-tx small{display:none}.ch-blk .ch-add{width:32px;height:32px;top:14px;inset-inline-end:14px}}
+@media (prefers-reduced-motion:reduce){.ch-blk .pp2{transition:none}}
+</style>
+<style id="chain3">
+.ch-blk .pp2{inset:-7px 7px auto -7px;transform:none;opacity:.6}
+.ch-blk:hover .pp2{transform:translate(-3px,-3px)}
+.ch-blk.many .ppw{margin-top:7px}
+.ch-blk.many .ch-add{top:23px}
+/* the description waits until you point at the card */
+.ch-blk .ppd{position:absolute;z-index:2;inset:auto 0 0 0;padding:22px 10px 8px;border-radius:0 0 12px 12px;background:linear-gradient(transparent,rgba(20,34,44,.86) 45%);color:#fff;font-size:13px;font-weight:700;line-height:1.35;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.ch-blk:hover .ppd,.ch-blk:focus-visible .ppd{opacity:1;transform:none}
+@media (hover:none){.ch-blk .ppd{display:none}}
+/* sets / one slide: the pill slides, the cards slide in from that side */
+.ch-seg{position:relative;isolation:isolate}
+.ch-seg:before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(20,60,80,.1);transition:transform .32s cubic-bezier(.3,.9,.3,1.1)}
+.ch-seg[data-on="one"]:before{transform:translateX(calc(-100% + 0px))}
+.ch-seg button{position:relative;background:transparent!important;box-shadow:none!important;transition:color .2s}
+.ch-seg button.on{border-color:transparent!important;outline:0}
+.ch-lib.pin-f{animation:pinF .32s cubic-bezier(.2,.8,.3,1)}
+.ch-lib.pin-b{animation:pinB .32s cubic-bezier(.2,.8,.3,1)}
+@media (prefers-reduced-motion:reduce){.ch-seg:before{transition:none}.ch-lib.pin-f,.ch-lib.pin-b{animation:none}}
 </style>
 </body>
 </html>
