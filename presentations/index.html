@@ -1768,8 +1768,9 @@ function renderEl(s, el, mode){
         : '<div style="width:'+sz+'px;height:'+(sz*.7)+'px;border-radius:14px;background:'+el.color+';opacity:.9"></div>';
   }
   if (mode === 'edit') {
-    d.onpointerdown = e => startDrag(e, s, el, d);
-    d.onclick = e => { e.stopPropagation(); sel = el.id; draw(); };
+    d.onpointerdown = e => { if (d.querySelector('[contenteditable]')) return; startDrag(e, s, el, d); };
+    d.onclick = e => { e.stopPropagation(); if (d.querySelector('[contenteditable]')) return; sel = el.id; draw(); };
+    if (el.kind === 'text' || el.kind === 'button') { d.ondblclick = e => { e.stopPropagation(); editElText(el, d); }; d.title = d.title || 'לחיצה כפולה משנה את מה שכתוב'; }
     if (el.hidden) { d.classList.add('ehid'); d.title = 'מוסתר עד שלוחצים על מה שמגלה אותו'; }
   }
   if (live) {
@@ -1781,6 +1782,25 @@ function renderEl(s, el, mode){
   return d;
 }
 
+/* writing straight on the slide: double click (or the pencil on the toolbar) turns the words of a text or a button into a typing place */
+function editElText(el, d){
+  const box = d && d.firstElementChild; if (!box || box.isContentEditable) return;
+  document.querySelectorAll('.fbar').forEach(n => n.remove());
+  const span = el.kind === 'button' ? [...box.childNodes].reverse().find(n => n.nodeType === 3 || (n.nodeType === 1 && n.tagName === 'SPAN' && n.classList.contains('btxt'))) : null;
+  const tgt = el.kind === 'button' ? (span && span.nodeType === 1 ? span : (() => { const s2 = document.createElement('span'); s2.className = 'btxt'; s2.textContent = el.text || ''; if (span) span.replaceWith(s2); else box.appendChild(s2); return s2; })()) : box;
+  tgt.contentEditable = 'plaintext-only'; if (tgt.contentEditable !== 'plaintext-only') tgt.contentEditable = 'true';
+  tgt.spellcheck = false; tgt.classList.add('etyping'); d.classList.add('typing');
+  tgt.focus(); const r = document.createRange(); r.selectNodeContents(tgt); const S = getSelection(); S.removeAllRanges(); S.addRange(r);
+  let done = false;
+  const end = keep => { if (done) return; done = true; const v = tgt.innerText.replace(/\u00a0/g, ' ').replace(/\n+$/, '');
+    if (keep && v.trim() && v !== el.text) { el.text = el.kind === 'button' ? v.replace(/\s*\n\s*/g, ' ').trim() : v; save(); }
+    sel = el.id; draw(); };
+  tgt.onblur = () => end(true);
+  tgt.onkeydown = e => { e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); end(false); }
+    else if (e.key === 'Enter' && (el.kind === 'button' || !e.shiftKey && false)) { e.preventDefault(); end(true); } };
+  tgt.onpointerdown = e => e.stopPropagation(); tgt.onclick = e => e.stopPropagation();
+}
 /* a short happy sound, made in the browser */
 function pMuted(){ try { return localStorage.getItem('gesher-slides-mute') === '1'; } catch(e){ return false; } }
 function chime(){ if (present && pMuted()) return; try { const A = chime.a = chime.a || new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
@@ -2026,8 +2046,9 @@ const BANNER_ART = `<svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg
   <g fill="#f4c75d"><path d="m300 44 3.4-9 3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4Z"/><path d="m44 58 2.6-7 2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6Z"/></g>
 </svg>`;
 
-function miniInto(box, sl, thKey, st){
-  const inner = renderSlide(sl, 'thumb', thKey, st);
+function miniInto(box, sl, thKey, st, force){
+  /* force: a background tile shows ITS background, even on a slide that has its own */
+  const inner = renderSlide(force && sl.th ? Object.assign({}, sl, { th:thKey }) : sl, 'thumb', thKey, st);
   inner.style.position = 'absolute'; inner.style.top = '0'; inner.style.right = '0';
   inner.style.transformOrigin = 'top right';
   box.appendChild(inner);
@@ -3033,7 +3054,7 @@ function wzRender(soft){
   const main = side ? '<div class="wz-split"><div class="wz-main">' + body + '</div><aside class="wz-prev" aria-label="תצוגה מקדימה"></aside></div>' : body;
   card.innerHTML = top + '<div class="wz-body' + (soft ? '' : ' wz-in') + '" data-k="' + k + '">' + main + '</div>' + foot;
   card.querySelectorAll('.pp[data-pp]').forEach(b => miniInto(b, b.dataset.pp === 'title' ? mk('title', {title:'בוקר טוב', sub:'', emoji:'☀️'}) : sample(b.dataset.pp), W.theme));
-  card.querySelectorAll('.pp[data-thp]').forEach(b => miniInto(b, W._lookSlide, b.dataset.thp));
+  card.querySelectorAll('.pp[data-thp]').forEach(b => miniInto(b, W._lookSlide, b.dataset.thp, undefined, true));
   card.querySelectorAll('.pp[data-chi]').forEach(b => miniInto(b, blockOf(W.chain[+b.dataset.chi])[0], W.theme));
   card.querySelectorAll('[data-addset]').forEach(c => { const sl = SETS.find(z => z.k === c.dataset.addset).mk();
     miniInto(c.querySelector('.pp'), sl[0], W.theme); const b2 = c.querySelector('.pp2'); if (b2 && sl[1]) miniInto(b2, sl[1], W.theme); });
@@ -3061,7 +3082,7 @@ function wzPrev(){
   miniInto(box.querySelector('.wbig'), S[at], W.theme);
   /* on the look step, every background card shows the same slide as the big preview */
   if (k === 'look' && W._lookAt !== at) { W._lookAt = at; W._lookSlide = S[at];
-    document.querySelectorAll('#wiz .pp[data-thp]').forEach(b => { b.innerHTML = ''; miniInto(b, S[at], b.dataset.thp); }); }
+    document.querySelectorAll('#wiz .pp[data-thp]').forEach(b => { b.innerHTML = ''; miniInto(b, S[at], b.dataset.thp, undefined, true); }); }
   const th = box.querySelector('.wthumbs');
   S.forEach((s, i) => { const b = document.createElement('button'); b.className = i === at ? 'on' : '';
     b.setAttribute('aria-label', 'שקופית ' + (i + 1)); b.onclick = () => { W.pv = i; wzPrev(); };
@@ -3203,6 +3224,7 @@ function placeBar(){
   const bar = document.createElement('div'); bar.className = 'fbar';
   const B = (html, fn, title) => { const b = document.createElement('button');
     b.innerHTML = html; b.title = title || ''; b.onclick = e => { e.stopPropagation(); fn(); }; bar.appendChild(b); return b; };
+  if (el.kind === 'text' || el.kind === 'button') B(ic('pencil') + '<span class="fbl">לשנות מה כתוב</span>', () => editElText(el, node), 'לשנות את מה שכתוב (או לחיצה כפולה)');
   B('A<sup style="font-size:10px">+</sup>', () => { el.size = Math.min(el.size + 6, 120); up(); }, 'גדול יותר');
   B('A<sup style="font-size:9px">−</sup>',  () => { el.size = Math.max(el.size - 6, 12); up(); }, 'קטן יותר');
   if (el.kind === 'text') B('<b style="font-family:Georgia,serif">B</b>', () => { el.bold = !el.bold; up(); }, 'מודגש');
@@ -3307,7 +3329,7 @@ function panelElRaw(){
       keys.forEach(k => { const b = document.createElement('button'); const on = curTh === k;
         b.className = 'th' + (on ? ' on' : ''); b.setAttribute('aria-pressed', on);
         b.innerHTML = '<i class="thmini"></i><b>' + (k === 'hc' ? 'ניגודיות' : THEMES[k].n) + '</b>';
-        miniInto(b.querySelector('.thmini'), s, k, D.style || {});
+        miniInto(b.querySelector('.thmini'), s, k, D.style || {}, true);
         b.onclick = () => { bgFade(document.getElementById('canvasWrap')); if (oneMode) s.th = k; else D.theme = k; save(); draw(); }; g.appendChild(b); });
       p.appendChild(g); };
     const ks = Object.keys(THEMES);
@@ -3335,6 +3357,7 @@ function panelElRaw(){
     const add = (kind, extra) => {
       const el = Object.assign({ id:uid(), kind, x:120, y:120, size:34, color:'#22323c', bold:true, text:'' }, extra);
       s.els = s.els || []; s.els.push(el); sel = el.id; justAdded = el.id; save(); draw();
+      if (kind === 'text' || kind === 'button') setTimeout(() => { const n = document.querySelector('#canvasWrap .el[data-id="' + el.id + '"]'); if (n) editElText(el, n); }, 260);
     };
     [['כיתוב','text',() => add('text',{text:'כיתוב חדש', size:34})],
      ['כפתור','cursor',() => add('button',{text:'לחצו כאן', color:'#7b4fd6', size:22, action:'say'})],
@@ -4273,6 +4296,9 @@ function closePresent(){
 function drawPresent(){
   const opening = !document.querySelector('.present');
   const wasIdle = !opening && document.querySelector('.present.idle');
+  /* the slide that was showing stays underneath while the new one comes in, so there is never a black frame between them */
+  const oldSl = !opening && present ? document.querySelector('.present .pslide') : null, oldR = oldSl && oldSl.getBoundingClientRect();
+  if (oldSl) { oldSl.remove(); oldSl.querySelectorAll('iframe,video,audio').forEach(n => n.remove()); }
   document.querySelectorAll('.present').forEach(n => n.remove());
   document.querySelectorAll('.fbar').forEach(n => n.remove());
   if (!present) { draw(); return; }
@@ -4356,6 +4382,8 @@ function drawPresent(){
   top.insertBefore(spk, top.children[1]);
 
   document.body.appendChild(p);
+  if (oldSl && oldR && oldR.width) { oldSl.className = 'pslide pgone'; Object.assign(oldSl.style, { position:'fixed', left:oldR.left + 'px', top:oldR.top + 'px', margin:0, zIndex:0, pointerEvents:'none' });
+    p.insertBefore(oldSl, p.firstChild); holder.style.zIndex = 1; setTimeout(() => oldSl.remove(), 360); }
   if (opening && !document.fullscreenElement && document.documentElement.requestFullscreen)
     document.documentElement.requestFullscreen().then(() => { drawPresent.fs = true; }).catch(() => {});
   /* after a few quiet seconds the buttons fade out, and any movement brings them back */
@@ -5139,7 +5167,7 @@ function renderClass(C, s, th, live, wrap){
       c.innerHTML = av(p) + '<span class="pn" style="font-size:' + (big > 90 ? 21 : 18) + 'px">' + esc(p.n || '') + '</span>';
       if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-pressed', 'false');
         c.onclick = () => { const here = c.classList.toggle('here'); c.classList.toggle('away', !here); c.setAttribute('aria-pressed', here);
-          if (here) { say(p.n || ''); const q = inSlide(wrap, c); sprinkle(wrap, q.x + q.w / 2, q.y, ['💛','✨','⭐'], 6, 'a-here'); } cnt(); };
+          if (here) { say(p.n || ''); const q = inSlide(wrap, c); if (s.fx !== '0') sprinkle(wrap, q.x + q.w / 2, q.y, ['💛','✨','⭐'], 6, 'a-here'); } cnt(); };
         c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
       g.querySelector('.prow').appendChild(c); });
     C.appendChild(g); };
@@ -5152,7 +5180,7 @@ function renderClass(C, s, th, live, wrap){
         (p.img ? '<img src="' + p.img + '" alt="">' : (p.e || '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
       if (live) { r.setAttribute('role', 'checkbox'); r.tabIndex = 0; r.setAttribute('aria-checked', 'false'); r.setAttribute('aria-label', p.n || '');
         r.onclick = () => { const here = r.classList.toggle('here'); r.classList.toggle('away', !here); r.setAttribute('aria-checked', here);
-          if (here) { say(p.n || ''); const q = inSlide(wrap, r); sprinkle(wrap, q.x + 30, q.y, ['💛','✨'], 4, 'a-here'); } cnt(); };
+          if (here) { say(p.n || ''); const q = inSlide(wrap, r); if (s.fx !== '0') sprinkle(wrap, q.x + 30, q.y, ['💛','✨'], 4, 'a-here'); } cnt(); };
         r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r.click(); } }; }
       L.appendChild(r); });
     C.appendChild(L);
@@ -5160,10 +5188,10 @@ function renderClass(C, s, th, live, wrap){
   else if (only) { grp('', only === 'staff' ? staff : kids, th.acc); C.querySelectorAll('.plab').forEach(n => n.remove()); }
   else { grp('הצוות', staff, th.acc); grp('התלמידים', kids, '#58a700'); }
   if (!ppl.length) C.insertAdjacentHTML('beforeend', '<div class="card" style="padding:22px 34px;font-size:24px">מוסיפים צוות ותלמידים בצד, בלשונית "תוכן"</div>');
-  const n = document.createElement('div'); n.className = 'pcnt'; C.appendChild(n);
+  const n = document.createElement('div'); n.className = 'pcnt'; if (s.cnt === '0') n.hidden = true; C.appendChild(n);
   const cnt = () => { const h = C.querySelectorAll('.pers.here,.prow2.here').length;
     n.textContent = live ? (h ? 'הגיעו היום: ' + h + ' מתוך ' + ppl.length : 'לוחצים על כל מי שהגיע היום') : ppl.length + ' אנשים בכיתה';
-    if (live && h === ppl.length && h) { n.textContent = 'כולם כאן! 🎉'; burst(); } };
+    if (live && h === ppl.length && h) { n.textContent = 'כולם כאן! 🎉'; if (s.fx !== '0') burst(); } };
   cnt();
 }
 /* a photo stays on this computer only: shrunk and kept inside the presentation, never uploaded */
@@ -5369,8 +5397,12 @@ renderSlide = function(s, mode, thKey, stArg){
   if (mode === 'present') wrap.querySelectorAll('.wpick').forEach(c => { c.setAttribute('role', 'button'); c.tabIndex = 0;
     const go = () => { wrap.querySelectorAll('.wpick.pick').forEach(n => n.classList.remove('pick')); c.classList.add('pick'); if (c.dataset.wx) wrap.dataset.wx = c.dataset.wx;
       const ask = wrap.querySelector('.wask');
-      if (ask && c.dataset.today) { say('נכון! היום יום ' + c.dataset.say); ask.textContent = 'נכון! היום יום ' + c.dataset.say; ask.classList.add('yes'); const q = inSlide(wrap, c); sprinkle(wrap, q.x + q.w / 2, q.y, ['⭐','✨','💛'], 8, 'a-here'); }
-      else if (ask) { say(c.dataset.say); ask.textContent = 'יום ' + c.dataset.say + '? בואו נבדוק שוב'; ask.classList.remove('yes'); }
+      if (ask && c.dataset.today) { clearTimeout(ask._t); ask.classList.remove('no', 'fade'); say('נכון! היום יום ' + c.dataset.say); ask.textContent = 'נכון! היום יום ' + c.dataset.say; ask.classList.add('yes'); const q = inSlide(wrap, c); sprinkle(wrap, q.x + q.w / 2, q.y, ['⭐','✨','💛'], 8, 'a-here'); }
+      else if (ask) { /* a wrong day: read the whole sentence, then the question comes back by itself */
+        if (!ask.dataset.q) ask.dataset.q = ask.textContent;
+        const msg = 'יום ' + c.dataset.say + '? בואו נבדוק שוב'; say(msg); ask.textContent = msg; ask.classList.remove('yes', 'fade'); ask.classList.add('no');
+        clearTimeout(ask._t); ask._t = setTimeout(() => { if (!ask.isConnected || ask.classList.contains('yes')) return; ask.classList.add('fade');
+          setTimeout(() => { if (ask.classList.contains('yes')) return; ask.textContent = ask.dataset.q; ask.classList.remove('no', 'fade'); c.classList.remove('pick'); }, 300); }, 3500); }
       else say(c.dataset.say);
       /* the day leads on to its own schedule, once the right day is picked */
       if (s.dayGo && c.dataset.di != null && s.dayGo[c.dataset.di] && (!ask || c.dataset.today)) { const id = s.dayGo[c.dataset.di];
@@ -5401,7 +5433,9 @@ const SOPTS = {
   season:[{k:'auto', sw:true, h:'העונה של עכשיו מסומנת', q:'כשהעונה לא מסומנת, התלמידים מחפשים אותה בעצמם.', o:[['1','כן'],['0','לא']], d:'1'}],
   weather:[{k:'auto', sw:true, h:'היום מסומן מראש', q:'כשהיום לא מסומן, התלמידים מחפשים אותו בעצמם, ומקבלים "נכון!" כשהם מוצאים.', o:[['1','כן'],['0','לא']], d:'1'},
            {k:'dots', sw:true, h:'נקודות מעל כל יום', q:'ראשון נקודה אחת, שני שתיים, שלישי שלוש. עוזר למי שעוד לא קורא.', o:[['1','עם'],['0','בלי']], d:'1'}],
-  staffin:[{k:'fmt', vis:true, h:'איך זה נראה', q:'כרטיסים גדולים עם תמונות, או רשימה שמסמנים בה V ליד מי שהגיע.', o:[['cards','כרטיסים'],['list','רשימה עם V']], d:'cards'}]
+  staffin:[{k:'fmt', vis:true, h:'איך זה נראה', q:'כרטיסים גדולים עם תמונות, או רשימה שמסמנים בה V ליד מי שהגיע.', o:[['cards','כרטיסים'],['list','רשימה עם V']], d:'cards'},
+           {k:'cnt', sw:true, h:'המונה "הגיעו היום"', q:'שורה מתחת לאנשים שסופרת כמה כבר הגיעו, למשל "הגיעו היום: 2 מתוך 6".', o:[['1','עם'],['0','בלי']], d:'1'},
+           {k:'fx', sw:true, h:'חגיגה כשמסמנים', q:'לבבות וכוכבים קטנים שקופצים כשמסמנים מישהו, וזיקוקים כשכולם הגיעו.', o:[['1','עם'],['0','בלי']], d:'1'}]
 };
 const songsOf = s => s.songs || (s.songs = s.url ? [{ e:'🎵', t:'', url:s.url }] : [{ e:'🎵', t:'', url:'' }]);
 const SONG_E = ['🎵','🎶','🎤','🥁','🎹','🎸','🎺','🪇'];
@@ -6411,6 +6445,25 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 .home .hs-track .ktile .kb{position:relative;background:#fff;z-index:1}
 .home .hs-track .ktile i{inset-inline:0;bottom:100%;top:auto;border-top:0;background:#fff;padding:12px 14px 2px;transform:translateY(10px);box-shadow:0 -10px 14px -12px rgba(20,40,55,.25)}
 .home .hs-track .ktile:hover i,.home .hs-track .ktile:focus-visible i{transform:none}
+</style>
+<style id="wask2">
+.slide .wask{transition:opacity .3s,color .2s}
+.slide .wask.no{color:#c0392b;opacity:1}
+.slide .wask.fade{opacity:0}
+</style>
+<style id="pswap">
+.present .pslide.pgone{animation:pGone .34s ease both}
+@keyframes pGone{to{opacity:0;transform:scale(.985)}}
+.pslide.next{animation:inNext2 .32s cubic-bezier(.2,.85,.25,1) both}
+.pslide.prev{animation:inPrev2 .32s cubic-bezier(.2,.85,.25,1) both}
+@keyframes inNext2{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes inPrev2{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pslide.next,.pslide.prev,.present .pslide.pgone{animation:none}}
+</style>
+<style id="etype">
+.el.typing{cursor:text;z-index:30}
+.el .etyping{outline:3px dashed var(--acc,#1cb0f6);outline-offset:4px;cursor:text;user-select:text;-webkit-user-select:text;caret-color:currentColor;min-width:1ch}
+.el .btxt{white-space:pre}
 </style>
 </body>
 
