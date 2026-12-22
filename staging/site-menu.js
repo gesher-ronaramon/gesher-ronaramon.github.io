@@ -14,7 +14,7 @@
   ];
   var ICONS = {
     home: '<path F d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2h-3.5v-6h-5v6H6a2 2 0 0 1-2-2Z"/>',
-    menu: '<path class="sm-l1" d="M4 7h16"/><path class="sm-l2" d="M4 12h16"/><path class="sm-l3" d="M4 17h16"/>',
+    menu: '<g class="sm-l1"><path d="M4 12h16"/></g><path class="sm-l2" d="M4 12h16"/><g class="sm-l3"><path d="M4 12h16"/></g>',
     bell: '<path F d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15Z"/><path F d="M9.5 20.5a2.5 2.5 0 0 0 5 0Z"/>',
     gamepad: '<path F d="M7.5 6h9a5.5 5.5 0 0 1 5.4 6.5l-.8 4.3a2.5 2.5 0 0 1-4.3 1.2l-2.3-2.5h-5L7.2 18a2.5 2.5 0 0 1-4.3-1.2l-.8-4.3A5.5 5.5 0 0 1 7.5 6Z"/><path d="M8 9.5v4M6 11.5h4"/><circle cx="15.5" cy="10.3" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.7" cy="12.7" r="1.1" fill="currentColor" stroke="none"/>',
     chat: '<path F d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 9h8M8 13h5"/>',
@@ -36,10 +36,16 @@
     '@media(max-width:700px){html body #site-nav.sm-nav svg{width:24px!important;height:24px!important}}',
     '@media(max-width:520px){html body .shead .snav.sm-nav a{gap:5px;padding:8px;font-size:13px;min-width:0}html body .shead .snav.sm-nav{gap:2px}}',
     '.sm-nav [data-site=menu]{cursor:pointer;-webkit-user-select:none;user-select:none}',
-    '.sm-nav [data-site=menu] path{transform-origin:12px 12px;transition:transform .28s cubic-bezier(.3,1.3,.5,1),opacity .15s}',
-    '.sm-nav [data-site=menu].sm-open .sm-l1{transform:translateY(5px) rotate(45deg)}',
-    '.sm-nav [data-site=menu].sm-open .sm-l2{opacity:0}',
-    '.sm-nav [data-site=menu].sm-open .sm-l3{transform:translateY(-5px) rotate(-45deg)}',
+    /* two even steps: the lines meet in the middle, then open into an X (and back the same way) */
+    '.sm-nav .sm-l1{transform:translateY(-5px)}.sm-nav .sm-l3{transform:translateY(5px)}',
+    '.sm-nav .sm-l1,.sm-nav .sm-l3{transition:transform .13s ease-out .13s}.sm-nav .sm-l2{transition:opacity .01s linear .13s}',
+    '.sm-nav .sm-l1 path,.sm-nav .sm-l3 path{transform-origin:12px 12px;transition:transform .15s ease-in}',
+    '.sm-nav .sm-open .sm-l1,.sm-nav .sm-open .sm-l3{transform:translateY(0);transition:transform .12s ease-in}',
+    '.sm-nav .sm-open .sm-l2{opacity:0;transition-delay:.12s}',
+    '.sm-nav .sm-open .sm-l1 path{transform:rotate(45deg)}.sm-nav .sm-open .sm-l3 path{transform:rotate(-45deg)}',
+    '.sm-nav .sm-open .sm-l1 path,.sm-nav .sm-open .sm-l3 path{transition:transform .2s cubic-bezier(.2,.8,.3,1) .11s}',
+    /* only the lines move: no pop or lift of the whole icon at the same time */
+    'html body .sm-nav [data-site=menu] .site-nav-icon,html body .sm-nav [data-site=menu] .site-nav-icon svg{animation:none!important;transform:none!important}',
     '.sm-nav [data-site=menu].sm-open:not(.on){color:#146c96}',
     'html body .site-nav.sm-nav .nbadge{inset-inline-end:auto}html body .shead .sm-nav .nbadge{display:none}',
     /* the header stays bright above the dimmed page, so the same button also closes */
@@ -64,8 +70,8 @@
     '@keyframes sm-pop{from{opacity:0;transform:scale(.72)}}',
     '@keyframes sm-out{to{opacity:0;transform:scale(.88)}}',
     '@keyframes sm-tile{from{opacity:0;transform:translateY(14px) scale(.9)}}',
-    'html.a11y-nomotion :is(.sm-back,.sm-panel,.sm-tile){animation:none!important}html.a11y-nomotion .sm-nav [data-site=menu] path{transition:none}',
-    '@media(prefers-reduced-motion:reduce){.sm-back,.sm-panel,.sm-tile{animation:none!important}.sm-tile,.sm-ic,.sm-nav [data-site=menu] path{transition:none!important}}'
+    'html.a11y-nomotion :is(.sm-back,.sm-panel,.sm-tile){animation:none!important}html.a11y-nomotion .sm-nav [data-site=menu] :is(g,path){transition:none!important}',
+    '@media(prefers-reduced-motion:reduce){.sm-back,.sm-panel,.sm-tile{animation:none!important}.sm-tile,.sm-ic,.sm-nav [data-site=menu] g,.sm-nav [data-site=menu] path{transition:none!important}}'
   ].join('\n');
 
   var back = null, btn = null, opts = null;
