@@ -134,6 +134,16 @@ button{font:inherit;color:inherit}
 .opt i{font-style:normal;font-size:12.5px;color:var(--mute)}
 .mfoot{flex:none;padding:12px 22px 16px;display:flex;align-items:center;gap:12px;border-top:2px solid #eef3f6}
 .link{border:0;background:transparent;color:var(--blue);font-weight:800;font-size:14px;cursor:pointer}
+.ask{background:#fff;border-radius:22px;width:min(430px,100%);padding:22px;box-shadow:0 20px 50px rgba(20,40,55,.3);animation:popIn .2s cubic-bezier(.2,.9,.3,1.15);text-align:center}
+.scrim.closing .ask{animation:popOut .16s ease forwards}
+.ask .pvbox{position:relative;width:200px;aspect-ratio:16/9;margin:0 auto 12px;border-radius:13px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line);background:#eef4f7}
+.ask h3{margin:0 0 5px;font-size:21px;font-weight:800}
+.ask p{margin:0 0 16px;font-size:14.5px;color:var(--mute);line-height:1.5}
+.ask .row2{display:flex;gap:9px}
+.ask .row2 button{flex:1;height:52px;font-size:16px;font-weight:800;border-radius:15px;cursor:pointer}
+.ask .no{border:2px solid var(--line);border-bottom-width:4px;background:#fff}
+.ask .yes{border:0;background:#e2574c;box-shadow:0 5px 0 #ab3b32;color:#fff}
+.ask .yes:active{box-shadow:0 2px 0 #ab3b32;transform:translateY(3px)}
 
 /* present */
 .present{position:fixed;inset:0;background:#0e1b22;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
@@ -648,6 +658,21 @@ window.addEventListener('pointerup', () => {
 });
 
 /* ============================= helpers ============================= */
+function confirmBox(opts){
+  document.querySelectorAll('.fbar').forEach(n => n.remove());
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const box = document.createElement('div'); box.className = 'ask';
+  box.innerHTML = (opts.preview ? '<div class="pvbox"></div>' : '') +
+    '<h3>' + esc(opts.title) + '</h3><p>' + esc(opts.text) + '</p>' +
+    '<div class="row2"><button class="no">' + esc(opts.no || '\u05d1\u05d9\u05d8\u05d5\u05dc') + '</button>' +
+    '<button class="yes">' + esc(opts.yes || '\u05dc\u05de\u05d7\u05d5\u05e7') + '</button></div>';
+  scrim.appendChild(box); document.body.appendChild(scrim);
+  if (opts.preview) miniInto(box.querySelector('.pvbox'), opts.preview, opts.theme);
+  scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
+  box.querySelector('.no').onclick = () => shut(scrim);
+  box.querySelector('.yes').onclick = () => shut(scrim, opts.ok);
+  box.querySelector('.yes').focus();
+}
 function shut(scrim, after){
   if (!scrim || scrim.classList.contains('closing')) return;
   scrim.classList.add('closing');
@@ -771,7 +796,13 @@ function homeEl(){
       toast('\u05e9\u05d5\u05db\u05e4\u05dc'); }));
     acts.appendChild(mkA('trash', '\u05dc\u05de\u05d7\u05d5\u05e7', () => {
       if (LIB.length === 1) { toast('\u05e6\u05e8\u05d9\u05da \u05dc\u05d4\u05d9\u05e9\u05d0\u05e8 \u05dc\u05e4\u05d7\u05d5\u05ea \u05de\u05e6\u05d2\u05d4 \u05d0\u05d7\u05ea'); return; }
-      LIB = LIB.filter(x => x !== d); if (D === d) D = null; save(); draw(); }));
+      confirmBox({
+        title: '\u05dc\u05de\u05d7\u05d5\u05e7 \u05d0\u05ea \u05d4\u05de\u05e6\u05d2\u05ea \u201c' + d.name + '\u201d?',
+        text: d.slides.length + ' \u05e9\u05e7\u05d5\u05e4\u05d9\u05d5\u05ea \u05d9\u05d9\u05de\u05d7\u05e7\u05d5, \u05d5\u05d0\u05d9 \u05d0\u05e4\u05e9\u05e8 \u05dc\u05d4\u05d7\u05d6\u05d9\u05e8 \u05d0\u05d5\u05ea\u05df.',
+        yes: '\u05dc\u05de\u05d7\u05d5\u05e7 \u05d0\u05ea \u05d4\u05de\u05e6\u05d2\u05ea', preview: d.slides[0], theme: d.theme,
+        ok: () => { LIB = LIB.filter(x => x !== d); if (D === d) D = null; save(); draw();
+                    toast('\u05d4\u05de\u05e6\u05d2\u05ea \u05e0\u05de\u05d7\u05e7\u05d4'); } });
+    }));
     c.appendChild(acts);
     c.onclick = () => openDeck(d);
     g.appendChild(c);
@@ -864,7 +895,13 @@ function drawThumbs(host){
     x.title = 'מחיקת השקופית';
     x.onclick = e => { e.stopPropagation();
       if (D.slides.length === 1) { toast('צריך להישאר לפחות שקופית אחת'); return; }
-      D.slides.splice(i, 1); cur = Math.max(0, cur - (i <= cur ? 1 : 0)); save(); draw(); };
+      confirmBox({
+        title: '\u05dc\u05de\u05d7\u05d5\u05e7 \u05d0\u05ea \u05e9\u05e7\u05d5\u05e4\u05d9\u05ea ' + (i + 1) + '?',
+        text: '\u05d4\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea \u05d5\u05db\u05dc \u05de\u05d4 \u05e9\u05e2\u05dc\u05d9\u05d4 \u05d9\u05d9\u05de\u05d7\u05e7\u05d5, \u05d5\u05d0\u05d9 \u05d0\u05e4\u05e9\u05e8 \u05dc\u05d4\u05d7\u05d6\u05d9\u05e8 \u05d0\u05d5\u05ea\u05dd.',
+        yes: '\u05dc\u05de\u05d7\u05d5\u05e7 \u05d0\u05ea \u05d4\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea', preview: s, theme: D.theme,
+        ok: () => { D.slides.splice(i, 1); cur = Math.max(0, cur - (i <= cur ? 1 : 0)); save(); draw();
+                    toast('\u05d4\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea \u05e0\u05de\u05d7\u05e7\u05d4'); } });
+    };
     col.appendChild(x);
     row.appendChild(n); row.appendChild(box); row.appendChild(col);
     w.appendChild(row);
