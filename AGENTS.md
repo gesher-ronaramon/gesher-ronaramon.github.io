@@ -96,3 +96,13 @@
 - Rounds for a game that shows everything at once (`stages`, now the shadow game): `runGame` splits the pictures and sets `S.next`; `win()` calls it instead of finishing. To give another such game rounds, add its type to `stagesOf` and `WZT`.
 - Wallpaper changes glide (`background .3s`): a preview that is redrawn with innerHTML must call `bgGlide(el,key)` after drawing.
 - חלון בחירת תמונה: מעבר בין לשוניות מחליף רק את התוכן (`mediaSwap`), וסמלים שמתאימים למילה של הכרטיס מוצעים בראש (`symLocal`, השוואת שורשים).
+
+## עזרה בראש המסך, שורת משפט, הדפסה ועבודה בלי אינטרנט
+- **אין כפתורים צפים מעל התוכן.** מילים קבועות ונגישות הן כפתור אחד מחובר, `HPILL()`: בסרגל האתר, בסרגל המשחק ובלוח במסך מלא. חצי המילים (`data-qwopen`) פותח את `qwSheet` מתחת לכפתור, וחצי הנגישות (`data-a11y`) את `a11yModal`. כשמכבים את המילים נשארת רק הנגישות (`html.no-qw`). "עזרה ויצירת קשר" נמצא בתפריט החשבון.
+- רמקול ליד תשובה כתובה: `optSpeakers` עוטף כל `.opts>.opt` שיש בו רק טקסט ומוסיף `.optsay` לידו (לא בתוכו, כדי שהאזנה לא תיחשב תשובה). ההגדרה `optSay`, במשחק ובברירות המחדל.
+- לוח מתחיל בלוח: בלי באנר. הכותרת היא `.aac-bar-title` בשורת הכלים, הכתיבה נפתחת בכפתור (`aacWriting`, נשמר במכשיר), וכל שאר הפעולות ב"אפשרויות".
+- שורת משפט: `aacSent`, `sentHTML`, `sentAdd`, `sentPlay`. נמחקת ביציאה מהלוח, לא נשמרת. הכיבוי נשמר בלוח (`strip:false`), ואז חוזרת השורה הישנה `.aac-spoken`.
+- הדפסת לוח: `boardPrintModal`, `boardPrintHTML`. דף אחד לרוחב, או כרטיסים לגזירה.
+- מסך מלא של לוח מבוקש על כל הדף ולא על `#aac`, אחרת חלונות לא נראים מעליו.
+- בלי אינטרנט: `staging/sw.js` (`promote.sh` מעתיק ל-`sw.js`). דפים תמיד מהרשת קודם, ומהעותק השמור רק כשאין תשובה. הקול נשמר במטמון `mk-voice` על ידי האפליקציה: לוח פתוח נשמר לבד (`offKeepOpen`), וכל הלוחות יחד דרך `offSaveAll`. אם משנים את גרסת Firebase, מעדכנים גם את `FB` ב-`sw.js`.
+- **דף העדכונים: בכל העלאה לאתר החי מוסיפים שורה בראש `UPDATES`**, בשפה פשוטה, מה המורה מרוויחה.
