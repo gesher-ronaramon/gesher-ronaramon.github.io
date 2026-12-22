@@ -686,7 +686,7 @@ button{font:inherit;color:inherit}
 .slide.cs-tint .card{background:color-mix(in srgb,var(--acc) 14%,#fff)}
 .slide.cs-line .card{box-shadow:0 0 0 5px var(--acc),0 8px 0 color-mix(in srgb,var(--acc) 40%,transparent)}
 .slide.dz-none .deco{display:none}
-.slide.dz-dots .deco i{display:none}
+.slide.dz-dots .deco>i{display:none}
 .slide.dz-dots .deco{background:radial-gradient(circle,rgba(255,255,255,.55) 0 5px,transparent 6px) 0 0/46px 46px}
 .slide.ft-round{font-family:'Varela Round',Rubik,sans-serif}
 .slide.ft-hand{font-family:'Amatic SC',Rubik,sans-serif;font-weight:700}
@@ -694,8 +694,111 @@ button{font:inherit;color:inherit}
 
 /* ---- richer slides ---- */
 .slide .scn{position:absolute;inset:0;width:100%;height:100%}
+/* ---- little moments ---- */
+.slide .spr{position:absolute;z-index:6;pointer-events:none;opacity:0;animation:sprGo 1.9s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes sprGo{0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:1;transform:translate(calc(var(--dx)*.15),-24px) scale(1.15)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.8) rotate(var(--r))}}
+.slide .spr.a-music{color:var(--acc);font-weight:900}
+.slide .ballrun{position:absolute;z-index:6;font-size:44px;pointer-events:none;animation:ballRun 1.6s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes ballRun{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(calc(var(--run)*.25),-40px) rotate(-180deg)}50%{transform:translate(calc(var(--run)*.5),0) rotate(-360deg)}75%{transform:translate(calc(var(--run)*.75),-26px) rotate(-540deg)}100%{transform:translate(var(--run),0) rotate(-720deg);opacity:0}}
+.slide .remo{display:inline-block}
+.slide .remo.fx-go{animation:remoPop .7s cubic-bezier(.2,.9,.3,1.4)}
+.slide .dayrow[data-act=music].now .remo{animation:remoPop .7s cubic-bezier(.2,.9,.3,1.4),wiggle 1s .7s ease-in-out infinite}
+.slide .dayrow[data-act=sport].now .remo{animation:remoPop .7s cubic-bezier(.2,.9,.3,1.4),hop .8s .7s ease-in-out infinite}
+.slide .dayrow[data-act=food].now .remo{animation:remoPop .7s cubic-bezier(.2,.9,.3,1.4),chomp .9s .7s ease-in-out infinite}
+.slide .dayrow[data-act=art].now .remo,.slide .dayrow[data-act=learn].now .remo{animation:remoPop .7s cubic-bezier(.2,.9,.3,1.4),sway 2s .7s ease-in-out infinite}
+.slide .dayrow[data-act=rest].now .remo{animation:remoPop .7s cubic-bezier(.2,.9,.3,1.4),breathe 3s .7s ease-in-out infinite}
+@keyframes remoPop{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(-10deg)}100%{transform:scale(1)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes chomp{0%,100%{transform:scale(1)}50%{transform:scale(1.18,.88)}}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.slide .playw{position:relative;width:124px;height:124px;display:grid;place-items:center;flex:none}
+.slide .playb{position:relative;z-index:1;width:118px;height:118px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:54px;box-shadow:0 7px 0 rgba(20,40,55,.18)}
+.slide .playw .rg{position:absolute;inset:0;border-radius:50%;border:5px solid var(--acc);opacity:0}
+.slide.live .playw .rg{animation:ring 2.4s ease-out infinite}
+.slide.live .playw .rg:nth-child(2){animation-delay:.8s}.slide.live .playw .rg:nth-child(3){animation-delay:1.6s}
+@keyframes ring{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+.slide.live .playb{animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{0%,100%{scale:1}50%{scale:1.06}}
+.slide.live .mubox:hover .playb{filter:brightness(1.08)}
+.slide .song{transition:transform .2s cubic-bezier(.2,.9,.3,1.3),box-shadow .2s}
+.slide.live .song:hover{transform:translateY(-8px) rotate(-2deg)}
+.slide .song.on{box-shadow:0 0 0 6px var(--acc),0 10px 0 color-mix(in srgb,var(--acc) 45%,transparent),0 18px 34px rgba(20,40,55,.18);transform:translateY(-8px) scale(1.04)}
+.slide .song.on .sgem{animation:wiggle 1s ease-in-out infinite}
+.slide .sgp{position:absolute;top:-14px;inset-inline-start:-14px;width:46px;height:46px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 0 rgba(20,40,55,.18)}
+.slide .notesfly{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.slide .notesfly span{position:absolute;bottom:-40px;font-size:38px;color:var(--acc);opacity:0;animation:noteUp 5.4s linear infinite}
+.slide.live>.notesfly>span{animation:noteUp 5.4s linear infinite}
+@keyframes noteUp{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:.75}100%{opacity:0;transform:translateY(-600px) rotate(30deg)}}
+.slide .ytbox{position:absolute;inset:0;z-index:8;background:rgba(10,20,30,.55);display:grid;place-items:center;animation:fadeIn .2s ease}
+.slide .ytbox.out{animation:fadeOut .2s ease forwards}
+.slide .ytin{position:relative;width:760px;height:428px;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 20px 50px rgba(0,0,0,.4);animation:popIn .3s cubic-bezier(.2,.9,.3,1.2)}
+.slide .ytin iframe{width:100%;height:100%;border:0;display:block}
+.slide .ytx{position:absolute;top:10px;inset-inline-end:10px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#22323c;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.slide .ytx .ic{width:22px;height:22px}
+.slide .pgrp{display:flex;flex-direction:column;align-items:center;gap:8px}
+.slide .plab{color:#fff;font-size:17px;padding:4px 16px;border-radius:99px}
+.slide .prow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:880px}
+.slide .pers{display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .3s,filter .3s,transform .25s cubic-bezier(.2,.9,.3,1.4)}
+.slide .avw{position:relative;border-radius:50%;background:#fff;border:5px solid #fff;box-shadow:0 6px 0 rgba(20,40,55,.12),0 12px 22px rgba(20,40,55,.14);display:grid;place-items:center;overflow:visible}
+.slide .avw img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.slide .avw .ok{position:absolute;bottom:-4px;inset-inline-end:-6px;width:34px;height:34px;border-radius:50%;background:#58cc02;color:#fff;font-style:normal;font-size:20px;display:grid;place-items:center;border:3px solid #fff;transform:scale(0);transition:transform .25s cubic-bezier(.2,.9,.3,1.6)}
+.slide .pn{font-weight:800;background:rgba(255,255,255,.88);border-radius:99px;padding:2px 12px;color:#22323c}
+.slide.live .pers{cursor:pointer}
+.slide .pers.away{opacity:.55;filter:grayscale(.85)}
+.slide .pers.here{transform:translateY(-6px)}
+.slide .pers.here .avw{border-color:#58cc02}
+.slide .pers.here .ok{transform:scale(1)}
+.slide .pcnt{font-size:22px;font-weight:800;background:rgba(255,255,255,.9);color:#22323c;border-radius:99px;padding:6px 20px}
+.panel .fsub{font-weight:800;font-size:14px;color:var(--mute);margin:10px 0 6px}
+.panel .lrow{margin-top:-4px;margin-bottom:12px;flex-direction:column;align-items:stretch;gap:4px}
+.panel .lnkok{font-size:12.5px;font-weight:700;color:#3a8a12;min-height:16px}
+.panel .ebtn img{display:block}
+@media (prefers-reduced-motion:reduce){.slide .spr,.slide .ballrun,.slide .notesfly span,.slide.live .playw .rg,.slide.live .playb,.slide .dayrow.now .remo{animation:none!important}}
+/* ---- weather that changes the sky ---- */
+.slide.live>.deco>*{animation:none}
+.slide .wxs{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.slide .wxs.g{background:linear-gradient(#b4c3d0,#e1e8ee)}
+.slide .wxs.d{background:linear-gradient(#5f7089,#9aa9b9)}
+.slide .wxs.c{background:linear-gradient(#cfe6f5,#f3faff)}
+.slide[data-wx=cloud] .wxs.g,.slide[data-wx=rain] .wxs.d,.slide[data-wx=cold] .wxs.c{opacity:1}
+.slide .wxl{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.slide .sun{transform-box:fill-box;transform-origin:center;transition:opacity 1.2s,scale 1.2s cubic-bezier(.2,.9,.3,1.2)}
+.slide[data-wx=sun] .sun{scale:1.3}
+.slide[data-wx=cloud] .sun,.slide[data-wx=rain] .sun{opacity:.12}
+.slide[data-wx=cold] .sun{opacity:.5}
+.slide[data-wx=rain] .scn .cl,.slide[data-wx=cloud] .scn .cl{opacity:.35;transition:opacity 1s}
+.slide .gc{position:absolute;opacity:0;transform:translateX(var(--from,-140%));transition:transform 1.5s cubic-bezier(.2,.8,.3,1),opacity 1s}
+.slide .gc:nth-child(odd){--from:140%}
+.slide[data-wx=part] .gc:nth-child(-n+2),.slide[data-wx=cloud] .gc,.slide[data-wx=rain] .gc{opacity:1;transform:none}
+.slide[data-wx=part] .gc{opacity:.85;filter:brightness(1.25)}
+.slide .wxrain,.slide .wxsnow,.slide .wxwind{opacity:0;transition:opacity .8s}
+.slide[data-wx=rain] .wxrain,.slide[data-wx=cold] .wxsnow,.slide[data-wx=wind] .wxwind{opacity:1}
+.slide .wxrain i{position:absolute;top:-40px;width:4px;height:26px;border-radius:4px;background:linear-gradient(transparent,#d6ecff);animation:rainFall .7s linear infinite;rotate:12deg}
+.slide .wxsnow i{position:absolute;top:-20px;width:calc(14px * var(--s));height:calc(14px * var(--s));border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.9);animation:snowFall 6s linear infinite}
+.slide .wxsnow .snowcap{position:absolute;inset:0;width:100%;height:100%;opacity:.92;translate:0 110px;transition:translate 2s ease}
+.slide[data-wx=cold] .wxsnow .snowcap{translate:0 0}
+.slide .wxwind i{position:absolute;right:-220px;height:5px;border-radius:9px;background:rgba(255,255,255,.75);animation:windGo 1.6s linear infinite}
+.slide .wxwind b{position:absolute;right:-60px;font-size:44px;animation:leafGo 3s linear infinite}
+.slide[data-wx=wind] .scn .cl{animation-duration:2.5s!important}
+@keyframes rainFall{to{transform:translate(-120px,620px)}}
+@keyframes snowFall{to{transform:translate(60px,600px) rotate(180deg)}}
+@keyframes windGo{to{transform:translateX(-1300px)}}
+@keyframes leafGo{to{transform:translate(-1150px,60px) rotate(-540deg)}}
+.slide .flo{position:absolute;z-index:5;pointer-events:none;animation:floUp 1.9s cubic-bezier(.2,.7,.3,1) forwards;opacity:0}
+@keyframes floUp{0%{opacity:0;transform:translateY(0) scale(.4)}15%{opacity:1;transform:translateY(-30px) scale(1.1)}100%{opacity:0;transform:translateY(-300px) scale(.8) rotate(20deg)}}
+.slide.live.t-title .sunw{animation:sunrise 1.8s cubic-bezier(.2,.8,.3,1) both}
+@keyframes sunrise{from{translate:0 260px}}
+.slide.live .wpick.today{animation:todayPulse 2.4s ease-in-out infinite}
+@keyframes todayPulse{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.slide .wxrain i,.slide .wxsnow i,.slide .wxwind i,.slide .wxwind b,.slide.live .wpick.today,.slide.live.t-title .sunw{animation:none}}
+.slide .wpick{position:relative;transition:transform .18s cubic-bezier(.2,.9,.3,1.3),box-shadow .18s}
+.slide.live .wpick{cursor:pointer}
+.slide .wpick.today,.slide .wpick.pick{box-shadow:0 0 0 6px var(--acc),0 10px 0 color-mix(in srgb,var(--acc) 45%,transparent),0 18px 34px rgba(20,40,55,.18)}
+.slide .wpick.pick{transform:scale(1.1) translateY(-6px)}
+.slide .tbadge{position:absolute;top:-16px;left:50%;transform:translateX(-50%);color:#fff;font-size:16px;padding:3px 12px;border-radius:99px;white-space:nowrap}
 .themes .th i{position:relative;overflow:hidden}.themes .th i .scn{position:absolute;inset:0;width:100%;height:100%}
-.slide.dz-scene .deco i{display:none}
+.slide.dz-scene .deco>i{display:none}
 .slide.dz-scene:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 10px rgba(255,255,255,.28),inset 0 -60px 80px -60px rgba(0,0,0,.06);pointer-events:none;z-index:2}
 .slide .card{background:linear-gradient(#ffffff,#f6fafc);border:3px solid #fff;box-shadow:0 7px 0 color-mix(in srgb,var(--acc) 26%,#d9e3ea),0 18px 34px rgba(20,40,55,.16)}
 .slide.cs-glass .card{background:rgba(255,255,255,.6);backdrop-filter:blur(6px);border-color:rgba(255,255,255,.85);box-shadow:0 12px 30px rgba(20,40,55,.12)}
@@ -892,11 +995,13 @@ const TYPES = {
   timer:{n:'טיימר', c:'moment', i:'sand', d:'זמן שנגמר מול העיניים'},
   stars:{n:'לוח כוכבים', c:'moment', i:'star', d:'מוסיפים כוכב בלחיצה'},
   feel:{n:'איך אני מרגיש', c:'moment', i:'smile', d:'התלמיד בוחר רגש'},
-  weather:{n:'יום ומזג אוויר', c:'moment', i:'weather', d:'לשימוש חוזר בכל בוקר'},
+  weather:{n:'איזה יום היום', c:'moment', i:'calendar', d:'ימי השבוע, היום מסומן'},
+  outside:{n:'מזג האוויר בחוץ', c:'moment', i:'weather', d:'שמש, ענן, גשם, רוח או קור'},
   music:{n:'שיר או מוזיקה', c:'moment', i:'sound', d:'שיר בוקר, מוזיקת רקע'},
   change:{n:'היום לא יהיה', c:'daily', i:'nochange', d:'שינוי בתוכנית, ומה במקום'},
   remind:{n:'לא לשכוח', c:'daily', i:'check', d:'מה מביאים, מה לוקחים'},
   rules:{n:'מה עושים ומה לא', c:'daily', i:'rules', d:'כללים בכיתה, כן ולא'},
+  class:{n:'מי בכיתה היום', c:'daily', i:'person', d:'צוות ותלמידים עם תמונות, מסמנים מי הגיע'},
   guest:{n:'מי מגיע היום', c:'daily', i:'person', d:'מורה מחליפה, אורח, מטפלת'},
   quiet:{n:'רגע של שקט', c:'daily', i:'smile', d:'נושמים ונרגעים יחד'},
   done:{n:'כל הכבוד', c:'end', i:'trophy', d:'סיום חגיגי עם קונפטי'},
@@ -1093,31 +1198,20 @@ function renderSlide(s, mode, thKey, stArg){
       b.onclick = () => { got = Math.min(got + 1, total); draw(); if (got === total) burst(); }; C.appendChild(b); }
   }
   else if (s.type === 'weather') {
-    const days = ['ראשון','שני','שלישי','רביעי','חמישי','שישי'];
-    C.innerHTML = '<div style="font-size:38px">'+esc(T || 'איזה יום היום?')+'</div>' +
-      '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">' +
-      days.map(d => '<div class="card" style="padding:14px 22px;font-size:24px">'+d+'</div>').join('') + '</div>' +
-      '<div style="display:flex;gap:18px">' + ['☀️','☁️','🌧️','❄️'].map(e =>
-        '<div class="card" style="padding:16px 22px;font-size:54px">'+e+'</div>').join('') + '</div>';
+    const days = ['ראשון','שני','שלישי','רביעי','חמישי','שישי'], td = new Date().getDay();
+    C.innerHTML = '<div style="font-size:42px">'+esc(T || 'איזה יום היום?')+'</div>' +
+      '<div class="wdays" style="display:flex;gap:12px;justify-content:center;margin-top:10px">' +
+      days.map((d, i) => '<div class="card wpick' + (i === td ? ' today' : '') + '" data-say="' + d + '" style="padding:24px 0;font-size:30px;width:124px">' +
+        (i === td ? '<b class="tbadge" style="background:'+th.acc+'">היום</b>' : '') + d + '</div>').join('') + '</div>';
   }
-  else if (s.type === 'music') {
-    C.innerHTML = '<div style="font-size:40px">'+esc(T || 'שיר בוקר')+'</div>';
-    const box = document.createElement('div'); box.className = 'card';
-    box.style.cssText = 'padding:26px 44px;display:flex;align-items:center;gap:30px';
-    const bars = '<span style="display:flex;align-items:center;gap:7px;height:108px">' +
-      [0, .18, .36, .54, .72].map(d => '<i class="eqb" style="background:'+th.acc+';animation-delay:'+d+'s"></i>').join('') + '</span>';
-    const btn = '<span class="playb" style="width:118px;height:118px;border-radius:50%;background:'+th.acc+
-      ';color:#fff;display:grid;place-items:center;font-size:54px;box-shadow:0 7px 0 rgba(20,40,55,.18)">\u25b6</span>';
-    box.innerHTML = btn + bars;
-    C.appendChild(box);
-    const note = document.createElement('div');
-    note.style.cssText = 'font-size:20px;font-weight:700;opacity:.75';
-    note.textContent = s.url ? 'לוחצים כדי לפתוח את השיר' : 'אפשר לחבר קישור לשיר';
-    C.appendChild(note);
-    if (live) { box.style.cursor = 'pointer';
-      box.onclick = () => { if (s.url) window.open(s.url, '_blank', 'noopener');
-        else toast('אפשר להוסיף קישור לשיר במסך העריכה'); }; }
+  else if (s.type === 'outside') {
+    const ws = s.opts || [{e:'☀️',t:'שמש',w:'sun'},{e:'⛅',t:'קצת עננים',w:'part'},{e:'☁️',t:'מעונן',w:'cloud'},{e:'🌧️',t:'גשם',w:'rain'},{e:'💨',t:'רוח',w:'wind'},{e:'🥶',t:'קר',w:'cold'}];
+    C.innerHTML = '<div style="font-size:42px">'+esc(T || 'מה מזג האוויר בחוץ?')+'</div>' +
+      '<div style="display:flex;gap:12px;justify-content:center;margin-top:6px">' +
+      ws.map(w => '<div class="card wpick" data-wx="' + (w.w || '') + '" data-say="' + esc(w.t) + '" style="padding:16px 0 14px;width:128px"><div style="font-size:64px;line-height:1.1">' + w.e + '</div><div style="font-size:21px;margin-top:6px;white-space:nowrap">' + esc(w.t) + '</div></div>').join('') + '</div>';
   }
+  else if (s.type === 'music') renderMusic(C, s, th, live, wrap);
+  else if (s.type === 'class') renderClass(C, s, th, live, wrap);
   else if (s.type === 'wheel' || s.type === 'dice') {
     C.innerHTML = '<div style="font-size:40px">'+esc(T || (s.type==='wheel'?'מי התורן?':'מה יצא?'))+'</div>';
     const face = document.createElement('div');
@@ -1198,7 +1292,7 @@ function renderSlide(s, mode, thKey, stArg){
       r.style.cssText = 'padding:12px 18px;display:flex;align-items:center;gap:14px;text-align:right';
       const lb = s.mark === 'time' ? (i.time || '--:--') : (n + 1);
       r.innerHTML = '<span class="mk" style="min-width:46px;height:46px;border-radius:99px;padding:0 '+(s.mark==='time'?12:0)+'px;background:#eef4f8;display:'+(s.mark==='none'?'none':'grid')+';place-items:center;font-size:20px;font-weight:800;flex:none;direction:ltr">'+lb+'</span>' +
-        '<span style="font-size:38px">'+i.e+'</span><span style="font-size:26px;flex-grow:1">'+esc(i.t)+'</span>' +
+        '<span class="remo" style="font-size:38px">'+i.e+'</span><span style="font-size:26px;flex-grow:1">'+esc(i.t)+'</span>' +
         '<span class="nowtag" style="display:none;font-size:17px;font-weight:800;color:#fff;background:'+th.acc+';border-radius:999px;padding:4px 14px">עכשיו</span>';
       col.appendChild(r); return r;
     });
@@ -1211,7 +1305,7 @@ function renderSlide(s, mode, thKey, stArg){
       r.querySelector('.mk').style.background = n < now ? '#dff0d2' : '#eef4f8';
     });
     if (live) rows.forEach((r, n) => { r.style.cursor = 'pointer';
-      r.onclick = () => { now = (now === n ? -1 : n); paint(); if (now === n) say(list[n].t); }; });
+      r.onclick = () => { now = (now === n ? -1 : n); paint(); if (now === n) { say(list[n].t); actFx(wrap, r, list[n]); } }; });
     C.appendChild(col);
     if (!live && s.play === 'drag') { const g = document.createElement('div'); g.style.cssText = 'position:absolute;top:18px;inset-inline-start:18px;background:'+th.acc+';color:#fff;border-radius:99px;padding:6px 16px;font-size:18px'; g.textContent = 'משחק סידור'; wrap.appendChild(g); }
     if (live) { const h = document.createElement('div');
@@ -1442,10 +1536,12 @@ function pvInto(box, d){ miniInto(box, d.slides[0], d.theme, d.style || {}); }
 /* ============================= ready-made presentations ============================= */
 const TGRP = [['all','הכול'],['morning','בוקר וסוף יום'],['routine','הרגלים וצעדים'],['learn','ללמוד'],['quiz','חידונים'],['social','רגשות וחברה'],['event','אירועים']];
 const TPL = [
-  {n:'מפגש בוקר', g:'morning', d:'בוקר טוב, מוזיקה, איזה יום היום וסדר היום', i:'calendar', th:'sand', mk:() => [
+  {n:'מפגש בוקר', g:'morning', d:'בוקר טוב, מוזיקה, איזה יום היום וסדר היום', i:'calendar', th:'sky', mk:() => [
      mk('title', {title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️'}),
-     mk('music', {title:'מוזיקת בוקר', emoji:'🎵'}),
+     mk('class', {title:'מי בכיתה היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'}]}),
+     mk('music', {title:'מוזיקת בוקר', emoji:'🎵', songs:[{e:'☀️',t:'בוקר טוב',url:''},{e:'🎶',t:'שיר הימים',url:''}]}),
      mk('weather', {title:'איזה יום היום?'}),
+     mk('outside', {title:'מה מזג האוויר בחוץ?'}),
      mk('feel', {title:'איך אני מרגיש היום?'}),
      mk('day', {title:'סדר היום', items:[{e:'🧺',t:'מפגש בוקר'},{e:'📚',t:'שיעור'},{e:'🥪',t:'ארוחה'},{e:'⚽',t:'הפסקה'},{e:'🎨',t:'יצירה'}]}),
      mk('nownext', {title:'עכשיו ואחר כך', a:{e:'🧺', t:'מפגש'}, b:{e:'📚', t:'שיעור'}}),
@@ -1551,7 +1647,7 @@ const KART = {
   blank:'<rect x="22" y="12" width="76" height="56" rx="10" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="9 7"/><path d="M60 28v24M48 40h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'
 };
 const KINDS = {
-  morning:{n:'מפגש בוקר', d:'בוקר טוב, מוזיקה, איזה יום היום וסדר היום', c:'#ff9600', th:'sand'},
+  morning:{n:'מפגש בוקר', d:'בוקר טוב, מוזיקה, איזה יום היום וסדר היום', c:'#ff9600', th:'sky'},
   routine:{n:'שלב אחרי שלב', d:'שגרה או מטלה, צעד אחרי צעד', c:'#1cb0f6', th:'sky'},
   words:{n:'מילים ותמונות', d:'אוצר מילים בנושא אחד', c:'#58cc02', th:'mint'},
   story:{n:'סיפור חברתי', d:'משפט ותמונה בכל שקופית', c:'#a560e8', th:'calm'},
@@ -1828,7 +1924,7 @@ function openTemplate(t){
 let W = null, wzFocus = null;
 const WZL = { kind:'סוג המצגת', parts:'מה יהיה במפגש', day:'סדר היום', music:'מוזיקת בוקר', topic:'הנושא', steps:'הצעדים',
   extras:'עוד בסוף', words:'המילים', wshow:'איך מציגים', qs:'השאלות', sents:'המשפטים', points:'מה מסבירים', look:'עיצוב', name:'שם המצגת' };
-const MPARTS = [['music','מוזיקת בוקר','שיר שפותחים בלחיצה'],['weather','איזה יום היום','יום, תאריך ומזג אוויר'],['feel','איך אני מרגיש','כל ילד בוחר רגש'],
+const MPARTS = [['class','מי בכיתה היום','צוות ותלמידים, עם תמונות'],['music','מוזיקת בוקר','שיר שפותחים בלחיצה'],['weather','איזה יום היום','ימי השבוע, היום מסומן'],['outside','מזג האוויר בחוץ','שמש, ענן, גשם או קור'],['feel','איך אני מרגיש','כל ילד בוחר רגש'],
   ['day','סדר היום','מסמנים מה עכשיו'],['nownext','עכשיו ואחר כך','מעבר רגוע בין פעילויות'],['stars','לוח כוכבים','מוסיפים כוכב בלחיצה'],['done','סיום','יום טוב לכולם']];
 const EX = {
   steps:[['פותחים את הברז','🚰'],['שמים סבון','🧼'],['משפשפים ידיים','👐']],
@@ -1858,7 +1954,7 @@ function wzSteps(){
 }
 function wzNew(kind){
   return { step:0, kind:null, title:'', emoji:'', pv:0, theme:'sky', name:'', named:false,
-    parts:{music:1, weather:1, feel:1, day:1, nownext:1, stars:1, done:1}, music:{title:'', url:''},
+    parts:{class:1, music:1, weather:1, outside:1, feel:1, day:1, nownext:1, stars:1, done:1}, music:{title:'', url:''},
     rows:{ steps:[{e:'',t:''},{e:'',t:''},{e:'',t:''}], words:[{e:'',t:''},{e:'',t:''},{e:'',t:''}],
            sents:[{e:'',t:''},{e:'',t:''},{e:'',t:''}], points:[{e:'',t:''},{e:'',t:''}],
            day:EX.day.map(([t, e]) => ({e:e, t:t})) },
@@ -1883,8 +1979,10 @@ function buildDeck(pv){
   if (k === 'morning') {
     S.push(mk('title', { title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️' }));
     const day = rowsOf('day', pv);
+    if (W.parts.class) S.push(mk('class', { title:'מי בכיתה היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'}] }));
     if (W.parts.music) S.push(mk('music', { title:W.music.title.trim() || 'מוזיקת בוקר', url:W.music.url.trim(), emoji:'🎵' }));
     if (W.parts.weather) S.push(mk('weather', { title:'איזה יום היום?' }));
+    if (W.parts.outside) S.push(mk('outside', { title:'מה מזג האוויר בחוץ?' }));
     if (W.parts.feel) S.push(mk('feel', { title:'איך אני מרגיש היום?' }));
     if (W.parts.day) S.push(mk('day', { title:'סדר היום', items:day.slice(0, 6) }));
     if (W.parts.nownext) { const a = day[0] || {e:'🧺',t:'מפגש'}, b = day[1] || {e:'📚',t:'שיעור'};
@@ -2521,12 +2619,14 @@ function sample(k){
     stars:{title:'לוח הכוכבים שלנו', got:2, total:5},
     feel:{title:'איך אני מרגיש היום?'},
     weather:{title:'איזה יום היום?'},
+    outside:{title:'מה מזג האוויר בחוץ?'},
     music:{title:'שיר בוקר טוב', emoji:'🎵'},
     done:{title:'כל הכבוד!', emoji:'🎉'},
     learned:{title:'מה למדנו', items:[{e:'🧼',t:'סבון'},{e:'💧',t:'מים'},{e:'🧻',t:'לנגב'}]},
     change:{title:'היום לא יהיה', a:{e:'⚽',t:'שיעור ספורט'}, b:{e:'🎨',t:'יצירה'}},
     remind:{title:'לא לשכוח!', items:[{e:'🧢',t:'כובע'},{e:'💧',t:'בקבוק מים'},{e:'🎒',t:'תיק'}]},
     rules:{title:'מה עושים ומה לא', items:[{e:'🙋',t:'מצביעים',ok:true},{e:'👂',t:'מקשיבים',ok:true},{e:'📢',t:'צועקים'},{e:'🏃',t:'רצים בכיתה'}]},
+    class:{title:'מי בכיתה היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'}]},
     guest:{title:'מי מגיע היום?', emoji:'👩‍🏫', sub:'רונית', answer:'מורה מחליפה'},
     quiet:{title:'רגע של שקט', emoji:'🤫', sub:'נושמים יחד עם העיגול'}
   };
@@ -2561,12 +2661,14 @@ const QUESTIONS = {
   dice:    [{label:'הכותרת', key:'title', ph:'מה יצא?'}],
   feel:    [{label:'הכותרת', key:'title', ph:'איך אני מרגיש היום?'}],
   weather: [{label:'הכותרת', key:'title', ph:'איזה יום היום?'}],
+  outside: [{label:'הכותרת', key:'title', ph:'מה מזג האוויר בחוץ?'}],
   music:   [{label:'מה שומעים', key:'title', ph:'שיר בוקר טוב'},
             {label:'קישור לשיר (אפשר להשאיר ריק)', key:'url', ph:'https://...'}],
   done:    [{label:'מה כתוב', key:'title', ph:'כל הכבוד!'}, {label:'תמונה', key:'emoji', ph:'🎉', emoji:true}],
   change:  [{label:'מה לא יהיה היום', key:'lines', ph:'שיעור ספורט'}, {label:'מה יהיה במקום (אפשר להשאיר ריק)', key:'instead', ph:'יצירה'}],
   remind:  [{label:'הכותרת', key:'title', ph:'לא לשכוח!'}, {label:'מה לא לשכוח, שורה לכל דבר', key:'lines', lines:true, ph:'כובע\nבקבוק מים\nתיק'}],
   rules:   [{label:'מה כן עושים, שורה לכל דבר', key:'lines', lines:true, ph:'מצביעים\nמקשיבים'}, {label:'מה לא עושים, שורה לכל דבר', key:'nos', lines:true, ph:'צועקים\nרצים בכיתה'}],
+  class:   [{label:'הכותרת', key:'title', ph:'מי בכיתה היום?'}],
   guest:   [{label:'מי מגיע', key:'sub', ph:'רונית'}, {label:'מי זה', key:'answer', ph:'מורה מחליפה'}, {label:'תמונה', key:'emoji', ph:'👩‍🏫', emoji:true}],
   quiet:   [{label:'מה כתוב', key:'title', ph:'רגע של שקט'}]
 };
@@ -3105,7 +3207,7 @@ function emojiPop(n, s, p){
 }
 /* a part that is not edited on the slide itself: say where it is changed, and open that place */
 function nudgeSide(s){
-  const fixed = { weather:'את ימי השבוע ומזג האוויר בוחרים בזמן ההצגה, אז אין מה לשנות בהם כאן.',
+  const fixed = { class:'את האנשים ואת התמונות מוסיפים בצד, בלשונית "תוכן".', weather:'היום של היום מסומן לבד. בזמן ההצגה לוחצים על יום והוא נאמר בקול.', outside:'בזמן ההצגה לוחצים על מזג האוויר והוא נאמר בקול.',
     timer:'את מספר השניות משנים בצד, בלשונית "תוכן".', stars:'את מספר הכוכבים משנים בצד, בלשונית "תוכן".',
     wheel:'את השמות בגלגל משנים בצד, בלשונית "תוכן".', dice:'הקובייה עובדת לבד בזמן ההצגה.',
     music:'את הקישור לשיר משנים בצד, בלשונית "תוכן".', reveal:'את התשובה המוסתרת משנים בצד, בלשונית "תוכן".' };
@@ -3165,6 +3267,123 @@ const DSTYLE = {
 const ACCS = ['','#1c89c4','#e2574c','#46a302','#7b4fd6','#d98324','#e0457b','#12a37f'];
 function dstyle(){ return (D && D.style) || {}; }
 
+/* ============================= little moments: particles, activity effects, songs, who is in class ============================= */
+function sprinkle(wrap, x, y, chars, n, cls){
+  for (let i = 0; i < n; i++) { const f = document.createElement('span'); f.className = 'spr ' + (cls || '');
+    f.textContent = chars[i % chars.length];
+    f.style.left = (x + (Math.random() * 90 - 45)) + 'px'; f.style.top = (y + (Math.random() * 30 - 15)) + 'px';
+    f.style.setProperty('--dx', (Math.random() * 260 - 130).toFixed(0) + 'px'); f.style.setProperty('--dy', (-120 - Math.random() * 180).toFixed(0) + 'px');
+    f.style.setProperty('--r', (Math.random() * 120 - 60).toFixed(0) + 'deg');
+    f.style.animationDelay = (i * .07).toFixed(2) + 's'; f.style.fontSize = (26 + Math.random() * 22).toFixed(0) + 'px';
+    wrap.appendChild(f); setTimeout(() => f.remove(), 2600); }
+}
+function inSlide(wrap, el){ const r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect(), k = w.width / SW;
+  return { x:(r.left - w.left) / k, y:(r.top - w.top) / k, w:r.width / k, h:r.height / k }; }
+/* what kind of activity is it, from its picture or its words */
+function actKind(it){ const e = it.e || '', t = it.t || '';
+  if (/[🎵🎶🎤🎸🥁🎹🎺🎻🪇]/u.test(e) || /מוזיק|שיר|זמר/.test(t)) return 'music';
+  if (/[⚽🏀🏃🤸🏐🎾🚴⛹🏊]/u.test(e) || /ספורט|הפסקה|חצר|התעמל|משחק/.test(t)) return 'sport';
+  if (/[🍎🥪🍽🍌🥗🍕🥛🧃🍞]/u.test(e) || /ארוח|אוכל|אוכלים|נשנוש|כריך/.test(t)) return 'food';
+  if (/[🎨✂🖍🖌]/u.test(e) || /יציר|ציור|צובע/.test(t)) return 'art';
+  if (/[📚📖✏📝🔢]/u.test(e) || /שיעור|קריא|חשבון|לומד/.test(t)) return 'learn';
+  if (/[🛌😴💤]/u.test(e) || /מנוחה|שקט|שינה/.test(t)) return 'rest';
+  if (/[🚌🏠👋]/u.test(e) || /הביתה|הסעה|סיום/.test(t)) return 'home';
+  return 'other'; }
+const ACTFX = { music:['🎵','🎶','♪','♫'], sport:['⚽','🏅','💨'], food:['😋','✨','💛'], art:['🎨','🟣','🟡','🔵','🔴'], learn:['⭐','💡','✨'], rest:['💤','☁️'], home:['👋','💛'], other:['✨','⭐'] };
+function actFx(wrap, row, it){
+  const k = actKind(it), p = inSlide(wrap, row); row.dataset.act = k;
+  const em = row.querySelector('.remo'); if (em) { em.classList.remove('fx-go'); void em.offsetWidth; em.classList.add('fx-go'); }
+  if (k === 'sport') { const b = document.createElement('span'); b.className = 'ballrun'; b.textContent = '⚽'; b.style.top = (p.y + p.h / 2 - 22) + 'px';
+    b.style.left = (p.x + p.w - 30) + 'px'; b.style.setProperty('--run', (-p.w + 40) + 'px'); wrap.appendChild(b); setTimeout(() => b.remove(), 1700); }
+  sprinkle(wrap, p.x + (k === 'sport' ? p.w / 2 : p.w - 60), p.y, ACTFX[k], k === 'sport' ? 5 : 8, 'a-' + k);
+}
+/* a YouTube link plays inside the slide, any other link opens like a link in PowerPoint */
+function ytId(u){ const m = String(u || '').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : ''; }
+function playSong(wrap, song, from){
+  if (!song || !song.url) return toast('אפשר להוסיף קישור לשיר במסך העריכה, בלשונית "תוכן"');
+  const id = ytId(song.url);
+  if (from) { const p = inSlide(wrap, from); sprinkle(wrap, p.x + p.w / 2, p.y + 20, ACTFX.music, 9, 'a-music'); }
+  if (!id) { window.open(song.url, '_blank', 'noopener'); return; }
+  wrap.querySelectorAll('.ytbox').forEach(n => n.remove());
+  const box = document.createElement('div'); box.className = 'ytbox';
+  box.innerHTML = '<div class="ytin"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1" title="' + esc(song.t || 'שיר') +
+    '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><button class="ytx" aria-label="סגירת השיר">' + ic('close') + '</button></div>';
+  box.querySelector('.ytx').onclick = e => { e.stopPropagation(); box.classList.add('out'); setTimeout(() => box.remove(), 220); };
+  box.onclick = e => { if (e.target === box) box.querySelector('.ytx').click(); };
+  wrap.appendChild(box);
+}
+function renderMusic(C, s, th, live, wrap){
+  const songs = (s.songs && s.songs.length) ? s.songs : (s.url ? [{ e:'🎵', t:'', url:s.url }] : []);
+  C.innerHTML = '<div style="font-size:42px">' + esc(s.title || 'שיר בוקר') + '</div>';
+  if (songs.length <= 1) {
+    const box = document.createElement('div'); box.className = 'card mubox';
+    box.style.cssText = 'padding:28px 48px;display:flex;align-items:center;gap:34px';
+    box.innerHTML = '<span class="playw"><i class="rg"></i><i class="rg"></i><i class="rg"></i><span class="playb" style="background:' + th.acc + '">\u25b6</span></span>' +
+      '<span style="display:flex;align-items:center;gap:7px;height:108px">' + [0, .18, .36, .54, .72].map(d => '<i class="eqb" style="background:' + th.acc + ';animation-delay:' + d + 's"></i>').join('') + '</span>';
+    C.appendChild(box);
+    const note = document.createElement('div'); note.style.cssText = 'font-size:21px;font-weight:700;opacity:.8';
+    note.textContent = songs[0] ? (songs[0].t || (ytId(songs[0].url) ? 'לוחצים, והשיר מתנגן כאן' : 'לוחצים כדי לפתוח את השיר')) : 'אפשר לחבר קישור לשיר';
+    C.appendChild(note);
+    if (live) { box.style.cursor = 'pointer'; box.setAttribute('role', 'button'); box.tabIndex = 0;
+      box.onclick = () => playSong(wrap, songs[0], box.querySelector('.playw'));
+      box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.click(); } }; }
+  } else {
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:18px;justify-content:center';
+    songs.slice(0, 4).forEach((so, i) => { const c = document.createElement('div'); c.className = 'card song';
+      c.style.cssText = 'padding:20px 18px 16px;width:' + (songs.length > 3 ? 170 : 200) + 'px;position:relative';
+      c.innerHTML = '<div class="sgem" style="font-size:66px;line-height:1.1">' + (so.e || '🎵') + '</div><div style="font-size:23px;margin-top:6px">' + esc(so.t || ('שיר ' + (i + 1))) + '</div>' +
+        '<span class="sgp" style="background:' + th.acc + '">\u25b6</span>';
+      if (live) { c.style.cursor = 'pointer'; c.setAttribute('role', 'button'); c.tabIndex = 0;
+        c.onclick = () => { row.querySelectorAll('.song.on').forEach(n => n.classList.remove('on')); c.classList.add('on'); playSong(wrap, so, c); };
+        c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
+      row.appendChild(c); });
+    C.appendChild(row);
+    const note = document.createElement('div'); note.style.cssText = 'font-size:20px;font-weight:700;opacity:.8'; note.textContent = 'בוחרים שיר';
+    C.appendChild(note);
+  }
+  if (live) { const fl = document.createElement('div'); fl.className = 'notesfly'; fl.setAttribute('aria-hidden', 'true');
+    fl.innerHTML = ['🎵','🎶','♪','♫','🎵','🎶'].map((n, i) => '<span style="left:' + (8 + i * 16) + '%;animation-delay:' + (i * .9) + 's">' + n + '</span>').join(''); wrap.appendChild(fl); }
+}
+/* who is in class today: staff and children, tap whoever arrived */
+function renderClass(C, s, th, live, wrap){
+  const ppl = s.people || [];
+  const staff = ppl.filter(p => p.r === 'staff'), kids = ppl.filter(p => p.r !== 'staff');
+  const big = ppl.length > 10 ? 74 : ppl.length > 6 ? 88 : 104;
+  C.style.gap = '14px';
+  C.innerHTML = '<div style="font-size:40px">' + esc(s.title || 'מי בכיתה היום?') + '</div>';
+  const av = p => '<span class="avw" style="width:' + big + 'px;height:' + big + 'px">' + (p.img ? '<img src="' + p.img + '" alt="">' : '<span style="font-size:' + Math.round(big * .56) + 'px">' + (p.e || '🙂') + '</span>') +
+    '<i class="ok" aria-hidden="true">\u2713</i></span>';
+  const grp = (lab, list, col) => { if (!list.length) return; const g = document.createElement('div'); g.className = 'pgrp';
+    g.innerHTML = '<b class="plab" style="background:' + col + '">' + lab + '</b><div class="prow"></div>';
+    list.forEach(p => { const c = document.createElement('div'); c.className = 'pers' + (live ? ' away' : '');
+      c.innerHTML = av(p) + '<span class="pn" style="font-size:' + (big > 90 ? 21 : 18) + 'px">' + esc(p.n || '') + '</span>';
+      if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-pressed', 'false');
+        c.onclick = () => { const here = c.classList.toggle('here'); c.classList.toggle('away', !here); c.setAttribute('aria-pressed', here);
+          if (here) { say(p.n || ''); const q = inSlide(wrap, c); sprinkle(wrap, q.x + q.w / 2, q.y, ['💛','✨','⭐'], 6, 'a-here'); } cnt(); };
+        c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
+      g.querySelector('.prow').appendChild(c); });
+    C.appendChild(g); };
+  grp('הצוות', staff, th.acc); grp('התלמידים', kids, '#58a700');
+  if (!ppl.length) C.insertAdjacentHTML('beforeend', '<div class="card" style="padding:22px 34px;font-size:24px">מוסיפים צוות ותלמידים בצד, בלשונית "תוכן"</div>');
+  const n = document.createElement('div'); n.className = 'pcnt'; C.appendChild(n);
+  const cnt = () => { const h = C.querySelectorAll('.pers.here').length;
+    n.textContent = live ? (h ? 'הגיעו היום: ' + h + ' מתוך ' + ppl.length : 'לוחצים על כל מי שהגיע היום') : ppl.length + ' אנשים בכיתה';
+    if (live && h === ppl.length && h) { n.textContent = 'כולם כאן! 🎉'; burst(); } };
+  cnt();
+}
+/* a photo stays on this computer only: shrunk and kept inside the presentation, never uploaded */
+function pickPhoto(cb){
+  const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+  f.onchange = () => { const file = f.files && f.files[0]; if (!file) return;
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => { const z = 220, c = document.createElement('canvas'); c.width = c.height = z; const k = Math.max(z / img.width, z / img.height);
+      const w = img.width * k, h = img.height * k; c.getContext('2d').drawImage(img, (z - w) / 2, (z - h) / 2, w, h);
+      URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', .82)); };
+    img.onerror = () => toast('את התמונה הזאת לא הצלחנו לפתוח. אפשר לנסות תמונה אחרת.');
+    img.src = url; };
+  f.click();
+}
+
 /* ============================= illustrated slide backgrounds ============================= */
 DSTYLE.deco = [['scene','איור'],['circles','עיגולים'],['dots','נקודות'],['none','בלי']];
 /* a soft hill: y is its height line, a the wave size, k the number of bumps, ph the phase */
@@ -3176,9 +3395,9 @@ function hill(y, a, k, ph, fill, extra){
 const cloud = (x, y, s, o) => '<g class="cl" style="--dx:' + (28 + s * 20) + 'px;animation-duration:' + (14 + s * 6) + 's" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" opacity="' + (o || .95) + '">' +
   '<ellipse cx="0" cy="18" rx="66" ry="24" fill="#fff"/><circle cx="-24" cy="6" r="28" fill="#fff"/><circle cx="14" cy="-4" r="36" fill="#fff"/><circle cx="44" cy="12" r="22" fill="#fff"/>' +
   '<ellipse cx="0" cy="34" rx="56" ry="8" fill="#000" opacity=".04"/></g>';
-const sunG = (x, y, r, c, rays) => '<g transform="translate(' + x + ' ' + y + ')"><circle r="' + (r * 2.1) + '" fill="' + c + '" opacity=".16"/><circle r="' + (r * 1.5) + '" fill="' + c + '" opacity=".22"/>' +
+const sunG = (x, y, r, c, rays) => '<g class="sunw" transform="translate(' + x + ' ' + y + ')"><g class="sun"><circle r="' + (r * 2.1) + '" fill="' + c + '" opacity=".16"/><circle r="' + (r * 1.5) + '" fill="' + c + '" opacity=".22"/>' +
   (rays ? '<g class="rays">' + Array.from({length:12}, (_, i) => '<rect x="-5" y="' + (-r * 1.95) + '" width="10" height="' + (r * .45) + '" rx="5" fill="' + c + '" opacity=".55" transform="rotate(' + i * 30 + ')"/>').join('') + '</g>' : '') +
-  '<circle r="' + r + '" fill="' + c + '"/><circle r="' + r + '" fill="url(#shine)"/></g>';
+  '<circle r="' + r + '" fill="' + c + '"/><circle r="' + r + '" fill="url(#shine)"/></g></g>';
 const star = (x, y, s, i) => '<path class="tw" style="animation-delay:' + (i * .37 % 3).toFixed(2) + 's" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10Z" fill="#fff"/>';
 const heart = (x, y, s, c, r) => '<path class="fl" transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')" d="M0 8 C-14 -2 -12 -16 -2 -14 C0 -13 0 -12 0 -10 C0 -12 0 -13 2 -14 C12 -16 14 -2 0 8Z" fill="' + c + '"/>';
 const leaf = (x, y, s, r, c) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')"><path d="M0 0 C20 -30 60 -30 80 0 C60 30 20 30 0 0Z" fill="' + c + '"/><path d="M4 0 L74 0" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/></g>';
@@ -3221,7 +3440,21 @@ renderSlide = function(s, mode, thKey, stArg){
   const ST = stArg || (thKey ? {} : dstyle());
   const tk = (THEMES[s.th] && s.th) || (THEMES[thKey] && thKey) || (D && THEMES[D.theme] && D.theme) || 'sky';
   const deco = ST.deco || 'scene';
-  if (deco === 'scene' && SCENES[tk]) {
+  if (s.type === 'outside' && tk !== 'hc') {   /* outside is always the real sky, so the weather can change it */
+    const dz = wrap.querySelector('.deco');
+    wrap.classList.remove('dz-circles', 'dz-dots', 'dz-none'); wrap.classList.add('dz-scene', 'wxon'); wrap.style.background = SCENES.sky.bg;
+    const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
+    const grey = (x, y, sc) => '<svg class="gc" style="left:' + x + '%;top:' + y + 'px;width:' + (230 * sc) + 'px" viewBox="-80 -50 160 100"><ellipse cx="0" cy="18" rx="66" ry="24" fill="#9fb0bf"/><circle cx="-24" cy="6" r="28" fill="#aebdca"/><circle cx="14" cy="-4" r="36" fill="#b8c5d1"/><circle cx="44" cy="12" r="22" fill="#a7b7c5"/></svg>';
+    if (dz) dz.innerHTML = '<span class="wxs g"></span><span class="wxs d"></span><span class="wxs c"></span>' + sceneSVG('sky') +
+      '<div class="wxl wxcl">' + grey(-4, 30, 1.1) + grey(24, 70, .8) + grey(52, 20, 1.2) + grey(78, 60, .9) + '</div>' +
+      '<div class="wxl wxrain">' + Array.from({length:46}, () => '<i style="left:' + rnd(0, 100) + '%;animation-delay:-' + rnd(0, 1) + 's;animation-duration:' + rnd(.55, .85) + 's"></i>').join('') + '</div>' +
+      '<div class="wxl wxsnow">' + Array.from({length:34}, () => '<i style="left:' + rnd(0, 100) + '%;animation-delay:-' + rnd(0, 6) + 's;animation-duration:' + rnd(4.5, 8) + 's;--s:' + rnd(.6, 1.4) + '"></i>').join('') +
+        '<svg class="snowcap" viewBox="0 0 960 540" preserveAspectRatio="none"><path d="M0 540 L0 448 Q240 410 480 440 T960 430 L960 540Z" fill="#ffffff"/></svg></div>' +
+      '<div class="wxl wxwind">' + Array.from({length:9}, (_, i) => '<i style="top:' + rnd(8, 78) + '%;animation-delay:-' + rnd(0, 2) + 's;width:' + rnd(80, 200) + 'px"></i>').join('') +
+        ['🍃','🍂','🍃','🍃'].map((e, i) => '<b style="top:' + (20 + i * 17) + '%;animation-delay:-' + (i * .7) + 's">' + e + '</b>').join('') + '</div>';
+    wrap.dataset.wx = s.wx || 'sun';
+  }
+  else if (deco === 'scene' && SCENES[tk]) {
     wrap.classList.remove('dz-circles'); wrap.classList.add('dz-scene');
     wrap.style.background = SCENES[tk].bg;
     const dz = wrap.querySelector('.deco'); if (dz) dz.innerHTML = sceneSVG(tk);
@@ -3238,6 +3471,17 @@ renderSlide = function(s, mode, thKey, stArg){
     });
     if (biggest && bs >= 100) biggest.classList.add('emo-big');
   }
+  if (mode === 'present') wrap.querySelectorAll('.wpick').forEach(c => { c.setAttribute('role', 'button'); c.tabIndex = 0;
+    const go = () => { wrap.querySelectorAll('.wpick.pick').forEach(n => n.classList.remove('pick')); c.classList.add('pick'); say(c.dataset.say); if (c.dataset.wx) wrap.dataset.wx = c.dataset.wx; };
+    c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
+  if (mode === 'present' && s.type === 'feel') wrap.querySelectorAll('[data-opts] button').forEach(b => b.addEventListener('click', () => {
+    const e = b.firstElementChild ? b.firstElementChild.textContent : ''; if (!e) return;
+    const r = b.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), k = wr.width / SW;
+    for (let i = 0; i < 7; i++) { const f = document.createElement('span'); f.className = 'flo'; f.textContent = e;
+      f.style.left = ((r.left - wr.left + r.width / 2) / k + (Math.random() * 120 - 60)) + 'px'; f.style.top = ((r.top - wr.top) / k) + 'px';
+      f.style.animationDelay = (i * .09) + 's'; f.style.fontSize = (34 + Math.random() * 30) + 'px'; wrap.appendChild(f); setTimeout(() => f.remove(), 2200); }
+  }));
+  if (s.type === 'title') wrap.classList.add('t-title');
   return wrap;
 };
 
@@ -3292,9 +3536,50 @@ function moreFields(s, out){
   }
   if (s.type === 'stars') { H('כמה כוכבים'); seg([[3,'3'],[5,'5'],[8,'8'],[10,'10']], s.total || 5, v => s.total = +v); }
   if (s.type === 'music') {
-    H('קישור לשיר', 'מדביקים קישור, למשל מיוטיוב. בזמן ההצגה לוחצים על השקופית והשיר נפתח.');
-    const i = document.createElement('input'); i.className = 'inp'; i.dir = 'ltr'; i.placeholder = 'https://'; i.value = s.url || '';
-    i.oninput = () => { s.url = i.value.trim(); ch(); }; out.push(i);
+    if (!s.songs) s.songs = s.url ? [{ e:'🎵', t:'', url:s.url }] : [{ e:'🎵', t:'', url:'' }];
+    H('השירים', 'לכל שיר: שם וקישור. קישור מיוטיוב מתנגן בתוך השקופית. כל קישור אחר נפתח בלחיצה, כמו קישור בפאוורפוינט. כמה שירים? הילדים בוחרים ביניהם.');
+    s.songs.forEach((so, i) => { const r = document.createElement('div'); r.className = 'row irow songrow';
+      const e = document.createElement('button'); e.className = 'b ebtn'; e.textContent = so.e || '🎵'; e.setAttribute('aria-label', 'החלפת תמונה'); e.onclick = () => emojiPop(e, s, 'songs.' + i + '.e');
+      const t = document.createElement('input'); t.className = 'inp'; t.value = so.t || ''; t.placeholder = 'שם השיר'; t.setAttribute('aria-label', 'שם שיר ' + (i + 1)); t.oninput = () => { so.t = t.value; ch(); };
+      const u = document.createElement('input'); u.className = 'inp lnk'; u.dir = 'ltr'; u.value = so.url || ''; u.placeholder = 'https://youtube.com/...'; u.setAttribute('aria-label', 'קישור לשיר ' + (i + 1));
+      const okm = document.createElement('span'); okm.className = 'lnkok';
+      const mark = () => { okm.textContent = !so.url ? '' : ytId(so.url) ? 'יתנגן בתוך השקופית' : 'ייפתח בלשונית חדשה'; };
+      u.oninput = () => { so.url = u.value.trim(); delete s.url; mark(); ch(); }; mark();
+      const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרת השיר'); x.disabled = s.songs.length <= 1;
+      x.onclick = () => { s.songs.splice(i, 1); save(); draw(); };
+      r.appendChild(e); r.appendChild(t); r.appendChild(x); out.push(r);
+      const r2 = document.createElement('div'); r2.className = 'row lrow'; r2.appendChild(u); r2.appendChild(okm); out.push(r2); });
+    const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד שיר';
+    if (s.songs.length >= 4) a.disabled = true;
+    a.onclick = () => { s.songs.push({ e:'🎶', t:'', url:'' }); save(); draw(); }; out.push(a);
+  }
+  if (s.type === 'class') {
+    s.people = s.people || [];
+    const lock = document.createElement('div'); lock.className = 'note';
+    lock.textContent = 'התמונות נשמרות רק במחשב הזה, בתוך המצגת. הן לא עולות לאינטרנט ולא נשלחות לשום מקום.';
+    H('מי בכיתה', 'לוחצים על התמונה הקטנה כדי לבחור ציור, או על המצלמה כדי לשים תמונה אמיתית. בזמן ההצגה לוחצים על כל מי שהגיע.');
+    ['staff','kid'].forEach(role => {
+      const sub = document.createElement('div'); sub.className = 'fsub'; sub.textContent = role === 'staff' ? 'הצוות' : 'התלמידים'; out.push(sub);
+      s.people.forEach((pp, i) => { if ((pp.r === 'staff') !== (role === 'staff')) return;
+        const r = document.createElement('div'); r.className = 'row irow';
+        const e = document.createElement('button'); e.className = 'b ebtn'; e.setAttribute('aria-label', 'החלפת ציור');
+        if (pp.img) e.innerHTML = '<img src="' + pp.img + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">'; else e.textContent = pp.e || '🙂';
+        e.onclick = () => { if (pp.img) { delete pp.img; save(); draw(); } else emojiPop(e, s, 'people.' + i + '.e'); };
+        if (pp.img) e.title = 'לחיצה מסירה את התמונה';
+        const cam = document.createElement('button'); cam.className = 'b ix cam'; cam.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+        cam.setAttribute('aria-label', 'תמונה אמיתית מהמחשב'); cam.title = 'תמונה מהמחשב';
+        cam.onclick = () => pickPhoto(d => { pp.img = d; save(); draw(); });
+        const t = document.createElement('input'); t.className = 'inp'; t.value = pp.n || ''; t.placeholder = 'שם'; t.setAttribute('aria-label', 'שם');
+        t.oninput = () => { pp.n = t.value; ch(); };
+        const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרה');
+        x.onclick = () => { s.people.splice(i, 1); save(); draw(); };
+        r.appendChild(e); r.appendChild(t); r.appendChild(cam); r.appendChild(x); out.push(r); });
+      const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>' + (role === 'staff' ? 'איש צוות' : 'תלמיד');
+      if (s.people.length >= 16) { a.disabled = true; a.title = 'עד 16 בשקופית אחת'; }
+      a.onclick = () => { s.people.push({ n:'', r:role, e:role === 'staff' ? '🧑‍🏫' : '🙂' }); save(); draw();
+        setTimeout(() => { const l = [...document.querySelectorAll('.irow .inp')].pop(); if (l) l.focus(); }, 40); };
+      out.push(a); });
+    out.push(lock);
   }
   if (s.type === 'sort' && s.bins) {
     H('שמות הסלים');
