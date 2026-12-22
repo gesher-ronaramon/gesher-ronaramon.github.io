@@ -4911,11 +4911,11 @@ function card(g){
  if(g.shared||tpl)return `<article class="gc2" tabindex="0" data-use="${g.id}" title="הפעלת המשחק" style="--c:${t.c}"><div class="gv">${miniViz(g)}<div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button>${g.builtin||g.shared?'':`<button class="btn w sm ic" data-more="${g.id}" aria-label="עוד פעולות">${ic('more')}</button>`}</div></div></div><div class="gb"><h3>${cardScroll(g.title||'משחק ללא שם')}</h3></div></article>`;
  return `<article class="gc2" tabindex="0" data-edit="${g.id}" title="עריכה" style="--c:${t.c}"><div class="gv">${miniViz(g)}<button class="fav ${g.fav?'on':''}" data-fav="${g.id}" aria-label="${g.fav?'הסרה מהמועדפים':'הוספה למועדפים'}" title="מועדף">${g.fav?'★':'☆'}</button><div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button><button class="btn w sm ic" data-more="${g.id}" aria-label="עוד פעולות">${ic('more')}</button></div></div></div><div class="gb"><h3>${cardScroll(g.title||'משחק ללא שם')}</h3></div></article>`;
 }
-function hrow(inner,goto,label){return `<div class="hs"><div class="hs-track">${inner}</div><button class="hs-all" data-goto="${goto}"><b>${label}</b><span aria-hidden="true">←</span></button></div>`}
+function hrow(inner,goto,label,more=false){return `<div class="hs"><div class="hs-track">${inner}</div><button class="hs-all" data-goto="${goto}"${more?' data-more':''}><b>${label}</b><span aria-hidden="true">←</span></button></div>`}
 /* rows do not scroll: hide cards that start past the edge; "my games" gets the button only when some do not fit */
 const rowFit=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>fitRow(e.target))):null;
 function fitRow(t){if(!t.offsetWidth)return;const edge=t.getBoundingClientRect().left,k=[...t.children];k.forEach(c=>c.classList.toggle('off',c.getBoundingClientRect().right<=edge+8));
- const b=t.nextElementSibling;if(b.dataset.goto==='mine'){const fits=!k.length||k[k.length-1].getBoundingClientRect().left>=edge-2;b.hidden=fits;t.parentElement.classList.toggle('hs-plain',fits)}}
+ const b=t.nextElementSibling;if(b.dataset.goto==='mine'){const fits=b.dataset.more===undefined&&(!k.length||k[k.length-1].getBoundingClientRect().left>=edge-2);b.hidden=fits;t.parentElement.classList.toggle('hs-plain',fits)}}
 function fitRows(root){root.querySelectorAll('.hs-track').forEach(t=>{fitRow(t);if(rowFit)rowFit.observe(t)})}
 const fmtD=t=>{const d=new Date(t);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
 const fmtS=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+' שנ׳';
@@ -5095,8 +5095,8 @@ function renderDash(mineAll,TP){
  const studs=META.students||[];
  const tile=k=>`<button class="dty" aria-label="יצירת משחק: ${T[k].n}" data-new="${k}" style="--c:${T[k].c}"><span class="art">${ART[k]}</span><b>${T[k].n}</b><small>${T[k].d}</small></button>`;
  d.innerHTML=`
- <section class="ds"><h2 class="dh2">המשחקים שלי</h2>${mineAll.length?'':'<div class="dh-link"><button class="btn w sm" data-goto="mine">לכל המשחקים שלי</button></div>'}
-  ${mineAll.length?hrow(mineAll.slice(0,8).map(card).join(''),'mine','לכל המשחקים'):`<div class="dempty"><span class="dei">🎲</span><div><b>עוד אין לך משחקים</b><span>בוחרים סוג, מוסיפים תמונות או מילים, ומשחקים.</span></div><button class="btn g" data-goto="new">＋ משחק ראשון</button></div>`}
+ <section class="ds"><h2 class="dh2">המשחקים שלי</h2>
+  ${mineAll.length?hrow(mineAll.slice(0,8).map(card).join(''),'mine','לכל המשחקים שלי',mineAll.length>8):`<div class="dempty"><span class="dei">🎲</span><div><b>עוד אין לך משחקים</b><span>בוחרים סוג, מוסיפים תמונות או מילים, ומשחקים.</span></div><button class="btn g" data-goto="new">＋ משחק ראשון</button></div>`}
  </section>
  <section class="ds"><h2 class="dh2">מה בונים היום?</h2>${hrow(POP.map(tile).join(''),'new','כל הסוגים')}</section>
  <section class="ds"><h2 class="dh2">תבניות מוכנות</h2>${hrow(FEAT.map(card).join(''),'tpl','לכל התבניות')}</section>
@@ -7833,7 +7833,6 @@ html body .portal-choices{display:flex!important;flex-wrap:wrap;justify-content:
 @media(min-width:701px) and (max-width:1100px){html:not(.signed) .portal-choices{max-width:640px;margin-inline:auto}}
 
 html body mark.pw-hl.a,html body .pw-hl.a,html body .pw-hl.b{text-decoration:none!important}
-.dh-link{display:flex;justify-content:flex-end;margin:-6px 0 10px}
 html body .portal-welcome{height:262px;min-height:0!important;box-sizing:border-box}
 html body #aac .page-banner,html body #home .hero3{min-height:262px;box-sizing:border-box}
 @media(max-width:700px){html body .portal-welcome{height:auto;min-height:216px!important}html body .page-banner,html body #aac .page-banner,html body #home .hero3{min-height:216px;box-sizing:border-box}}
