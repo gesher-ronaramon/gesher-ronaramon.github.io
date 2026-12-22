@@ -29,6 +29,8 @@
   }
 
   var CSS = [
+    /* marked text, on every page that loads this file: a soft marker pen instead of the browser's blue */
+    '::selection{background:#ffe08a;color:#22313b;text-shadow:none}',
     /* three items always have room for their names, on phones too */
     'html body .site-nav.sm-nav .site-nav-label{position:static!important;display:inline!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;overflow:visible!important;clip:auto!important;white-space:nowrap!important}',
     'html body #site-nav.sm-nav .site-nav-label{position:static!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;clip:auto!important;font-size:12px;line-height:1.1}',
