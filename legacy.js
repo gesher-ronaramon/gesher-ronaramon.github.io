@@ -335,7 +335,7 @@ var _a, _b, _c, _d, _e, _f;
     if (!canCreate2()) return needAccess2();
     let type = initial;
     const draw = () => {
-      const ownedGames = [...games.values()].filter((game) => game.kind !== "template"), boards = [["general", "\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9", META.communicationBoard || { categories: AAC_DEFAULTS }], ...(META.students || []).filter((name) => {
+      const ownedGames = [...games.values()].filter((game) => game.kind !== "template"), boards = [["general", "\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9", { categories: generalView2() }], ...(META.students || []).filter((name) => {
         var _a2;
         return (_a2 = META.studentBoards) == null ? void 0 : _a2[name];
       }).map((name) => [name, "\u05D4\u05DC\u05D5\u05D7 \u05E9\u05DC " + name, META.studentBoards[name]])];
@@ -841,6 +841,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
     return t;
   }, setSlang2 = function(l) {
+    var _a2;
     if (!LANGS[l] || l === SLANG) return;
     cancelBoardTypingQueue2();
     SLANG = l;
@@ -850,7 +851,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } catch (e) {
     }
     document.querySelectorAll(".plang").forEach((b) => b.textContent = LANGS[l].s);
-    writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { categories: clone(boardData2()), language: l }));
+    writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { categories: ((_a2 = aacBoard2()) == null ? void 0 : _a2.categories) || clone(AAC_DEFAULTS), language: l }));
     if (view === "aac") {
       aacLast = "";
       renderBoard2();
@@ -1125,7 +1126,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       var _a3;
       return (_a3 = d[k]) != null ? _a3 : DEF[k];
     };
-    const NAV = [["stu", "\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9"], ["defaults", "\u05D1\u05E8\u05D9\u05E8\u05D5\u05EA \u05DE\u05D7\u05D3\u05DC \u05DC\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD"], ["files", "\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9"], ["backup", "\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05E9\u05D7\u05D6\u05D5\u05E8"], ["fb", "\u05E2\u05D6\u05E8\u05D4 \u05D5\u05D9\u05E6\u05D9\u05E8\u05EA \u05E7\u05E9\u05E8"]];
+    const NAV = [["stu", "\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9"], ["defaults", "\u05D1\u05E8\u05D9\u05E8\u05D5\u05EA \u05DE\u05D7\u05D3\u05DC \u05DC\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD"], ["files", "\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9"], ["backup", "\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05E9\u05D7\u05D6\u05D5\u05E8"], ["fb", "\u05E2\u05D6\u05E8\u05D4 \u05D5\u05D9\u05E6\u05D9\u05E8\u05EA \u05E7\u05E9\u05E8"], ["credits", "\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD"]];
     const isDefaults = ["defaults", "look", "sound", "help"].includes(setTabK);
     const tgl = (k, l, sub) => `<label class="tg big"><input type="checkbox" data-deft="${k}" ${val(k) ? "checked" : ""}><i></i><span>${esc(l)}<small>${esc(sub)}</small></span></label>`;
     const seg2 = (k, opts) => `<div class="sseg">${opts.map(([v, l, x]) => `<button class="${String(val(k)) === String(v) ? "on" : ""}" data-def="${k}" data-v="${v}"><b>${esc(l)}</b></button>`).join("")}</div>`;
@@ -1171,10 +1172,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   <div class="bgseg">${[["bug", "\u05D3\u05D9\u05D5\u05D5\u05D7 \u05E2\u05DC \u05EA\u05E7\u05DC\u05D4"], ["idea", "\u05D4\u05E6\u05E2\u05D4 \u05DC\u05E9\u05D9\u05E4\u05D5\u05E8"], ["other", "\u05E0\u05D5\u05E9\u05D0 \u05D0\u05D7\u05E8"]].map(([k, l]) => `<button class="${fbType === k ? "on" : ""}" data-fbt="${k}">${l}</button>`).join("")}</div>
   <textarea class="inp" id="fbtx" rows="6" placeholder="${fbType === "bug" ? "\u05DE\u05D4 \u05E7\u05E8\u05D4? \u05D0\u05D9\u05E4\u05D4 \u05D1\u05D0\u05EA\u05E8? \u05DE\u05D4 \u05E6\u05D9\u05E4\u05D9\u05EA\u05DD \u05E9\u05D9\u05E7\u05E8\u05D4?" : fbType === "idea" ? "\u05DE\u05D4 \u05D4\u05D9\u05D9\u05EA\u05DD \u05E8\u05D5\u05E6\u05D9\u05DD \u05E9\u05D9\u05D4\u05D9\u05D4?" : "\u05DB\u05EA\u05D1\u05D5 \u05DC\u05E0\u05D5\u2026"}"></textarea>
   <div class="row"><button class="btn g" data-fbsend>\u05E9\u05DC\u05D9\u05D7\u05D4</button></div>`;
-      else body = `<h3>\u05D2\u05D9\u05D1\u05D5\u05D9</h3><p class="slead">\u05E9\u05D5\u05DE\u05E8\u05D9\u05DD \u05E2\u05D5\u05EA\u05E7 \u05E9\u05DC \u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05E7\u05D5\u05D1\u05E5 \u05D1\u05DE\u05D7\u05E9\u05D1, \u05D0\u05D5 \u05DE\u05D7\u05D6\u05D9\u05E8\u05D9\u05DD \u05DE\u05E7\u05D5\u05D1\u05E5.</p><button class="btn g" data-bkopen>\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05E9\u05D7\u05D6\u05D5\u05E8</button>`;
+      else if (setTabK === "credits") body = `<h3>\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD</h3><p class="slead">\u05E1\u05DE\u05DC\u05D9 \u05D4\u05EA\u05EA\u05F4\u05D7 \u05E6\u05D5\u05D9\u05E8\u05D5 \u05E2\u05DC \u05D9\u05D3\u05D9 \u05E1\u05E8\u05D7\u05D9\u05D5 \u05E4\u05DC\u05D0\u05D5 (Sergio Palao) \u05E2\u05D1\u05D5\u05E8 <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, \u05D1\u05D1\u05E2\u05DC\u05D5\u05EA \u05DE\u05DE\u05E9\u05DC\u05EA \u05D0\u05E8\u05D0\u05D2\u05D5\u05DF (Gobierno de Arag\xF3n), \u05D5\u05DE\u05D5\u05E4\u05E6\u05D9\u05DD \u05D1\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA</a>.</p><p class="snote">\u05D7\u05DC\u05E7 \u05DE\u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D4\u05DF \u05E9\u05D9\u05DC\u05D5\u05D1 \u05D0\u05D5 \u05E6\u05D9\u05D5\u05E8 \u05E9\u05DC\u05E0\u05D5, \u05DC\u05E4\u05D9 \u05D4\u05E1\u05DE\u05DC\u05D9\u05DD \u05D4\u05D0\u05DC\u05D4, \u05D5\u05DE\u05D5\u05E4\u05E6\u05D5\u05EA \u05D1\u05D0\u05D5\u05EA\u05D5 \u05E8\u05D9\u05E9\u05D9\u05D5\u05DF.</p>`;
+      else body = `<h3>\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05E9\u05D7\u05D6\u05D5\u05E8</h3><h4>\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9</h4><p class="snote">\u05DC\u05E4\u05E0\u05D9 \u05DB\u05DC \u05E9\u05D9\u05E0\u05D5\u05D9 \u05E0\u05E9\u05D0\u05DC \u05D0\u05DD \u05D0\u05EA\u05DD \u05D1\u05D8\u05D5\u05D7\u05D9\u05DD.</p><div class="settings-links"><button data-general="backup"><span><b>\u05D2\u05D9\u05D1\u05D5\u05D9 \u05DC\u05E7\u05D5\u05D1\u05E5</b><small>\u05E9\u05D5\u05DE\u05E8\u05D9\u05DD \u05E2\u05D5\u05EA\u05E7 \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9</small></span></button><button data-general="restore"><span><b>\u05E9\u05D7\u05D6\u05D5\u05E8 \u05DE\u05D2\u05D9\u05D1\u05D5\u05D9</b><small>\u05DE\u05D7\u05D6\u05D9\u05E8\u05D9\u05DD \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05DE\u05E7\u05D5\u05D1\u05E5 \u05E9\u05E9\u05DE\u05E8\u05EA\u05DD</small></span></button><button data-general="import"><span><b>\u05D4\u05D5\u05E1\u05E4\u05EA \u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05EA\u05D5\u05DB\u05E0\u05D4 \u05D0\u05D7\u05E8\u05EA</b><small>TouchChat, OBF \u05D0\u05D5 OBZ</small></span></button><button data-general="reset"><span><b class="danger">\u05D0\u05D9\u05E4\u05D5\u05E1 \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9</b><small>\u05D7\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05DC\u05D5\u05D7 \u05D4\u05DE\u05E7\u05D5\u05E8\u05D9</small></span></button></div><h4>\u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</h4><p class="snote">\u05E2\u05D5\u05EA\u05E7 \u05E9\u05DC \u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05E7\u05D5\u05D1\u05E5, \u05D0\u05D5 \u05D4\u05D7\u05D6\u05E8\u05D4 \u05DE\u05E7\u05D5\u05D1\u05E5.</p><button class="btn w" data-bkopen>\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05E9\u05D7\u05D6\u05D5\u05E8 \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</button>`;
     }
     if (isDefaults && setTabK !== "defaults") body = `<button class="settings-back" data-stab="defaults"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg><span>\u05D1\u05E8\u05D9\u05E8\u05D5\u05EA \u05DE\u05D7\u05D3\u05DC \u05DC\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</span></button><div class="scope-label">\u05D7\u05DC \u05E2\u05DC \u05D9\u05E6\u05D9\u05E8\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D1\u05DC\u05D1\u05D3 \xB7 \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E7\u05D9\u05D9\u05DE\u05D9\u05DD \u05DC\u05D0 \u05DE\u05E9\u05EA\u05E0\u05D9\u05DD</div>` + body;
     modal2(`<div class="setw"><nav class="snav" aria-label="\u05D0\u05D6\u05D5\u05E8\u05D9 \u05D4\u05D2\u05D3\u05E8\u05D5\u05EA"><h3>\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA</h3>${NAV.map(([k, l]) => `<button class="${(isDefaults ? k === "defaults" : setTabK === k) ? "on" : ""}" data-stab="${k}" aria-current="${(isDefaults ? k === "defaults" : setTabK === k) ? "page" : "false"}">${l}</button>`).join("")}</nav><div class="sbody ${sectionChanged ? "settings-enter" : ""}">${body}</div></div>`, (e) => {
+      var _a3;
       if (e.target.closest(".setsheet [data-li]")) {
         closeM2();
         return login(true);
@@ -1208,6 +1211,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       if (e.target.closest("[data-fbsend]")) return sendFeedback();
       if (e.target.closest("[data-bkopen]")) return backupModal2();
+      const gen = (_a3 = e.target.closest("[data-general]")) == null ? void 0 : _a3.dataset.general;
+      if (gen) {
+        if (gen === "import") {
+          if (needAccount2("\u05DC\u05D9\u05D9\u05D1\u05D0 \u05DC\u05D5\u05D7\u05D5\u05EA")) return;
+          closeM2();
+          enterBoard2("general");
+          return boardImportDialog2();
+        }
+        return { backup: generalBackupModal2, restore: generalRestoreModal2, reset: generalResetModal2 }[gen]();
+      }
       const df = e.target.closest("[data-def]");
       if (df) {
         let v = df.dataset.v;
@@ -1238,18 +1251,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         stuEdit = null;
         return settingsModal2();
       }
-      const em = e.target.closest("[data-semo]");
-      if (em) {
-        setStuInfo2(stuEdit, { emoji: em.dataset.semo, img: "" });
-        return settingsModal2();
-      }
       const co = e.target.closest("[data-scol]");
       if (co) {
         setStuInfo2(stuEdit, { color: co.dataset.scol });
-        return settingsModal2();
-      }
-      if (e.target.closest("[data-snoimg]")) {
-        setStuInfo2(stuEdit, { img: "", emoji: "" });
         return settingsModal2();
       }
       if (e.target.closest("[data-sphoto]")) return pickStudentPhoto2(stuEdit);
@@ -1260,8 +1264,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         META.sinfo = si;
         if (META.studentBoards) delete META.studentBoards[stuEdit];
         META.shortcuts = (META.shortcuts || []).filter((x) => {
-          var _a3;
-          return ((_a3 = x.target) == null ? void 0 : _a3.scope) !== stuEdit;
+          var _a4;
+          return ((_a4 = x.target) == null ? void 0 : _a4.scope) !== stuEdit;
         });
         metaPut2();
         forgetWorkspaceResources2(removedInfo);
@@ -1363,7 +1367,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   }, studentWorkspaceHTML2 = function(name) {
     const inf = stuInfo(name), groups = studentGroups(), group = groups.find((g) => g.id === inf.groupId), target = { kind: "student", id: name };
-    const profile = `<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC ${esc(name)}">${avatar2(name, "sav xl")}<span>${ic("edit")}</span></button><label class="fld"><span>\u05E9\u05DD \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</button>${inf.img ? '<button class="flink" data-student-crop>\u05D7\u05D9\u05EA\u05D5\u05DA \u05D5\u05DE\u05D9\u05E7\u05D5\u05DD</button>' : ""}${inf.img || inf.emoji ? '<button class="flink" data-snoimg>\u05D4\u05E1\u05E8\u05D4</button>' : ""}</div><label class="fld"><span>\u05E7\u05D1\u05D5\u05E6\u05D4</span><select class="inp" id="student-group"><option value="">\u05DC\u05DC\u05D0 \u05E7\u05D1\u05D5\u05E6\u05D4</option>${groups.map((g) => `<option value="${esc(g.id)}" ${inf.groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}<option value="@new">\uFF0B \u05E7\u05D1\u05D5\u05E6\u05D4 \u05D7\u05D3\u05E9\u05D4</option></select></label><details class="setting-details"><summary>\u05D1\u05D7\u05D9\u05E8\u05EA \u05D3\u05DE\u05D5\u05EA \u05D5\u05E6\u05D1\u05E2</summary><div class="avpick">${AVE.map((e) => `<button class="${inf.emoji === e && !inf.img ? "on" : ""}" data-semo="${e}" aria-label="${e}">${e}</button>`).join("")}</div><div class="pal">${AVC.map((c) => `<button data-scol="${c}" class="${inf.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></details><div class="row"><button class="flink red" data-sdel>${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</button></div></div>`;
+    const profile = `<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC ${esc(name)}">${avatar2(name, "sav xl")}<span>${ic("edit")}</span></button><label class="fld"><span>\u05E9\u05DD \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img || inf.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</button>${inf.img ? '<button class="flink" data-student-crop>\u05D7\u05D9\u05EA\u05D5\u05DA \u05D5\u05DE\u05D9\u05E7\u05D5\u05DD</button>' : ""}</div><label class="fld"><span>\u05E7\u05D1\u05D5\u05E6\u05D4</span><select class="inp" id="student-group"><option value="">\u05DC\u05DC\u05D0 \u05E7\u05D1\u05D5\u05E6\u05D4</option>${groups.map((g) => `<option value="${esc(g.id)}" ${inf.groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}<option value="@new">\uFF0B \u05E7\u05D1\u05D5\u05E6\u05D4 \u05D7\u05D3\u05E9\u05D4</option></select></label><div class="fld"><span>\u05E6\u05D1\u05E2</span><div class="pal">${AVC.map((c) => `<button data-scol="${c}" class="${inf.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></div><div class="row"><button class="flink red" data-sdel>${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</button></div></div>`;
     const boardExists = Object.hasOwn(META.studentBoards || {}, name);
     return `<button class="settings-back" data-sback>${ic("back")}\u05DB\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</button><header class="student-workspace-heading">${avatar2(name, "sav lg")}<div><h3>${esc(name)}</h3><small>${esc((group == null ? void 0 : group.name) || "\u05D4\u05DE\u05E8\u05D7\u05D1 \u05D4\u05D0\u05D9\u05E9\u05D9")}</small></div><button class="student-quiet-edit" data-student-panel="profile" aria-label="\u05E2\u05E8\u05D9\u05DB\u05EA \u05E4\u05E8\u05D8\u05D9 \u05EA\u05DC\u05DE\u05D9\u05D3" title="\u05E2\u05E8\u05D9\u05DB\u05EA \u05E4\u05E8\u05D8\u05D9 \u05EA\u05DC\u05DE\u05D9\u05D3">${ic("edit")}</button></header><nav class="student-workspace-tabs" aria-label="\u05D4\u05DE\u05E8\u05D7\u05D1 \u05E9\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3">${[["overview", "\u05E1\u05E7\u05D9\u05E8\u05D4"], ["files", "\u05E7\u05D1\u05E6\u05D9\u05DD"], ["notes", "\u05D4\u05E2\u05E8\u05D5\u05EA"], ["profile", "\u05E4\u05E8\u05D8\u05D9\u05DD"]].map(([id, label]) => `<button data-student-panel="${id}" aria-current="${studentPanel === id ? "page" : "false"}" class="${studentPanel === id ? "on" : ""}">${label}</button>`).join("")}</nav><section class="student-workspace-content">${studentPanel === "profile" ? profile : studentPanel === "notes" ? workspaceNotesHTML2(target) : studentPanel === "files" ? workspaceResourcesHTML2(target) : `<button class="student-board-launch" data-student-board><span class="student-board-art" aria-hidden="true">\u{1F4AC}<i>\u{1F60A}</i></span><span><b>${boardExists ? "\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D4\u05D0\u05D9\u05E9\u05D9" : "\u05D9\u05E6\u05D9\u05E8\u05EA \u05DC\u05D5\u05D7 \u05D0\u05D9\u05E9\u05D9"}</b><small>\u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA \u05E9\u05DE\u05EA\u05D0\u05D9\u05DE\u05D5\u05EA \u05DC${esc(name)}</small></span><span class="workspace-chevron">${ic("back")}</span></button><div class="student-workspace-links"><button data-student-panel="files"><span><b>\u05E7\u05D1\u05E6\u05D9\u05DD \u05D5\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD</b><small>${(inf.resources || []).length ? "\u05DB\u05DC \u05D4\u05D7\u05D5\u05DE\u05E8\u05D9\u05DD \u05E9\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3" : "\u05DE\u05E6\u05D2\u05D5\u05EA, \u05DE\u05E1\u05DE\u05DB\u05D9\u05DD, \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD"}</small></span>${ic("back")}</button><button data-student-panel="notes"><span><b>\u05D4\u05E2\u05E8\u05D5\u05EA \u05E4\u05E8\u05D8\u05D9\u05D5\u05EA</b><small>${inf.notes ? "\u05D4\u05DE\u05E9\u05DA \u05E6\u05E4\u05D9\u05D9\u05D4 \u05D5\u05E2\u05E8\u05D9\u05DB\u05D4" : "\u05DE\u05D4 \u05D7\u05E9\u05D5\u05D1 \u05DC\u05D6\u05DB\u05D5\u05E8 \u05DC\u05E7\u05E8\u05D0\u05EA \u05D4\u05DE\u05E4\u05D2\u05E9 \u05D4\u05D1\u05D0?"}</small></span>${ic("back")}</button>${group ? `<button data-student-group-open="${esc(group.id)}"><span><b>${esc(group.name)}</b><small>\u05D4\u05D7\u05D5\u05DE\u05E8\u05D9\u05DD \u05D5\u05D4\u05D4\u05E2\u05E8\u05D5\u05EA \u05E9\u05DC \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4</small></span>${ic("back")}</button>` : ""}</div>`}</section><p class="snote student-privacy-note">\u05D4\u05DE\u05E8\u05D7\u05D1 \u05D4\u05D6\u05D4 \u05E4\u05E8\u05D8\u05D9 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DA.</p>`;
   }, workspaceNotesHTML2 = function(target) {
@@ -1640,23 +1644,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         toast2(failed ? `${files.length - failed} \u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5; ${failed} \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5. \u05EA\u05DE\u05D9\u05DB\u05D4 \u05D1\u05DE\u05E1\u05DE\u05DB\u05D9\u05DD, \u05DE\u05E6\u05D2\u05D5\u05EA, PDF \u05D5\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E2\u05D3 100MB.` : local ? "\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5. \u05D7\u05DC\u05E7\u05DD \u05E0\u05E9\u05DE\u05E8\u05D5 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D6\u05D4 \u05D1\u05DC\u05D1\u05D3." : "\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5 \u05DC\u05DE\u05E8\u05D7\u05D1");
       }
     });
+  }, studentPicture2 = function(cur, back, done) {
+    pickMedia2({ photo: true, tab: pickTabOf(cur), back, onClear: cur.img || cur.emoji ? () => done({ img: "", emoji: "" }) : null, onPick: (x) => x.mine ? cropStudentPhoto2(x.img, (img) => done({ img, emoji: "" }), back, () => done({ img: x.img, emoji: "" })) : done({ img: x.img || "", emoji: x.emoji || "" }) });
   }, pickStudentPhoto2 = function(name) {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.hidden = true;
-    document.body.append(input);
-    input.oncancel = () => input.remove();
-    input.onchange = () => {
-      const file = input.files[0];
-      input.remove();
-      if (file) cropStudentPhoto2(file, (img) => {
-        if ((META.students || []).includes(name)) setStuInfo2(name, { img, emoji: "" });
-        settingsModal2();
-      }, settingsModal2);
-    };
-    input.click();
-  }, cropStudentPhoto2 = function(source, save, back) {
+    studentPicture2(stuInfo(name), settingsModal2, (o) => {
+      if ((META.students || []).includes(name)) setStuInfo2(name, o);
+      settingsModal2();
+    });
+  }, cropStudentPhoto2 = function(source, save, back, uncropped = null) {
     const photoOwner = (AUTH == null ? void 0 : AUTH.uid) || "local";
     modal2(`<button class="settings-back" data-crop-back>${ic("back")}\u05D7\u05D6\u05E8\u05D4</button><h3>\u05D4\u05EA\u05D0\u05DE\u05EA \u05EA\u05DE\u05D5\u05E0\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</h3><p class="hint">\u05D2\u05D5\u05E8\u05E8\u05D9\u05DD \u05DC\u05DE\u05D9\u05E7\u05D5\u05DD \u05D4\u05E8\u05E6\u05D5\u05D9 \u05D5\u05DE\u05E9\u05E0\u05D9\u05DD \u05D0\u05EA \u05D4\u05D4\u05D2\u05D3\u05DC\u05D4.</p><div class="student-crop-stage"><canvas id="student-crop" width="400" height="400" tabindex="0" aria-label="\u05DE\u05D9\u05E7\u05D5\u05DD \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4: \u05D2\u05E8\u05E8\u05D5 \u05D0\u05D5 \u05D4\u05E9\u05EA\u05DE\u05E9\u05D5 \u05D1\u05D7\u05E6\u05D9\u05DD \u05D1\u05DE\u05E7\u05DC\u05D3\u05EA"></canvas></div><label class="student-crop-zoom"><span>\u05D4\u05D2\u05D3\u05DC\u05D4</span><input id="student-crop-zoom" type="range" min="1" max="3" value="1" step="0.05"><output id="student-crop-value">100%</output></label><div class="student-crop-tools"><button class="flink" data-crop-reset>\u05D0\u05D9\u05E4\u05D5\u05E1</button><button class="flink" data-crop-rotate>\u05E1\u05D9\u05D1\u05D5\u05D1</button></div><p class="snote" id="student-crop-status" role="status">\u05D8\u05D5\u05E2\u05DF \u05EA\u05DE\u05D5\u05E0\u05D4\u2026</p><div class="row"><button class="btn g" data-crop-save disabled>\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4</button><button class="btn w" data-crop-back>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
       if (e.target.closest("[data-crop-back]")) return back();
@@ -1756,22 +1751,23 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     image.onerror = () => {
       if (temporary) URL.revokeObjectURL(temporary);
-      if (owner.isConnected) $("#student-crop-status").textContent = "\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4. \u05E0\u05E1\u05D5 \u05E7\u05D5\u05D1\u05E5 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D7\u05E8.";
+      if (owner.isConnected) {
+        if (uncropped) return uncropped();
+        $("#student-crop-status").textContent = "\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4. \u05E0\u05E1\u05D5 \u05E7\u05D5\u05D1\u05E5 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D7\u05E8.";
+      }
     };
     image.src = temporary || source;
   }, studentCreateForm2 = function(draft = { name: "", emoji: "", color: "#1cb0f6", img: "" }) {
     if (needAccount2("\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD")) return;
     setTabK = "stu";
-    modal2(`<button class="settings-back" data-student-cancel>${ic("back")}\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9</button><h2>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3" title="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" style="--ac:${draft.color}">${draft.img ? `<img src="${esc(draft.img)}" alt="">` : draft.emoji || "\uFF0B"}</button><label class="fld"><span>\u05E9\u05DD \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off"></label><button class="flink" data-student-photo>\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4</button><input type="file" id="student-new-photo" accept="image/*" hidden><details class="setting-details" ${draft.emoji ? "open" : ""}><summary>\u05D1\u05D7\u05D9\u05E8\u05EA \u05D3\u05DE\u05D5\u05EA \u05D5\u05E6\u05D1\u05E2</summary><div class="avpick">${AVE.map((e) => `<button data-student-emoji="${e}" class="${draft.emoji === e ? "on" : ""}" aria-label="${e}">${e}</button>`).join("")}</div><div class="pal">${AVC.map((c) => `<button data-student-color="${c}" class="${draft.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></details><p class="snote">\u05D4\u05E4\u05E8\u05D8\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DA \u05D1\u05DC\u05D1\u05D3.</p><div class="row"><button class="btn g" data-student-save>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</button><button class="btn w" data-student-cancel>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div><p id="student-new-error" role="status"></p></div>`, (e) => {
+    modal2(`<button class="settings-back" data-student-cancel>${ic("back")}\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9</button><h2>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3" title="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" style="--ac:${draft.color}">${draft.img ? `<img src="${esc(draft.img)}" alt="">` : draft.emoji || "\uFF0B"}</button><label class="fld"><span>\u05E9\u05DD \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off"></label><button class="flink" data-student-photo>${draft.img || draft.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</button><div class="fld"><span>\u05E6\u05D1\u05E2</span><div class="pal">${AVC.map((c) => `<button data-student-color="${c}" class="${draft.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></div><p class="snote">\u05D4\u05E4\u05E8\u05D8\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DA \u05D1\u05DC\u05D1\u05D3.</p><div class="row"><button class="btn g" data-student-save>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</button><button class="btn w" data-student-cancel>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div><p id="student-new-error" role="status"></p></div>`, (e) => {
       draft.name = $("#student-new-name").value;
       if (e.target.closest("[data-student-cancel]")) return settingsModal2();
-      if (e.target.closest("[data-student-photo]")) return $("#student-new-photo").click();
-      const emoji = e.target.closest("[data-student-emoji]"), color = e.target.closest("[data-student-color]");
-      if (emoji) {
-        draft.emoji = emoji.dataset.studentEmoji;
-        draft.img = "";
-        return studentCreateForm2(draft);
-      }
+      if (e.target.closest("[data-student-photo]")) return studentPicture2(draft, () => studentCreateForm2(draft), (o) => {
+        Object.assign(draft, o);
+        studentCreateForm2(draft);
+      });
+      const color = e.target.closest("[data-student-color]");
       if (color) {
         draft.color = color.dataset.studentColor;
         return studentCreateForm2(draft);
@@ -1795,16 +1791,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     });
     $("#modal .sheet").classList.add("student-create-sheet");
-    $("#student-new-photo").onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      draft.name = $("#student-new-name").value;
-      cropStudentPhoto2(file, (img) => {
-        draft.img = img;
-        draft.emoji = "";
-        studentCreateForm2(draft);
-      }, () => studentCreateForm2(draft));
-    };
   }, avatar2 = function(n, cls = "sav") {
     const i = stuInfo(n), src = safeSrc(i.img), c = i.color || AVC[[...String(n)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVC.length];
     return src ? `<span class="${cls}" style="--ac:${c}"><img src="${esc(src)}" alt=""></span>` : `<span class="${cls}" style="--ac:${c}">${i.emoji ? `<span class="ae">${esc(i.emoji)}</span>` : esc(String(n).trim()[0] || "?")}</span>`;
@@ -1837,8 +1823,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  ${SEC("ctrl", "\u05E9\u05DC\u05D9\u05D8\u05D4", `<div class="wz-opts">${T_("bigTargets", "\u05DB\u05E4\u05EA\u05D5\u05E8\u05D9\u05DD \u05D2\u05D3\u05D5\u05DC\u05D9\u05DD \u05D9\u05D5\u05EA\u05E8", "\u05D0\u05D6\u05D5\u05E8\u05D9 \u05DC\u05D7\u05D9\u05E6\u05D4 \u05D2\u05D3\u05D5\u05DC\u05D9\u05DD, \u05E0\u05D5\u05D7 \u05DC\u05DE\u05D9 \u05E9\u05E7\u05E9\u05D4 \u05DC\u05D5 \u05DC\u05D3\u05D9\u05D9\u05E7")}${T_("scan", "\u05E1\u05E8\u05D9\u05E7\u05D4 \u05D1\u05DB\u05E4\u05EA\u05D5\u05E8 \u05D0\u05D7\u05D3", "\u05D4\u05D4\u05D3\u05D2\u05E9\u05D4 \u05E2\u05D5\u05D1\u05E8\u05EA \u05DC\u05D1\u05D3 \u05D1\u05D9\u05DF \u05D4\u05DB\u05E4\u05EA\u05D5\u05E8\u05D9\u05DD. \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05E8\u05D5\u05D5\u05D7, Enter \u05D0\u05D5 \u05E2\u05DC \u05DB\u05E4\u05EA\u05D5\u05E8 \u05D4\u05D1\u05D7\u05D9\u05E8\u05D4 \u05D4\u05D2\u05D3\u05D5\u05DC \u05DB\u05D3\u05D9 \u05DC\u05D1\u05D7\u05D5\u05E8")}${T_("scanSpeak", "\u05DC\u05D4\u05E7\u05E8\u05D9\u05D0 \u05DB\u05DC \u05D0\u05E4\u05E9\u05E8\u05D5\u05EA \u05D1\u05E1\u05E8\u05D9\u05E7\u05D4", "\u05DB\u05E9\u05D4\u05D4\u05D3\u05D2\u05E9\u05D4 \u05DE\u05D2\u05D9\u05E2\u05D4 \u05DC\u05DB\u05E4\u05EA\u05D5\u05E8, \u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05D0\u05EA \u05E9\u05DE\u05D5 \u05D1\u05E7\u05D5\u05DC")}</div><div class="az-seg az-seg3">${[[1500, "\u05E1\u05E8\u05D9\u05E7\u05D4 \u05DE\u05D4\u05D9\u05E8\u05D4"], [2500, "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9\u05EA"], [4e3, "\u05D0\u05D9\u05D8\u05D9\u05EA"]].map(([v, l]) => `<button class="${+A11Y.scanMs === v ? "on" : ""}" data-azms="${v}"><span>${l}</span></button>`).join("")}</div>`)}
  ${SEC("words", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA", `<p class="hint" style="margin:0 0 8px">\u05E9\u05D5\u05E8\u05D4 \u05E9\u05E0\u05E9\u05D0\u05E8\u05EA \u05EA\u05DE\u05D9\u05D3 \u05D1\u05D0\u05D5\u05EA\u05D5 \u05DE\u05E7\u05D5\u05DD \u05D1\u05E8\u05D0\u05E9 \u05D4\u05DC\u05D5\u05D7, \u05DB\u05D3\u05D9 \u05E9\u05D4\u05D9\u05DC\u05D3 \u05D9\u05D9\u05D3\u05E2 \u05D0\u05D9\u05E4\u05D4 \u05DC\u05DE\u05E6\u05D5\u05D0 "\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4" \u05D0\u05D5 "\u05E2\u05D6\u05E8\u05D4".</p>
  <div class="wz-opts">${T_("qw", "\u05DC\u05D4\u05E6\u05D9\u05D2 \u05D0\u05EA \u05D4\u05E9\u05D5\u05E8\u05D4 \u05D1\u05DC\u05D5\u05D7\u05D5\u05EA", "")}${T_("qwSound", "\u05E2\u05DD \u05E6\u05DC\u05D9\u05DC (\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D1\u05E7\u05D5\u05DC)", "\u05DB\u05D1\u05D5\u05D9: \u05D4\u05DE\u05D9\u05DC\u05D4 \u05DE\u05D5\u05E4\u05D9\u05E2\u05D4 \u05E2\u05DC \u05D4\u05DE\u05E1\u05DA \u05D1\u05DC\u05D9 \u05E7\u05D5\u05DC")}${T_("qwFab", "\u05DB\u05E4\u05EA\u05D5\u05E8 \u05DE\u05D9\u05DC\u05D9\u05DD \u05E6\u05E3 \u05D1\u05DB\u05DC \u05DE\u05E1\u05DA", "\u05DB\u05E4\u05EA\u05D5\u05E8 \u{1F4AC} \u05D1\u05E4\u05D9\u05E0\u05D4 \u05E9\u05E4\u05D5\u05EA\u05D7 \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA \u05D1\u05DB\u05DC \u05DE\u05E7\u05D5\u05DD \u05D1\u05D0\u05EA\u05E8 \u05D5\u05D1\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD")}</div>
- <div class="a11y-qw">${QW.map((q, i) => `<span class="a11y-chip"><span>${esc(q.e || "")}</span>${esc(q.t)}<button data-azdel="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(q.t)}">\u2715</button></span>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DC\u05DE\u05D8\u05D4.</small>'}</div>
- <div class="a11y-add"><input class="inp" id="az-e" maxlength="4" placeholder="\u{1F642}" aria-label="\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9" style="width:70px;text-align:center"><input class="inp" id="az-t" maxlength="30" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8 \u05E7\u05E6\u05E8" aria-label="\u05DE\u05D9\u05DC\u05D4 \u05DC\u05D4\u05D5\u05E1\u05E4\u05D4"><button class="btn g sm" data-azadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>`)}
+ <div class="a11y-qw">${QW.map((q, i) => `<span class="a11y-chip"><span>${qwFace(q)}</span>${esc(q.t)}<button data-azdel="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(q.t)}">\u2715</button></span>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DC\u05DE\u05D8\u05D4.</small>'}</div>
+ <div class="a11y-add"><button class="qw-eb" data-azface aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05DE\u05D9\u05DC\u05D4" title="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4">${qwFace({ e: QWD.emoji, img: QWD.img })}</button><input class="inp" id="az-t" maxlength="30" value="${esc(QWD.text || "")}" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8 \u05E7\u05E6\u05E8" aria-label="\u05DE\u05D9\u05DC\u05D4 \u05DC\u05D4\u05D5\u05E1\u05E4\u05D4"><button class="btn g sm" data-azadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>`)}
  <div class="row" style="margin-top:12px"><button class="btn w sm" data-azreset>\u05D0\u05D9\u05E4\u05D5\u05E1 \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</button><button class="btn w sm" data-azall>\u05D0\u05D9\u05E4\u05D5\u05E1 \u05DB\u05DC \u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA</button><button class="btn w sm" data-azstmt>\u05D4\u05E6\u05D4\u05E8\u05EA \u05E0\u05D2\u05D9\u05E9\u05D5\u05EA</button></div></div>`, (e) => {
       const ii = e.target.closest("[data-azi]");
       if (ii) {
@@ -1883,10 +1869,19 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         if (view === "aac") renderBoard2();
         return;
       }
+      if (e.target.closest("[data-azface]")) {
+        QWD.text = $("#az-t").value;
+        const typed = QWD.text;
+        return pickMedia2({ tab: pickTabOf(QWD), word: typed, back: a11yModal2, onPick: (x) => {
+          QWD = { emoji: x.emoji || "", img: x.img || "", text: typed || x.n || "" };
+          a11yModal2();
+        } });
+      }
       if (e.target.closest("[data-azadd]")) {
         const tx = ($("#az-t").value || "").trim();
         if (!tx) return toast2("\u05DB\u05EA\u05D1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05DC\u05D4\u05D5\u05E1\u05E4\u05D4");
-        QW.push({ e: ($("#az-e").value || "").trim(), t: tx });
+        QW.push({ e: QWD.img ? "" : QWD.emoji, img: QWD.img || "", t: tx });
+        QWD = { emoji: "\u{1F642}", img: "", text: "" };
         a11ySave2();
         a11yModal2();
         if (view === "aac") renderBoard2();
@@ -2166,13 +2161,35 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       container.append(marker);
     }
     const box = container.getBoundingClientRect(), item = active.getBoundingClientRect();
-    marker.style.width = item.width + "px";
-    marker.style.height = item.height + "px";
-    marker.style.transform = `translate(${item.left - box.left + container.scrollLeft}px,${item.top - box.top}px)`;
+    const z = box.width / container.offsetWidth || 1;
+    marker.style.width = item.width / z + "px";
+    marker.style.height = item.height / z + "px";
+    marker.style.transform = `translate(${(item.left - box.left) / z + container.scrollLeft}px,${(item.top - box.top) / z}px)`;
     requestAnimationFrame(() => container.classList.add("selection-ready"));
   }, refreshSelections2 = function() {
     moveSelection2($("#site-nav"), "a.on");
     moveSelection2($(".community-types"), "button.on");
+  }, siteArea2 = function() {
+    return view === "portal" ? "home" : view === "aac" ? "boards" : view === "community" ? "community" : view === "updates" ? "updates" : view === "home" && HTAB === "admin" ? "admin" : "games";
+  }, siteAreaState2 = function(key) {
+    if (key === "admin") return { show: isAdmin2(), count: $("#admbadge") && !$("#admbadge").hidden ? $("#admbadge").textContent : "" };
+    if (key === "community" && !AUTH) return { about: "\u05E0\u05E4\u05EA\u05D7\u05EA \u05D0\u05D7\u05E8\u05D9 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA" };
+    if (key === "slides" && !isAdmin2()) return { about: "\u05D1\u05EA\u05D4\u05DC\u05D9\u05DA \u05D9\u05E6\u05D9\u05E8\u05D4 \xB7 \u05D1\u05E7\u05E8\u05D5\u05D1" };
+  }, siteAreaGo2 = function(key) {
+    if (key === "slides") {
+      if (isAdmin2()) {
+        if (view === "editor" && E) persist2(E);
+        location.href = "presentations/";
+      } else slidesSoon2();
+      return;
+    }
+    if (key === "timer") {
+      if (view === "editor" && E) persist2(E);
+      location.href = "timer/";
+      return;
+    }
+    if (key === "community" && !AUTH) return loginModal2();
+    navigateSite2(key);
   }, renderSiteNav2 = function() {
     setTimeout(() => {
       try {
@@ -2181,14 +2198,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     }, 0);
     const nav = $("#site-nav");
+    if (window.SiteMenu) {
+      SiteMenu.mount(nav, { root: "", current: siteArea2, state: siteAreaState2, go: siteAreaGo2 });
+      return updateSiteNav2();
+    }
     nav.innerHTML = SITE_PAGES.map(([key, label, icon, href]) => `<a href="${href}" aria-label="${label}" title="${label}" data-site="${key}" ${key === "community" ? 'class="comm-only"' : ""} ${key === "admin" && !isAdmin2() ? "hidden" : ""}><span class="site-nav-icon" aria-hidden="true">${siteIcon2(icon, false)}${siteIcon2(icon, true)}</span><span class="site-nav-label">${label}</span>${key === "admin" ? '<i class="nbadge" id="admbadge" hidden></i>' : ""}</a>`).join("");
     updateSiteNav2();
   }, updateSiteNav2 = function() {
     const gameNav = $(".game-navigation");
     if (gameNav) gameNav.hidden = view !== "home" || HTAB === "admin";
-    const active = view === "portal" ? "home" : view === "aac" ? "boards" : view === "community" ? "community" : view === "updates" ? "updates" : view === "home" && HTAB === "admin" ? "admin" : "games";
+    const active = siteArea2();
     document.querySelectorAll("#site-nav [data-site]").forEach((link) => {
-      const on = link.dataset.site === active;
+      const on = link.dataset.site === active || link.dataset.site === "menu" && SiteMenu.inArea(active);
       link.classList.toggle("on", on);
       if (on) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -2257,16 +2278,86 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (aacScope === "general") META.communicationBoard = board3;
     else META.studentBoards = __spreadProps(__spreadValues({}, META.studentBoards || {}), { [aacScope]: board3 });
     if (save) metaPut2();
+  }, starterPlain2 = function(c) {
+    const d = STARTERS.get(c.id);
+    return !!d && c.text === d.text && (!c.img || c.img === d.img) && (c.emoji || "") === (d.emoji || "") && !c.layout && (c.parentId || "") === (d.parentId || "") && c.items.every((i) => {
+      const o = d.items.find((x) => x.id === i.id);
+      return !!o && i.text === o.text && (!i.img || i.img === o.img) && (i.emoji || "") === (o.emoji || "") && !i.targetCategory;
+    });
+  }, replacedStarters2 = function(own) {
+    const by = new Map(own.map((c) => [c.id, c])), used = /* @__PURE__ */ new Set([...(META.shortcuts || []).filter((x) => {
+      var _a2;
+      return (((_a2 = x.target) == null ? void 0 : _a2.scope) || "general") === "general";
+    }).map((x) => {
+      var _a2;
+      return (_a2 = x.target) == null ? void 0 : _a2.id;
+    }), ...own.flatMap((c) => c.items.map((i) => i.targetCategory))]), keep = /* @__PURE__ */ new Set();
+    const down = (id) => {
+      for (const c of own) if (c.parentId === id && !keep.has(c.id)) {
+        keep.add(c.id);
+        down(c.id);
+      }
+    };
+    for (const c of own) {
+      const mine = !starterPlain2(c);
+      if (!mine && !used.has(c.id)) continue;
+      keep.add(c.id);
+      if (mine) down(c.id);
+      for (let up = by.get(c.parentId); up && !keep.has(up.id); up = by.get(up.parentId)) keep.add(up.id);
+    }
+    return new Set(own.filter((c) => !keep.has(c.id)).map((c) => c.id));
+  }, mergeGeneral2 = function(board3) {
+    var _a2;
+    const own = (board3 == null ? void 0 : board3.categories) || AAC_DEFAULTS, gone = replacedStarters2(own), off = new Set((board3 == null ? void 0 : board3.readyOff) || []), mine = /* @__PURE__ */ new Map(), list = [];
+    for (const c of own) {
+      if (gone.has(c.id)) continue;
+      if (READY_BY.has(c.ready)) mine.set(c.ready, [...mine.get(c.ready) || [], c]);
+      else list.push(c);
+    }
+    for (const c of READY_CATS) list.push(...mine.get(c.ready) || (off.has(c.ready) ? [] : [c]));
+    if (!((_a2 = board3 == null ? void 0 : board3.order) == null ? void 0 : _a2.length)) return list;
+    const at = new Map(board3.order.map((id, i) => [id, i]));
+    return list.map((c, i) => [c, at.has(c.id) ? at.get(c.id) : 1e6 + i]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+  }, generalView2 = function() {
+    const board3 = META.communicationBoard, key = JSON.stringify([(META.shortcuts || []).map((x) => {
+      var _a2;
+      return (_a2 = x.target) == null ? void 0 : _a2.id;
+    }), board3 == null ? void 0 : board3.readyOff, board3 == null ? void 0 : board3.order]), own = board3 == null ? void 0 : board3.categories;
+    if (!generalCache || generalCache.own !== own || generalCache.key !== key) generalCache = { own, key, list: mergeGeneral2(board3) };
+    return generalCache.list;
+  }, packGeneral2 = function(board3, categories) {
+    var _a2;
+    const own = ((_a2 = aacBoard2()) == null ? void 0 : _a2.categories) || AAC_DEFAULTS, gone = replacedStarters2(own), next = __spreadValues({}, board3);
+    next.categories = [...categories.filter((c) => !(c.id === "ready-" + c.ready && JSON.stringify(c) === JSON.stringify(READY_BY.get(c.ready)))), ...own.filter((c) => gone.has(c.id) && !categories.some((x) => x.id === c.id)).map(clone)];
+    const have = new Set(categories.map((c) => c.ready));
+    next.readyOff = READY_CATS.map((c) => c.ready).filter((id) => !have.has(id));
+    delete next.order;
+    const ids = categories.map((c) => c.id);
+    if (mergeGeneral2(next).map((c) => c.id).join("|") !== ids.join("|")) next.order = ids;
+    return next;
   }, boardData2 = function() {
     var _a2;
-    return ((_a2 = aacBoard2()) == null ? void 0 : _a2.categories) || AAC_DEFAULTS;
+    return aacScope === "general" ? generalView2() : ((_a2 = aacBoard2()) == null ? void 0 : _a2.categories) || AAC_DEFAULTS;
+  }, topicOf2 = function(c) {
+    const list = boardData2();
+    for (let up = c, n = 0; up && n < 20; n++) {
+      c = up;
+      up = list.find((x) => x.id === c.parentId);
+    }
+    const t = c.topic || READY_GROUP.get(c.ready);
+    return AAC_TOPICS.some((x) => x.id === t) ? t : "mine";
   }, saveBoard2 = function(fn, options = {}) {
     const previous = new Set(boardData2().flatMap((c) => [c.text, ...c.items.map((i) => i.text)])), categories = clone(boardData2());
     fn(categories);
     if (options.prefetch !== false) {
       for (const text of new Set(categories.flatMap((c) => [c.text, ...c.items.map((i) => i.text)]))) if (!previous.has(text)) prepareBoardTranslations2(text);
     }
-    writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { version: 1, defaultsVersion: 3, categories }));
+    const known = new Set(boardData2().map((c) => c.id)), board3 = __spreadProps(__spreadValues({}, aacBoard2()), { version: 1, defaultsVersion: 3, categories });
+    writeBoard2(aacScope === "general" ? packGeneral2(board3, categories) : board3);
+    if (aacScope === "general" && !aacCategory && !wideTopic2()) {
+      const added = boardData2().filter((c) => !known.has(c.id)).pop();
+      if (added) aacTopic = topicOf2(added);
+    }
     renderBoard2();
   }, boardVisual2 = function(o) {
     o = o.emoji && !emojiOK(o.emoji) ? __spreadProps(__spreadValues({}, o), { emoji: "" }) : o;
@@ -2343,20 +2434,17 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     return names.join(" \u203A ");
   }, shortcutForm2 = function(initial) {
-    var _a2, _b2;
+    var _a2;
     const draft = clone(initial || { id: uid(), text: "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", emoji: "\u{1F4AC}", img: "", target: { kind: "board" } });
     const existing = shortcutData2().some((x) => x.id === draft.id);
     const gamesList = [...new Map([...BUILT, ...games.values()].filter((g) => g.kind !== "template" || g.builtin).map((g) => [g.id, g])).values()];
     const groups = [
-      ["\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", [["board", "\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA"], ...(((_a2 = META.communicationBoard) == null ? void 0 : _a2.categories) || AAC_DEFAULTS).map((c) => {
-        var _a3;
-        return ["category:" + c.id, boardCategoryPath2(c, ((_a3 = META.communicationBoard) == null ? void 0 : _a3.categories) || AAC_DEFAULTS)];
-      })]],
+      ["\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", [["board", "\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA"], ...generalView2().map((c) => ["category:" + c.id, boardCategoryPath2(c, generalView2())])]],
       ["\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", gamesList.map((g) => ["game:" + g.id, g.title || T[g.type].n])],
       ["\u05D0\u05EA\u05E8\u05D9\u05DD \u05D5\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD", [["url", "\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05D0\u05EA\u05E8"]]]
     ];
     for (const student of META.students || []) {
-      const personal = (_b2 = META.studentBoards) == null ? void 0 : _b2[student];
+      const personal = (_a2 = META.studentBoards) == null ? void 0 : _a2[student];
       groups.splice(groups.length - 2, 0, ["\u05DC\u05D5\u05D7 \u05E9\u05DC " + student, [["student:" + encodeURIComponent(student), "\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA"], ...((personal == null ? void 0 : personal.categories) || []).map((c) => ["category-scope:" + encodeURIComponent(student) + ":" + encodeURIComponent(c.id), boardCategoryPath2(c, personal.categories)])]]);
     }
     const options = groups.flatMap(([, items]) => items);
@@ -2365,7 +2453,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  <label class="fld"><span>\u05DC\u05D0\u05DF \u05DC\u05E2\u05D1\u05D5\u05E8?</span><select class="inp" id="shortcut-target">${groups.map(([group, items]) => `<optgroup label="${esc(group)}">${items.map(([value, label]) => `<option value="${esc(value)}" ${value === shortcutValue2(draft.target) ? "selected" : ""}>${esc(group + " \u203A " + label)}</option>`).join("")}</optgroup>`).join("")}</select></label>
  <label class="fld" id="shortcut-url-field" ${draft.target.kind === "url" ? "" : "hidden"}><span>\u05DB\u05EA\u05D5\u05D1\u05EA \u05D4\u05D0\u05EA\u05E8</span><input class="inp" id="shortcut-url" type="url" dir="ltr" placeholder="https://" value="${esc(draft.target.url || "")}"></label>
  <label class="fld"><span>\u05D4\u05E9\u05DD \u05E9\u05D9\u05D5\u05E4\u05D9\u05E2 \u05D1\u05DE\u05E1\u05DA \u05D4\u05DB\u05E0\u05D9\u05E1\u05D4</span><input class="inp" id="shortcut-name" maxlength="80" value="${esc(draft.text)}"></label>
- <button class="aac-media-pick" data-shortcut-media>${boardVisual2(draft)}<span>\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u2190</span></button>
+ <button class="aac-media-pick" data-shortcut-media>${boardVisual2(draft)}<span>\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u2190</span></button>
  <div class="row aac-form-footer"><button class="btn g" data-shortcut-save>\u05E9\u05DE\u05D9\u05E8\u05D4</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button>${existing ? '<button class="btn w" style="color:var(--r)" data-shortcut-remove>\u05D4\u05E1\u05E8\u05D4</button>' : ""}</div>`, (e) => {
       draft.text = $("#shortcut-name").value.trim();
       const url = $("#shortcut-url").value.trim();
@@ -2395,15 +2483,15 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, true);
     });
     $("#shortcut-target").addEventListener("change", (e) => {
-      var _a3, _b3;
+      var _a3, _b2;
       const previous = draft.target;
       draft.target = shortcutTarget2(e.target.value);
       $("#shortcut-url-field").hidden = draft.target.kind !== "url";
       const target = draft.target;
-      let source = target.kind === "category" ? boardData2().find((c) => c.id === target.id) : target.kind === "game" ? getG(target.id) : null;
+      let source = target.kind === "category" ? ((target.scope || "general") === "general" ? generalView2() : boardData2()).find((c) => c.id === target.id) : target.kind === "game" ? getG(target.id) : null;
       if (source) {
         draft.text = source.text || source.title || "";
-        draft.emoji = source.emoji || ((_b3 = (_a3 = source.items) == null ? void 0 : _a3.find((i) => i.emoji)) == null ? void 0 : _b3.emoji) || "\u{1F9E9}";
+        draft.emoji = source.emoji || ((_b2 = (_a3 = source.items) == null ? void 0 : _a3.find((i) => i.emoji)) == null ? void 0 : _b2.emoji) || "\u{1F9E9}";
         draft.img = source.img || "";
         $("#shortcut-name").value = draft.text;
       } else if (target.kind === "board") {
@@ -2418,7 +2506,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         $("#shortcut-name").value = draft.text;
       }
       const preview = $("#modal .aac-media-pick");
-      if (preview) preview.innerHTML = boardVisual2(draft) + "<span>\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u2190</span>";
+      if (preview) preview.innerHTML = boardVisual2(draft) + "<span>\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u2190</span>";
       if (previous.kind === "url" && target.kind !== "url") $("#shortcut-url").value = "";
     });
     $("#modal .sheet").classList.add("shortcut-form");
@@ -2476,10 +2564,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       } catch (e) {
         return '<span style="font-size:80px">\u{1F3B2}</span>';
       }
-    })(), "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", "\u05D9\u05D5\u05E6\u05E8\u05D9\u05DD \u05DE\u05E9\u05D7\u05E7 \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05DB\u05D9\u05EA\u05D4"], ["aac", "#ebf8e1", "#58cc02", "", "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05D5\u05DE\u05E8 \u05DE\u05D4 \u05E6\u05E8\u05D9\u05DB\u05D9\u05DD"], ["community", "#f4ebff", "#a560e8", "", "\u05E7\u05D4\u05D9\u05DC\u05EA \u05D4\u05DE\u05D5\u05E8\u05D9\u05DD", "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D5\u05E8\u05E2\u05D9\u05D5\u05E0\u05D5\u05EA \u05DE\u05DE\u05D5\u05E8\u05D5\u05EA \u05D0\u05D7\u05E8\u05D5\u05EA"], ["slides", "#fff1e0", "#ff9600", "", "\u05DE\u05E6\u05D2\u05D5\u05EA", `${isAdmin2() ? "\u05D1\u05D5\u05E0\u05D9\u05DD \u05DE\u05E6\u05D2\u05EA \u05DC\u05DB\u05D9\u05EA\u05D4, \u05D5\u05DE\u05E6\u05D9\u05D2\u05D9\u05DD \u05D0\u05D5\u05EA\u05D4" : "\u05D1\u05EA\u05D4\u05DC\u05D9\u05DA \u05D9\u05E6\u05D9\u05E8\u05D4 \xB7 \u05D1\u05E7\u05E8\u05D5\u05D1"}`]].map(([k, bg, c, art, t, d], n) => `<button class="pcard${k === "community" ? " comm-only" : ""}" data-enter="${k}" style="--pc-bg:${bg};--pc:${c};animation-delay:${n * 0.08}s"><span class="pcard-art" aria-hidden="true">${k === "aac" ? `<span class="pcard-chat"><span>\u{1F4AC}</span><span class="pc-s1">\u{1F60A}</span><span class="pc-s2">\u{1F44B}</span><span class="pc-s3">\u{1F34E}</span></span>` : k === "community" ? `<span class="pcard-chat"><span>\u{1F469}\u200D\u{1F3EB}</span><span class="pc-s1">\u{1F4A1}</span><span class="pc-s2">\u2B50</span><span class="pc-s3">\u{1F3B2}</span></span>` : k === "slides" ? `<svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg"><ellipse cx="180" cy="211" rx="120" ry="9" fill="#e0a86a" opacity=".28"/><g transform="translate(58 26) rotate(-3 121 78)"><rect x="4" y="9" width="242" height="156" rx="21" fill="#e9b887"/><rect width="242" height="156" rx="21" fill="#ffffff"/><rect x="15" y="15" width="212" height="78" rx="13" fill="#dcefff"/><circle cx="60" cy="49" r="17" fill="#ffd978"/><path d="M124 93c6-23 19-35 31-35s25 12 31 35Z" fill="#b6d4aa"/><path d="M87 93c5-16 13-24 21-24s17 8 22 24Z" fill="#9cc78e"/><rect x="38" y="108" width="166" height="13" rx="6.5" fill="#d7e4ec"/><rect x="79" y="131" width="84" height="11" rx="5.5" fill="#e9f0f5"/></g><path d="M172 182h14v20h-14z" fill="#e9b887"/><path d="M142 206h74" stroke="#e9b887" stroke-width="10" stroke-linecap="round"/><g transform="translate(252 112) rotate(9 34 30)"><rect y="6" width="68" height="60" rx="17" fill="#cfe3b9"/><rect width="68" height="60" rx="17" fill="#ffffff"/><path d="m27 18 21 12-21 12Z" fill="#79bd60"/></g><g transform="translate(26 96) rotate(-10 30 26)"><rect y="6" width="62" height="54" rx="15" fill="#f3c9c6"/><rect width="62" height="54" rx="15" fill="#ffffff"/><path d="M19 27.5 28 36l15-16" stroke="#e2574c" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><g fill="#f4c75d"><path d="m306 36 3.4-9 3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4Z"/><path d="m34 48 2.6-7 2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6Z"/></g></svg>` : art}</span><span class="pcard-t"><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>${renderShortcuts2()}</div>`;
+    })(), "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", "\u05D9\u05D5\u05E6\u05E8\u05D9\u05DD \u05DE\u05E9\u05D7\u05E7 \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05DB\u05D9\u05EA\u05D4"], ["aac", "#ebf8e1", "#58cc02", "", "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05D5\u05DE\u05E8 \u05DE\u05D4 \u05E6\u05E8\u05D9\u05DB\u05D9\u05DD"], ["community", "#f4ebff", "#a560e8", "", "\u05E7\u05D4\u05D9\u05DC\u05EA \u05D4\u05DE\u05D5\u05E8\u05D9\u05DD", "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D5\u05E8\u05E2\u05D9\u05D5\u05E0\u05D5\u05EA \u05DE\u05DE\u05D5\u05E8\u05D5\u05EA \u05D0\u05D7\u05E8\u05D5\u05EA"], ["slides", "#fff1e0", "#ff9600", "", "\u05DE\u05E6\u05D2\u05D5\u05EA", `${isAdmin2() ? "\u05D1\u05D5\u05E0\u05D9\u05DD \u05DE\u05E6\u05D2\u05EA \u05DC\u05DB\u05D9\u05EA\u05D4, \u05D5\u05DE\u05E6\u05D9\u05D2\u05D9\u05DD \u05D0\u05D5\u05EA\u05D4" : "\u05D1\u05EA\u05D4\u05DC\u05D9\u05DA \u05D9\u05E6\u05D9\u05E8\u05D4 \xB7 \u05D1\u05E7\u05E8\u05D5\u05D1"}`], ["timer", "#ffecec", "#f2636a", TIMER_ART, "\u05D8\u05D9\u05D9\u05DE\u05E8", "\u05E8\u05D5\u05D0\u05D9\u05DD \u05DB\u05DE\u05D4 \u05D6\u05DE\u05DF \u05E0\u05E9\u05D0\u05E8"]].map(([k, bg, c, art, t, d], n) => `<button class="pcard${k === "community" ? " comm-only" : ""}" data-enter="${k}" style="--pc-bg:${bg};--pc:${c};animation-delay:${n * 0.08}s"><span class="pcard-art" aria-hidden="true">${k === "aac" ? `<span class="pcard-chat"><span>\u{1F4AC}</span><span class="pc-s1">\u{1F60A}</span><span class="pc-s2">\u{1F44B}</span><span class="pc-s3">\u{1F34E}</span></span>` : k === "community" ? `<span class="pcard-chat"><span>\u{1F469}\u200D\u{1F3EB}</span><span class="pc-s1">\u{1F4A1}</span><span class="pc-s2">\u2B50</span><span class="pc-s3">\u{1F3B2}</span></span>` : k === "slides" ? `<svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg"><ellipse cx="180" cy="211" rx="120" ry="9" fill="#e0a86a" opacity=".28"/><g transform="translate(58 26) rotate(-3 121 78)"><rect x="4" y="9" width="242" height="156" rx="21" fill="#e9b887"/><rect width="242" height="156" rx="21" fill="#ffffff"/><rect x="15" y="15" width="212" height="78" rx="13" fill="#dcefff"/><circle cx="60" cy="49" r="17" fill="#ffd978"/><path d="M124 93c6-23 19-35 31-35s25 12 31 35Z" fill="#b6d4aa"/><path d="M87 93c5-16 13-24 21-24s17 8 22 24Z" fill="#9cc78e"/><rect x="38" y="108" width="166" height="13" rx="6.5" fill="#d7e4ec"/><rect x="79" y="131" width="84" height="11" rx="5.5" fill="#e9f0f5"/></g><path d="M172 182h14v20h-14z" fill="#e9b887"/><path d="M142 206h74" stroke="#e9b887" stroke-width="10" stroke-linecap="round"/><g transform="translate(252 112) rotate(9 34 30)"><rect y="6" width="68" height="60" rx="17" fill="#cfe3b9"/><rect width="68" height="60" rx="17" fill="#ffffff"/><path d="m27 18 21 12-21 12Z" fill="#79bd60"/></g><g transform="translate(26 96) rotate(-10 30 26)"><rect y="6" width="62" height="54" rx="15" fill="#f3c9c6"/><rect width="62" height="54" rx="15" fill="#ffffff"/><path d="M19 27.5 28 36l15-16" stroke="#e2574c" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><g fill="#f4c75d"><path d="m306 36 3.4-9 3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4Z"/><path d="m34 48 2.6-7 2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6Z"/></g></svg>` : art}</span><span class="pcard-t"><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>${renderShortcuts2()}</div>`;
+  }, aacTone2 = function(category, index) {
+    var _a2;
+    return aacScope === "general" && view !== "home" && ((_a2 = AAC_TOPICS.find((t) => t.id === topicOf2(category))) == null ? void 0 : _a2.tone) || AAC_TONES[index % AAC_TONES.length];
   }, categoryBanner2 = function(category, index) {
-    const tones = AAC_TONES;
-    const [bg, ink] = tones[index % tones.length], own = safeSrc(category.img) || category.emoji && category.emoji !== "\u{1F4AC}", items = category.items.filter((item) => (item.img || item.emoji) && !(own && (item.img ? item.img === category.img : item.emoji === category.emoji))).slice(0, own ? 3 : 4);
+    var _a2;
+    const gone = category.ready && category.img === ((_a2 = READY_BY.get(category.ready)) == null ? void 0 : _a2.img) && !category.items.some((i) => i.img === category.img);
+    const [bg, ink] = aacTone2(category, index), own = !gone && safeSrc(category.img) || category.emoji && category.emoji !== "\u{1F4AC}", items = category.items.filter((item) => (item.img || item.emoji) && !(own && (item.img ? item.img === category.img : item.emoji === category.emoji))).slice(0, own ? 3 : 4);
     const cells = own ? [category, ...items.slice(0, 3)] : items;
     return `<span class="category-banner-art ${cells.length > 1 ? "has-mosaic" : ""}" style="--banner-bg:${bg};--banner-ink:${ink}" aria-hidden="true">${cells.length > 1 ? `<span class="category-mosaic n${cells.length}">${cells.map((item, k) => `<i class="${own && k === 0 ? "is-main" : ""}">${boardVisual2(item)}</i>`).join("")}</span>` : `<span class="category-main-icon">${boardVisual2(cells[0] || category)}</span>`}</span><span class="category-banner-label"><b>${boardLabel2(category.text)}</b><span class="category-chevron" aria-hidden="true">${ic("back")}</span></span>`;
   }, aacDescendants2 = function(id) {
@@ -2494,7 +2586,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     return result;
   }, aacCategoryTile2 = function(category, index) {
-    return `<div class="aac-tile-wrap"><button class="aac-tile" data-aac-category="${esc(category.id)}" style="--pc:${AAC_TONES[index % 6][1]};--pc-bg:${AAC_TONES[index % 6][0]}" aria-label="${esc(category.text)}">${categoryBanner2(category, index)}</button>${aacEditing ? `<button class="aac-category-edit" data-aac-category-edit="${esc(category.id)}" aria-label="\u05E2\u05E8\u05D9\u05DB\u05EA ${esc(category.text)}">${ic("edit")}</button><button class="aac-drag" data-aac-drag="${esc(category.id)}" aria-label="\u05E1\u05D9\u05D3\u05D5\u05E8 ${esc(category.text)}"><svg viewBox="0 0 16 24" aria-hidden="true">${[5, 12, 19].map((y) => `<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join("")}</svg></button>` : ""}</div>`;
+    return `<div class="aac-tile-wrap"><button class="aac-tile" data-aac-category="${esc(category.id)}" style="--pc:${aacTone2(category, index)[1]};--pc-bg:${aacTone2(category, index)[0]}" aria-label="${esc(category.text)}">${categoryBanner2(category, index)}</button>${aacEditing ? `<button class="aac-category-edit" data-aac-category-edit="${esc(category.id)}" aria-label="\u05E2\u05E8\u05D9\u05DB\u05EA ${esc(category.text)}">${ic("edit")}</button><button class="aac-drag" data-aac-drag="${esc(category.id)}" aria-label="\u05E1\u05D9\u05D3\u05D5\u05E8 ${esc(category.text)}"><svg viewBox="0 0 16 24" aria-hidden="true">${[5, 12, 19].map((y) => `<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join("")}</svg></button>` : ""}</div>`;
   }, cancelBoardTypingQueue2 = function() {
     aacTypingEpoch++;
     aacTypingQueue = [];
@@ -2569,15 +2661,132 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const u = "bb" + ++BAN;
     return BOARDS_ART.replace('id="bb"', 'id="' + u + '"').replaceAll("url(#bb)", "url(#" + u + ")");
   }, renderBoardPicker2 = function() {
+    aac.classList.remove("aac-editing", "aac-in-category");
     cancelBoardTypingQueue2();
     aacSpeechSequence++;
     hush2();
     const students = aacStep === "students", hasStudents = (META.students || []).length;
     const art = (personal = false) => `<span class="aac-entry-art ${personal ? "personal" : ""}" aria-hidden="true">${(personal ? ["\u{1F467}", "\u{1F466}", "\u{1F9D2}"] : ["\u{1F60A}", "\u{1F4A7}", "\u{1F3E0}", "\u{1F91D}"]).map((e) => `<i>${e}</i>`).join("")}</span>`;
-    aac.innerHTML = `<section class="page-banner aac-entry-banner" style="--banner:${students ? "#ffe3c1" : "#d5ebff"}"><div class="wrap"><div><h1 tabindex="-1">${students ? "\u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD" : "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA"}</h1><p>${students ? "\u05DC\u05DB\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3, \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05E9\u05DC\u05D5." : "\u05DC\u05DB\u05DC \u05D4\u05E8\u05D2\u05E9\u05D4 \u05D5\u05E6\u05D5\u05E8\u05DA, \u05D9\u05E9 \u05D3\u05E8\u05DA \u05DC\u05D4\u05D2\u05D9\u05D3."}</p></div><div class="aac-banner-art aac-banner-svg" aria-hidden="true">${boardsArt2()}</div></div></section><div class="wrap surface-wrap">${students ? `<button class="settings-back" data-aac-scope-back>${ic("back")}\u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA</button><div class="aac-students">${(META.students || []).map((name) => `<button data-aac-student="${esc(name)}">${avatar2(name, "sav lg")}<span><b>${esc(name)}</b><small>${Object.hasOwn(META.studentBoards || {}, name) ? "\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D4\u05D0\u05D9\u05E9\u05D9" : "\u05D9\u05E6\u05D9\u05E8\u05EA \u05DC\u05D5\u05D7 \u05D0\u05D9\u05E9\u05D9"}</small></span><span aria-hidden="true">${ic("back")}</span></button>`).join("")}</div><button class="aac-student-manage ${hasStudents ? "" : "is-empty"}" data-aac-students-settings>${hasStudents ? ic("edit") : '<span class="student-add-mark" aria-hidden="true">\uFF0B</span>'}<b>${hasStudents ? "\u05E0\u05D9\u05D4\u05D5\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD" : "\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4"}</b>${hasStudents ? "" : "<span>\u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD \u05EA\u05DC\u05DE\u05D9\u05D3, \u05D5\u05D0\u05D6 \u05D9\u05D5\u05E6\u05E8\u05D9\u05DD \u05E2\u05D1\u05D5\u05E8\u05D5 \u05DC\u05D5\u05D7 \u05D0\u05D9\u05E9\u05D9.</span><strong>\u05D4\u05D5\u05E1\u05E4\u05EA \u05D5\u05E0\u05D9\u05D4\u05D5\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</strong>"}${ic("back")}</button>` : `<h2 class="aac-entry-question">\u05D0\u05D9\u05D6\u05D4 \u05DC\u05D5\u05D7 \u05E0\u05E4\u05EA\u05D7?</h2><div class="aac-scope-options"><button class="pcard aacp" data-aac-general style="--pc-bg:#e1f2ff;--pc:#1cb0f6"><span class="pcard-art" aria-hidden="true"><span class="pcard-chat"><span>\u{1F4AC}</span><span class="pc-s1">\u{1F60A}</span><span class="pc-s2">\u{1F44B}</span><span class="pc-s3">\u{1F34E}</span></span></span><span class="pcard-t"><b>\u05DC\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9</b><small>\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA \u05DC\u05E9\u05D9\u05DE\u05D5\u05E9 \u05DE\u05E9\u05D5\u05EA\u05E3 \u05D1\u05DB\u05D9\u05EA\u05D4</small></span></button><button class="pcard aacp" data-aac-students style="--pc-bg:#ffefd6;--pc:#ff9600;animation-delay:.08s"><span class="pcard-art" aria-hidden="true"><span class="pcard-chat"><span>\u{1F9D2}</span><span class="pc-s1">\u{1F467}</span><span class="pc-s2">\u{1F466}</span><span class="pc-s3">\u2B50</span></span></span><span class="pcard-t"><b>\u05DC\u05D5\u05D7\u05D5\u05EA \u05DC\u05E4\u05D9 \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</b><small>\u05DC\u05D5\u05D7 \u05D0\u05D9\u05E9\u05D9, \u05DE\u05D5\u05EA\u05D0\u05DD \u05DC\u05DB\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3</small></span></button></div>`}</div>`;
+    aac.innerHTML = `<section class="page-banner aac-entry-banner" style="--banner:${students ? "#ffe3c1" : "#d5ebff"}"><div class="wrap"><div><h1 tabindex="-1">${students ? "\u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD" : "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA"}</h1><p>${students ? "\u05DC\u05DB\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3, \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05E9\u05DC\u05D5." : "\u05DC\u05DB\u05DC \u05D4\u05E8\u05D2\u05E9\u05D4 \u05D5\u05E6\u05D5\u05E8\u05DA, \u05D9\u05E9 \u05D3\u05E8\u05DA \u05DC\u05D4\u05D2\u05D9\u05D3."}</p></div><div class="aac-banner-art aac-banner-svg" aria-hidden="true">${boardsArt2()}</div></div></section><div class="wrap surface-wrap">${students ? `<button class="settings-back" data-aac-scope-back>${ic("back")}\u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA</button><div class="aac-students">${(META.students || []).map((name) => `<button data-aac-student="${esc(name)}">${avatar2(name, "sav lg")}<span><b>${esc(name)}</b><small>${Object.hasOwn(META.studentBoards || {}, name) ? "\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D4\u05D0\u05D9\u05E9\u05D9" : "\u05D9\u05E6\u05D9\u05E8\u05EA \u05DC\u05D5\u05D7 \u05D0\u05D9\u05E9\u05D9"}</small></span><span aria-hidden="true">${ic("back")}</span></button>`).join("")}</div><button class="aac-student-manage ${hasStudents ? "" : "is-empty"}" data-aac-students-settings>${hasStudents ? ic("edit") : '<span class="student-add-mark" aria-hidden="true">\uFF0B</span>'}<b>${hasStudents ? "\u05E0\u05D9\u05D4\u05D5\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD" : "\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4"}</b>${hasStudents ? "" : "<span>\u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD \u05EA\u05DC\u05DE\u05D9\u05D3, \u05D5\u05D0\u05D6 \u05D9\u05D5\u05E6\u05E8\u05D9\u05DD \u05E2\u05D1\u05D5\u05E8\u05D5 \u05DC\u05D5\u05D7 \u05D0\u05D9\u05E9\u05D9.</span><strong>\u05D4\u05D5\u05E1\u05E4\u05EA \u05D5\u05E0\u05D9\u05D4\u05D5\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</strong>"}${ic("back")}</button>` : `<h2 class="aac-entry-question">\u05D0\u05D9\u05D6\u05D4 \u05DC\u05D5\u05D7 \u05E0\u05E4\u05EA\u05D7?</h2><div class="aac-scope-options"><button class="pcard aacp" data-aac-general style="--pc-bg:#e1f2ff;--pc:#1cb0f6"><span class="pcard-art" aria-hidden="true"><span class="pcard-chat"><span>\u{1F4AC}</span><span class="pc-s1">\u{1F60A}</span><span class="pc-s2">\u{1F44B}</span><span class="pc-s3">\u{1F34E}</span></span></span><span class="pcard-t"><b>\u05DC\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9</b><small>${READY.length} \u05DC\u05D5\u05D7\u05D5\u05EA \u05DC\u05DB\u05DC \u05DE\u05E6\u05D1, \u05DC\u05E9\u05D9\u05DE\u05D5\u05E9 \u05DE\u05E9\u05D5\u05EA\u05E3 \u05D1\u05DB\u05D9\u05EA\u05D4</small></span></button><button class="pcard aacp" data-aac-students style="--pc-bg:#ffefd6;--pc:#ff9600;animation-delay:.08s"><span class="pcard-art" aria-hidden="true"><span class="pcard-chat"><span>\u{1F9D2}</span><span class="pc-s1">\u{1F467}</span><span class="pc-s2">\u{1F466}</span><span class="pc-s3">\u2B50</span></span></span><span class="pcard-t"><b>\u05DC\u05D5\u05D7\u05D5\u05EA \u05DC\u05E4\u05D9 \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</b><small>\u05DC\u05D5\u05D7 \u05D0\u05D9\u05E9\u05D9, \u05DE\u05D5\u05EA\u05D0\u05DD \u05DC\u05DB\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3</small></span></button></div>`}</div>`;
     if (view === "aac") placeSurfaceReturn2();
+  }, openReady2 = function(from) {
+    cancelBoardTypingQueue2();
+    aacStep = "ready";
+    aacReady = "";
+    aacReadyFrom = from;
+    aacReadyQ = "";
+    aacEditing = false;
+    aacCategory = "";
+    aacLast = "";
+    renderBoard2();
+    if (view !== "aac") show2("aac");
+    window.scrollTo(0, 0);
+  }, readyListHTML2 = function() {
+    const q = aacReadyQ.trim(), hit = (b) => !q || b.text.includes(q) || b.items.some((i) => i.text.includes(q)), tone = new Map(READY_SRC.map(([g], i) => [g, AAC_TONES[i % AAC_TONES.length]]));
+    const html = READY_SRC.map(([group], gi) => {
+      const list = READY.filter((b) => b.group === group && hit(b));
+      return list.length ? `<section class="ready-group" data-ready-group="${gi}"><h2>${boardLabel2(group)}</h2><div class="ready-grid">${list.map((b) => `<button class="ready-tile" data-ready="${b.id}" style="--rt:${tone.get(group)[0]}"><span class="ready-art"><img src="${esc(b.cover)}" alt="" loading="lazy"></span><b>${boardLabel2(b.text)}</b><small>${b.items.length} \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD</small></button>`).join("")}</div></section>` : "";
+    }).join("");
+    return html || '<p class="hint ready-none">\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05DC\u05D5\u05D7 \u05DB\u05D6\u05D4. \u05E0\u05E1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05D0\u05D7\u05E8\u05EA.</p>';
+  }, renderReady2 = function() {
+    aac.classList.remove("aac-editing", "aac-in-category");
+    aacSpeechSequence++;
+    hush2();
+    const board3 = READY.find((b) => b.id === aacReady);
+    const to = aacReadyFrom ? aacReadyFrom === "general" ? "\u05DC\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9" : "\u05DC\u05DC\u05D5\u05D7 \u05E9\u05DC " + aacReadyFrom : "";
+    aac.innerHTML = board3 ? `<div class="wrap surface-wrap ready-open"><div class="ready-bar"><button class="settings-back" data-ready-list>${ic("back")}\u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD</button><button class="btn g" data-ready-add ${to ? `aria-label="\u05D4\u05D5\u05E1\u05E4\u05D4 ${esc(to)}"` : ""}>${ic("plus")}\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DC\u05D5\u05D7</button></div><div class="aac-heading aac-current-heading"><div><h1 tabindex="-1">${boardLabel2(board3.text)}</h1></div></div><div class="aac-spoken" role="status" aria-live="polite">${esc(aacLast)}</div><div class="aac-grid aac-phrases">${board3.items.map((item, i) => `<div class="aac-tile-wrap"><button class="aac-tile" data-phrase="${i}" aria-label="${esc(item.text)}">${boardVisual2(item)}<b>${boardLabel2(item.text)}</b></button></div>`).join("")}</div></div>` : `<section class="page-banner aac-entry-banner aac-board-banner" style="--banner:#ffe9c7"><div class="wrap"><div><h1 tabindex="-1">\u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD</h1><p>\u05DC\u05D5\u05D7 \u05DC\u05DB\u05DC \u05DE\u05E6\u05D1, \u05E2\u05DD \u05E1\u05DE\u05DC\u05D9 \u05EA\u05EA\u05F4\u05D7. \u05D1\u05D5\u05D7\u05E8\u05D9\u05DD, \u05DE\u05E0\u05E1\u05D9\u05DD \u05D5\u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD.</p></div><div class="aac-banner-art aac-banner-svg" aria-hidden="true">${boardsArt2()}</div></div></section><div class="wrap surface-wrap"><div class="ready-bar"><button class="settings-back" data-ready-back>${ic("back")}\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DC\u05D5\u05D7</button></div><input class="inp ready-search" id="ready-q" type="search" enterkeyhint="search" value="${esc(aacReadyQ)}" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05DE\u05E6\u05D1 \u05D0\u05D5 \u05DE\u05D9\u05DC\u05D4, \u05DC\u05DE\u05E9\u05DC: \u05E8\u05D5\u05E4\u05D0" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05DE\u05D5\u05DB\u05E0\u05D9\u05DD"><nav class="ready-jumps option-strip" aria-label="\u05E7\u05E4\u05D9\u05E6\u05D4 \u05DC\u05E0\u05D5\u05E9\u05D0">${READY_SRC.map(([g], i) => `<button data-ready-jump="${i}">${boardLabel2(g)}</button>`).join("")}</nav><div id="ready-list">${readyListHTML2()}</div></div>`;
+    const q = $("#ready-q");
+    if (q) {
+      q.oninput = () => {
+        aacReadyQ = q.value;
+        $("#ready-list").innerHTML = readyListHTML2();
+        refreshBoardLanguage();
+      };
+      q.onkeydown = (e) => {
+        if (e.key === "Enter") q.blur();
+      };
+    }
+    const strip = aac.querySelector(".ready-jumps");
+    if (strip) {
+      const fade = () => {
+        const end = strip.scrollWidth - strip.clientWidth, at = Math.abs(strip.scrollLeft);
+        strip.classList.toggle("can-left", at < end - 2);
+        strip.classList.toggle("can-right", at > 2);
+      };
+      strip.onscroll = fade;
+      requestAnimationFrame(fade);
+    }
+    refreshBoardLanguage();
+    if (view === "aac") placeSurfaceReturn2();
+    fitBoard2();
+    requestAnimationFrame(fitBoard2);
+  }, addReady2 = function(board3, scope) {
+    if (scope !== "general" && needAccount2("\u05DC\u05E2\u05D1\u05D5\u05D3 \u05E2\u05DD \u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD")) return;
+    aacScope = scope;
+    if (!aacBoard2()) writeBoard2({ version: 1, defaultsVersion: 3, language: SLANG, categories: clone(AAC_DEFAULTS) });
+    const open = (id2) => {
+      enterBoard2(scope);
+      aacCategory = id2;
+      renderBoard2();
+      window.scrollTo(0, 0);
+    }, name = scope === "general" ? "\u05DC\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9" : "\u05DC\u05DC\u05D5\u05D7 \u05E9\u05DC " + scope;
+    const had = boardData2().find((c) => c.ready === board3.id);
+    if (had) return toast2("\u05F4" + board3.text + "\u05F4 \u05DB\u05D1\u05E8 \u05E0\u05DE\u05E6\u05D0 " + (scope === "general" ? "\u05D1\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9" : "\u05D1\u05DC\u05D5\u05D7 \u05E9\u05DC " + scope), ["\u05E4\u05EA\u05D9\u05D7\u05D4", () => open(had.id)]);
+    const id = "ready-" + board3.id + "-" + uid();
+    saveBoard2((list) => list.push({ id, ready: board3.id, text: board3.text, emoji: "", img: board3.cover, parentId: "", items: board3.items.map((item, i) => ({ id: id + "-" + i, text: item.text, emoji: item.emoji, img: item.img })) }), { prefetch: false });
+    sfx2("tap");
+    toast2("\u05F4" + board3.text + "\u05F4 \u05E0\u05D5\u05E1\u05E3 " + name, ["\u05E4\u05EA\u05D9\u05D7\u05D4", () => open(id)]);
+  }, readyClick2 = function(e) {
+    var _a2, _b2;
+    if (e.target.closest("[data-ready-back]")) {
+      aacEditing = false;
+      enterBoard2(aacReadyFrom);
+      return true;
+    }
+    if (e.target.closest("[data-ready-list]")) {
+      const last = aacReady;
+      aacReady = "";
+      aacLast = "";
+      renderReady2();
+      (_a2 = aac.querySelector('[data-ready="' + last + '"]')) == null ? void 0 : _a2.scrollIntoView({ block: "center" });
+      return true;
+    }
+    const jump = e.target.closest("[data-ready-jump]");
+    if (jump) {
+      if (aacReadyQ) {
+        aacReadyQ = "";
+        $("#ready-q").value = "";
+        $("#ready-list").innerHTML = readyListHTML2();
+        refreshBoardLanguage();
+      }
+      (_b2 = aac.querySelector('[data-ready-group="' + jump.dataset.readyJump + '"]')) == null ? void 0 : _b2.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
+      return true;
+    }
+    const tile = e.target.closest("[data-ready]");
+    if (tile) {
+      aacReady = tile.dataset.ready;
+      aacLast = "";
+      renderReady2();
+      window.scrollTo(0, 0);
+      return true;
+    }
+    const board3 = READY.find((b) => b.id === aacReady);
+    if (board3 && e.target.closest("[data-ready-add]")) {
+      addReady2(board3, aacReadyFrom);
+      return true;
+    }
+    const phrase = e.target.closest("[data-phrase]");
+    if (phrase && board3) {
+      const item = board3.items[+phrase.dataset.phrase];
+      aacLast = item.text;
+      aac.querySelector(".aac-spoken").textContent = item.text;
+      speakBoard(item.text);
+      return true;
+    }
+    return false;
   }, renderBoard2 = function() {
     var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h;
+    if (aacStep === "ready") return renderReady2();
     if (aacStep !== "board") return renderBoardPicker2();
     if (aacScope !== "general" && !(META.students || []).includes(aacScope)) {
       aacStep = "students";
@@ -2586,15 +2795,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     aac.classList.toggle("aac-editing", aacEditing);
     upgradeBoardDefaults2();
     if ((((_a2 = aacBoard2()) == null ? void 0 : _a2.language) || "he") !== SLANG) {
-      writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { categories: clone(boardData2()), language: SLANG }), false);
+      writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { language: SLANG }), false);
     }
     aacSpeechSequence++;
     hush2();
-    const categories = boardData2(), category = categories.find((c) => c.id === aacCategory);
+    const categories = boardData2(), category = categories.find((c) => c.id === aacCategory), general = aacScope === "general";
     if (aacCategory && !category) aacCategory = "";
+    if (category && general && !wideTopic2()) aacTopic = topicOf2(category);
     aac.classList.toggle("aac-in-category", !!category);
     const boardTitle = aacScope === "general" ? "\u05DC\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9" : "\u05D4\u05DC\u05D5\u05D7 \u05E9\u05DC " + aacScope;
-    aac.innerHTML = `${!category ? `<section class="page-banner aac-entry-banner aac-board-banner" style="--banner:${aacScope === "general" ? "#d3f2e6" : "#f1dfff"}"><div class="wrap"><div><h1 tabindex="-1">${esc(boardTitle)}</h1><p>\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4, \u05D5\u05DE\u05D5\u05E6\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD.</p></div><div class="aac-banner-art aac-banner-svg" aria-hidden="true">${boardsArt2()}</div></div></section>` : ""}<div class="wrap surface-wrap">
+    aac.innerHTML = `${!category ? `<section class="page-banner aac-entry-banner aac-board-banner" style="--banner:${aacScope === "general" ? "#d3f2e6" : "#f1dfff"}"><div class="wrap"><div><h1 tabindex="-1">${esc(boardTitle)}</h1><p>${general ? "\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E0\u05D5\u05E9\u05D0, \u05D5\u05D0\u05D6 \u05DC\u05D5\u05D7." : "\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4, \u05D5\u05DE\u05D5\u05E6\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD."}</p></div><div class="aac-banner-art aac-banner-svg" aria-hidden="true">${boardsArt2()}</div></div></section>` : ""}<div class="wrap surface-wrap">
  <div class="aac-board-toolbar"><nav class="aac-board-context"><button class="settings-back" data-aac-scope-back>${ic("back")}${aacScope === "general" ? "\u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA" : "\u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD"}</button><span>${esc(boardTitle)}</span></nav><div class="aac-board-actions">
  <details class="aac-language-switch"><summary aria-label="\u05E9\u05E4\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D5\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4" title="\u05E9\u05E4\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D5\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4">${LANGS[SLANG].n}${ic("dn")}</summary><div class="aac-language-popover">${Object.entries(LANGS).map(([key, language]) => `<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${SLANG === key}">${language.n}${SLANG === key ? ic("chk") : ""}</button>`).join("")}</div></details>
  <button class="aac-tool" data-aac-mute aria-pressed="${!!((_b2 = aacBoard2()) == null ? void 0 : _b2.muted)}" aria-label="${((_c2 = aacBoard2()) == null ? void 0 : _c2.muted) ? "\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05D4\u05E7\u05E8\u05D0\u05D4" : "\u05D4\u05E9\u05EA\u05E7\u05EA \u05D4\u05D4\u05E7\u05E8\u05D0\u05D4"}" title="${((_d2 = aacBoard2()) == null ? void 0 : _d2.muted) ? "\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05D4\u05E7\u05E8\u05D0\u05D4" : "\u05D4\u05E9\u05EA\u05E7\u05EA \u05D4\u05D4\u05E7\u05E8\u05D0\u05D4"}">${ic(((_e2 = aacBoard2()) == null ? void 0 : _e2.muted) ? "mute" : "snd")}</button>
@@ -2602,21 +2812,22 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  <details class="aac-size-control"><summary title="\u05D2\u05D5\u05D3\u05DC \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD" aria-label="\u05D2\u05D5\u05D3\u05DC \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD">${ic("shape")}</summary><div><label>\u05E7\u05D8\u05DF <input type="range" min="70" max="160" step="10" value="${Math.round(aacScale * 100)}" data-aac-scale aria-label="\u05D2\u05D5\u05D3\u05DC \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD"> \u05D2\u05D3\u05D5\u05DC</label><button class="flink" data-aac-fit>\u05D4\u05EA\u05D0\u05DE\u05D4 \u05DC\u05DE\u05E1\u05DA</button></div></details>
  <button class="aac-tool ${aacEditing ? "is-active" : ""}" data-aac-edit aria-pressed="${aacEditing}" aria-label="${aacEditing ? "\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7" : "\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7"}" title="${aacEditing ? "\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05D4" : "\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7"}">${ic(aacEditing ? "chk" : "edit")}<span>${aacEditing ? "\u05E1\u05D9\u05D5\u05DD" : "\u05E2\u05E8\u05D9\u05DB\u05D4"}</span></button></div></div>
  <div class="aac-heading aac-current-heading ${category ? "" : "aac-root-heading"}"><div><h1 tabindex="-1">${category ? boardLabel2(category.text) : esc(boardTitle)}</h1>${category ? `<p>${aacEditing ? "\u05D1\u05D7\u05E8\u05D5 \u05DB\u05E8\u05D8\u05D9\u05E1 \u05DB\u05D3\u05D9 \u05DC\u05E2\u05E8\u05D5\u05DA \u05D0\u05D5\u05EA\u05D5." : "\u05DC\u05D7\u05D9\u05E6\u05D4 \u05E2\u05DC \u05DB\u05E8\u05D8\u05D9\u05E1 \u05DE\u05E9\u05DE\u05D9\u05E2\u05D4 \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD."}</p>` : ""}</div></div>
- ${category ? `<div class="aac-category-tools"><button class="settings-back" data-aac-back>${ic("back")}${category.parentId ? "\u05D7\u05D6\u05E8\u05D4 \u05DC" + esc(((_f2 = categories.find((c) => c.id === category.parentId)) == null ? void 0 : _f2.text) || "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4") : "\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA"}</button><button class="btn w sm" data-aac-pin>${ic("plus")}\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA \u05DC\u05D2\u05E9\u05E8</button></div>` : ""}
- ${aacEditing ? '<div class="aac-teacher-actions"><button class="flink aac-import-action" data-aac-import>\u05D9\u05D9\u05D1\u05D5\u05D0 \u05DC\u05D5\u05D7 \u05E7\u05D9\u05D9\u05DD</button><button class="flink comm-only" data-aac-community-share>\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4</button></div>' : ""}${!category ? boardComposerHTML2() : ""}
+ ${category ? `<div class="aac-category-tools"><button class="settings-back" data-aac-back>${ic("back")}${category.parentId ? "\u05D7\u05D6\u05E8\u05D4 \u05DC" + esc(((_f2 = categories.find((c) => c.id === category.parentId)) == null ? void 0 : _f2.text) || "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4") : general ? "\u05D7\u05D6\u05E8\u05D4" : "\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA"}</button>${general ? `<button class="btn w sm" data-aac-to-student>${ic("people")}\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3</button>` : ""}<button class="btn w sm" data-aac-pin aria-label="\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA \u05DC\u05D2\u05E9\u05E8">${ic("plus")}${general ? "\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA" : "\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA \u05DC\u05D2\u05E9\u05E8"}</button></div>` : ""}
+ ${aacEditing ? '<div class="aac-teacher-actions">' + (general ? category && READY_BY.has(category.ready) && category.id === "ready-" + category.ready && !READY_CATS.includes(category) ? '<button class="btn w sm" data-aac-original>' + ic("rst") + "\u05D4\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E7\u05D5\u05E8</button>" : "" : '<button class="btn w sm" data-aac-ready>' + ic("plus") + "\u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD</button>") + (general && !category ? '<button class="flink" data-aac-backup>\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05D0\u05D9\u05E4\u05D5\u05E1</button>' : "") + '<button class="flink aac-import-action" data-aac-import>\u05D9\u05D9\u05D1\u05D5\u05D0 \u05DC\u05D5\u05D7 \u05E7\u05D9\u05D9\u05DD</button><button class="flink comm-only" data-aac-community-share>\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4</button></div>' : ""}${!category ? boardComposerHTML2() : ""}
 
  <div class="aac-spoken" role="status" aria-live="polite" lang="${LANGS[((_g = aacBoard2()) == null ? void 0 : _g.language) || "he"].v}" dir="${(((_h = aacBoard2()) == null ? void 0 : _h.language) || "he") === "he" ? "rtl" : "ltr"}">${esc(aacLast)}</div>
- ${category && categories.some((c) => c.parentId === category.id && !category.items.some((item) => item.targetCategory === c.id)) ? `<div class="aac-grid aac-categories aac-child-categories">${categories.filter((c) => c.parentId === category.id && !category.items.some((item) => item.targetCategory === c.id)).map(aacCategoryTile2).join("")}</div>` : ""}<div class="aac-grid ${category ? "aac-phrases" : "aac-categories"}">${(category ? boardDisplayItems2(category) : categories.filter((c) => !c.parentId)).map((item, index) => item.blank ? '<div class="aac-empty-cell" aria-hidden="true"></div>' : `<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing && category ? "\u05E2\u05E8\u05D9\u05DB\u05EA " : "") + item.text)}" ${category ? `data-phrase="${esc(item.id)}"` : `data-aac-category="${esc(item.id)}"`}>${category ? boardVisual2(item) + `<b>${boardLabel2(item.text)}</b>` : categoryBanner2(item, index)}</button>${aacEditing ? `<button class="aac-drag" data-aac-drag="${esc(item.id)}" aria-label="\u05E1\u05D9\u05D3\u05D5\u05E8 ${esc(item.text)}. \u05D4\u05E9\u05EA\u05DE\u05E9\u05D5 \u05D1\u05D7\u05E6\u05D9\u05DD \u05D1\u05DE\u05E7\u05DC\u05D3\u05EA \u05D0\u05D5 \u05D2\u05E8\u05E8\u05D5." title="\u05D2\u05E8\u05D9\u05E8\u05D4 \u05DC\u05E9\u05D9\u05E0\u05D5\u05D9 \u05D4\u05E1\u05D3\u05E8"><svg viewBox="0 0 16 24" aria-hidden="true">${[5, 12, 19].map((y) => `<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join("")}</svg></button>` : ""}${aacEditing && !category ? `<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4 ${esc(item.text)}">${ic("edit")}</button>` : ""}</div>`).join("")}</div>
- ${aacEditing ? `<div class="aac-add-bar"><button class="btn g aac-add" data-aac-add>${ic("plus")}${category ? "\u05D4\u05D5\u05E1\u05E4\u05EA \u05DB\u05E4\u05EA\u05D5\u05E8" : "\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4"}</button>${category ? `<button class="btn w aac-add-subcategory" data-aac-add-subcategory>${ic("plus")}\u05EA\u05EA\u05BE\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4</button>` : ""}</div>` : ""}
+ ${category && categories.some((c) => c.parentId === category.id && !category.items.some((item) => item.targetCategory === c.id)) ? `<div class="aac-grid aac-categories aac-child-categories">${categories.filter((c) => c.parentId === category.id && !category.items.some((item) => item.targetCategory === c.id)).map(aacCategoryTile2).join("")}</div>` : ""}${general && !category ? topicStripHTML2() + `<div id="aac-topic">${topicHTML2()}</div>` : ""}<div class="aac-grid ${category ? "aac-phrases" : "aac-categories"}" ${general && !category ? "hidden" : ""}>${(general && !category ? [] : category ? boardDisplayItems2(category) : categories.filter((c) => !c.parentId)).map((item, index) => item.blank ? '<div class="aac-empty-cell" aria-hidden="true"></div>' : `<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing && category ? "\u05E2\u05E8\u05D9\u05DB\u05EA " : "") + item.text)}" ${category ? `data-phrase="${esc(item.id)}"` : `data-aac-category="${esc(item.id)}"`}>${category ? boardVisual2(item) + `<b>${boardLabel2(item.text)}</b>` : categoryBanner2(item, index)}</button>${aacEditing ? `<button class="aac-drag" data-aac-drag="${esc(item.id)}" aria-label="\u05E1\u05D9\u05D3\u05D5\u05E8 ${esc(item.text)}. \u05D4\u05E9\u05EA\u05DE\u05E9\u05D5 \u05D1\u05D7\u05E6\u05D9\u05DD \u05D1\u05DE\u05E7\u05DC\u05D3\u05EA \u05D0\u05D5 \u05D2\u05E8\u05E8\u05D5." title="\u05D2\u05E8\u05D9\u05E8\u05D4 \u05DC\u05E9\u05D9\u05E0\u05D5\u05D9 \u05D4\u05E1\u05D3\u05E8"><svg viewBox="0 0 16 24" aria-hidden="true">${[5, 12, 19].map((y) => `<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join("")}</svg></button>` : ""}${aacEditing && !category ? `<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4 ${esc(item.text)}">${ic("edit")}</button>` : ""}</div>`).join("")}</div>
+ ${aacEditing ? `<div class="aac-add-bar"><button class="btn g aac-add" data-aac-add>${ic("plus")}${category ? "\u05D4\u05D5\u05E1\u05E4\u05EA \u05DB\u05E4\u05EA\u05D5\u05E8" : general ? "\u05D4\u05D5\u05E1\u05E4\u05EA \u05DC\u05D5\u05D7" : "\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4"}</button>${category ? `<button class="btn w aac-add-subcategory" data-aac-add-subcategory>${ic("plus")}\u05EA\u05EA\u05BE\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4</button>` : ""}</div>` : ""}
  ${category && !category.items.length && !categories.some((c) => c.parentId === category.id) ? `<p class="hint">\u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4 \u05E8\u05D9\u05E7\u05D4. \u05D1\u05D7\u05E8\u05D5 \u05F4\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7\u05F4 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DB\u05E4\u05EA\u05D5\u05E8\u05D9\u05DD.</p>` : ""}
  </div>`;
     if (category) cancelBoardTypingQueue2();
     bindBoardComposer2();
+    if (general && !category) bindTopics2();
     for (const image of aac.querySelectorAll(".aac-tile img")) {
       const fallback = () => {
         const icon = document.createElement("span");
         icon.setAttribute("aria-hidden", "true");
-        icon.textContent = "\u{1F4AC}";
+        icon.textContent = image.dataset.fb || "\u{1F4AC}";
         image.replaceWith(icon);
       };
       image.onerror = fallback;
@@ -2626,20 +2837,381 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (view === "aac") placeSurfaceReturn2();
     fitBoard2();
     requestAnimationFrame(fitBoard2);
+  }, shownTopics2 = function() {
+    const used = new Set(boardData2().filter((c) => !c.parentId).map(topicOf2)), mine = { id: "mine", text: "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9", img: "", emoji: "\u2B50", tone: ["#fff6d6", "#8a6a00"] }, list = AAC_TOPICS.filter((t) => aacEditing || used.has(t.id));
+    if (used.has("mine")) list.splice(1, 0, mine);
+    return list;
+  }, wideTopic2 = function() {
+    return aacTopic === "find" || aacTopic === "all";
+  }, topicStripHTML2 = function() {
+    var _a2;
+    const list = shownTopics2();
+    if (!wideTopic2() && !list.some((t) => t.id === aacTopic)) aacTopic = ((_a2 = list[0]) == null ? void 0 : _a2.id) || AAC_TOPICS[0].id;
+    const tab = (id, c, pic, text) => `<button class="tcat topic ${aacTopic === id ? "on" : ""}" data-topic="${esc(id)}" aria-pressed="${aacTopic === id}" style="--c:${c}"><i aria-hidden="true">${pic}</i><b>${boardLabel2(text)}</b></button>`;
+    return `<div class="topic-strip">${tab("find", "#4b6b80", ic("search"), "\u05D7\u05D9\u05E4\u05D5\u05E9")}<div class="topic-roll"><button class="tca tca-r" data-topic-move="1" aria-label="\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD \u05E7\u05D5\u05D3\u05DE\u05D9\u05DD" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><nav class="topics" aria-label="\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD">${tab("all", "#1899d6", '<svg class="i" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg>', "\u05D4\u05DB\u05D5\u05DC")}${list.map((t) => tab(t.id, t.tone[1], t.img ? `<img src="${esc(t.img)}" alt="" draggable="false">` : t.emoji, t.text)).join("")}</nav><button class="tca tca-l" data-topic-move="-1" aria-label="\u05E2\u05D5\u05D3 \u05E0\u05D5\u05E9\u05D0\u05D9\u05DD" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div></div>`;
+  }, topicHTML2 = function() {
+    if (aacTopic === "find") return `<input class="inp topic-find" id="topic-q" type="search" enterkeyhint="search" value="${esc(aacFind)}" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DC\u05D5\u05D7, \u05DC\u05DE\u05E9\u05DC: \u05E8\u05D5\u05E4\u05D0" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DC\u05D5\u05D7"><div id="topic-hits">${findHTML2()}</div>`;
+    if (aacTopic === "all") return shownTopics2().map((t) => `<section class="topic-part" style="--c:${t.tone[1]}"><h2 class="topic-title"><i aria-hidden="true">${t.img ? `<img src="${esc(t.img)}" alt="">` : t.emoji}</i>${boardLabel2(t.text)}</h2>${topicBoards2(t.id)}</section>`).join("").replace(/<img src=/g, '<img loading="lazy" src=');
+    return topicBoards2(aacTopic);
+  }, topicBoards2 = function(id) {
+    const list = boardData2().filter((c) => !c.parentId && topicOf2(c) === id), off = aacEditing ? READY_CATS.filter((c) => READY_GROUP.get(c.ready) === id && !boardData2().some((x) => x.ready === c.ready)) : [];
+    return `<div class="aac-grid aac-categories">${list.map(aacCategoryTile2).join("")}</div>${off.length ? `<div class="topic-off"><h2>\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05D4\u05E1\u05E8\u05EA\u05DD</h2>${off.map((c) => `<button class="btn w sm" data-topic-restore="${esc(c.ready)}">${ic("plus")}${esc(c.text)}</button>`).join("")}</div>` : ""}`;
+  }, findHTML2 = function() {
+    const q = aacFind.trim();
+    if (!q) return '<p class="hint topic-none">\u05DB\u05D5\u05EA\u05D1\u05D9\u05DD \u05DE\u05D9\u05DC\u05D4, \u05D5\u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05EA \u05DB\u05DC \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05D5\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DE\u05EA\u05D0\u05D9\u05DE\u05D9\u05DD.</p>';
+    const list = boardData2(), boards = list.filter((c) => c.text.includes(q)).slice(0, 12), seen = /* @__PURE__ */ new Set(), cards = [];
+    for (const c of list) for (const i of c.items) {
+      const key = i.text + "|" + (i.img || i.emoji);
+      if (!i.targetCategory && i.text.includes(q) && !seen.has(key)) {
+        seen.add(key);
+        cards.push([c, i]);
+      }
+    }
+    cards.sort((a, b) => b[1].text.startsWith(q) - a[1].text.startsWith(q) || a[1].text.length - b[1].text.length);
+    if (!boards.length && !cards.length) return '<p class="hint topic-none">\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0. \u05E0\u05E1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05E7\u05E6\u05E8\u05D4 \u05D9\u05D5\u05EA\u05E8.</p>';
+    return `${cards.length ? `<div class="aac-grid aac-phrases">${cards.slice(0, 36).map(([c, i]) => `<div class="aac-tile-wrap"><button class="aac-tile" data-find-card="${esc(i.id)}" data-find-in="${esc(c.id)}" aria-label="${esc(i.text)}">${boardVisual2(i)}<b>${boardLabel2(i.text)}</b></button></div>`).join("")}</div>` : ""}${boards.length ? `<h2 class="topic-title">${boardLabel2("\u05DC\u05D5\u05D7\u05D5\u05EA")}</h2><div class="aac-grid aac-categories">${boards.map(aacCategoryTile2).join("")}</div>` : ""}`;
+  }, setTopic2 = function(id) {
+    if (id === aacTopic && id !== "find") return;
+    aacTopic = id;
+    aacLast = "";
+    hush2();
+    const spoken = aac.querySelector(".aac-spoken");
+    if (spoken) spoken.textContent = "";
+    const strip = aac.querySelector(".topics"), host = $("#aac-topic");
+    for (const b of aac.querySelectorAll("[data-topic]")) {
+      const on = b.dataset.topic === id;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+      if (on && b.parentElement === strip) centerTopic2(strip, b, true);
+    }
+    host.innerHTML = topicHTML2();
+    host.classList.remove("swap");
+    void host.offsetWidth;
+    host.classList.add("swap");
+    bindFind2();
+    fitBoard2();
+    refreshBoardLanguage();
+    if (id === "find") $("#topic-q").focus({ preventScroll: true });
+  }, centerTopic2 = function(strip, b, smooth) {
+    const s = strip.getBoundingClientRect(), t = b.getBoundingClientRect(), by = t.left + t.width / 2 - s.left - s.width / 2;
+    strip.scrollBy({ left: by, behavior: smooth && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "auto" });
+  }, bindFind2 = function() {
+    const q = $("#topic-q");
+    if (!q) return;
+    q.oninput = () => {
+      aacFind = q.value;
+      $("#topic-hits").innerHTML = findHTML2();
+      fitBoard2();
+      refreshBoardLanguage();
+    };
+    q.onkeydown = (e) => {
+      if (e.key === "Enter") q.blur();
+    };
+  }, bindTopics2 = function() {
+    const strip = aac.querySelector(".topics"), wrap = strip.parentElement;
+    bindFind2();
+    const edge = () => {
+      const max = strip.scrollWidth - strip.clientWidth, x = Math.abs(strip.scrollLeft);
+      aacStripX = strip.scrollLeft;
+      wrap.classList.toggle("more-r", x > 3);
+      wrap.classList.toggle("more-l", x < max - 3);
+    };
+    strip.scrollLeft = aacStripX;
+    const on = strip.querySelector(".on");
+    if (on) {
+      const s = strip.getBoundingClientRect(), t = on.getBoundingClientRect();
+      if (t.left < s.left || t.right > s.right) centerTopic2(strip, on);
+    }
+    strip.onscroll = edge;
+    edge();
+    requestAnimationFrame(edge);
+    try {
+      new ResizeObserver(edge).observe(strip);
+    } catch (e) {
+    }
+    strip.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const max = strip.scrollWidth - strip.clientWidth, x = Math.abs(strip.scrollLeft);
+      if (max < 4 || (e.deltaY > 0 ? x >= max - 1 : x <= 1)) return;
+      e.preventDefault();
+      strip.scrollBy({ left: -e.deltaY * (e.deltaMode ? 30 : 1) });
+    }, { passive: false });
+    let drag = null;
+    strip.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button === 0) drag = { x: e.clientX, at: strip.scrollLeft, moved: false };
+    });
+    strip.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const by = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(by) < 6) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        strip.setPointerCapture(e.pointerId);
+        strip.classList.add("pulling");
+      }
+      strip.scrollLeft = drag.at - by;
+    });
+    const end = () => {
+      if (drag == null ? void 0 : drag.moved) {
+        aacSuppressClick = Date.now() + 80;
+        strip.classList.remove("pulling");
+      }
+      drag = null;
+    };
+    strip.addEventListener("pointerup", end);
+    strip.addEventListener("pointercancel", end);
+  }, topicClick2 = function(e) {
+    var _a2;
+    const move = e.target.closest("[data-topic-move]");
+    if (move) {
+      const strip = aac.querySelector(".topics");
+      strip.scrollBy({ left: move.dataset.topicMove * strip.clientWidth * 0.7, behavior: "smooth" });
+      return true;
+    }
+    const topic = e.target.closest("[data-topic]");
+    if (topic) {
+      setTopic2(topic.dataset.topic);
+      return true;
+    }
+    const back = e.target.closest("[data-topic-restore]");
+    if (back) {
+      const c = READY_BY.get(back.dataset.topicRestore);
+      saveBoard2((list) => {
+        const after = new Set(READY_CATS.slice(READY_CATS.indexOf(c) + 1).map((x) => x.ready)), i = list.findIndex((x) => after.has(x.ready));
+        list.splice(i < 0 ? list.length : i, 0, clone(c));
+      }, { prefetch: false });
+      toast2("\u05F4" + c.text + "\u05F4 \u05D7\u05D6\u05E8 \u05DC\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9");
+      return true;
+    }
+    if (e.target.closest("[data-aac-backup]")) {
+      setTabK = "backup";
+      stuEdit = null;
+      settingsModal2();
+      return true;
+    }
+    if (e.target.closest("[data-aac-to-student]")) {
+      giveToStudent2(aacCategory);
+      return true;
+    }
+    if (e.target.closest("[data-aac-original]")) {
+      const id = aacCategory;
+      ask2("\u05DC\u05D4\u05D7\u05D6\u05D9\u05E8 \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05DC\u05D2\u05E8\u05E1\u05D4 \u05D4\u05DE\u05E7\u05D5\u05E8\u05D9\u05EA? \u05D4\u05E9\u05D9\u05E0\u05D5\u05D9\u05D9\u05DD \u05E9\u05E2\u05E9\u05D9\u05EA\u05DD \u05D1\u05D5 \u05D9\u05D9\u05DE\u05D7\u05E7\u05D5.", "\u05D4\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E7\u05D5\u05E8", () => saveBoard2((list) => {
+        const i = list.findIndex((c) => c.id === id);
+        if (i >= 0) list[i] = clone(READY_BY.get(list[i].ready));
+      }, { prefetch: false }), true);
+      return true;
+    }
+    const hit = e.target.closest("[data-find-card]");
+    if (hit) {
+      const { findCard, findIn } = hit.dataset;
+      if (aacEditing) {
+        aacForm2(findIn, findCard);
+        return true;
+      }
+      const item = (_a2 = boardData2().find((c) => c.id === findIn)) == null ? void 0 : _a2.items.find((i) => i.id === findCard);
+      if (item) {
+        aacLast = item.text;
+        aac.querySelector(".aac-spoken").textContent = item.text;
+        speakBoard(item.speech || item.text);
+      }
+      return true;
+    }
+    return false;
+  }, giveToStudent2 = function(id) {
+    if (needAccount2("\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DC\u05D5\u05D7\u05D5\u05EA \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD")) return;
+    const source = generalView2().find((c) => c.id === id);
+    if (!source) return;
+    const has = (n) => {
+      var _a2, _b2;
+      return (((_b2 = (_a2 = META.studentBoards) == null ? void 0 : _a2[n]) == null ? void 0 : _b2.categories) || []).some((c) => c.from === source.id || source.ready && c.ready === source.ready);
+    };
+    const draw = () => {
+      const names = META.students || [];
+      modal2(`<h3>\u05DC\u05D0\u05D9\u05D6\u05D4 \u05EA\u05DC\u05DE\u05D9\u05D3 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3?</h3><p class="hint">\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3 \u05DE\u05E7\u05D1\u05DC \u05E2\u05D5\u05EA\u05E7 \u05DE\u05E9\u05DC\u05D5 \u05E9\u05DC \u05F4${esc(source.text)}\u05F4. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05E0\u05D5\u05EA \u05D0\u05D5\u05EA\u05D5 \u05D1\u05DC\u05D9 \u05DC\u05E9\u05E0\u05D5\u05EA \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9.</p>${names.length ? `<div class="ready-to">${names.map((n, i) => `<button class="btn w" data-give="${i}" ${has(n) ? "disabled" : ""}>${avatar2(n, "sav")}<span>${esc(n)}</span>${has(n) ? "<small>" + ic("chk") + "\u05E0\u05DE\u05E6\u05D0 \u05D1\u05DC\u05D5\u05D7</small>" : ""}</button>`).join("")}</div>` : '<p class="hint">\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4.</p>'}<div class="row"><button class="btn ${names.length ? "w" : "g"}" data-give-students>${names.length ? "\u05E0\u05D9\u05D4\u05D5\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3"}</button><button class="btn ${names.length ? "g" : "w"}" data-close>\u05E1\u05D9\u05D5\u05DD</button></div>`, (e) => {
+        var _a2;
+        if (e.target.closest("[data-give-students]")) {
+          setTabK = "stu";
+          stuEdit = null;
+          return settingsModal2();
+        }
+        const b = e.target.closest("[data-give]");
+        if (!b || b.disabled) return;
+        const name = names[+b.dataset.give], list = generalView2(), ids = /* @__PURE__ */ new Map([[source.id, uid()]]);
+        for (let more = true; more; ) {
+          more = false;
+          for (const c of list) if (ids.has(c.parentId) && !ids.has(c.id)) {
+            ids.set(c.id, uid());
+            more = true;
+          }
+        }
+        const copies = list.filter((c) => ids.has(c.id)).map((c) => {
+          const copy = clone(c), nid = ids.get(c.id), cards = /* @__PURE__ */ new Map();
+          copy.id = nid;
+          copy.from = c.id;
+          copy.parentId = c.id === source.id ? "" : ids.get(c.parentId);
+          delete copy.topic;
+          copy.items = copy.items.map((item, i) => {
+            cards.set(item.id, nid + "-" + i);
+            const next = __spreadProps(__spreadValues({}, item), { id: nid + "-" + i });
+            if (next.targetCategory) {
+              if (ids.has(next.targetCategory)) next.targetCategory = ids.get(next.targetCategory);
+              else delete next.targetCategory;
+            }
+            return next;
+          });
+          if (copy.layout) copy.layout = copy.layout.map((x) => cards.get(x) || null);
+          return copy;
+        });
+        const board3 = ((_a2 = META.studentBoards) == null ? void 0 : _a2[name]) || { version: 1, defaultsVersion: 3, language: SLANG, categories: [] };
+        META.studentBoards = __spreadProps(__spreadValues({}, META.studentBoards || {}), { [name]: __spreadProps(__spreadValues({}, board3), { categories: [...board3.categories || [], ...copies] }) });
+        metaPut2();
+        sfx2("tap");
+        draw();
+        toast2("\u05F4" + source.text + "\u05F4 \u05E0\u05D5\u05E1\u05E3 \u05DC\u05DC\u05D5\u05D7 \u05E9\u05DC " + name, ["\u05E4\u05EA\u05D9\u05D7\u05D4", () => {
+          closeM2();
+          enterBoard2(name);
+          window.scrollTo(0, 0);
+        }]);
+      });
+    };
+    draw();
+  }, exportGeneral2 = function(kind) {
+    const list = clone(generalView2()), name = "\u05D2\u05E9\u05E8-\u05DC\u05D5\u05D7-\u05DB\u05DC\u05DC\u05D9-" + generalStamp();
+    if (kind === "json") return saveFile(name + ".json", JSON.stringify({ app: "gesher", type: "general-board", version: 1, created: (/* @__PURE__ */ new Date()).toISOString(), categories: list }));
+    if (kind === "csv") {
+      const cell = (v) => {
+        v = String(v != null ? v : "");
+        if (/^[=+\-@\t]/.test(v)) v = "'" + v;
+        return '"' + v.replaceAll('"', '""') + '"';
+      }, rows = [["\u05E0\u05D5\u05E9\u05D0", "\u05DC\u05D5\u05D7", "\u05DE\u05D9\u05DC\u05D4", "\u05D0\u05E0\u05D2\u05DC\u05D9\u05EA", "\u05E8\u05D5\u05E1\u05D9\u05EA", "\u05EA\u05DE\u05D5\u05E0\u05D4"]];
+      for (const c of list) for (const i of c.items) rows.push([topicOf2(c) === "mine" ? "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9" : topicOf2(c), c.text, i.text, knownTranslation2(i.text, "en") || "", knownTranslation2(i.text, "ru") || "", i.img && i.img.startsWith("data:") ? "\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8" : i.img || i.emoji || ""]);
+      return saveFile(name + ".csv", "\uFEFF" + rows.map((x) => x.map(cell).join(",")).join("\r\n"));
+    }
+    const enc = new TextEncoder(), paths = {}, files = [], topics = [...new Set(list.filter((c) => !c.parentId).map(topicOf2))].map((t, i) => ({ id: "topic-" + i, text: t === "mine" ? "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9" : t, topic: t }));
+    const board3 = (id, title, cards) => {
+      const columns = Math.max(1, Math.min(6, Math.ceil(Math.sqrt(cards.length)))), rows = Math.max(1, Math.ceil(cards.length / columns)), images = [], path = "boards/" + files.length + ".obf";
+      paths[id] = path;
+      const buttons = cards.map((c, i) => {
+        const b = { id: String(i + 1), label: c.text };
+        if (c.speech) b.vocalization = c.speech;
+        const m = /^data:([^;,]+);base64,(.*)$/.exec(c.img || "");
+        if (m || /^https:/.test(c.img || "")) {
+          b.image_id = "i" + (i + 1);
+          images.push(__spreadValues(__spreadValues({ id: b.image_id, width: 300, height: 300, content_type: m ? m[1] : "image/png" }, m ? { data: c.img } : { url: c.img }), isSym(c.img) ? { license: { type: "CC BY-NC-SA", author_name: "Sergio Palao / ARASAAC", author_url: "https://arasaac.org" } } : {}));
+        } else if (c.emoji) b.label = c.emoji + " " + c.text;
+        if (c.to) b.load_board = { id: c.to };
+        return b;
+      });
+      files.push([path, { format: "open-board-0.1", id, locale: "he", name: title, buttons, images, sounds: [], grid: { rows, columns, order: Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_2, x) => {
+        var _a2;
+        return ((_a2 = buttons[y * columns + x]) == null ? void 0 : _a2.id) || null;
+      })) } }]);
+    };
+    board3("root", "\u05DC\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9", topics.map((t) => {
+      var _a2;
+      return { text: t.text, img: ((_a2 = AAC_TOPICS.find((x) => x.id === t.topic)) == null ? void 0 : _a2.img) || "", to: t.id };
+    }));
+    for (const t of topics) board3(t.id, t.text, list.filter((c) => !c.parentId && topicOf2(c) === t.topic).map((c) => ({ text: c.text, img: c.img, emoji: c.emoji, to: c.id })));
+    for (const c of list) board3(c.id, c.text, [...c.items.map((i) => __spreadProps(__spreadValues({}, i), { to: i.targetCategory && list.some((x) => x.id === i.targetCategory) ? i.targetCategory : "" })), ...list.filter((x) => x.parentId === c.id && !c.items.some((i) => i.targetCategory === x.id)).map((x) => ({ text: x.text, img: x.img, emoji: x.emoji, to: x.id }))]);
+    for (const [, b] of files) for (const x of b.buttons) if (x.load_board) x.load_board.path = paths[x.load_board.id];
+    return saveFile(name + ".obz", zipStorage2([["manifest.json", enc.encode(JSON.stringify({ format: "open-board-0.1", root: paths.root, paths: { boards: paths, images: {}, sounds: {} } }))], ...files.map(([path, b]) => [path, enc.encode(JSON.stringify(b))])]));
+  }, setGeneral2 = function(board3, message) {
+    const before = META.communicationBoard, apply = (b) => {
+      META.communicationBoard = b;
+      metaPut2();
+      aacTopic = AAC_TOPICS[0].id;
+      aacStripX = 0;
+      if (aacScope === "general") {
+        aacCategory = "";
+        aacEditing = false;
+        if (view === "aac") renderBoard2();
+      }
+    };
+    apply(board3);
+    toast2(message, ["\u05D1\u05D9\u05D8\u05D5\u05DC", () => {
+      apply(before);
+      toast2("\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9 \u05D7\u05D6\u05E8 \u05DC\u05DE\u05D4 \u05E9\u05D4\u05D9\u05D4");
+    }]);
+  }, generalBackupModal2 = function() {
+    modal2(`<h3>\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9</h3><p class="hint">\u05D1\u05D0\u05D9\u05D6\u05D4 \u05E1\u05D5\u05D2 \u05E7\u05D5\u05D1\u05E5 \u05DC\u05E9\u05DE\u05D5\u05E8? \u05D4\u05DC\u05D5\u05D7 \u05E2\u05E6\u05DE\u05D5 \u05DC\u05D0 \u05DE\u05E9\u05EA\u05E0\u05D4.</p><div class="general-files">${[["json", "\u05E7\u05D5\u05D1\u05E5 \u05D2\u05D9\u05D1\u05D5\u05D9", "\u05DE\u05DE\u05E0\u05D5 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05D7\u05D6\u05E8 \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05DB\u05D0\u05DF \u05D1\u05D0\u05EA\u05E8", "\u{1F4BE}"], ["obz", "\u05E7\u05D5\u05D1\u05E5 \u05DC\u05EA\u05D5\u05DB\u05E0\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA \u05D0\u05D7\u05E8\u05D5\u05EA", "\u05E4\u05D5\u05E8\u05DE\u05D8 \u05E4\u05EA\u05D5\u05D7 (OBZ), \u05DC\u05DE\u05E9\u05DC \u05DC\u05BECoughDrop \u05D5\u05DC\u05BECboard", "\u{1F501}"], ["csv", "\u05D8\u05D1\u05DC\u05D4", "\u05DB\u05DC \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05D4\u05EA\u05E8\u05D2\u05D5\u05DE\u05D9\u05DD, \u05DC\u05D0\u05E7\u05E1\u05DC \u05D0\u05D5 \u05DC\u05D2\u05D5\u05D2\u05DC \u05E9\u05D9\u05D8\u05E1", "\u{1F4CA}"]].map(([k, t, d, icon]) => `<button data-general-file="${k}"><span aria-hidden="true">${icon}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div><div class="row"><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => {
+      const b = e.target.closest("[data-general-file]");
+      if (b) {
+        closeM2();
+        exportGeneral2(b.dataset.generalFile);
+      }
+    });
+  }, generalRestoreModal2 = function() {
+    let found = null;
+    modal2(`<h3>\u05E9\u05D7\u05D6\u05D5\u05E8 \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9</h3><p class="hint">\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E7\u05D5\u05D1\u05E5 \u05D2\u05D9\u05D1\u05D5\u05D9 \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9 (\u05E1\u05D9\u05D5\u05DE\u05EA json). \u05D4\u05D5\u05D0 \u05D9\u05D7\u05DC\u05D9\u05E3 \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05E9\u05D9\u05E9 \u05E2\u05DB\u05E9\u05D9\u05D5. \u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05DC\u05D0 \u05DE\u05E9\u05EA\u05E0\u05D9\u05DD.</p><label class="fld"><span>\u05E7\u05D5\u05D1\u05E5 \u05D2\u05D9\u05D1\u05D5\u05D9</span><input class="inp" type="file" id="general-file" accept=".json,application/json"></label><p id="general-info" role="status"></p><div class="row"><button class="btn r" data-general-restore disabled>\u05DB\u05DF, \u05DC\u05D4\u05D7\u05DC\u05D9\u05E3 \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => {
+      if (!e.target.closest("[data-general-restore]") || !found) return;
+      const list = found, was = aacScope;
+      closeM2();
+      aacScope = "general";
+      const next = packGeneral2(freshGeneral(), list);
+      aacScope = was;
+      setGeneral2(next, "\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9 \u05E9\u05D5\u05D7\u05D6\u05E8 \u05DE\u05D4\u05D2\u05D9\u05D1\u05D5\u05D9");
+    });
+    $("#general-file").onchange = (e) => __async(null, null, function* () {
+      const file = e.target.files[0], info = $("#general-info"), go = $("[data-general-restore]");
+      found = null;
+      go.disabled = true;
+      info.textContent = "";
+      if (!file) return;
+      try {
+        if (file.size > 40 * 1024 * 1024) throw 0;
+        const data = JSON.parse(yield file.text());
+        if ((data == null ? void 0 : data.type) !== "general-board") throw 0;
+        const topics = new Map((data.categories || []).map((c) => [String(c.id), c])), list = communityBoardSnapshot2({ categories: data.categories.slice(0, 150) }).categories.map((c) => {
+          const o = topics.get(c.id) || {};
+          delete c.columns;
+          if (o.columns) c.columns = Math.max(1, Math.min(20, +o.columns || 4));
+          if (!o.emoji) c.emoji = "";
+          for (const i of c.items) if (!i.speech) delete i.speech;
+          const text = (x) => String(x).slice(0, 60);
+          return __spreadValues(__spreadValues(__spreadValues({ id: c.id }, READY_BY.has(o.ready) ? { ready: o.ready } : {}), o.topic ? { topic: text(o.topic) } : {}), c);
+        });
+        if (!list.length) throw 0;
+        found = list.map((c) => {
+          const b = READY_BY.get(c.ready);
+          if (!b || c.id !== b.id) return c;
+          const same = c.text === b.text && c.img === b.img && !c.layout && !c.parentId && !c.topic && c.items.length === b.items.length && c.items.every((i, n) => i.id === b.items[n].id && i.text === b.items[n].text && i.img === b.items[n].img && !i.speech);
+          return same ? clone(b) : c;
+        });
+        info.innerHTML = `<b>${found.length} \u05DC\u05D5\u05D7\u05D5\u05EA \xB7 ${found.reduce((n, c) => n + c.items.length, 0)} \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD</b>`;
+        go.disabled = false;
+      } catch (error) {
+        info.textContent = "\u05D6\u05D4 \u05DC\u05D0 \u05E7\u05D5\u05D1\u05E5 \u05D2\u05D9\u05D1\u05D5\u05D9 \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9. \u05E0\u05E1\u05D5 \u05E7\u05D5\u05D1\u05E5 \u05D0\u05D7\u05E8.";
+      }
+    });
+  }, generalResetModal2 = function() {
+    modal2(`<h3>\u05DC\u05D0\u05E4\u05E1 \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9?</h3><p class="hint">\u05D4\u05DC\u05D5\u05D7 \u05D9\u05D7\u05D6\u05D5\u05E8 \u05DC\u05DE\u05E6\u05D1 \u05D4\u05D4\u05EA\u05D7\u05DC\u05EA\u05D9. \u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05D4\u05D5\u05E1\u05E4\u05EA\u05DD \u05DC\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9 \u05D5\u05E9\u05D9\u05E0\u05D5\u05D9\u05D9\u05DD \u05E9\u05E2\u05E9\u05D9\u05EA\u05DD \u05D1\u05D5 \u05D9\u05D9\u05DE\u05D7\u05E7\u05D5. \u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05DC\u05D0 \u05DE\u05E9\u05EA\u05E0\u05D9\u05DD.</p><div class="general-reset"><button class="btn g" data-general-reset="save">\u05DC\u05E9\u05DE\u05D5\u05E8 \u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05D0\u05D6 \u05DC\u05D0\u05E4\u05E1</button><button class="btn r" data-general-reset="now">\u05DC\u05D0\u05E4\u05E1 \u05D1\u05DC\u05D9 \u05D2\u05D9\u05D1\u05D5\u05D9</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
+      const b = e.target.closest("[data-general-reset]");
+      if (!b) return;
+      const save = b.dataset.generalReset === "save";
+      closeM2();
+      if (save && (yield exportGeneral2("json")) === false) return toast2("\u05D4\u05D2\u05D9\u05D1\u05D5\u05D9 \u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8, \u05D5\u05DC\u05DB\u05DF \u05D4\u05DC\u05D5\u05D7 \u05DC\u05D0 \u05D0\u05D5\u05E4\u05E1.");
+      setGeneral2(freshGeneral(), "\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9 \u05D0\u05D5\u05E4\u05E1");
+    }));
   }, aacForm2 = function(categoryId, itemId, draft) {
     const categories = boardData2(), category = categories.find((c) => c.id === categoryId), isCategory = !categoryId;
     const excludedParents = isCategory && itemId ? aacDescendants2(itemId) : /* @__PURE__ */ new Set();
     const existing = isCategory ? categories.find((c) => c.id === itemId) : category == null ? void 0 : category.items.find((i) => i.id === itemId);
-    if (!draft) draft = clone(existing || __spreadValues({ id: uid(), text: "", emoji: isCategory ? "\u{1F4AC}" : "", img: "" }, isCategory ? { items: [] } : {}));
-    modal2(`<h3>${existing ? "\u05E2\u05E8\u05D9\u05DB\u05EA" : "\u05D4\u05D5\u05E1\u05E4\u05EA"} ${isCategory ? "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4" : "\u05DB\u05E4\u05EA\u05D5\u05E8"}</h3>
- <label class="fld"><span>${isCategory ? "\u05E9\u05DD \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4" : "\u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05E9\u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D5\u05D9\u05D5\u05E9\u05DE\u05E2\u05D5"}</span><input class="inp" id="aac-label" maxlength="100" value="${esc(draft.text)}"></label>
- <button class="aac-media-pick" data-aac-media>${boardVisual2(draft)}<span>${draft.img || draft.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05E1\u05DE\u05DC, \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9"} \u2190</span></button>
- ${isCategory ? `<label class="fld"><span>\u05E0\u05DE\u05E6\u05D0\u05EA \u05D1\u05EA\u05D5\u05DA</span><select class="inp" id="aac-parent"><option value="">\u05D4\u05DE\u05E1\u05DA \u05D4\u05E8\u05D0\u05E9\u05D9 \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7</option>${categories.filter((c) => !excludedParents.has(c.id)).map((c) => `<option value="${esc(c.id)}" ${draft.parentId === c.id ? "selected" : ""}>${esc(c.text)}</option>`).join("")}</select></label>` : `<label class="fld"><span>\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4</span><select class="inp" id="aac-destination">${categories.map((c) => `<option value="${esc(c.id)}" ${c.id === categoryId ? "selected" : ""}>${esc(c.text)}</option>`).join("")}</select></label>`}
- <div class="row aac-form-footer"><button class="btn g" data-aac-save>\u05E9\u05DE\u05D9\u05E8\u05D4</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button>${existing ? '<button class="btn w" data-aac-remove style="color:var(--r)">\u05DE\u05D7\u05D9\u05E7\u05D4</button>' : ""}</div>`, (e) => {
+    if (!draft) draft = clone(existing || __spreadValues({ id: uid(), text: "", emoji: isCategory ? "\u{1F4AC}" : "", img: "" }, isCategory ? __spreadValues({ items: [] }, aacScope === "general" && AAC_TOPICS.some((t) => t.id === aacTopic) ? { topic: aacTopic } : {}) : {}));
+    const withTopic = isCategory && aacScope === "general", word = aacScope === "general" ? "\u05DC\u05D5\u05D7" : "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4", topicNow = draft.topic || READY_GROUP.get(draft.ready) || "mine";
+    modal2(`<h3>${existing ? "\u05E2\u05E8\u05D9\u05DB\u05EA" : "\u05D4\u05D5\u05E1\u05E4\u05EA"} ${isCategory ? word : "\u05DB\u05E4\u05EA\u05D5\u05E8"}</h3>
+ <label class="fld"><span>${isCategory ? withTopic ? "\u05E9\u05DD \u05D4\u05DC\u05D5\u05D7" : "\u05E9\u05DD \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4" : "\u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05E9\u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D5\u05D9\u05D5\u05E9\u05DE\u05E2\u05D5"}</span><input class="inp" id="aac-label" maxlength="100" value="${esc(draft.text)}"></label>
+ <button class="aac-media-pick" data-aac-media>${boardVisual2(draft)}<span>${draft.img || draft.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"} \u2190</span></button>
+ ${withTopic ? `<label class="fld"><span>\u05E0\u05D5\u05E9\u05D0</span><select class="inp" id="aac-topic-pick">${[...AAC_TOPICS.map((t) => t.id), "mine"].map((t) => `<option value="${esc(t)}" ${t === topicNow ? "selected" : ""}>${t === "mine" ? "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9" : esc(t)}</option>`).join("")}</select></label>` : ""}${isCategory ? `<label class="fld"><span>${withTopic ? "\u05E0\u05DE\u05E6\u05D0 \u05D1\u05EA\u05D5\u05DA" : "\u05E0\u05DE\u05E6\u05D0\u05EA \u05D1\u05EA\u05D5\u05DA"}</span><select class="inp" id="aac-parent"><option value="">${withTopic ? "\u05D9\u05E9\u05E8 \u05D1\u05E0\u05D5\u05E9\u05D0" : "\u05D4\u05DE\u05E1\u05DA \u05D4\u05E8\u05D0\u05E9\u05D9 \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7"}</option>${categories.filter((c) => !excludedParents.has(c.id)).map((c) => `<option value="${esc(c.id)}" ${draft.parentId === c.id ? "selected" : ""}>${esc(c.text)}</option>`).join("")}</select></label>` : `<label class="fld"><span>\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4</span><select class="inp" id="aac-destination">${categories.map((c) => `<option value="${esc(c.id)}" ${c.id === categoryId ? "selected" : ""}>${esc(c.text)}</option>`).join("")}</select></label>`}
+ <div class="row aac-form-footer"><button class="btn g" data-aac-save>\u05E9\u05DE\u05D9\u05E8\u05D4</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button>${existing ? '<button class="btn w" data-aac-remove style="color:var(--r)">' + (withTopic && draft.ready ? "\u05D4\u05E1\u05E8\u05D4" : "\u05DE\u05D7\u05D9\u05E7\u05D4") + "</button>" : ""}</div>`, (e) => {
       var _a2;
       const field = $("#aac-label");
       draft.text = field.value.trim();
       if (isCategory) draft.parentId = $("#aac-parent").value;
+      if (withTopic) {
+        const t = $("#aac-topic-pick").value;
+        if (t === (READY_GROUP.get(draft.ready) || "mine")) delete draft.topic;
+        else draft.topic = t;
+      }
       if (e.target.closest("[data-aac-media]")) {
         return mediaModal2("items.0", { game: { type: "flash", items: [draft], folder: "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA" }, onChange: () => aacForm2(categoryId, itemId, draft) });
       }
@@ -2675,7 +3247,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         return;
       }
       if (e.target.closest("[data-aac-remove]")) {
-        return ask2(isCategory ? "\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4, \u05EA\u05EA\u05D9\u05BE\u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA \u05D5\u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05E9\u05D1\u05EA\u05D5\u05DB\u05D4?" : "\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05DB\u05E4\u05EA\u05D5\u05E8?", "\u05DE\u05D7\u05D9\u05E7\u05D4", () => {
+        return ask2(isCategory ? withTopic && draft.ready ? "\u05DC\u05D4\u05E1\u05D9\u05E8 \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7? \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D7\u05D6\u05D9\u05E8 \u05D0\u05D5\u05EA\u05D5 \u05D0\u05D7\u05E8 \u05DB\u05DA, \u05D1\u05DE\u05E6\u05D1 \u05E2\u05E8\u05D9\u05DB\u05D4." : withTopic ? "\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D5\u05DB\u05DC \u05DE\u05D4 \u05E9\u05D1\u05EA\u05D5\u05DB\u05D5?" : "\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4, \u05EA\u05EA\u05D9\u05BE\u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA \u05D5\u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05E9\u05D1\u05EA\u05D5\u05DB\u05D4?" : "\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05DB\u05E4\u05EA\u05D5\u05E8?", isCategory && withTopic && draft.ready ? "\u05D4\u05E1\u05E8\u05D4" : "\u05DE\u05D7\u05D9\u05E7\u05D4", () => {
           const removed = isCategory ? aacDescendants2(itemId) : null;
           saveBoard2((list) => {
             var _a3;
@@ -2841,11 +3413,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     });
   }, updateBoardDragTarget2 = function() {
-    var _a2;
+    var _a2, _b2;
     if (!aacDrag) return;
     const hit = (_a2 = document.elementFromPoint(aacDrag.pointerX, aacDrag.pointerY)) == null ? void 0 : _a2.closest(".aac-tile-wrap");
     aac.querySelectorAll(".aac-drop-target").forEach((n) => n.classList.remove("aac-drop-target"));
-    if (hit && hit.closest(".aac-grid")) {
+    const own = (_b2 = aac.querySelector(".aac-dragging")) == null ? void 0 : _b2.parentElement;
+    aacDrag.target = null;
+    if (hit && hit.parentElement === own) {
       hit.classList.add("aac-drop-target");
       aacDrag.target = [...hit.parentElement.children].indexOf(hit);
     }
@@ -2861,10 +3435,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     saveBoard2((list) => {
       const movedCategory = list.find((c) => c.id === id);
       if (movedCategory) {
-        const siblings = list.filter((c) => (c.parentId || "") === (movedCategory.parentId || "")), from2 = siblings.findIndex((c) => c.id === id), [moved] = siblings.splice(from2, 1);
+        const group = (c) => (c.parentId || "") === (movedCategory.parentId || "") && (aacScope !== "general" || movedCategory.parentId || topicOf2(c) === topicOf2(movedCategory)), slots = new Set(list.filter(group).map((c) => c.id)), siblings = list.filter((c) => slots.has(c.id)), from2 = siblings.findIndex((c) => c.id === id), [moved] = siblings.splice(from2, 1);
         siblings.splice(Math.max(0, Math.min(index, siblings.length)), 0, moved);
         let at = 0;
-        for (let i = 0; i < list.length; i++) if ((list[i].parentId || "") === (movedCategory.parentId || "")) list[i] = siblings[at++];
+        for (let i = 0; i < list.length; i++) if (slots.has(list[i].id)) list[i] = siblings[at++];
         return;
       }
       const category = aacCategory ? list.find((c) => c.id === aacCategory) : null;
@@ -2894,12 +3468,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return;
     }
     const category = boardData2().find((c) => c.id === aacCategory);
-    const count2 = grid.children.length, min = Math.max(64, (innerWidth <= 700 ? 92 : 124) * aacScale);
+    const count2 = !category && aacScope === "general" && aacTopic === "all" ? aac.querySelectorAll(".aac-tile-wrap").length : grid.children.length, min = Math.max(64, (innerWidth <= 700 ? 92 : 124) * aacScale);
     let columns = Math.max(1, Math.floor((grid.clientWidth + 14) / (min + 14))), size = min;
     if ((category == null ? void 0 : category.columns) && !aacPresenting) columns = Math.min(columns, category.columns);
     aac.classList.toggle("aac-presenting", aacPresenting);
     if (aacPresenting) {
-      const minCell = grid.classList.contains("aac-categories") ? 96 : 80, gap = 10;
+      const minCell = grid.classList.contains("aac-categories") ? count2 > 40 ? 140 : 96 : 80, gap = 10;
       const top = grid.getBoundingClientRect().top, room = Math.max(140, innerHeight - top - 24), width = grid.clientWidth;
       let best = null;
       for (let c = 1; c <= Math.max(1, Math.floor(width / minCell)); c++) {
@@ -2914,9 +3488,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         size = Math.max(minCell, 96 * aacScale);
       }
     }
-    grid.style.setProperty("--aac-columns", columns);
-    grid.style.setProperty("--aac-cell", Math.max(aacPresenting ? 80 : 64, size) + "px");
-    grid.style.setProperty("--aac-scale", aacScale);
+    for (const g of aac.querySelectorAll(".aac-grid")) {
+      g.style.setProperty("--aac-columns", columns);
+      g.style.setProperty("--aac-cell", Math.max(aacPresenting ? 80 : 64, size) + "px");
+      g.style.setProperty("--aac-scale", aacScale);
+    }
   }, exitBoardFullscreen2 = function() {
     var _a2;
     aacPresenting = false;
@@ -3189,8 +3765,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } else if (k === "content") {
       const TI = TINFO[E.type] || ["\u05E4\u05E8\u05D9\u05D8", "\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD", "", (x) => x];
       const its = E.items.filter(hasFace);
-      body = `<h2 class="wz-h">\u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD ${TI[1]}</h2><p class="wz-p">${esc(TI[2] || "")}<br>\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05E9\u05EA\u05D5\u05E1\u05D9\u05E4\u05D5 ${"= " + TI[0]} \u05D1\u05DE\u05E9\u05D7\u05E7. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DE\u05DB\u05DE\u05D4 \u05DE\u05E7\u05D5\u05E8\u05D5\u05EA.</p>
-  <div class="wz-src"><button class="wz-big" data-wz="lib"><span>${ic("dots")}</span><b>\u05D1\u05D7\u05D9\u05E8\u05D4 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4</b><small>\u05DE\u05D0\u05D5\u05EA \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD, \u05DB\u05DC \u05D0\u05D7\u05D3 \u05E2\u05DD \u05D4\u05E9\u05DD \u05E9\u05DC\u05D5 \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA</small></button><button class="wz-big" data-wz="up"><span>${ic("image")}</span><b>\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</b><small>\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF. \u05D0\u05D7\u05E8\u05D9 \u05D4\u05D4\u05E2\u05DC\u05D0\u05D4 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DD</small></button></div>
+      body = `<h2 class="wz-h">\u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD ${TI[1]}</h2><p class="wz-p">${esc(TI[2] || "")}<br>\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05E9\u05EA\u05D5\u05E1\u05D9\u05E4\u05D5 ${"= " + TI[0]} \u05D1\u05DE\u05E9\u05D7\u05E7.</p>
+  <div class="wz-src one"><button class="wz-big" data-wz="lib"><span>${ic("image")}</span><b>${its.length ? "\u05D4\u05D5\u05E1\u05E4\u05EA \u05E2\u05D5\u05D3 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA" : "\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA"}</b><small>\u05DE\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD, \u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF, \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05D0\u05D5 \u05E1\u05DE\u05DC\u05D9\u05DD</small></button></div>
   <div class="wz-have">${its.length ? `<b>\u05E0\u05D5\u05E1\u05E4\u05D5 ${its.length} ${TI[1]}</b><div class="wz-its">${its.slice(-30).map((it) => `<span class="wz-it">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<em>${esc(it.emoji || it.e || "")}</em>`}<small>${esc(it.text || "")}</small></span>`).join("")}</div>` : '<span class="wz-none">\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD</span>'}</div>`;
       const pr = its.length ? "" : "\u05D4\u05D5\u05E1\u05D9\u05E4\u05D5 \u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3";
       foot = `<button class="btn g wz-next" data-wz="next" ${pr ? "disabled" : ""}>\u05D4\u05D1\u05D0</button>${pr ? `<span class="wz-why">${pr}</span>` : ""}`;
@@ -3254,7 +3830,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   ${bgm === "art" ? `<div class="wz-arts">${Object.entries(BGART).filter(([a]) => a !== "space").map(([a, v]) => `<button class="wz-art ${E.bgArt === a ? "on" : ""}" data-wza="${a}"><span style="${artStyle(a)}"></span><b>${v.n}</b></button>`).join("")}</div>
   ` : `<p class="wz-note">\u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05DE\u05E7\u05D1\u05DC\u05D9\u05DD \u05D0\u05D5\u05D8\u05D5\u05DE\u05D8\u05D9\u05EA \u05D2\u05D5\u05D5\u05DF \u05D1\u05D4\u05D9\u05E8 \u05DE\u05D4\u05E6\u05D1\u05E2 \u05E9\u05D1\u05D7\u05E8\u05EA\u05DD</p><div class="wz-ths">${["#ffffff", "#ffe9a6", "#ffc9d9", "#bfe3ff", "#c8efb0", "#dccbff", "#ffd1a8"].map((c) => `<button class="wz-col ${!E.bgArt && E.cBg === c ? "on" : ""}" data-wzcol="${c}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}<label class="wz-col wz-colpick ${!E.bgArt && E.cBg && !["#ffffff", "#ffe9a6", "#ffc9d9", "#bfe3ff", "#c8efb0", "#dccbff", "#ffd1a8"].includes(E.cBg) ? "on" : ""}" style="background:${E.cBg || "#fff"}" title="\u05E6\u05D1\u05E2 \u05DC\u05D1\u05D7\u05D9\u05E8\u05D4">\u{1F3A8}<input type="color" id="wzcolor" value="${E.cBg || "#e3f4ff"}"></label></div><h3 class="wz-sub">\u05D3\u05D5\u05D2\u05DE\u05D4 \u05D1\u05E8\u05E7\u05E2</h3><div class="wz-chips">${PATS.map(([v, l]) => `<button class="wz-chip wz-vis ${(E.pattern || "") === v ? "on" : ""}" data-wzpat="${v}"><span class="psw pswz ${v ? "pat-" + v : ""}"></span><b>${l}</b></button>`).join("")}</div>`}<h3 class="wz-sub">\u05E6\u05D5\u05E8\u05EA \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD</h3><div class="wz-chips">${[["sq", "\u05DE\u05E8\u05D5\u05D1\u05E2\u05D9\u05DD", "6px"], ["", "\u05DE\u05E2\u05D5\u05D2\u05DC\u05D9\u05DD", "14px"], ["pill", "\u05E2\u05D2\u05D5\u05DC\u05D9\u05DD", "50%"]].map(([v, l, rd]) => `<button class="wz-chip wz-vis ${(E.shape || "") === v ? "on" : ""}" data-wzsh="${v}"><span class="shape-example shz" style="border-radius:${rd}" aria-hidden="true">\u05D0</span><b>${l}</b></button>`).join("")}</div>`;
       const th = THEMES[E.theme] || THEMES.fun, art = E.bgArt && BGART[E.bgArt], sample = E.items.filter(hasFace).slice(0, 4).length >= 3 ? E.items.filter(hasFace).slice(0, 4) : [{ e: "\u{1F34E}" }, { e: "\u{1F436}" }, { e: "\u2B50" }], csz = { 1: 52, 2: 68, 3: 86 }[+E.size || 2];
-      body = `<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>\u05DB\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D9\u05D9\u05E8\u05D0\u05D4</small><div class="wz-prevbox ${E.pattern ? "pat-" + E.pattern : ""}" style="--hink:${th.ink};background-color:${art ? art.bg : E.cBg || th.bg};${art ? artStyle(E.bgArt) : ""}"><b style="color:${art ? "#26323a" : th.ink}">${esc(E.title || T[E.type].n)}</b><div class="wz-prevcards" style="--csz:${csz}px">${sample.map((it) => `<span style="background:${E.cCard || th.pc};border-color:${th.line};border-radius:${{ sq: "6px", pill: "50%" }[E.shape] || "18px"}">${it.img ? `<img src="${esc(it.img)}" alt="">` : esc(it.e || it.emoji || "")}</span>`).join("")}</div></div></div></div>`;
+      body = `<div class="wz-lookrow"><div class="wz-lookpick">${DESIGNS[E.type] ? '<h3 class="wz-sub">\u05E2\u05D9\u05E6\u05D5\u05D1 \u05D4\u05DE\u05E9\u05D7\u05E7</h3>' + designPick(E, (v) => `data-wzdesign="${v}"`) + '<h3 class="wz-sub">\u05D4\u05E8\u05E7\u05E2</h3>' : ""}${body}</div><div class="wz-prev"><small>\u05DB\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D9\u05D9\u05E8\u05D0\u05D4</small><div class="wz-prevbox ${E.pattern ? "pat-" + E.pattern : ""}" style="--hink:${th.ink};background-color:${art ? art.bg : E.cBg || th.bg};${art ? artStyle(E.bgArt) : ""}"><b style="color:${art ? "#26323a" : th.ink}">${esc(E.title || T[E.type].n)}</b><div class="wz-prevcards" style="--csz:${csz}px">${sample.map((it) => `<span style="background:${E.cCard || th.pc};border-color:${th.line};border-radius:${{ sq: "6px", pill: "50%" }[E.shape] || "18px"}">${it.img ? `<img src="${esc(it.img)}" alt="">` : esc(it.e || it.emoji || "")}</span>`).join("")}</div></div></div></div>`;
       foot = `<button class="btn g wz-next" data-wz="next">\u05D4\u05D1\u05D0</button>`;
     } else if (k === "game") {
       const N = E.items.filter(hasFace).length;
@@ -3369,6 +3945,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       E.title = E.title || T[type].n;
       WZ.step = 1;
       return wizRender2();
+    }
+    const dz = e.target.closest("[data-wzdesign]");
+    if (dz) {
+      E.design = dz.dataset.wzdesign;
+      change2();
+      return;
     }
     const a = e.target.closest("[data-wza]");
     if (a) {
@@ -3494,11 +4076,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return wizRender2();
     }
     if (v === "lib") return bulkLib2();
-    if (v === "up") {
-      pickTarget = null;
-      $("#fimg").multiple = true;
-      return $("#fimg").click();
-    }
     if (v === "back") {
       WZ.step--;
       if (WZ.step === 0) {
@@ -3589,7 +4166,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, faces2 = function(g) {
     const fs = [];
     for (const o of g.items) {
-      if (safeSrc(o.img)) fs.push(`<span class="fx"><img src="${esc(safeSrc(o.img))}" alt=""></span>`);
+      if (isSym(o.img)) fs.push(`<span class="fx">${symImg(o)}</span>`);
+      else if (safeSrc(o.img)) fs.push(`<span class="fx"><img src="${esc(safeSrc(o.img))}" alt=""></span>`);
       else if (o.emoji) fs.push(`<span class="fx">${esc(o.emoji)}</span>`);
       else if (o.text) fs.push(`<span class="fx t">${esc(o.text.slice(0, 14))}</span>`);
       if (fs.length >= 3) break;
@@ -3597,7 +4175,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return fs.length ? fs.join("") : ART[g.type];
   }, mv2 = function(o, cls = "mvc") {
     const s = o && safeSrc(o.img);
-    return `<span class="${cls}">${s ? `<img src="${esc(s)}" alt="" loading="lazy">` : o && o.emoji && emojiOK(o.emoji) ? `<span class="mve">${esc(o.emoji)}</span>` : `<span class="mvt">${esc(String(o && o.text || "").slice(0, 10))}</span>`}</span>`;
+    return `<span class="${cls}">${isSym(s) ? symImg(o, "mve") : s ? `<img src="${esc(s)}" alt="" loading="lazy">` : o && o.emoji && emojiOK(o.emoji) ? `<span class="mve">${esc(o.emoji)}</span>` : `<span class="mvt">${esc(String(o && o.text || "").slice(0, 10))}</span>`}</span>`;
   }, miniViz2 = function(g) {
     const its = (g.items || []).filter(hasFace), vis = (g.items || []).filter(hasVis), pick2 = (a, n) => {
       const r = [];
@@ -3649,7 +4227,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         return wrap(`<div class="mvflip"><span class="f1">${mv2(V[0], "mvc lg")}</span><span class="f2">${esc(String((its[0] || {}).text || "\u05DE\u05D9\u05DC\u05D4").slice(0, 10))}</span></div>`);
       case "wheel": {
         const n = Math.min(Math.max(its.length, 4), 8), cs = P;
-        return wrap(`<div class="mvwheel" style="background:conic-gradient(${Array.from({ length: n }, (_, i) => `${cs[i % cs.length]} ${i * 360 / n}deg ${(i + 1) * 360 / n}deg`).join(",")})"><i></i>${its.slice(0, n).map((x, i) => `<span class="mvwe" style="transform:rotate(${(i + 0.5) * 360 / n}deg) translateY(-30px) rotate(-${(i + 0.5) * 360 / n}deg)">${esc(x.emoji || "")}</span>`).join("")}</div><span class="mvptr">\u25BC</span>`);
+        return wrap(`<div class="mvwheel" style="background:conic-gradient(${Array.from({ length: n }, (_, i) => `${cs[i % cs.length]} ${i * 360 / n}deg ${(i + 1) * 360 / n}deg`).join(",")})"><i></i>${its.slice(0, n).map((x, i) => `<span class="mvwe" style="transform:rotate(${(i + 0.5) * 360 / n}deg) translateY(-30px) rotate(-${(i + 0.5) * 360 / n}deg)">${isSym(x.img) ? symImg(x) : esc(x.emoji || "")}</span>`).join("")}</div><span class="mvptr">\u25BC</span>`);
       }
       case "money": {
         const x = its[0] || {};
@@ -3662,7 +4240,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       case "clock": {
         const tm = String((its.find((x) => x.time) || {}).time || "10:10").split(":"), hh = +tm[0] % 12, mm = +tm[1] || 0, it0 = its.find((x) => x.time && x.emoji);
-        return wrap(`${it0 ? `<span class="mvcle">${esc(it0.emoji)}</span>` : ""}<div class="mvclock"><i class="h" style="transform:rotate(${hh * 30 + mm / 2}deg)"></i><i class="m" style="transform:rotate(${mm * 6}deg)"></i>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `<b style="transform:rotate(${i * 30}deg)"></b>`).join("")}</div>`);
+        return wrap(`${it0 ? `<span class="mvcle">${isSym(it0.img) ? symImg(it0) : esc(it0.emoji)}</span>` : ""}<div class="mvclock"><i class="h" style="transform:rotate(${hh * 30 + mm / 2}deg)"></i><i class="m" style="transform:rotate(${mm * 6}deg)"></i>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `<b style="transform:rotate(${i * 30}deg)"></b>`).join("")}</div>`);
       }
       case "puzzle": {
         const x = V[0];
@@ -3695,8 +4273,23 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const meta = `<div class="gm">${cardScroll2(t.n + " \xB7 " + n + " " + (g.type === "wheel" ? "\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA" : "\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD"))}</div>`;
     if (g.shared || tpl) return `<article class="gc2" tabindex="0" data-use="${g.id}" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" style="--c:${t.c}"><div class="gv">${miniViz2(g)}<div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${ic("play")}</button>${g.builtin || g.shared ? "" : `<button class="btn w sm ic" data-more="${g.id}" aria-label="\u05E2\u05D5\u05D3 \u05E4\u05E2\u05D5\u05DC\u05D5\u05EA">${ic("more")}</button>`}</div></div></div><div class="gb"><h3>${cardScroll2(g.title || "\u05DE\u05E9\u05D7\u05E7 \u05DC\u05DC\u05D0 \u05E9\u05DD")}</h3></div></article>`;
     return `<article class="gc2" tabindex="0" data-edit="${g.id}" title="\u05E2\u05E8\u05D9\u05DB\u05D4" style="--c:${t.c}"><div class="gv">${miniViz2(g)}<button class="fav ${g.fav ? "on" : ""}" data-fav="${g.id}" aria-label="${g.fav ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"}" title="\u05DE\u05D5\u05E2\u05D3\u05E3">${g.fav ? "\u2605" : "\u2606"}</button><div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${ic("play")}</button><button class="btn w sm ic" data-more="${g.id}" aria-label="\u05E2\u05D5\u05D3 \u05E4\u05E2\u05D5\u05DC\u05D5\u05EA">${ic("more")}</button></div></div></div><div class="gb"><h3>${cardScroll2(g.title || "\u05DE\u05E9\u05D7\u05E7 \u05DC\u05DC\u05D0 \u05E9\u05DD")}</h3></div></article>`;
-  }, hrow2 = function(inner, goto, label, count2) {
-    return `<div class="hs ${goto === "mine" ? "hs-plain" : ""}"><div class="hs-track">${inner}</div>${goto === "mine" ? "" : `<button class="hs-all" data-goto="${goto}"><b>${label}</b><span aria-hidden="true">\u2190</span></button>`}</div>`;
+  }, hrow2 = function(inner, goto, label) {
+    return `<div class="hs"><div class="hs-track">${inner}</div><button class="hs-all" data-goto="${goto}"><b>${label}</b><span aria-hidden="true">\u2190</span></button></div>`;
+  }, fitRow2 = function(t) {
+    if (!t.offsetWidth) return;
+    const edge = t.getBoundingClientRect().left, k = [...t.children];
+    k.forEach((c) => c.classList.toggle("off", c.getBoundingClientRect().right <= edge + 8));
+    const b = t.nextElementSibling;
+    if (b.dataset.goto === "mine") {
+      const fits = !k.length || k[k.length - 1].getBoundingClientRect().left >= edge - 2;
+      b.hidden = fits;
+      t.parentElement.classList.toggle("hs-plain", fits);
+    }
+  }, fitRows2 = function(root) {
+    root.querySelectorAll(".hs-track").forEach((t) => {
+      fitRow2(t);
+      if (rowFit) rowFit.observe(t);
+    });
   }, renderHome2 = function() {
     if (KIOSK) return;
     const q = $("#q").value.trim();
@@ -3977,15 +4570,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const tile = (k) => `<button class="dty" aria-label="\u05D9\u05E6\u05D9\u05E8\u05EA \u05DE\u05E9\u05D7\u05E7: ${T[k].n}" data-new="${k}" style="--c:${T[k].c}"><span class="art">${ART[k]}</span><b>${T[k].n}</b><small>${T[k].d}</small></button>`;
     d.innerHTML = `
  <section class="ds"><h2 class="dh2">\u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05D9</h2>${mineAll.length ? "" : '<div class="dh-link"><button class="btn w sm" data-goto="mine">\u05DC\u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05D9</button></div>'}
-  ${mineAll.length ? hrow2(mineAll.slice(0, 8).map(card2).join(""), "mine", "\u05DC\u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", mineAll.length) : `<div class="dempty"><span class="dei">\u{1F3B2}</span><div><b>\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05DC\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</b><span>\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E1\u05D5\u05D2, \u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05D5 \u05DE\u05D9\u05DC\u05D9\u05DD, \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD.</span></div><button class="btn g" data-goto="new">\uFF0B \u05DE\u05E9\u05D7\u05E7 \u05E8\u05D0\u05E9\u05D5\u05DF</button></div>`}
+  ${mineAll.length ? hrow2(mineAll.slice(0, 8).map(card2).join(""), "mine", "\u05DC\u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD") : `<div class="dempty"><span class="dei">\u{1F3B2}</span><div><b>\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05DC\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</b><span>\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E1\u05D5\u05D2, \u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05D5 \u05DE\u05D9\u05DC\u05D9\u05DD, \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD.</span></div><button class="btn g" data-goto="new">\uFF0B \u05DE\u05E9\u05D7\u05E7 \u05E8\u05D0\u05E9\u05D5\u05DF</button></div>`}
  </section>
- <section class="ds"><h2 class="dh2">\u05DE\u05D4 \u05D1\u05D5\u05E0\u05D9\u05DD \u05D4\u05D9\u05D5\u05DD?</h2>${hrow2(POP.map(tile).join(""), "new", "\u05DB\u05DC \u05D4\u05E1\u05D5\u05D2\u05D9\u05DD", Object.keys(T).length)}</section>
- <section class="ds"><h2 class="dh2">\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D5\u05EA</h2>${hrow2(FEAT.map(card2).join(""), "tpl", "\u05DC\u05DB\u05DC \u05D4\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA", TP.length)}</section>
+ <section class="ds"><h2 class="dh2">\u05DE\u05D4 \u05D1\u05D5\u05E0\u05D9\u05DD \u05D4\u05D9\u05D5\u05DD?</h2>${hrow2(POP.map(tile).join(""), "new", "\u05DB\u05DC \u05D4\u05E1\u05D5\u05D2\u05D9\u05DD")}</section>
+ <section class="ds"><h2 class="dh2">\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D5\u05EA</h2>${hrow2(FEAT.map(card2).join(""), "tpl", "\u05DC\u05DB\u05DC \u05D4\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA")}</section>
  ${studs.length ? `<section class="ds dclass"><h2 class="dh2">\u05D4\u05DB\u05D9\u05EA\u05D4 \u05E9\u05DC\u05D9</h2>
   <div class="dstu">${studs.slice(0, 14).map((n) => `<span class="ds1">${avatar2(n, "sav lg")}<b>${esc(n)}</b></span>`).join("")}${studs.length > 14 ? `<span class="ds1 more">+${studs.length - 14}</span>` : ""}<span style="flex:1"></span><div class="dsb"><button class="btn w" data-dset>\u05E0\u05D9\u05D4\u05D5\u05DC</button></div></div>
  </section>` : ""}
  ${window.FBX ? `<section class="page-banner hban comm-only" style="--banner:#ddf3ff"><div class="wrap"><div><h1>\u05E7\u05D4\u05D9\u05DC\u05EA \u05D4\u05DE\u05D5\u05E8\u05D9\u05DD</h1><p>\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DE\u05D5\u05E8\u05D5\u05EA \u05D5\u05DE\u05D5\u05E8\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD \u05E9\u05D9\u05EA\u05E4\u05D5. \u05DC\u05D5\u05E7\u05D7\u05D9\u05DD \u05E2\u05D5\u05EA\u05E7 \u05D5\u05DE\u05E9\u05E0\u05D9\u05DD.</p><button class="btn g" data-goto="comm">\u05DC\u05E7\u05D4\u05D9\u05DC\u05D4</button></div><span class="banner-art" aria-hidden="true">${sectionArt2("comm")}</span></div></section>` : ""}
  <div id="dcomm"></div>`;
+    fitRows2(d);
     window.dashHook && window.dashHook($("#dcomm"));
   }, newGame2 = function(type, folder) {
     if (!canCreate2()) {
@@ -4160,6 +4754,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, playerHTML2 = function(g) {
     const doc = new DOMParser().parseFromString(SRC, "text/html");
     doc.querySelectorAll("script:not(#app)").forEach((s) => s.remove());
+    const ws = document.getElementById("worlds");
+    if (ws) doc.getElementById("app").before(doc.importNode(ws, true));
     const sc = doc.createElement("script");
     sc.id = "emb";
     sc.type = "application/json";
@@ -4315,7 +4911,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (g.type !== "snakes" && g.type !== "memory") h += n ? `<details class="content-how"><summary>${esc(TI[3](n))} \xB7 \u05D0\u05D9\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD?</summary><p>${esc(TI[2])}</p></details>` : infoStrip;
     if (g.type === "memory") h += pairSummary2(g);
     if (!n && g.type !== "snakes" && g.type !== "sort" && g.type !== "meal") {
-      h += `<div class="emptyc drop"><b>\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF ${TI[1]}</b><span>\u05D0\u05D9\u05DA \u05DC\u05D4\u05EA\u05D7\u05D9\u05DC?</span><div class="ewys"><button class="ew" data-a="pick">${ic("image")}<b>\u05DC\u05D4\u05E2\u05DC\u05D5\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</b><small>\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 = ${TI[0]}. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05DC\u05DB\u05D0\u05DF</small></button><button class="ew" data-a="bulklib">${ic("dots")}<b>\u05DC\u05D1\u05D7\u05D5\u05E8 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4</b><small>\u05DE\u05D0\u05D5\u05EA \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05E2\u05DD \u05E9\u05DE\u05D5\u05EA \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA</small></button></div></div>`;
+      h += `<div class="emptyc drop"><b>\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF ${TI[1]}</b><div class="ewys one"><button class="ew" data-a="bulklib">${ic("image")}<b>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</b><small>\u05DE\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF, \u05DE\u05D4\u05DE\u05D7\u05E9\u05D1, \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05D0\u05D5 \u05E1\u05DE\u05DC\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05DC\u05DB\u05D0\u05DF</small></button></div></div>`;
     }
     const rows = (f) => `<div class="its">${g.items.map((it, i) => f(it, i).replace(/^<div class="(it|qc)"/, `<div data-rid="${it.id}" class="$1"`)).join("")}</div><!--ADDROW-->`;
     const P_ = "items.";
@@ -4523,16 +5119,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     grid.innerHTML = groups.some(([, items]) => items.length) ? groups.map(([cat, items]) => items.length ? `<section class="emoji-section" data-emoji-section="${esc(cat)}"><h4>${esc(cat)}</h4><div class="emoji-section-grid">${items.map((item) => `<button class="li ${sel && sel.has(item.e) ? "on" : ""}" ${sel ? `aria-pressed="${sel.has(item.e)}"` : ""} data-le="${esc(item.e)}" data-ln="${esc(item.n)}" aria-label="${esc(item.n)}" title="${esc(item.n)}"><span>${esc(item.e)}</span><small>${esc(item.n)}</small></button>`).join("")}</div></section>` : "").join("") : '<p class="hint" style="text-align:center;padding:24px">\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0. \u05E0\u05E1\u05D5 \u05E9\u05DD \u05D0\u05D7\u05E8.</p>';
   }, bindLib2 = function(sel, onPick) {
     libGrid2(sel);
-    const input = $("#lq"), jumps = $(".emoji-jumps");
-    if (jumps) {
-      const fade = () => {
-        const rect = jumps.getBoundingClientRect(), buttons = [...jumps.children];
-        jumps.classList.toggle("can-left", buttons.some((button) => button.getBoundingClientRect().left < rect.left - 1));
-        jumps.classList.toggle("can-right", buttons.some((button) => button.getBoundingClientRect().right > rect.right + 1));
-      };
-      jumps.onscroll = fade;
-      requestAnimationFrame(fade);
-    }
+    const input = $("#lq");
+    jumpsFade2();
     input == null ? void 0 : input.addEventListener("input", () => {
       libQ = input.value;
       $("#library-search-scope").hidden = !libQ.trim();
@@ -4569,48 +5157,131 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       return false;
     };
-  }, bulkLib2 = function() {
-    const sel = /* @__PURE__ */ new Map();
-    let tab = MEDIA.size ? "mine" : "lib";
+  }, mediaSwap2 = function(sheet, html, on) {
+    const box = (sheet == null ? void 0 : sheet.isConnected) && !$("#modal").classList.contains("closing") ? sheet.querySelector(".media-content:not(.mt-ghost)") : null;
+    if (!box) return false;
+    const bar = sheet.querySelector(".mtabs"), tabs = bar ? [...bar.querySelectorAll("[role=tab]")] : [], key = (b) => b.dataset.mt || b.dataset.bt;
+    const from = tabs.findIndex((b) => b.classList.contains("on")), to = tabs.findIndex((b) => key(b) === on), moved = to >= 0 && from !== to;
+    tabs.forEach((b, i) => {
+      b.classList.toggle("on", i === to);
+      b.setAttribute("aria-selected", i === to);
+    });
+    if (moved) bar.style.setProperty("--i", to);
+    sheet.querySelectorAll(".mt-ghost").forEach((g) => g.remove());
+    const calm = document.documentElement.classList.contains("a11y-nomotion") || matchMedia("(prefers-reduced-motion:reduce)").matches;
+    let ghost = null;
+    if (moved && !calm) {
+      ghost = box.cloneNode(true);
+      ghost.removeAttribute("id");
+      ghost.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+      ghost.className = "media-content mt-ghost";
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.inert = true;
+      ghost.style.cssText = `top:${box.offsetTop}px;left:${box.offsetLeft}px;width:${box.offsetWidth}px;height:${box.offsetHeight}px`;
+    }
+    const at = box.scrollTop, focused = box.contains(document.activeElement);
+    box.innerHTML = html;
+    box.scrollTop = 0;
+    if (moved) {
+      const dir = to > from ? -1 : 1;
+      sheet.style.setProperty("--dir", dir);
+      if (ghost) {
+        box.after(ghost);
+        ghost.scrollTop = at;
+      }
+      box.classList.remove("swap");
+      bar.classList.remove("mt-go");
+      void box.offsetWidth;
+      box.classList.add("swap");
+      bar.classList.add("mt-go");
+      clearTimeout(swapT);
+      swapT = setTimeout(() => {
+        ghost == null ? void 0 : ghost.remove();
+        box.classList.remove("swap");
+        bar.classList.remove("mt-go");
+      }, 720);
+    }
+    if (focused) sheet.focus({ preventScroll: true });
+    return true;
+  }, jumpsFade2 = function() {
+    const jumps = $("#modal .emoji-jumps");
+    if (!jumps) return;
+    const fade = () => {
+      const end = jumps.scrollWidth - jumps.clientWidth, at = Math.abs(jumps.scrollLeft), rtl = getComputedStyle(jumps).direction === "rtl", start2 = at > 2, more = at < end - 2;
+      jumps.classList.toggle("can-left", rtl ? more : start2);
+      jumps.classList.toggle("can-right", rtl ? start2 : more);
+    };
+    jumps.onscroll = fade;
+    requestAnimationFrame(fade);
+  }, bulkLib2 = function(opts = {}) {
+    const sel = /* @__PURE__ */ new Map(), target = E;
+    let tab = MEDIA.size ? "mine" : "lib", sheet = null, handler = null;
+    symQ = "";
+    symFor = "";
+    mQuery = "";
+    freshMedia.clear();
     const toItem = (x) => {
       const o = { emoji: x.e || "", img: x.img || "" };
       return QUIZLIKE(E.type) ? __spreadProps(__spreadValues({}, o), { text: "", opts: [x.n, "", ""], ans: 0 }) : E.type === "count" ? __spreadProps(__spreadValues({}, o), { n: 3, text: "" }) : E.type === "match" ? __spreadProps(__spreadValues({}, o), { b: { text: x.n } }) : E.type === "money" ? __spreadProps(__spreadValues({}, o), { text: x.n, price: 5 }) : __spreadProps(__spreadValues({}, o), { text: x.n });
     };
     const foot = () => {
       const n = sel.size, c = $("#lcount"), b = $("[data-ladd]");
-      if (c) c.textContent = n ? `\u05E0\u05D1\u05D7\u05E8\u05D5 ${n}` : "\u05D1\u05D7\u05E8\u05D5 \u05DB\u05DE\u05D4 \u05E9\u05E8\u05D5\u05E6\u05D9\u05DD";
+      if (c) c.textContent = n ? `\u05E0\u05D1\u05D7\u05E8\u05D5 ${n}` : opts.word ? "" : "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DB\u05DE\u05D4 \u05D9\u05D7\u05D3";
       if (b) {
         b.disabled = !n;
         b.textContent = n ? `\u05D4\u05D5\u05E1\u05E4\u05D4 (${n})` : "\u05D4\u05D5\u05E1\u05E4\u05D4";
       }
     };
+    const takeFresh = () => {
+      for (const id of freshMedia) {
+        const m = MEDIA.get(id);
+        if (m) sel.set(m.id, { img: m.img, n: m.name });
+      }
+      freshMedia.clear();
+    };
+    const toggle = (id, x, btn) => {
+      if (sel.has(id)) sel.delete(id);
+      else sel.set(id, x);
+      btn.classList.toggle("on", sel.has(id));
+      btn.setAttribute("aria-pressed", sel.has(id));
+      sfx2("tap");
+      foot();
+    };
+    const stored = () => {
+      takeFresh();
+      if (tab === "mine") draw();
+      else foot();
+    };
+    const markSyms = () => document.querySelectorAll("#symgrid [data-sym]").forEach((b) => {
+      const on = sel.has("sym:" + b.dataset.sym);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+    });
     const draw = () => {
-      modal2(`<h3>\u05D1\u05D7\u05D9\u05E8\u05D4 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4</h3><p class="hint">\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DB\u05DE\u05D4 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05D5\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05D0\u05D5\u05EA\u05DD \u05D9\u05D7\u05D3.</p><div class="mtabs" role="tablist" aria-label="\u05DE\u05E7\u05D5\u05E8 \u05D4\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD"><button class="${tab === "lib" ? "on" : ""}" role="tab" aria-selected="${tab === "lib"}" data-bt="lib">${ic("dots")}\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9</button><button class="${tab === "mine" ? "on" : ""}" role="tab" aria-selected="${tab === "mine"}" data-bt="mine">${ic("bmark")}\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button></div><div class="media-content">${tab === "lib" ? libHTML2(false) : mineHTML2(/* @__PURE__ */ new Set([...sel.keys()]), "multi")}</div><div class="lfoot media-footer"><span id="lcount"></span><button class="btn g" data-ladd disabled>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>`, (e) => {
+      const body = tab === "sym" ? symHTML2() : tab === "lib" ? libHTML2(false) : mineHTML2(/* @__PURE__ */ new Set([...sel.keys()]), "multi");
+      if (!mediaSwap2(sheet, body, tab)) modal2(`<h3>\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</h3>${pickTabs(["mine", "lib", "sym"], tab, "bt")}<div class="media-content">${body}</div><div class="lfoot media-footer">${opts.word ? '<button class="flink" data-addword>\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DE\u05D9\u05DC\u05D4 \u05D1\u05DC\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D4</button>' : ""}<span id="lcount" role="status"></span><button class="btn g" data-ladd disabled>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>`, (e) => {
         const bt = e.target.closest("[data-bt]");
         if (bt) {
+          if (bt.dataset.bt === tab) return;
           tab = bt.dataset.bt;
           return draw();
         }
-        if (tab === "lib" && handler && handler(e)) return;
+        if (e.target.closest("[data-addword]")) {
+          closeM2();
+          return opts.word();
+        }
+        if ((tab === "lib" || tab === "sym") && handler && handler(e)) return;
         if (tab === "mine") {
-          if (mineCommon2(e, draw)) return;
+          if (mineCommon2(e, stored)) return;
           const it = e.target.closest("[data-mi]");
           if (it) {
             const m = MEDIA.get(it.dataset.mi);
-            if (!m) return;
-            if (sel.has(m.id)) {
-              sel.delete(m.id);
-              it.classList.remove("on");
-            } else {
-              sel.set(m.id, { img: m.img, n: m.name });
-              it.classList.add("on");
-            }
-            it.setAttribute("aria-pressed", sel.has(m.id));
-            sfx2("tap");
-            return foot();
+            if (m) toggle(m.id, { img: m.img, n: m.name }, it);
+            return;
           }
         }
         if (e.target.closest("[data-ladd]")) {
+          if (E !== target) return closeM2();
           const list = [...sel.values()];
           addRecent(list.filter((x) => x.e));
           closeM2();
@@ -4622,27 +5293,35 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           toast2(`\u05E0\u05D5\u05E1\u05E4\u05D5 ${out.length}`);
         }
       });
-      $("#modal .sheet").classList.add("wide", "media-sheet");
-      if (tab === "mine") bindMine2(draw);
-      var handler = tab === "lib" ? bindLib2(sel, (x, btn) => {
-        if (sel.has(x.e)) {
-          sel.delete(x.e);
-          btn.classList.remove("on");
-        } else {
-          sel.set(x.e, x);
-          btn.classList.add("on");
-        }
-        btn.setAttribute("aria-pressed", sel.has(x.e));
-        sfx2("tap");
-        foot();
-      }) : null;
+      sheet = $("#modal .sheet");
+      sheet.classList.add("wide", "media-sheet");
+      if (tab === "mine") bindMine2(stored);
+      handler = tab === "sym" ? bindSym2((x, btn) => toggle("sym:" + x.id, { img: symURL(x.id), n: x.n }, btn), markSyms) : tab === "lib" ? bindLib2(sel, (x, btn) => toggle(x.e, x, btn)) : null;
       foot();
     };
     draw();
+  }, symLocal2 = function(q) {
+    q = q.trim();
+    if (!q) return [];
+    const words = symWords(q), roots = words.map(symRoot), seen = /* @__PURE__ */ new Set();
+    const score = (s) => {
+      if (s.n === q) return 9;
+      if ((" " + s.n).includes(" " + q)) return 7;
+      const nw = symWords(s.n);
+      let n = 0;
+      words.forEach((w, i) => {
+        if (nw.includes(w)) n += 3;
+        else if (roots[i].length > 2 && nw.some((x) => symRoot(x) === roots[i])) n += 2;
+      });
+      return n;
+    };
+    return SYMS.map((s, i) => ({ s, i, v: score(s) })).filter((x) => x.v).sort((a, b) => b.v - a.v || a.i - b.i).map((x) => x.s).filter((s) => !seen.has(s.id) && seen.add(s.id));
   }, symHTML2 = function() {
-    return `<div class="emoji-controls sym-controls"><div class="lhead"><input class="inp" id="sq" type="search" enterkeyhint="search" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E1\u05DE\u05DC, \u05DC\u05DE\u05E9\u05DC: \u05DB\u05D0\u05D1 \u05D1\u05D8\u05DF" value="${esc(symQ)}" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E1\u05DE\u05DC \u05EA\u05EA\u05F4\u05D7"></div><nav class="emoji-jumps sym-jumps" aria-label="\u05E7\u05E4\u05D9\u05E6\u05D4 \u05DC\u05E0\u05D5\u05E9\u05D0">${Object.keys(SYMSRC).map((cat) => `<button data-sym-jump="${esc(cat)}">${esc(cat)}</button>`).join("")}</nav></div><div class="lgrid emoji-sections sym-grid" id="symgrid" aria-live="polite"></div><p class="sym-credit">\u05E1\u05DE\u05DC\u05D9\u05DD: \u05E1\u05E8\u05D7\u05D9\u05D5 \u05E4\u05DC\u05D0\u05D5, <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, \u05DE\u05DE\u05E9\u05DC\u05EA \u05D0\u05E8\u05D0\u05D2\u05D5\u05DF. \u05E8\u05D9\u05E9\u05D9\u05D5\u05DF CC BY-NC-SA</p>`;
-  }, bindSym2 = function(onPick) {
+    return `<div class="emoji-controls sym-controls"><div class="lhead"><input class="inp" id="sq" type="search" enterkeyhint="search" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E1\u05DE\u05DC, \u05DC\u05DE\u05E9\u05DC: \u05DB\u05D0\u05D1 \u05D1\u05D8\u05DF" value="${esc(symQ)}" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E1\u05DE\u05DC \u05EA\u05EA\u05F4\u05D7"></div><nav class="emoji-jumps sym-jumps" aria-label="\u05E7\u05E4\u05D9\u05E6\u05D4 \u05DC\u05E0\u05D5\u05E9\u05D0">${Object.keys(SYMSRC).map((cat) => `<button data-sym-jump="${esc(cat)}">${esc(cat)}</button>`).join("")}</nav></div><div class="lgrid emoji-sections sym-grid" id="symgrid" aria-live="polite"></div>`;
+  }, bindSym2 = function(onPick, painted = null) {
+    symPainted = painted;
     symGrid();
+    jumpsFade2();
     const input = $("#sq");
     input == null ? void 0 : input.addEventListener("input", () => {
       symQ = input.value;
@@ -4664,31 +5343,82 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           symGrid();
         }
         const box = jump.closest(".media-content"), target = $('#symgrid [data-sym-section="' + CSS.escape(jump.dataset.symJump) + '"]');
-        if (box && target) box.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - (((_a2 = $(".sym-controls")) == null ? void 0 : _a2.offsetHeight) || 0) - 8), behavior: "auto" });
+        if (box && target) box.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - (((_a2 = $(".sym-controls")) == null ? void 0 : _a2.offsetHeight) || 0) - 8), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth" });
         document.querySelectorAll("[data-sym-jump]").forEach((b) => b.setAttribute("aria-current", b === jump ? "true" : "false"));
         return true;
       }
       const s = e.target.closest("[data-sym]");
       if (s) {
-        onPick({ id: +s.dataset.sym, n: s.dataset.sn });
+        onPick({ id: symId(s.dataset.sym), n: s.dataset.sn }, s);
         return true;
       }
       return false;
     };
-  }, mediaModal2 = function(p, context) {
-    const game = (context == null ? void 0 : context.game) || E;
-    const commit = () => {
-      if (context) {
-        closeM2();
-        context.onChange();
-      } else {
-        change2();
-        closeM2();
-      }
+  }, pickMedia2 = function({ title = "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4", tabs = ["mine", "lib", "sym"], tab, photo = false, mx, word = "", back = null, onClear = null, onPick }) {
+    symQ = "";
+    symFor = word.trim();
+    mQuery = "";
+    freshMedia.clear();
+    if (!tabs.includes(tab)) tab = tabs[0];
+    let sheet = null, h = null;
+    const leave = () => {
+      mDismiss = null;
+      closeM2();
+    }, give = (x) => {
+      leave();
+      onPick(x);
+    }, pickMine = (m) => give({ img: m.img, n: m.name, mine: true }), stored = () => {
+      if (tab === "mine") draw();
     };
-    const o = getP(game, p), board3 = !!context && game.folder === "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA";
-    let tab = board3 && (!safeSrc(o.img) || /^https:\/\/static\.arasaac\.org\//.test(o.img)) ? "sym" : MEDIA.size || safeSrc(o.img) ? "mine" : "lib";
-    if (board3) symQ = o.text || "";
+    const draw = () => {
+      const body = tab === "sym" ? symHTML2() : tab === "lib" ? libHTML2(false) : mineHTML2(null, photo ? "photo" : "pick");
+      if (!mediaSwap2(sheet, body, tab)) modal2(`<h3>${esc(title)}</h3>${pickTabs(tabs, tab)}<div class="media-content">${body}</div><div class="row media-footer">${onClear ? '<button class="btn w" data-rm>\u05D4\u05E1\u05E8\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4</button>' : ""}<span style="flex:1"></span><button class="btn w" data-close>${back ? "\u05D7\u05D6\u05E8\u05D4" : "\u05E1\u05D2\u05D9\u05E8\u05D4"}</button></div>`, (e) => {
+        const mt = e.target.closest("[data-mt]");
+        if (mt) {
+          if (mt.dataset.mt === tab) return;
+          tab = mt.dataset.mt;
+          return draw();
+        }
+        if ((tab === "lib" || tab === "sym") && h && h(e)) return;
+        if (tab === "mine") {
+          if (mineCommon2(e, stored)) return;
+          const it = e.target.closest("[data-mi]");
+          if (it) {
+            clearTimeout(window._pk);
+            window._pk = setTimeout(() => {
+              const m = MEDIA.get(it.dataset.mi);
+              if (m && it.isConnected) pickMine(m);
+            }, 230);
+            return;
+          }
+        }
+        if (onClear && e.target.closest("[data-rm]")) {
+          leave();
+          onClear();
+        }
+      });
+      sheet = $("#modal .sheet");
+      sheet.classList.add("wide", "media-sheet");
+      if (back) mDismiss = () => {
+        leave();
+        back();
+      };
+      if (tab === "mine") bindMine2(stored, { photo, mx });
+      mDbl = tab === "mine" ? ((e) => {
+        const it = e.target.closest("[data-mi]");
+        if (it) {
+          clearTimeout(window._pk);
+          mediaPreview2(it.dataset.mi, draw, pickMine);
+        }
+      }) : null;
+      h = tab === "sym" ? bindSym2((x) => give({ img: symURL(x.id), n: x.n, sym: true })) : tab === "lib" ? bindLib2(null, (x) => {
+        addRecent([x]);
+        give({ emoji: x.e, n: x.n });
+      }) : null;
+    };
+    draw();
+  }, mediaModal2 = function(p, context) {
+    const game = (context == null ? void 0 : context.game) || E, o = getP(game, p), board3 = !!context && game.folder === "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", done = () => context ? context.onChange() : change2();
     const pn = (LIB.find((l) => l.e === o.emoji) || {}).n, emp = (v) => !v || v === pn;
     const auto = (x) => {
       if (p.startsWith("cols.")) {
@@ -4699,66 +5429,25 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         if (emp(o.b.text)) o.b.text = x.n;
       } else if (!["quiz", "count", "snakes"].includes(game.type) && emp(o.text)) o.text = x.n;
     };
-    const pickMine = (m) => {
-      o.img = m.img;
-      o.emoji = "";
-      auto({ n: m.name });
-      commit();
-    };
-    const draw = () => {
-      modal2(`<h3>${board3 ? "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05DB\u05E8\u05D8\u05D9\u05E1" : "\u05EA\u05DE\u05D5\u05E0\u05D4, \u05E1\u05E8\u05D8\u05D5\u05DF \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9"}</h3><div class="mtabs" role="tablist">${board3 ? `<button class="${tab === "sym" ? "on" : ""}" data-mt="sym" role="tab" aria-selected="${tab === "sym"}">${ic("chat")}\u05E1\u05DE\u05DC\u05D9 \u05EA\u05EA\u05F4\u05D7</button>` : ""}<button class="${tab === "lib" ? "on" : ""}" data-mt="lib" role="tab" aria-selected="${tab === "lib"}">${ic("dots")}\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9</button><button class="${tab === "mine" ? "on" : ""}" data-mt="mine" role="tab" aria-selected="${tab === "mine"}">${ic("bmark")}\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button></div><div class="media-content">${tab === "sym" ? symHTML2() : tab === "lib" ? libHTML2(false) : mineHTML2(null, "pick")}</div><div class="row media-footer">${context ? `<button class="btn w" data-media-return>${ic("back")}\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DB\u05E4\u05EA\u05D5\u05E8</button>` : ""}${o.img || o.emoji ? '<button class="btn w" data-rm>\u05D4\u05E1\u05E8\u05D4</button>' : ""}<span style="flex:1"></span><button class="btn" data-close>\u05E1\u05D9\u05D5\u05DD</button></div>`, (e) => {
-        if (e.target.closest("[data-media-return]")) {
-          closeM2();
-          return context.onChange();
-        }
-        const mt = e.target.closest("[data-mt]");
-        if (mt) {
-          tab = mt.dataset.mt;
-          return draw();
-        }
-        if ((tab === "lib" || tab === "sym") && h && h(e)) return;
-        if (tab === "mine") {
-          if (mineCommon2(e, draw)) return;
-          const it = e.target.closest("[data-mi]");
-          if (it) {
-            clearTimeout(window._pk);
-            window._pk = setTimeout(() => {
-              const m = MEDIA.get(it.dataset.mi);
-              if (m) pickMine(m);
-            }, 230);
-            return;
-          }
-        }
-        if (e.target.closest("[data-rm]")) {
-          o.img = "";
-          o.emoji = "";
-          commit();
-        }
-      });
-      $("#modal .sheet").classList.add("wide", "media-sheet");
-      if (tab === "mine") bindMine2(draw);
-      mDbl = tab === "mine" ? ((e) => {
-        const it = e.target.closest("[data-mi]");
-        if (it) {
-          clearTimeout(window._pk);
-          mediaPreview2(it.dataset.mi, draw, pickMine);
-        }
-      }) : null;
-      const h = tab === "sym" ? bindSym2((x) => {
-        o.img = symURL(x.id);
-        o.emoji = "";
-        o.plain = false;
-        if (!o.text) o.text = x.n;
-        commit();
-      }) : tab === "lib" ? bindLib2(null, (x) => {
-        o.emoji = x.e;
+    pickMedia2({
+      tab: board3 && !safeSrc(o.img) && !o.emoji ? "sym" : pickTabOf(o),
+      word: o.text || "",
+      back: context ? context.onChange : null,
+      onClear: o.img || o.emoji ? () => {
         o.img = "";
-        auto(x);
-        addRecent([x]);
-        commit();
-      }) : null;
-    };
-    draw();
+        o.emoji = "";
+        done();
+      } : null,
+      onPick: (x) => {
+        o.img = x.img || "";
+        o.emoji = x.emoji || "";
+        if (board3 && x.sym) {
+          o.plain = false;
+          if (!o.text) o.text = x.n;
+        } else auto(x);
+        done();
+      }
+    });
   }, mediaPut2 = function(m) {
     MEDIA.set(m.id, m);
     L.put("media", m);
@@ -4779,19 +5468,27 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }, addToLib2 = function(img, name, folder) {
     const targetFolder = folder || "\u05DB\u05DC\u05DC\u05D9";
-    if (!img || [...MEDIA.values()].some((m) => m.img === img && (m.folder || "\u05DB\u05DC\u05DC\u05D9") === targetFolder)) return;
-    mediaPut2({ id: uid(), img, name: (name || "\u05EA\u05DE\u05D5\u05E0\u05D4").slice(0, 40), folder: targetFolder, created: Date.now() });
+    if (!img) return "";
+    const same = [...MEDIA.values()].find((m) => m.img === img && (m.folder || "\u05DB\u05DC\u05DC\u05D9") === targetFolder);
+    if (same) return same.id;
+    const id = uid();
+    mediaPut2({ id, img, name: (name || "\u05EA\u05DE\u05D5\u05E0\u05D4").slice(0, 40), folder: targetFolder, created: Date.now() });
+    return id;
   }, mineHTML2 = function(sel, mode) {
-    const fs = mFolders(), items = [...MEDIA.values()];
+    const fs = mFolders(), items = [...MEDIA.values()].filter((m) => mode !== "photo" || !videoOf(m.img));
     if (mFolder && !fs.includes(mFolder)) mFolder = "";
     const list = items.filter((m) => (mQuery ? !mFolder || (m.folder || "\u05DB\u05DC\u05DC\u05D9") === mFolder : mFolder ? (m.folder || "\u05DB\u05DC\u05DC\u05D9") === mFolder : !(m.folder && m.folder !== "\u05DB\u05DC\u05DC\u05D9" && fs.includes(m.folder))) && (!mQuery || String(m.name || "").toLocaleLowerCase().includes(mQuery.toLocaleLowerCase()))).sort((a, b) => (b.created || 0) - (a.created || 0));
     const dirs = !mFolder ? fs.filter((f) => f !== "\u05DB\u05DC\u05DC\u05D9" && (!mQuery || f.includes(mQuery))) : [];
-    return `<div class="storage-browser"><div class="storage-toolbar"><button class="btn g ic sm" data-storage-add-menu aria-label="\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF" title="\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF" aria-haspopup="menu" aria-expanded="false">${ic("plus")}</button><nav class="storage-path" aria-label="\u05DE\u05D9\u05E7\u05D5\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF">${mFolder ? `<button data-mf="" aria-label="\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF \u05D4\u05E8\u05D0\u05E9\u05D9">${ic("back")}</button><button data-mf="">\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b>` : "<b>\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</b>"}</nav></div>
+    return `<div class="storage-browser"><div class="storage-toolbar">${mQuery || list.length || dirs.length ? `<button class="btn g sm" data-library-upload>${ic("upload")}<span>\u05D4\u05E2\u05DC\u05D0\u05D4</span></button>` : ""}<nav class="storage-path" aria-label="\u05DE\u05D9\u05E7\u05D5\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF">${mFolder ? `<button data-mf="" aria-label="\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF \u05D4\u05E8\u05D0\u05E9\u05D9">${ic("back")}</button><button data-mf="">\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b>` : mode === "manage" ? "<b>\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</b>" : ""}</nav><button class="btn w sm" data-storage-add-menu aria-label="\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8" title="\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8" aria-haspopup="menu" aria-expanded="false">${ic("more")}</button></div>
  ${items.length || fs.some((f) => f !== "\u05DB\u05DC\u05DC\u05D9") ? `<label class="storage-search-field"><span aria-hidden="true">${ic("search")}</span><input class="inp storage-search" id="storage-search" type="search" value="${esc(mQuery)}" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E7\u05D1\u05E6\u05D9\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF"></label>` : ""}
- <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map((f) => `<button class="mi storage-directory" data-dir="${esc(f)}" title="\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join("")}${list.map((m) => `<button class="mi ${sel && sel.has(m.id) ? "on" : ""}" ${sel ? `aria-pressed="${sel.has(m.id)}"` : ""} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img) ? '<i class="vbad">\u25B6</i>' : ""}</span><small>${esc(m.name)}</small></button>`).join("")}${!list.length && !dirs.length ? `<div class="mempty">${ic("image")}<b>${mQuery ? "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E7\u05D1\u05E6\u05D9\u05DD" : mFolder || items.length ? "\u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05E8\u05D9\u05E7\u05D4" : "\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD \u05DE\u05EA\u05D7\u05D9\u05DC \u05DB\u05D0\u05DF"}</b><span>${mQuery ? "\u05E0\u05E1\u05D5 \u05DC\u05D7\u05E4\u05E9 \u05D1\u05E9\u05DD \u05D0\u05D7\u05E8." : "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05E4\u05DC\u05D5\u05E1 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05E7\u05D1\u05E6\u05D9\u05DD \u05D0\u05D5 \u05EA\u05D9\u05E7\u05D9\u05D5\u05EA."}</span></div>` : ""}</div></div>`;
-  }, bindMine2 = function(redraw) {
-    libraryDrop = { owner: $("#modal .sheet"), redraw, folder: mFolder || "\u05DB\u05DC\u05DC\u05D9" };
+ <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map((f) => `<button class="mi storage-directory" data-dir="${esc(f)}" title="\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join("")}${list.map((m) => `<button class="mi ${sel && sel.has(m.id) ? "on" : ""} ${freshMedia.has(m.id) ? "fresh" : ""}" ${sel ? `aria-pressed="${sel.has(m.id)}"` : ""} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img) ? '<i class="vbad">\u25B6</i>' : ""}</span><small>${esc(m.name)}</small></button>`).join("")}${!list.length && !dirs.length ? mQuery ? `<div class="mempty">${ic("search")}<b>\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E7\u05D1\u05E6\u05D9\u05DD</b><span>\u05E0\u05E1\u05D5 \u05DC\u05D7\u05E4\u05E9 \u05D1\u05E9\u05DD \u05D0\u05D7\u05E8.</span></div>` : `<button class="mempty mdrop" data-library-upload>${ic("upload")}<b>${mode === "photo" ? "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA" : "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD"}</b><span>\u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05DC\u05DB\u05D0\u05DF.</span></button>` : ""}</div></div>`;
+  }, bindMine2 = function(redraw, options = {}) {
+    libraryDrop = __spreadProps(__spreadValues({}, options), { owner: $("#modal .sheet"), redraw, folder: mFolder || "\u05DB\u05DC\u05DC\u05D9" });
     syncTransferUI2();
+    if (freshMedia.size) setTimeout(() => {
+      freshMedia.clear();
+      document.querySelectorAll(".mi.fresh").forEach((x) => x.classList.remove("fresh"));
+    }, 5e3);
     for (const image of document.querySelectorAll(".storage-browser .mimg img")) {
       const fallback = () => {
         if (!image.isConnected) return;
@@ -4854,9 +5551,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           }
           return;
         }
-        addToLib2(image, name || (id ? "\u05E1\u05E8\u05D8\u05D5\u05DF \u05DE\u05D9\u05D5\u05D8\u05D9\u05D5\u05D1" : videoOf(image) ? "\u05E1\u05E8\u05D8\u05D5\u05DF" : "\u05EA\u05DE\u05D5\u05E0\u05D4"), folder);
-        if (owner.isConnected) back();
-        else toast2("\u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05E0\u05E9\u05DE\u05E8 \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF");
+        const saved = addToLib2(image, name || (id ? "\u05E1\u05E8\u05D8\u05D5\u05DF \u05DE\u05D9\u05D5\u05D8\u05D9\u05D5\u05D1" : videoOf(image) ? "\u05E1\u05E8\u05D8\u05D5\u05DF" : "\u05EA\u05DE\u05D5\u05E0\u05D4"), folder);
+        if (owner.isConnected) {
+          freshMedia.add(saved);
+          back();
+        } else toast2("\u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05E0\u05E9\u05DE\u05E8 \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF");
       } catch (error) {
         if (owner.isConnected) {
           $("#storage-link-status").textContent = "\u05DC\u05D0 \u05E0\u05D9\u05EA\u05DF \u05DC\u05D8\u05E2\u05D5\u05DF \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8. \u05D1\u05D3\u05E7\u05D5 \u05E9\u05D4\u05D5\u05D0 \u05E0\u05D2\u05D9\u05E9, \u05D0\u05D5 \u05D4\u05E2\u05DC\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D5\u05D1\u05E5 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8.";
@@ -4866,14 +5565,20 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }));
     $("#storage-link").focus();
   }, chooseLibraryUpload2 = function(redraw) {
-    const owner = $("#modal .sheet"), folder = mFolder || "\u05DB\u05DC\u05DC\u05D9", input = document.createElement("input");
+    const owner = $("#modal .sheet"), folder = mFolder || "\u05DB\u05DC\u05DC\u05D9", input = document.createElement("input"), { photo, mx } = (libraryDrop == null ? void 0 : libraryDrop.owner) === owner ? libraryDrop : {};
     input.type = "file";
-    input.accept = "image/*,video/*";
+    input.accept = photo ? "image/*" : "image/*,video/*";
     input.multiple = true;
+    input.hidden = true;
+    document.body.append(input);
+    input.oncancel = () => input.remove();
     input.onchange = () => {
-      if (input.files.length) uploadToLib(input.files, { folder, onDone: () => {
+      const files = [...input.files];
+      input.remove();
+      if (files.length) uploadToLib(files, { folder, photo, mx, onDone: (ids) => {
         if (owner == null ? void 0 : owner.isConnected) {
           mQuery = "";
+          ids.forEach((id) => freshMedia.add(id));
           redraw();
         }
       } });
@@ -4897,7 +5602,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const add = e.target.closest("[data-storage-add-menu]");
     if (add) {
       const rect = add.getBoundingClientRect();
-      openStorageMenu2(rect.left, rect.bottom + 6);
+      openStorageMenu2(rect.left, rect.bottom + 6, true);
       return true;
     }
     if (e.target.closest("[data-library-link]")) {
@@ -5039,14 +5744,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     var _a2, _b2;
     (_a2 = mdz.querySelector(".storage-context")) == null ? void 0 : _a2.remove();
     (_b2 = mdz.querySelector("[data-storage-add-menu]")) == null ? void 0 : _b2.setAttribute("aria-expanded", "false");
-  }, openStorageMenu2 = function(x, y) {
+  }, openStorageMenu2 = function(x, y, more) {
     var _a2;
     if (!(libraryDrop == null ? void 0 : libraryDrop.owner.isConnected)) return;
     closeStorageMenu2();
     const menu = document.createElement("div");
     menu.className = "storage-context";
     menu.setAttribute("role", "menu");
-    menu.innerHTML = `<button role="menuitem" data-library-upload>${ic("upload")}\u05D4\u05E2\u05DC\u05D0\u05EA \u05E7\u05D1\u05E6\u05D9\u05DD</button><button role="menuitem" data-mnew>${storageFolderIcon}\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4</button><button role="menuitem" data-library-link>${ic("link")}\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D9\u05E9\u05D5\u05E8</button>`;
+    menu.innerHTML = `${more ? "" : `<button role="menuitem" data-library-upload>${ic("upload")}\u05D4\u05E2\u05DC\u05D0\u05EA \u05E7\u05D1\u05E6\u05D9\u05DD</button>`}<button role="menuitem" data-mnew>${storageFolderIcon}\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4</button><button role="menuitem" data-library-link>${ic("link")}\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D9\u05E9\u05D5\u05E8</button>`;
     menu.style.left = Math.max(8, Math.min(x, innerWidth - 201)) + "px";
     menu.style.top = Math.max(8, Math.min(y, innerHeight - 156)) + "px";
     libraryDrop.owner.append(menu);
@@ -5472,8 +6177,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } catch (e) {
     }
   }, good2 = function(el, quiet) {
-    sfx2("ok");
-    burst2(el || S.lastEl, 9, null, "\u2726");
+    if (!S.world) {
+      sfx2("ok");
+      burst2(el || S.lastEl, 9, null, "\u2726");
+    }
     if (S.team) {
       const c = S.team[S.turn];
       if (!quiet) S.pts[c] = (S.pts[c] || 0) + 1;
@@ -5488,7 +6195,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (!quiet && Math.random() < 0.55) bubble2(praise(), true);
   }, miss2 = function(el, hintEl) {
     S.mist++;
-    sfx2("no");
+    if (!S.world) sfx2("no");
     if (S.team) setTimeout(nextTurn2, 600);
     if (el) {
       el.classList.remove("shake");
@@ -5600,6 +6307,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     startScreen2();
   }, startScreen2 = function() {
     const g = S.base, st = $("#stage"), studs = [];
+    S.world = "";
+    st.classList.remove("wfull");
+    document.body.classList.remove("wplay");
     $("#pinw").hidden = true;
     S.drop = null;
     const first = g.items.find(hasVis) || g.items.find(hasFace);
@@ -5756,6 +6466,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     $("#pst").textContent = [who, g.levels && SCORED(g.type) ? LV[lv] : ""].filter(Boolean).join(" \xB7 ");
     const st = $("#stage");
     st.onclick = null;
+    st.style.removeProperty("--is");
+    S.world = "";
+    S.gr = null;
+    st.classList.remove("wfull");
+    document.body.classList.remove("wplay");
     teamBar2(true);
     ENG[g.type](g, st);
     setupWait2(g, st);
@@ -5817,6 +6532,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     hush2();
     clearInterval(S.timer);
     clearWait2();
+    document.body.classList.remove("wplay");
     if (S.ro) {
       S.ro.disconnect();
       S.ro = null;
@@ -5894,22 +6610,56 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     sfx2("tap");
     const tx = it.textContent.trim();
     tx && say2(tx);
+  }, fitTray2 = function(tray) {
+    const host = $("#stage"), pz = tray.closest(".pzq"), pz0 = pz && pz.style.getPropertyValue("--pz");
+    const fit = () => {
+      if (!tray.isConnected) return removeEventListener("resize", fit);
+      const els = [...tray.querySelectorAll(".dr")];
+      if (!els.length) return;
+      tray.style.position = "relative";
+      host.style.removeProperty("--is");
+      if (pz) pz.style.setProperty("--pz", pz0);
+      const base = parseFloat(getComputedStyle(host).getPropertyValue("--is")) || 1, piece = pz ? els[0].offsetWidth : 0;
+      const size = (k) => {
+        if (pz) pz.style.setProperty("--pz", k < 1 ? (piece * k).toFixed(1) + "px" : pz0);
+        else if (k < 1) host.style.setProperty("--is", (base * k).toFixed(3));
+        else host.style.removeProperty("--is");
+      };
+      const fits = () => {
+        tray.style.maxHeight = "none";
+        const tops = [...new Set(els.map((e) => e.offsetTop))].sort((a, b) => a - b), cs = getComputedStyle(tray), edge = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+        const bottom = Math.max(...els.filter((e) => e.offsetTop <= tops[Math.min(1, tops.length - 1)]).map((e) => e.offsetTop + e.offsetHeight));
+        tray.style.maxHeight = Math.ceil(bottom + (tops.length > 2 ? 26 : parseFloat(cs.paddingBottom)) + edge) + "px";
+        return tray.getBoundingClientRect().bottom + host.scrollTop <= Math.min(innerHeight, host.getBoundingClientRect().bottom) - 6;
+      };
+      for (let k = 1; k > 0.59; k -= 0.05) {
+        size(k);
+        if (fits()) return;
+      }
+      size(0.8);
+      fits();
+    };
+    fit();
+    requestAnimationFrame(() => requestAnimationFrame(fit));
+    setTimeout(fit, 500);
+    addEventListener("resize", fit);
+    tray.querySelectorAll("img").forEach((i) => i.complete || i.addEventListener("load", fit, { once: true }));
   }, board2 = function(st, cfg) {
     const g = S.g, tray = st.querySelector("[data-tray]"), chk = st.querySelector(".chkbtn"), check = g.feedback === "check" && !cfg.instant;
     const upd = () => {
       if (chk) chk.hidden = !!tray.querySelector(".dr") || S.won;
     };
     if (tray) {
-      const fit = () => {
-        if (!tray.isConnected) return removeEventListener("resize", fit);
-        tray.style.maxHeight = "";
-        const r = tray.getBoundingClientRect(), room = innerHeight - r.top - 22;
-        if (r.height > room) tray.style.maxHeight = Math.max(140, room) + "px";
-      };
-      requestAnimationFrame(() => requestAnimationFrame(fit));
-      addEventListener("resize", fit);
+      document.body.classList.add("wplay");
+      fitTray2(tray);
     }
+    const home = (el) => (cfg.home ? cfg.home(el) : tray).append(el), rect = (el) => {
+      const q = S.gr || el.getBoundingClientRect();
+      S.gr = null;
+      return q;
+    };
     const place = (el, t, quiet) => {
+      const r0 = cfg.placed && rect(el);
       cfg.body(t).append(el);
       el.classList.add("good", "done");
       el.removeAttribute("tabindex");
@@ -5918,23 +6668,30 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       else {
         S.done++;
         prog2();
-        if (S.done >= S.total) setTimeout(() => win2(), 500);
+        if (S.done >= S.total) setTimeout(() => {
+          if (S.g === g) win2();
+        }, cfg.outro ? cfg.outro() : 500);
       }
+      if (cfg.placed) cfg.placed(el, t, r0, true);
     };
     S.drop = (el, t) => {
       if (t === tray) {
         if (!check) return;
-        tray.append(el);
+        const r0 = cfg.placed && rect(el);
+        home(el);
         el.classList.remove("bad");
         upd();
+        if (cfg.back) cfg.back(el, r0);
         return;
       }
       const box = cfg.body(t), occ = cfg.one ? box.querySelector(".dr") : null;
       if (check) {
+        const r0 = cfg.placed && rect(el);
         if (occ && occ !== el) el.parentElement.append(occ);
         box.append(el);
         el.classList.remove("bad");
         upd();
+        if (cfg.placed) cfg.placed(el, t, r0, false);
         return;
       }
       if (occ && occ !== el) {
@@ -5945,6 +6702,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (cfg.ok(el, t)) return place(el, t);
       const h = cfg.hint(el);
       miss2(el, h);
+      if (cfg.missed) cfg.missed(el, t, rect(el));
       if (cfg.why && +el.dataset.m >= 2) {
         const w = cfg.why(el);
         if (w) {
@@ -5970,17 +6728,24 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           S.mist++;
           el.classList.add("bad");
           setTimeout(() => {
+            const r0 = cfg.back && el.getBoundingClientRect();
             el.classList.remove("bad");
-            tray.append(el);
+            home(el);
             upd();
+            if (cfg.back) cfg.back(el, r0);
           }, 1200);
         }
       });
       S.done = st.querySelectorAll(".dt:not([data-tray]) .dr.done").length;
       prog2();
       if (all && S.done >= S.total) {
-        sfx2("ok");
-        win2();
+        if (cfg.outro) setTimeout(() => {
+          if (S.g === g) win2();
+        }, cfg.outro());
+        else {
+          sfx2("ok");
+          win2();
+        }
       } else {
         sfx2("no");
         bubble2("\u05D7\u05DC\u05E7 \u05D7\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05DE\u05D8\u05D4. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1");
@@ -6003,6 +6768,305 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         }
       }, 850);
     }
+  }, wtone2 = function(f0, f1, t, len, vol, type) {
+    const o = AC.createOscillator(), n = AC.createGain(), s = AC.currentTime + t;
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(f0, s);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, s + len * 0.8);
+    n.gain.setValueAtTime(1e-4, s);
+    n.gain.exponentialRampToValueAtTime(vol, s + 8e-3);
+    n.gain.exponentialRampToValueAtTime(1e-4, s + len);
+    o.connect(n).connect(AC.destination);
+    o.start(s);
+    o.stop(s + len + 0.03);
+  }, wrustle2 = function(t, len, vol, freq) {
+    const n = Math.floor(AC.sampleRate * len), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+    s.buffer = b;
+    f.type = "bandpass";
+    f.frequency.value = freq;
+    f.Q.value = 0.8;
+    g.gain.value = vol;
+    s.connect(f);
+    f.connect(g);
+    g.connect(AC.destination);
+    s.start(AC.currentTime + t);
+  }, wfx2 = function(k, n = 0) {
+    const g = S.g;
+    if (MUTE || g && g.sound === false) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+      const v = g && g.theme === "calm" ? 0.45 : 1, f = WSCALE[n % WSCALE.length];
+      if (k === "pick") {
+        wtone2(420, 620, 0, 0.09, 0.1 * v);
+        wrustle2(0, 0.05, 0.12 * v, 2600);
+      } else if (k === "land") {
+        wtone2(190, 80, 0, 0.16, 0.3 * v);
+        wrustle2(0, 0.16, 0.32 * v, 1500);
+      } else if (k === "note") {
+        wtone2(f, f, 0.05, 0.42, 0.2 * v);
+        wtone2(f * 4, f * 4, 0.05, 0.1, 0.035 * v);
+      } else if (k === "boing") {
+        wtone2(330, 190, 0, 0.2, 0.13 * v);
+        wtone2(230, 300, 0.16, 0.18, 0.08 * v);
+      } else if (k === "full") {
+        [0, 2, 4].forEach((s, i) => wtone2(WSCALE[s] * 1, WSCALE[s], 0.18 + i * 0.09, 0.4, 0.13 * v));
+      } else if (k === "hop") wtone2(300 + n * 60, 480 + n * 60, 0, 0.12, 0.1 * v);
+    } catch (e) {
+    }
+  }, warc2 = function(el, from, to, o, done) {
+    if (RM() || !el.animate || !from || !from.width) {
+      done && done();
+      return;
+    }
+    const c = el.cloneNode(true);
+    c.className = el.className.replace(/\b(sel|shake|popin|lift|good|done|bad|wait)\b/g, "") + " ghost wghost wfly";
+    Object.assign(c.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", visibility: "", transform: "", margin: 0 });
+    $("#play").append(c);
+    const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height / 2 - from.top - from.height / 2, k = to.width / from.width, up = o.up || 60, spin = o.spin || 0, fr = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14;
+      fr.push({ transform: `translate(${dx * t}px,${dy * t - up * 4 * t * (1 - t)}px) rotate(${spin * t}deg) scale(${1 + (k - 1) * t})` });
+    }
+    const a = c.animate(fr, { duration: o.ms || 420, easing: o.ease || "cubic-bezier(.35,.1,.6,1)", fill: "forwards" });
+    let once = false;
+    const end = () => {
+      if (once) return;
+      once = true;
+      c.remove();
+      done && done();
+    };
+    a.onfinish = end;
+    a.oncancel = end;
+    setTimeout(end, (o.ms || 420) + 250);
+  }, sortWorld2 = function(g, st) {
+    const its = g.items.filter(hasFace), byId = Object.fromEntries(its.map((i) => [i.id, i])), ids = new Set(g.cols.map((c) => c.id)), calm = g.theme === "calm", check = g.feedback === "check";
+    S.total = its.length;
+    S.world = "sort";
+    st.classList.add("wfull");
+    document.body.classList.add("wplay");
+    const label = (it) => it.text && hasVis(it) && (!S.g || S.g.showText !== false);
+    const itemH = (it) => `<div class="dr wi ${hasVis(it) ? safeSrc(it.img) ? "wph" : "wem" : "wwd"}" tabindex="0" role="button" aria-label="${esc(it.text || "")}" ${it.color ? `style="--c:${esc(it.color)}"` : ""} data-k="${it.id}"><span class="wv">${hasVis(it) ? face(it, false) : `<b>${esc(it.text)}</b>`}</span>${label(it) ? `<span class="wl2">${esc(it.text)}</span>` : ""}</div>`;
+    const words = its.every((i) => !hasVis(i)), order = g.shuffle ? shuffle(its.slice()) : its;
+    st.innerHTML = `<div class="srt${words ? " wds" : ""}${calm ? " calm" : ""}"><div class="shf dt" data-tray tabindex="0" aria-label="\u05DE\u05D3\u05E3"></div><div class="bks">${g.cols.map((c) => `<div class="bk dt" tabindex="0" role="button" aria-label="${esc(c.title || "")}" data-c="${c.id}" style="--c:${esc(c.color || "#c98d4b")}"><div class="bkin"><i class="bkb"></i><div class="cbd"></div><i class="bkf"></i><i class="bkr"></i><div class="bks2"><div class="sgn">${face({ img: c.img, emoji: c.emoji, text: c.title })}</div></div></div></div>`).join("")}</div>${check ? '<div class="chkw"><button class="btn g chkbtn" hidden>\u05D1\u05D3\u05D9\u05E7\u05D4</button></div>' : ""}</div>`;
+    const root = st.firstElementChild, shf = root.querySelector(".shf"), bks = root.querySelector(".bks"), slots = {};
+    order.forEach((it) => {
+      const s = document.createElement("div");
+      s.className = "wsl";
+      s.innerHTML = itemH(it);
+      slots[it.id] = s;
+    });
+    const pile = (b) => {
+      const box = b.querySelector(".cbd"), els = [...box.querySelectorAll(".dr")], n = els.length;
+      if (!n) return;
+      const W = box.clientWidth, H2 = box.clientHeight, base = parseFloat(root.style.getPropertyValue("--s")) || 90;
+      const wide = els.some((e) => e.classList.contains("wwd")) ? 1.55 : 1;
+      let sz = Math.min(base * (base < 80 ? 1 : 0.86), H2 * 0.92, W * 0.42 / (wide > 1 ? 1.2 : 1)), per, rows;
+      for (; ; ) {
+        per = Math.max(1, Math.floor((W - sz * wide) / (sz * wide * 0.74)) + 1);
+        rows = Math.ceil(n / per);
+        if (sz < 30 || H2 >= sz * 0.72 + (rows - 1) * sz * 0.5) break;
+        sz *= 0.92;
+      }
+      b.style.setProperty("--b", sz.toFixed(1) + "px");
+      els.forEach((e, i) => {
+        const r = Math.floor(i / per), m = Math.min(per, n - r * per), k = i - r * per, step = m > 1 ? Math.min(sz * wide * 0.86, (W - sz * wide) / (m - 1)) : 0;
+        e.style.left = (W / 2 - (m - 1) * step / 2 + k * step + (r % 2 ? step * 0.22 : 0) * (m < per ? 0 : 1) - sz * wide / 2).toFixed(1) + "px";
+        e.style.bottom = (sz * (e.classList.contains("wwd") ? 0.12 : -0.1) + r * sz * 0.46).toFixed(1) + "px";
+        e.style.zIndex = 20 - r;
+        e.style.setProperty("--r", i * 47 % 17 - 8 + "deg");
+      });
+    };
+    const fit = () => {
+      if (!root.isConnected) return;
+      const W = st.clientWidth, H2 = st.clientHeight, k = g.cols.length, n = order.length;
+      if (W < 50 || H2 < 50) return;
+      const small = W < 640, bc = small ? k <= 3 ? k : 2 : k <= 5 ? k : Math.ceil(k / 2), br = Math.ceil(k / bc), gap = small ? 10 : Math.min(44, W * 0.03), pad = small ? 10 : 28;
+      const bw = Math.min(W > 1500 ? 500 : 430, (W - pad * 2 - gap * (bc - 1)) / bc), foot = small ? 64 : (W - bw * bc - gap * (bc - 1)) / 2 < 84 ? H2 < 330 ? 12 : 62 : 16, scale = +S.g.imgScale || 1;
+      let bh = Math.min(bw * (small ? 1.25 : 0.98), H2 * (br > 1 ? 0.29 : 0.54), W > 1500 ? 470 : 390);
+      bh = Math.max(bh, Math.min(br > 1 ? 112 : 150, H2 * 0.5));
+      const Hs = H2 - bh * br - (br - 1) * 24 - foot - (small ? 22 : 28) - (check ? 64 : 0), plank = small ? 37 : 42, wf = words ? 1.5 : 1, hf = words ? 0.62 : 1, usW = Math.min(W - pad * 2, 1180);
+      let best = 0, cols = 1;
+      for (let c = 1; c <= n; c++) {
+        const rw = Math.ceil(n / c), s = Math.min(usW / c * 0.86 / wf, (Hs / rw - plank) / hf, (small ? 112 : Math.max(words ? 165 : 138, Math.min(190, H2 * 0.2))) * scale);
+        if (s > best + 0.5) {
+          best = s;
+          cols = c;
+        }
+      }
+      const minS = H2 < 330 ? 46 : small ? 52 : 60;
+      if (best < minS) {
+        best = minS;
+        cols = Math.max(1, Math.floor(usW * 0.86 / wf / minS));
+      }
+      root.style.setProperty("--s", best.toFixed(1) + "px");
+      $("#play").style.setProperty("--s", best.toFixed(1) + "px");
+      root.style.setProperty("--bw", bw.toFixed(1) + "px");
+      root.style.setProperty("--bh", bh.toFixed(1) + "px");
+      root.style.setProperty("--gap", gap + "px");
+      root.style.setProperty("--foot", foot + "px");
+      bks.style.gridTemplateColumns = `repeat(${bc},var(--bw))`;
+      const rows = [];
+      order.forEach((it, i) => {
+        const q = Math.floor(i / cols);
+        if (!rows[q]) {
+          rows[q] = document.createElement("div");
+          rows[q].className = "shr";
+        }
+        rows[q].append(slots[it.id]);
+      });
+      shf.textContent = "";
+      shf.append(...rows);
+      shf.style.maxWidth = Math.min(usW, Math.max(cols * best * 1.75 * (words ? 1.3 : 1), usW * 0.6)) + "px";
+      bks.querySelectorAll(".bk").forEach((b, i) => {
+        b.classList.toggle("up", Math.floor(i / bc) < br - 1);
+        pile(b);
+      });
+      if (bks.firstElementChild) $("#play").style.setProperty("--bubt", Math.round((shf.getBoundingClientRect().bottom + bks.getBoundingClientRect().top + bh * 0.36) / 2) + "px");
+    };
+    fit();
+    if (window.ResizeObserver) {
+      let w0 = st.clientWidth, h0 = st.clientHeight;
+      const ro = new ResizeObserver(() => {
+        if (st.clientWidth === w0 && st.clientHeight === h0) return;
+        w0 = st.clientWidth;
+        h0 = st.clientHeight;
+        fit();
+      });
+      ro.observe(st);
+      S.ro = ro;
+    }
+    const react = (b, cls, ms) => {
+      b.classList.remove("land", "nope", "hop", "openb");
+      void b.offsetWidth;
+      b.classList.add(cls);
+      setTimeout(() => b.classList.remove(cls), ms);
+    };
+    const mouth = (b, el) => {
+      const r = b.querySelector(".cbd").getBoundingClientRect(), s = parseFloat(root.style.getPropertyValue("--s")) * 0.86;
+      return { left: r.left + r.width / 2 - s / 2, top: r.top - s * 0.35, width: s, height: s };
+    };
+    let streak = 0;
+    const goHome = (el, r0) => {
+      const s = slots[el.dataset.k];
+      if (el.parentElement !== s) return;
+      el.style.visibility = "hidden";
+      const to = el.getBoundingClientRect();
+      warc2(el, r0, to, { up: Math.min(70, Math.abs(to.top - r0.top) * 0.25 + 18), ms: 380 }, () => {
+        el.style.visibility = "";
+        if (!RM() && el.animate && !calm) el.animate([{ transform: "scale(1.08,.9)" }, { transform: "scale(.96,1.05)" }, { transform: "none" }], { duration: 220 });
+      });
+    };
+    S.goHome = goHome;
+    board2(root, {
+      home: (el) => slots[el.dataset.k],
+      body: (t) => t.querySelector(".cbd"),
+      ok: (el, t) => {
+        const it = byId[el.dataset.k];
+        return !it.col || !ids.has(it.col) || it.col === t.dataset.c;
+      },
+      hint: (el) => {
+        const c = byId[el.dataset.k].col;
+        return c ? root.querySelector(`.bk[data-c="${c}"]`) : null;
+      },
+      why: (el) => {
+        const it = byId[el.dataset.k], c = it && g.cols.find((c2) => c2.id === it.col);
+        return it && it.text && c && c.title ? `${it.text}: ${c.title}` : "";
+      },
+      placed: (el, b, r0, sure) => {
+        stopDemo(true);
+        pile(b);
+        el.style.visibility = "hidden";
+        warc2(el, r0, mouth(b, el), { up: Math.max(24, Math.min(90, (b.getBoundingClientRect().top - r0.top) * 0.3)), ms: sure || r0.top < b.getBoundingClientRect().top ? 360 : 260, spin: 0 }, () => {
+          if (!el.isConnected) return;
+          el.style.visibility = "";
+          if (!RM() && el.animate && !calm) {
+            const h = el.offsetHeight;
+            el.animate([{ transform: `translateY(${-h * 0.55}px) rotate(0deg)` }, { transform: "translateY(12%) rotate(var(--r)) scale(1.08,.9)", offset: 0.55 }, { transform: "translateY(-7%) rotate(var(--r)) scale(.97,1.04)", offset: 0.78 }, { transform: "rotate(var(--r))" }], { duration: 380, easing: "ease-in" });
+          }
+          react(b, "land", 620);
+          wfx2("land");
+          if (!sure) return;
+          wfx2("note", streak++);
+          const col = getComputedStyle(b).getPropertyValue("--c").trim() || "#ffd23f";
+          burst2(b.querySelector(".bkb"), 10, [col, "#fff3c4", "#e9c079", col], "");
+          const cid = b.dataset.c, left = its.some((i) => i.col === cid && !slotDone(i.id));
+          if (!left && !b.classList.contains("full")) {
+            b.classList.add("full");
+            wfx2("full");
+          }
+        });
+      },
+      missed: (el, b, r0) => {
+        streak = 0;
+        const back = () => goHome(el, mouth(b, el));
+        el.classList.remove("shake");
+        if (RM() || !el.animate) return react(b, "nope", 500);
+        el.style.visibility = "hidden";
+        warc2(el, r0, mouth(b, el), { up: 20, ms: 200 }, () => {
+          react(b, "nope", 560);
+          wfx2("boing");
+          back();
+        });
+      },
+      back: (el, r0) => {
+        bks.querySelectorAll(".bk").forEach(pile);
+        ["left", "bottom", "z-index", "--r"].forEach((p) => el.style.removeProperty(p));
+        goHome(el, r0);
+      },
+      outro: () => {
+        bks.querySelectorAll(".bk").forEach((b, i) => setTimeout(() => {
+          if (S.g !== g) return;
+          react(b, "hop", 700);
+          wfx2("hop", i);
+          const c = getComputedStyle(b).getPropertyValue("--c").trim();
+          burst2(b.querySelector(".bkb"), 14, [c, "#fff3c4", "#ffd23f"], "\u2605");
+        }, 620 + i * 170));
+        return RM() ? 500 : 1250 + g.cols.length * 170;
+      }
+    });
+    const slotDone = (id) => {
+      const e = root.querySelector(`.dr[data-k="${id}"]`);
+      return e && e.classList.contains("done");
+    };
+    let demoT = 0, hand = null, touched = false;
+    function stopDemo(all) {
+      clearTimeout(demoT);
+      if (hand) {
+        hand.remove();
+        hand = null;
+      }
+      if (all) touched = true;
+    }
+    const demo = () => {
+      if (touched || S.g !== g || S.won || !root.isConnected || RM() || !root.animate) return;
+      const el = shf.querySelector(".dr");
+      if (!el || !bks.firstElementChild) return;
+      const a = el.getBoundingClientRect(), z = bks.getBoundingClientRect(), b0 = bks.firstElementChild.getBoundingClientRect(), tx = z.left + z.width / 2 - (a.left + a.width / 2), ty = b0.top + b0.height * 0.12 - (a.top + a.height / 2);
+      hand = document.createElement("div");
+      hand.className = "whand";
+      hand.setAttribute("aria-hidden", "true");
+      hand.innerHTML = `<span class="wgi">${el.outerHTML.replace(/tabindex="0"|role="button"/g, "")}</span><svg viewBox="0 0 48 56"><path d="M17 5a5 5 0 0 1 10 0v18l11 3a7 7 0 0 1 5 8l-2 11a9 9 0 0 1-9 8H22a9 9 0 0 1-7-4L5 34a5 5 0 0 1 8-6l4 4z" fill="#fff" stroke="#3b2a1a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+      Object.assign(hand.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
+      $("#play").append(hand);
+      const h = hand, an = h.animate([{ opacity: 0, transform: "translate(0,26px)" }, { opacity: 1, transform: "none", offset: 0.16 }, { opacity: 1, transform: "scale(1.08)", offset: 0.28 }, { opacity: 1, transform: `translate(${tx}px,${ty}px) scale(1.08)`, offset: 0.72 }, { opacity: 1, transform: `translate(${tx}px,${ty}px) scale(1.08)`, offset: 0.86 }, { opacity: 0, transform: `translate(${tx}px,${ty + 20}px) scale(1)` }], { duration: 2600, easing: "ease-in-out" });
+      setTimeout(() => {
+        if (hand === h) bks.classList.add("call");
+        setTimeout(() => bks.classList.remove("call"), 900);
+      }, 1500);
+      an.onfinish = () => {
+        h.remove();
+        if (hand === h) {
+          hand = null;
+          demoT = setTimeout(demo, 9e3);
+        }
+      };
+    };
+    root.addEventListener("pointerdown", () => stopDemo(true), true);
+    root.addEventListener("keydown", () => stopDemo(true), true);
+    demoT = setTimeout(demo, 1500);
   }, route2 = function() {
     if (KIOSK) return;
     const hash = location.hash;
@@ -6159,7 +7223,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, 6e3);
     }
   };
-  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, slidesSoon = slidesSoon2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, qwBar = qwBar2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, boardData = boardData2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, renderBoard = renderBoard2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, bulkLib = bulkLib2, symHTML = symHTML2, bindSym = bindSym2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, board = board2, wrongPick = wrongPick2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
+  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, slidesSoon = slidesSoon2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, qwBar = qwBar2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, exportGeneral = exportGeneral2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, bindSym = bindSym2, pickMedia = pickMedia2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, fitTray = fitTray2, board = board2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, sortWorld = sortWorld2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
   const SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -6173,7 +7237,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return a;
   };
   const P = ["#1cb0f6", "#ff9600", "#58cc02", "#ff4b4b", "#ce82ff", "#ffc800", "#ff86d0", "#2bb3a3", "#4b4b4b"];
-  const safeSrc = (s) => typeof s === "string" && /^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/)/.test(s) ? s : "";
+  const safeSrc = (s) => typeof s === "string" && /^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/sym\/)/.test(s) ? s : "";
   const videoOf = (s) => {
     if (typeof s !== "string") return null;
     const y = s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);
@@ -6199,7 +7263,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const hasFace = (o) => !!(o && (safeSrc(o.img) || o.emoji || o.text && String(o.text).trim()));
   const hasVis = (o) => !!(o && (safeSrc(o.img) || o.emoji));
   const race = (p) => Promise.race([Promise.resolve(p), new Promise((_, r) => setTimeout(() => r("timeout"), 1e4))]);
-  const IC = { home: "M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7", chat: "M4 3h16v13H9l-5 5V3M8 7h8M8 11h5", people: "M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", gamepad: "M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01", search: "M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0", upload: "M12 16V3M7 8l5-5 5 5M4 16v5h16v-5", link: "M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2", back: "M9 5l7 7-7 7", x: "M6 6l12 12M18 6L6 18", play: "M8 5v14l11-7z", edit: "M4 20h4L19 9l-4-4L4 16v4z", more: "M5 12h.01M12 12h.01M19 12h.01", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", snd: "M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12", rst: "M3 12a9 9 0 103-6.7L3 8M3 3v5h5", shrink: "M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5", full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", del: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", up: "M6 15l6-6 6 6", dn: "M6 9l6 6 6-6", plus: "M12 5v14M5 12h14", chk: "M5 12l5 5 9-10", copy: "M8 8h12v12H8zM4 16V4h12", palette: "M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01", image: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01", shape: "M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", flag: "M5 21V4h11l-1.5 4L16 12H5", bmark: "M6 3h12v18l-6-4-6 4z", help: "M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01", level: "M4 20v-6M10 20V9M16 20V4", hand: "M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12", lines: "M4 6h16M4 12h10M4 18h7", dots: "M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01", desk: "M3 4h18v12H3zM8 20h8M12 16v4", tab: "M5 3h14v18H5zM11 18h2", phone: "M8 3h8v18H8zM11.5 18h1" };
+  const IC = { folder: "M3 5h6l2.5 3H21v12H3z", smile: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01", home: "M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7", chat: "M4 3h16v13H9l-5 5V3M8 7h8M8 11h5", people: "M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", gamepad: "M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01", search: "M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0", upload: "M12 16V3M7 8l5-5 5 5M4 16v5h16v-5", link: "M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2", back: "M9 5l7 7-7 7", x: "M6 6l12 12M18 6L6 18", play: "M8 5v14l11-7z", edit: "M4 20h4L19 9l-4-4L4 16v4z", more: "M5 12h.01M12 12h.01M19 12h.01", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", snd: "M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12", rst: "M3 12a9 9 0 103-6.7L3 8M3 3v5h5", shrink: "M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5", full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", del: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", up: "M6 15l6-6 6 6", dn: "M6 9l6 6 6-6", plus: "M12 5v14M5 12h14", chk: "M5 12l5 5 9-10", copy: "M8 8h12v12H8zM4 16V4h12", palette: "M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01", image: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01", shape: "M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", flag: "M5 21V4h11l-1.5 4L16 12H5", bmark: "M6 3h12v18l-6-4-6 4z", help: "M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01", level: "M4 20v-6M10 20V9M16 20V4", hand: "M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12", lines: "M4 6h16M4 12h10M4 18h7", dots: "M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01", desk: "M3 4h18v12H3zM8 20h8M12 16v4", tab: "M5 3h14v18H5zM11 18h2", phone: "M8 3h8v18H8zM11.5 18h1" };
   const ic = (k, ex = "") => `<svg class="i" viewBox="0 0 24 24" ${k === "play" ? 'style="fill:currentColor"' : ""} ${k === "more" ? 'style="stroke-width:4.5"' : ""}><path d="${IC[k]}"/></svg>${ex}`;
   IC.mute = "M4 10v4h4l5 4V6L8 10zM17 9l5 6M22 9l-5 6";
   const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
@@ -6260,9 +7324,33 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     meal: '<svg viewBox="0 0 120 80"><circle cx="60" cy="40" r="34"/><path d="M60 8v64M26 40h68" stroke="#fff" stroke-width="4" opacity=".8"/><circle cx="44" cy="26" r="6" fill="var(--c)"/><circle cx="76" cy="54" r="6" fill="var(--c)" opacity=".7"/><circle cx="76" cy="26" r="6" fill="var(--c)" opacity=".45"/></svg>',
     snakes: '<svg viewBox="0 0 120 80"><rect x="12" y="6" width="96" height="68" rx="9" opacity=".3"/><path d="M34 66L56 16M47 70L69 20M39 55l13 5M44 44l13 5M49 33l13 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M88 16c-12 8 12 14 0 23s12 14 0 23" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="88" cy="14" r="6"/></svg>'
   };
-  const DEF = { pick: 0, pzPeek: 0, type: "memory", kind: "game", title: "", folder: "", instr: "", focus: "", endMsg: "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", theme: "fun", bgArt: "", colorMode: "item", color: "#1cb0f6", size: 2, font: "rubik", feedback: "instant", shuffle: true, speak: true, rate: 1, sound: true, music: false, confetti: true, hints: true, autoSolve: 0, levels: false, startScreen: true, showText: true, starsByMist: false, lockExit: false, sticker: "", praise: "\u05D9\u05D5\u05E4\u05D9!, \u05DE\u05E6\u05D5\u05D9\u05DF!, \u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!, \u05E0\u05D4\u05D3\u05E8!", tryMsg: "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1", preview: 0, memPair: "same", countOpts: 3, showNums: true, extraLetters: 0, ghost: false, removeAfter: false, pub: false, cBg: "", cCard: "", cInk: "", cGood: "", pattern: "", bgImg: "", shape: "", depth: "", scale: 0, imgScale: 1, showTitle: true, showBar: true, coins: [1, 2, 5, 10], showSum: true, op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", mathVis: true, pieces: 4, board: 30, players: 2, pnames: "", ladders: "both", dice: 6, pkinds: ["AB", "AAB", "ABC"], pmiss: "last", vshow: 4, vsec: 5, bspeed: "slow", cmode: "more", fav: false, wait: 0, rep: 1, oddN: 4, plateBad: 3, plateN: 6, mealPer: 2 };
+  const DEF = { design: "", pick: 0, pzPeek: 0, type: "memory", kind: "game", title: "", folder: "", instr: "", focus: "", endMsg: "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", theme: "fun", bgArt: "", colorMode: "item", color: "#1cb0f6", size: 2, font: "rubik", feedback: "instant", shuffle: true, speak: true, rate: 1, sound: true, music: false, confetti: true, hints: true, autoSolve: 0, levels: false, startScreen: true, showText: true, starsByMist: false, lockExit: false, sticker: "", praise: "\u05D9\u05D5\u05E4\u05D9!, \u05DE\u05E6\u05D5\u05D9\u05DF!, \u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!, \u05E0\u05D4\u05D3\u05E8!", tryMsg: "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1", preview: 0, memPair: "same", countOpts: 3, showNums: true, extraLetters: 0, ghost: false, removeAfter: false, pub: false, cBg: "", cCard: "", cInk: "", cGood: "", pattern: "", bgImg: "", shape: "", depth: "", scale: 0, imgScale: 1, showTitle: true, showBar: true, coins: [1, 2, 5, 10], showSum: true, op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", mathVis: true, pieces: 4, board: 30, players: 2, pnames: "", ladders: "both", dice: 6, pkinds: ["AB", "AAB", "ABC"], pmiss: "last", vshow: 4, vsec: 5, bspeed: "slow", cmode: "more", fav: false, wait: 0, rep: 1, oddN: 4, plateBad: 3, plateN: 6, mealPer: 2 };
   const mkI = (e, t, x) => __spreadValues({ emoji: e, text: t }, x);
   const TLOOK = { "b-mem": ["garden", "forest"], "b-sort": ["garden", "forest"], "b-ord": ["sky", "sun"], "b-sent2": ["rainbow", "fun"], "b-match": ["jungle", "forest"], "b-quiz": ["rainbow", "fun"], "b-sent": ["classroom", "sun"], "b-tf": ["city", "sun"], "b-find": ["garden", "forest"], "b-spell": ["classroom", "fun"], "b-count": ["garden", "forest"], "b-flash": ["rainbow", "fun"], "b-wheel": ["party", "fun"], "b-move": ["party", "fun"], "b-money": ["party", "fun"], "b-math": ["rainbow", "sun"], "b-math2": ["rainbow", "sun"], "b-clock": ["sky", "sun"], "b-puzzle": ["garden", "forest"], "b-snakes": ["rainbow", "fun"], "b-colors": ["rainbow", "fun"], "b-habitat": ["jungle", "forest"], "b-hands": ["sea", "sea"], "b-days": ["sky", "sun"], "b-opp": ["snow", "calm"], "b-help": ["home", "candy"], "b-school": ["classroom", "sun"], "b-trans": ["city", "sun"], "b-weather": ["snow", "calm"], "b-feelmem": ["party", "fun"], "b-body": ["beach", "sea"], "b-sounds": ["farm", "forest"], "b-safe": ["city", "sun"], "b-nums": ["rainbow", "sun"], "b-veg": ["garden", "forest"], "b-family": ["home", "candy"], "b-count2": ["garden", "forest"], "b-money2": ["party", "fun"], "b-money3": ["party", "fun"], "b-clock2": ["rainbow", "sun"], "b-race": ["rainbow", "fun"], "b-transpz": ["city", "sun"], "b-shadow": ["jungle", "forest"], "b-shadow2": ["home", "candy"], "b-listen": ["garden", "forest"], "b-listen2": ["home", "candy"], "b-pattern": ["rainbow", "fun"], "b-pattern2": ["farm", "forest"], "b-odd": ["garden", "forest"], "b-odd2": ["snow", "calm"], "b-vanish": ["rainbow", "sun"], "b-balloon": ["sky", "sun"], "b-balloon2": ["party", "fun"], "b-more": ["farm", "forest"], "b-less": ["beach", "sea"], "b-seasons": ["snow", "calm"], "b-dayparts": ["sky", "sun"], "b-calm": ["sea", "sea"], "b-feeltf": ["home", "candy"], "b-bag": ["classroom", "sun"], "b-sandwich": ["kitchen", "sun"], "b-emerg": ["city", "sun"], "b-letters": ["classroom", "candy"], "b-animoves": ["jungle", "forest"], "b-animem": ["farm", "forest"], "b-shapes": ["rainbow", "fun"], "b-plate": ["garden", "forest"], "b-plate2": ["kitchen", "sun"], "b-plate3": ["garden", "forest"], "b-meal": ["farm", "forest"], "b-meal2": ["kitchen", "sun"], "b-ndrink": ["beach", "sea"], "b-nmatch": ["garden", "forest"], "b-nquiz": ["farm", "forest"], "b-ntf": ["sky", "sun"], "b-nodd": ["garden", "forest"], "b-nballoon": ["sky", "sun"], "b-nmem": ["garden", "forest"], "b-nfind": ["farm", "forest"], "b-nord": ["sea", "sea"], "b-ncount": ["garden", "forest"], "b-nlisten": ["farm", "forest"] };
+  const SYM_OWN = "https://gesher-ronaramon.github.io/vendor/sym/", symURL = (id) => typeof id === "string" ? SYM_OWN + id + ".png" : "https://static.arasaac.org/pictograms/" + id + "/" + id + "_300.png", isSym = (u) => typeof u === "string" && (u.startsWith("https://static.arasaac.org/") || u.startsWith(SYM_OWN));
+  const usesSym = (g) => [...(g.items || []).flatMap((i) => [i, i.b, ...i.opts || []]), ...g.cols || []].some((o) => o && isSym(o.img));
+  const symImg = (o, cls = "", alt = "") => `<img class="symp" src="${esc(o.img)}" alt="${esc(alt)}" draggable="false" data-fb="${esc(o.emoji || "")}" data-fc="${cls}" onerror="var s=document.createElement('span');s.className=this.dataset.fc;s.textContent=this.dataset.fb||this.alt;s.setAttribute('aria-hidden','true');this.replaceWith(s)">`;
+  const SYM_CREDIT = '<p class="sym-credit">\u05E1\u05DE\u05DC\u05D9\u05DD: \u05E1\u05E8\u05D7\u05D9\u05D5 \u05E4\u05DC\u05D0\u05D5, <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, \u05DE\u05DE\u05E9\u05DC\u05EA \u05D0\u05E8\u05D0\u05D2\u05D5\u05DF. \u05E8\u05D9\u05E9\u05D9\u05D5\u05DF CC BY-NC-SA</p>';
+  const SYMTPL = {
+    "b-ord": [31857, 31880, 2781, 28667, 36473],
+    "b-hands": [2414, 8094, 36910, 8975, 2566],
+    "b-nord": [8975, 2801, 2349, 2276, 31880],
+    "b-sandwich": [2494, 7292, 2541, 2847, 28414],
+    "b-calm": [7195, 34508, 2714, 9692, 19524],
+    "b-dayparts": [25704, 7022, 3176, 7181],
+    "b-clock": [31857, 9911, 28669, 32162, 37222],
+    "b-move": [28447, 36682, 38053, 2596, 39713, 34377],
+    "b-tf": [5976, "ball-road", 2567, "run-cars", 13024],
+    "b-safe": ["touch-fire", 28201, "climb-window", "cross-adult", 30119],
+    "b-feeltf": [16877, 4582, 26993, 15463],
+    "b-help": [2367, 31884, 19524],
+    "b-opp": [4658, 2300, 7022, 31923],
+    "b-quiz": [31923, 31939, 31884, 31896],
+    "b-flash": [31923, 31939, 31884, 31896, "tired-zzz"],
+    "b-feelmem": [31923, 31939, 31884, 31896, "tired-zzz", 32170],
+    "b-ndrink": [0, 0, 0, 0, 0, 0, 4732],
+    "b-bag": [0, 0, 0, 2248]
+  };
   const BUILT = [
     { id: "b-mem", type: "memory", title: "\u05D6\u05D9\u05DB\u05E8\u05D5\u05DF \u05E4\u05D9\u05E8\u05D5\u05EA", memPair: "split", items: [mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7"), mkI("\u{1F34C}", "\u05D1\u05E0\u05E0\u05D4"), mkI("\u{1F347}", "\u05E2\u05E0\u05D1\u05D9\u05DD"), mkI("\u{1F353}", "\u05EA\u05D5\u05EA"), mkI("\u{1F34A}", "\u05EA\u05E4\u05D5\u05D6"), mkI("\u{1F349}", "\u05D0\u05D1\u05D8\u05D9\u05D7")] },
     { id: "b-sort", type: "sort", title: "\u05D1\u05E8\u05D9\u05D0 \u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA \u05D1\u05E8\u05D9\u05D0?", instr: "\u05D2\u05E8\u05E8\u05D5 \u05DB\u05DC \u05DE\u05D0\u05DB\u05DC \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D4\u05DE\u05EA\u05D0\u05D9\u05DE\u05D4", focus: "\u05D0\u05D5\u05DB\u05DC \u05D1\u05E8\u05D9\u05D0 \u05E0\u05D5\u05EA\u05DF \u05DC\u05D2\u05D5\u05E3 \u05DB\u05D5\u05D7", cols: [{ id: "c1", title: "\u05D1\u05E8\u05D9\u05D0", emoji: "\u{1F4AA}", color: "#58cc02" }, { id: "c2", title: "\u05E4\u05D7\u05D5\u05EA \u05D1\u05E8\u05D9\u05D0", emoji: "\u{1F36C}", color: "#ff9600" }], items: [mkI("\u{1F966}", "\u05D1\u05E8\u05D5\u05E7\u05D5\u05DC\u05D9", { col: "c1" }), mkI("\u{1F34D}", "\u05D0\u05E0\u05E0\u05E1", { col: "c1" }), mkI("\u{1F955}", "\u05D2\u05D6\u05E8", { col: "c1" }), mkI("\u{1F95B}", "\u05D7\u05DC\u05D1", { col: "c1" }), mkI("\u{1F369}", "\u05E1\u05D5\u05E4\u05D2\u05E0\u05D9\u05D9\u05D4", { col: "c2" }), mkI("\u{1F36D}", "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4", { col: "c2" }), mkI("\u{1F35F}", "\u05E6\u05F3\u05D9\u05E4\u05E1", { col: "c2" }), mkI("\u{1F964}", "\u05DE\u05E9\u05E7\u05D4 \u05DE\u05EA\u05D5\u05E7", { col: "c2" })] },
@@ -6352,6 +7440,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (!g.bgArt) g.bgArt = L2[0];
       if (!g.theme) g.theme = L2[1];
     }
+    (SYMTPL[g.id] || []).forEach((id, i) => {
+      if (id && g.items[i]) g.items[i].img = symURL(id);
+    });
     return __spreadProps(__spreadValues({}, norm2(g)), { kind: "template", builtin: true });
   });
   const TOPICS = [
@@ -6731,7 +7822,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       let done = 0;
       for (const source of sources) {
         const video = videoOf(source);
-        if (video == null ? void 0 : video.yt) {
+        if ((video == null ? void 0 : video.yt) || isSym(source)) {
           copies.set(source, source);
           done++;
           continue;
@@ -6871,7 +7962,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     const l = [...COMM.values()].sort((a, b) => (b.cdate || 0) - (a.cdate || 0)).slice(0, 8);
     if (!l.length) return el.innerHTML = "";
-    el.innerHTML = `<section class="ds"><h2 class="dh2">\u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4</h2>${hrow2(l.map(commCard2).join(""), "comm", "\u05DC\u05DB\u05DC \u05D4\u05E7\u05D4\u05D9\u05DC\u05D4", COMM.size)}</section>`;
+    el.innerHTML = `<section class="ds"><h2 class="dh2">\u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4</h2>${hrow2(l.map(commCard2).join(""), "comm", "\u05DC\u05DB\u05DC \u05D4\u05E7\u05D4\u05D9\u05DC\u05D4")}</section>`;
+    fitRows2(el);
   });
   $("#crf") && ($("#crf").onclick = () => commOpen(true));
   document.addEventListener("click", (e) => {
@@ -7474,7 +8566,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   window.addEventListener("resize", bindSettingsNavFade2);
   let studentPanel = "overview", studentGroupFilter = "";
   const studentGroups = () => Array.isArray(META.studentGroups) ? META.studentGroups : [];
-  const AVE = ["\u{1F981}", "\u{1F42F}", "\u{1F43B}", "\u{1F43C}", "\u{1F428}", "\u{1F98A}", "\u{1F430}", "\u{1F438}", "\u{1F435}", "\u{1F984}", "\u{1F419}", "\u{1F422}", "\u{1F98B}", "\u{1F41D}", "\u{1F42C}", "\u{1F989}", "\u{1F431}", "\u{1F436}", "\u2B50", "\u{1F308}", "\u{1F680}", "\u26BD", "\u{1F3A8}", "\u{1F33B}"];
   const AVC = ["#1cb0f6", "#ff9600", "#58cc02", "#ff4b4b", "#ce82ff", "#ffc800", "#ff86d0", "#2bb3a3"];
   const stuInfo = (n) => (META.sinfo || {})[n] || {};
   let lastSettingsSection = "", setTabK = "defaults", stuEdit = null, setBgMode = "", fbType = "bug";
@@ -7676,7 +8767,159 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   Object.assign(AAC_TRANSLATIONS, { "\u05DE\u05D1\u05D5\u05DC\u05D1\u05DC": ["Confused", "\u042F \u0440\u0430\u0441\u0442\u0435\u0440\u044F\u043D"], "\u05DE\u05EA\u05D5\u05E1\u05DB\u05DC": ["Frustrated", "\u042F \u0440\u0430\u0441\u0441\u0442\u0440\u043E\u0435\u043D"], "\u05DE\u05E9\u05D5\u05E2\u05DE\u05DD": ["Bored", "\u041C\u043D\u0435 \u0441\u043A\u0443\u0447\u043D\u043E"], "\u05D1\u05D5\u05D3\u05D3": ["Lonely", "\u041C\u043D\u0435 \u043E\u0434\u0438\u043D\u043E\u043A\u043E"], "\u05E0\u05D1\u05D5\u05DA": ["Embarrassed", "\u041C\u043D\u0435 \u043D\u0435\u043B\u043E\u0432\u043A\u043E"], "\u05D2\u05D0\u05D4": ["Proud", "\u042F \u0433\u043E\u0440\u0436\u0443\u0441\u044C \u0441\u043E\u0431\u043E\u0439"], "\u05DE\u05EA\u05D2\u05E2\u05D2\u05E2": ["I miss you", "\u042F \u0441\u043A\u0443\u0447\u0430\u044E"], "\u05DC\u05D0 \u05DE\u05E8\u05D2\u05D9\u05E9 \u05D8\u05D5\u05D1": ["I don't feel well", "\u042F \u043F\u043B\u043E\u0445\u043E \u0441\u0435\u0431\u044F \u0447\u0443\u0432\u0441\u0442\u0432\u0443\u044E"], "\u05E7\u05E8 \u05DC\u05D9": ["I'm cold", "\u041C\u043D\u0435 \u0445\u043E\u043B\u043E\u0434\u043D\u043E"], "\u05D7\u05DD \u05DC\u05D9": ["I'm hot", "\u041C\u043D\u0435 \u0436\u0430\u0440\u043A\u043E"], "\u05D0\u05E0\u05D9 \u05E8\u05E2\u05D1": ["I'm hungry", "\u042F \u0445\u043E\u0447\u0443 \u0435\u0441\u0442\u044C"], "\u05D0\u05E0\u05D9 \u05E6\u05DE\u05D0": ["I'm thirsty", "\u042F \u0445\u043E\u0447\u0443 \u043F\u0438\u0442\u044C"], "\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4 \u05DC\u05D4\u05E4\u05E1\u05D9\u05E7": ["I want to stop", "\u042F \u0445\u043E\u0447\u0443 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C\u0441\u044F"], "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D7\u05D6\u05D5\u05E8?": ["Can we go back?", "\u041C\u043E\u0436\u043D\u043E \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F?"], "\u05DC\u05D0 \u05E2\u05DB\u05E9\u05D9\u05D5": ["Not now", "\u041D\u0435 \u0441\u0435\u0439\u0447\u0430\u0441"], "\u05D0\u05E0\u05D9 \u05DE\u05D5\u05DB\u05DF": ["I'm ready", "\u042F \u0433\u043E\u0442\u043E\u0432"], "\u05D0\u05D7": ["Brother", "\u0411\u0440\u0430\u0442"], "\u05D0\u05D7\u05D5\u05EA": ["Sister", "\u0421\u0435\u0441\u0442\u0440\u0430"], "\u05E1\u05D1\u05D0": ["Grandfather", "\u0414\u0435\u0434\u0443\u0448\u043A\u0430"], "\u05E1\u05D1\u05EA\u05D0": ["Grandmother", "\u0411\u0430\u0431\u0443\u0448\u043A\u0430"], "\u05DC\u05DC\u05DB\u05EA": ["Walk", "\u0418\u0434\u0442\u0438"], "\u05DC\u05E9\u05EA\u05D5\u05EA": ["Drink", "\u041F\u0438\u0442\u044C"], "\u05DC\u05D0\u05DB\u05D5\u05DC": ["Eat", "\u0415\u0441\u0442\u044C"], "\u05DC\u05D4\u05E7\u05E9\u05D9\u05D1": ["Listen", "\u0421\u043B\u0443\u0448\u0430\u0442\u044C"], "\u05D4\u05E1\u05E2\u05D4": ["School bus", "\u0428\u043A\u043E\u043B\u044C\u043D\u044B\u0439 \u0430\u0432\u0442\u043E\u0431\u0443\u0441"], "\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4": ["Library", "\u0411\u0438\u0431\u043B\u0438\u043E\u0442\u0435\u043A\u0430"], "\u05D7\u05D3\u05E8 \u05D0\u05D5\u05DB\u05DC": ["Dining room", "\u0421\u0442\u043E\u043B\u043E\u0432\u0430\u044F"], "\u05D1\u05D9\u05EA \u05E1\u05E4\u05E8": ["School", "\u0428\u043A\u043E\u043B\u0430"] });
   const AAC_EXTRA_DEFAULTS = [{ "id": "daily-life", "text": "\u05D1\u05D9\u05D5\u05DD \u05D9\u05D5\u05DD", "emoji": "\u{1F9FA}", "img": "", "parentId": "", "items": [] }, { "id": "daily-food", "text": "\u05D0\u05D5\u05DB\u05DC \u05D5\u05E9\u05EA\u05D9\u05D9\u05D4", "emoji": "\u{1F37D}\uFE0F", "img": "", "parentId": "daily-life", "items": [{ "id": "daily-food-0", "text": "\u05DC\u05D7\u05DD", "emoji": "\u{1F35E}", "img": "" }, { "id": "daily-food-1", "text": "\u05E4\u05E8\u05D9", "emoji": "\u{1F34E}", "img": "" }, { "id": "daily-food-2", "text": "\u05D9\u05E8\u05E7", "emoji": "\u{1F955}", "img": "" }, { "id": "daily-food-3", "text": "\u05DB\u05E8\u05D9\u05DA", "emoji": "\u{1F96A}", "img": "" }, { "id": "daily-food-4", "text": "\u05D9\u05D5\u05D2\u05D5\u05E8\u05D8", "emoji": "\u{1F95B}", "img": "" }, { "id": "daily-food-5", "text": "\u05D0\u05E0\u05D9 \u05E9\u05D1\u05E2", "emoji": "\u{1F60C}", "img": "" }, { "id": "daily-food-6", "text": "\u05D6\u05D4 \u05D8\u05E2\u05D9\u05DD", "emoji": "\u{1F60B}", "img": "" }, { "id": "daily-food-7", "text": "\u05D0\u05E0\u05D9 \u05DC\u05D0 \u05E8\u05D5\u05E6\u05D4 \u05D0\u05EA \u05D6\u05D4", "emoji": "\u270B", "img": "" }] }, { "id": "daily-hygiene", "text": "\u05E0\u05D9\u05E7\u05D9\u05D5\u05DF \u05D5\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD", "emoji": "\u{1F9FC}", "img": "", "parentId": "daily-life", "items": [{ "id": "daily-hygiene-0", "text": "\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD", "emoji": "\u{1F6BD}", "img": "" }, { "id": "daily-hygiene-1", "text": "\u05DC\u05E0\u05D2\u05D1", "emoji": "\u{1F9FB}", "img": "" }, { "id": "daily-hygiene-2", "text": "\u05DC\u05E6\u05D7\u05E6\u05D7 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD", "emoji": "\u{1F9B7}", "img": "" }, { "id": "daily-hygiene-3", "text": "\u05DC\u05E9\u05D8\u05D5\u05E3 \u05E4\u05E0\u05D9\u05DD", "emoji": "\u{1F4A6}", "img": "" }, { "id": "daily-hygiene-4", "text": "\u05E6\u05E8\u05D9\u05DA \u05E1\u05D1\u05D5\u05DF", "emoji": "\u{1F9FC}", "img": "" }, { "id": "daily-hygiene-5", "text": "\u05DC\u05D4\u05D7\u05DC\u05D9\u05E3 \u05D1\u05D2\u05D3\u05D9\u05DD", "emoji": "\u{1F455}", "img": "" }, { "id": "daily-hygiene-6", "text": "\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05E2\u05D6\u05E8\u05D4 \u05D1\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD", "emoji": "\u{1F64B}", "img": "" }] }, { "id": "daily-clothes", "text": "\u05DE\u05EA\u05DC\u05D1\u05E9\u05D9\u05DD", "emoji": "\u{1F455}", "img": "", "parentId": "daily-life", "items": [{ "id": "daily-clothes-0", "text": "\u05E0\u05E2\u05DC\u05D9\u05D9\u05DD", "emoji": "\u{1F45F}", "img": "" }, { "id": "daily-clothes-1", "text": "\u05D2\u05E8\u05D1\u05D9\u05D9\u05DD", "emoji": "\u{1F9E6}", "img": "" }, { "id": "daily-clothes-2", "text": "\u05DE\u05E2\u05D9\u05DC", "emoji": "\u{1F9E5}", "img": "" }, { "id": "daily-clothes-3", "text": "\u05DB\u05D5\u05D1\u05E2", "emoji": "\u{1F9E2}", "img": "" }, { "id": "daily-clothes-4", "text": "\u05E8\u05D5\u05DB\u05E1\u05DF", "emoji": "\u{1F90F}", "img": "" }, { "id": "daily-clothes-5", "text": "\u05D4\u05D1\u05D2\u05D3 \u05DC\u05D0 \u05E0\u05D5\u05D7", "emoji": "\u{1F623}", "img": "" }] }, { "id": "school-life", "text": "\u05D1\u05D9\u05EA \u05D4\u05E1\u05E4\u05E8 \u05D5\u05D4\u05D3\u05E8\u05DA", "emoji": "\u{1F3EB}", "img": "", "parentId": "", "items": [] }, { "id": "school-class", "text": "\u05DC\u05D5\u05DE\u05D3\u05D9\u05DD \u05D1\u05DB\u05D9\u05EA\u05D4", "emoji": "\u{1F4DA}", "img": "", "parentId": "school-life", "items": [{ "id": "school-class-0", "text": "\u05DC\u05D0 \u05D4\u05D1\u05E0\u05EA\u05D9", "emoji": "\u{1F914}", "img": "" }, { "id": "school-class-1", "text": "\u05D0\u05E4\u05E9\u05E8 \u05D4\u05E1\u05D1\u05E8 \u05E0\u05D5\u05E1\u05E3?", "emoji": "\u{1F64B}", "img": "" }, { "id": "school-class-2", "text": "\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9", "emoji": "\u2705", "img": "" }, { "id": "school-class-3", "text": "\u05E6\u05E8\u05D9\u05DA \u05E2\u05D5\u05D3 \u05D6\u05DE\u05DF", "emoji": "\u23F3", "img": "" }, { "id": "school-class-4", "text": "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E2\u05D1\u05D5\u05D3 \u05D1\u05D9\u05D7\u05D3?", "emoji": "\u{1F91D}", "img": "" }, { "id": "school-class-5", "text": "\u05D0\u05D9\u05E4\u05D4 \u05D4\u05DE\u05D7\u05D1\u05E8\u05EA?", "emoji": "\u{1F4D3}", "img": "" }, { "id": "school-class-6", "text": "\u05D4\u05E2\u05D8 \u05DC\u05D0 \u05DB\u05D5\u05EA\u05D1", "emoji": "\u{1F58A}\uFE0F", "img": "" }, { "id": "school-class-7", "text": "\u05E8\u05D5\u05E6\u05D4 \u05DC\u05D4\u05E9\u05EA\u05EA\u05E3", "emoji": "\u{1F64B}", "img": "" }] }, { "id": "school-break", "text": "\u05D1\u05D4\u05E4\u05E1\u05E7\u05D4", "emoji": "\u26BD", "img": "", "parentId": "school-life", "items": [{ "id": "school-break-0", "text": "\u05E8\u05D5\u05E6\u05D4 \u05DC\u05D4\u05E6\u05D8\u05E8\u05E3", "emoji": "\u{1F44B}", "img": "" }, { "id": "school-break-1", "text": "\u05D1\u05D5\u05D0 \u05E0\u05E9\u05D7\u05E7", "emoji": "\u{1F3B2}", "img": "" }, { "id": "school-break-2", "text": "\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC\u05D9", "emoji": "\u{1F64B}", "img": "" }, { "id": "school-break-3", "text": "\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC\u05DA", "emoji": "\u{1F449}", "img": "" }, { "id": "school-break-4", "text": "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D7\u05DC\u05D9\u05E3?", "emoji": "\u{1F504}", "img": "" }, { "id": "school-break-5", "text": "\u05E8\u05D5\u05E6\u05D4 \u05DC\u05D4\u05D9\u05D5\u05EA \u05DC\u05D1\u05D3", "emoji": "\u{1F9CD}", "img": "" }, { "id": "school-break-6", "text": "\u05E8\u05D5\u05E2\u05E9 \u05DB\u05D0\u05DF", "emoji": "\u{1F50A}", "img": "" }] }, { "id": "school-transport", "text": "\u05D4\u05E1\u05E2\u05D5\u05EA \u05D5\u05E0\u05E1\u05D9\u05E2\u05D5\u05EA", "emoji": "\u{1F68C}", "img": "", "parentId": "school-life", "items": [{ "id": "school-transport-0", "text": "\u05D0\u05D9\u05E4\u05D4 \u05D4\u05D4\u05E1\u05E2\u05D4?", "emoji": "\u{1F68C}", "img": "" }, { "id": "school-transport-1", "text": "\u05D0\u05D9\u05E4\u05D4 \u05D4\u05E0\u05D4\u05D2?", "emoji": "\u{1F9D1}", "img": "" }, { "id": "school-transport-2", "text": "\u05DC\u05D7\u05D2\u05D5\u05E8 \u05D7\u05D2\u05D5\u05E8\u05D4", "emoji": "\u{1F512}", "img": "" }, { "id": "school-transport-3", "text": "\u05DE\u05D2\u05D9\u05E2\u05D9\u05DD \u05D4\u05D1\u05D9\u05EA\u05D4", "emoji": "\u{1F3E0}", "img": "" }, { "id": "school-transport-4", "text": "\u05E6\u05E8\u05D9\u05DA \u05DC\u05E2\u05E6\u05D5\u05E8", "emoji": "\u{1F6D1}", "img": "" }, { "id": "school-transport-5", "text": "\u05D9\u05E9 \u05DC\u05D9 \u05D1\u05D7\u05D9\u05DC\u05D4", "emoji": "\u{1F922}", "img": "" }, { "id": "school-transport-6", "text": "\u05D0\u05E0\u05D9 \u05DC\u05D0 \u05DE\u05D5\u05E6\u05D0 \u05D0\u05EA \u05D4\u05EA\u05D9\u05E7", "emoji": "\u{1F392}", "img": "" }, { "id": "school-transport-7", "text": "\u05DE\u05D7\u05DB\u05D9\u05DD \u05DC\u05D9", "emoji": "\u{1F44B}", "img": "" }] }, { "id": "health-safety", "text": "\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA \u05D5\u05D1\u05D8\u05D9\u05D7\u05D5\u05EA", "emoji": "\u26D1\uFE0F", "img": "", "parentId": "", "items": [] }, { "id": "health-pain", "text": "\u05DE\u05D4 \u05DB\u05D5\u05D0\u05D1 \u05DC\u05D9", "emoji": "\u{1F915}", "img": "", "parentId": "health-safety", "items": [{ "id": "health-pain-0", "text": "\u05DB\u05D5\u05D0\u05D1 \u05D1\u05E8\u05D0\u05E9", "emoji": "\u{1F915}", "img": "" }, { "id": "health-pain-1", "text": "\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D1\u05D8\u05DF", "emoji": "\u{1F922}", "img": "" }, { "id": "health-pain-2", "text": "\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D2\u05E8\u05D5\u05DF", "emoji": "\u{1F623}", "img": "" }, { "id": "health-pain-3", "text": "\u05DB\u05D5\u05D0\u05D1\u05EA \u05E9\u05DF", "emoji": "\u{1F9B7}", "img": "" }, { "id": "health-pain-4", "text": "\u05DB\u05D5\u05D0\u05D1\u05EA \u05D4\u05D9\u05D3", "emoji": "\u270B", "img": "" }, { "id": "health-pain-5", "text": "\u05DB\u05D5\u05D0\u05D1\u05EA \u05D4\u05E8\u05D2\u05DC", "emoji": "\u{1F9B5}", "img": "" }, { "id": "health-pain-6", "text": "\u05E6\u05E8\u05D9\u05DA \u05E8\u05D5\u05E4\u05D0", "emoji": "\u{1F9D1}\u200D\u2695\uFE0F", "img": "" }] }, { "id": "health-boundaries", "text": "\u05E2\u05D6\u05E8\u05D4 \u05D5\u05D2\u05D1\u05D5\u05DC\u05D5\u05EA", "emoji": "\u270B", "img": "", "parentId": "health-safety", "items": [{ "id": "health-boundaries-0", "text": "\u05EA\u05E2\u05E6\u05D5\u05E8 \u05D1\u05D1\u05E7\u05E9\u05D4", "emoji": "\u270B", "img": "" }, { "id": "health-boundaries-1", "text": "\u05D6\u05D4 \u05DC\u05D0 \u05E0\u05E2\u05D9\u05DD \u05DC\u05D9", "emoji": "\u{1F61F}", "img": "" }, { "id": "health-boundaries-2", "text": "\u05D0\u05DC \u05EA\u05D9\u05D2\u05E2 \u05D1\u05D9", "emoji": "\u270B", "img": "" }, { "id": "health-boundaries-3", "text": "\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05DE\u05D1\u05D5\u05D2\u05E8", "emoji": "\u{1F9D1}", "img": "" }, { "id": "health-boundaries-4", "text": "\u05D0\u05E0\u05D9 \u05DC\u05D0 \u05DE\u05E8\u05D2\u05D9\u05E9 \u05D1\u05D8\u05D5\u05D7", "emoji": "\u{1F628}", "img": "" }, { "id": "health-boundaries-5", "text": "\u05D4\u05DC\u05DB\u05EA\u05D9 \u05DC\u05D0\u05D9\u05D1\u05D5\u05D3", "emoji": "\u{1F9ED}", "img": "" }, { "id": "health-boundaries-6", "text": "\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05E2\u05D6\u05E8\u05D4 \u05E2\u05DB\u05E9\u05D9\u05D5", "emoji": "\u{1F198}", "img": "" }] }, { "id": "health-rest", "text": "\u05E0\u05E8\u05D2\u05E2\u05D9\u05DD \u05D5\u05E0\u05D7\u05D9\u05DD", "emoji": "\u{1F33F}", "img": "", "parentId": "health-safety", "items": [{ "id": "health-rest-0", "text": "\u05E6\u05E8\u05D9\u05DA \u05DE\u05E7\u05D5\u05DD \u05E9\u05E7\u05D8", "emoji": "\u{1F92B}", "img": "" }, { "id": "health-rest-1", "text": "\u05E0\u05E9\u05D9\u05DE\u05D5\u05EA", "emoji": "\u{1F32C}\uFE0F", "img": "" }, { "id": "health-rest-2", "text": "\u05E8\u05D5\u05E6\u05D4 \u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA", "emoji": "\u{1F3A7}", "img": "" }, { "id": "health-rest-3", "text": "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05DB\u05D1\u05D5\u05EA \u05D0\u05EA \u05D4\u05D0\u05D5\u05E8?", "emoji": "\u{1F4A1}", "img": "" }, { "id": "health-rest-4", "text": "\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4 \u05DC\u05D4\u05D9\u05E8\u05D2\u05E2", "emoji": "\u{1F60C}", "img": "" }, { "id": "health-rest-5", "text": "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05D1\u05EA \u05DC\u05D9\u05D3\u05D9?", "emoji": "\u{1FA91}", "img": "" }] }];
   AAC_DEFAULTS.push(...AAC_EXTRA_DEFAULTS);
+  const SYMBOARD = {
+    feelings: [31923, 31939, 31884, 31896, "tired-zzz", 38932, 2367, 39090, 31855, 0, 31744, 39247, 31919, 31408, 36909, 28741],
+    needs: [2248, 2349, 2430, 31937, 12252, 36109, 4550, 5936, 35557, 2300, 31890, 32140],
+    requests: [5584, 5526, 26913, 28429, 38907, 8128, 27363, 30510, 37185, 29714, 32749, 32820],
+    people: [31148, 2497, 28003, 8487, 8486, 7309, 2392, 36081, 2423, 2422, 23718, 23710],
+    activities: [23392, 8088, 31680, 2746, 28689, 2801, 8975, 36544, 2432, 2276, 2349, 2381],
+    places: [6964, 33072, 33064, 2434, 5970, 2430, 35695, 2467, 35600, 3065, 9824, 3082],
+    "daily-food": [2494, 28339, 29131, 3383, 2618, 38801, 32340, 6156],
+    "daily-hygiene": [2430, 2862, 31880, 34775, 8094, 2781, "toilet-help"],
+    "daily-clothes": [2621, 2298, 2242, 2572, 2723],
+    "school-class": [27363, 8579, 32814, 22631, 37543, 2359, "pen-broken", 28421],
+    "school-break": [2255, 2439, 7158, 31801, 31953, 7253, 24832],
+    "school-transport": [35600, 3019, 32316, 16805, 7195, 38404, 2475, 36914],
+    "health-pain": [28753, 28765, 28761, 28757, 37532, 28769, 2467],
+    "health-boundaries": [7195, 38890, 11595, 28201, 31896, 36295, 19524],
+    "health-rest": [5936, 34508, 5915, 8027, 32780, 2801]
+  };
+  const SYMCOVER = { feelings: 31923, needs: 12252, requests: 36544, people: 2392, activities: 23392, places: 6964, "daily-life": 37731, "daily-food": 5970, "daily-hygiene": 8975, "daily-clothes": 2781, "school-life": 3082, "school-class": 33072, "school-break": 2439, "school-transport": 35600, "health-safety": 8331, "health-pain": 2367, "health-boundaries": 7195, "health-rest": 31937 };
+  for (const category of AAC_DEFAULTS) if (SYMCOVER[category.id]) category.img = symURL(SYMCOVER[category.id]);
+  for (const category of AAC_DEFAULTS) (SYMBOARD[category.id] || []).forEach((id, i) => {
+    if (id && category.items[i]) category.items[i].img = symURL(id);
+  });
   Object.assign(AAC_TRANSLATIONS, { "\u05DC\u05D7\u05DD": ["Bread", "\u0425\u043B\u0435\u0431"], "\u05E4\u05E8\u05D9": ["Fruit", "\u0424\u0440\u0443\u043A\u0442"], "\u05D9\u05E8\u05E7": ["Vegetable", "\u041E\u0432\u043E\u0449"], "\u05DB\u05E8\u05D9\u05DA": ["Sandwich", "\u0411\u0443\u0442\u0435\u0440\u0431\u0440\u043E\u0434"], "\u05D9\u05D5\u05D2\u05D5\u05E8\u05D8": ["Yogurt", "\u0419\u043E\u0433\u0443\u0440\u0442"], "\u05D0\u05E0\u05D9 \u05E9\u05D1\u05E2": ["I am full", "\u042F \u0441\u044B\u0442"], "\u05D6\u05D4 \u05D8\u05E2\u05D9\u05DD": ["It tastes good", "\u042D\u0442\u043E \u0432\u043A\u0443\u0441\u043D\u043E"], "\u05D0\u05E0\u05D9 \u05DC\u05D0 \u05E8\u05D5\u05E6\u05D4 \u05D0\u05EA \u05D6\u05D4": ["I do not want this", "\u042F \u043D\u0435 \u0445\u043E\u0447\u0443 \u044D\u0442\u043E"], "\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD": ["I need the toilet", "\u041C\u043D\u0435 \u043D\u0443\u0436\u043D\u043E \u0432 \u0442\u0443\u0430\u043B\u0435\u0442"], "\u05DC\u05E0\u05D2\u05D1": ["Wipe", "\u0412\u044B\u0442\u0435\u0440\u0435\u0442\u044C"], "\u05DC\u05E6\u05D7\u05E6\u05D7 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD": ["Brush teeth", "\u0427\u0438\u0441\u0442\u0438\u0442\u044C \u0437\u0443\u0431\u044B"], "\u05DC\u05E9\u05D8\u05D5\u05E3 \u05E4\u05E0\u05D9\u05DD": ["Wash my face", "\u0423\u043C\u044B\u0442\u044C\u0441\u044F"], "\u05E6\u05E8\u05D9\u05DA \u05E1\u05D1\u05D5\u05DF": ["I need soap", "\u041C\u043D\u0435 \u043D\u0443\u0436\u043D\u043E \u043C\u044B\u043B\u043E"], "\u05DC\u05D4\u05D7\u05DC\u05D9\u05E3 \u05D1\u05D2\u05D3\u05D9\u05DD": ["Change clothes", "\u041F\u0435\u0440\u0435\u043E\u0434\u0435\u0442\u044C\u0441\u044F"], "\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05E2\u05D6\u05E8\u05D4 \u05D1\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD": ["I need help in the toilet", "\u041C\u043D\u0435 \u043D\u0443\u0436\u043D\u0430 \u043F\u043E\u043C\u043E\u0449\u044C \u0432 \u0442\u0443\u0430\u043B\u0435\u0442\u0435"], "\u05E0\u05E2\u05DC\u05D9\u05D9\u05DD": ["Shoes", "\u041E\u0431\u0443\u0432\u044C"], "\u05D2\u05E8\u05D1\u05D9\u05D9\u05DD": ["Socks", "\u041D\u043E\u0441\u043A\u0438"], "\u05DE\u05E2\u05D9\u05DC": ["Coat", "\u041A\u0443\u0440\u0442\u043A\u0430"], "\u05DB\u05D5\u05D1\u05E2": ["Hat", "\u0428\u0430\u043F\u043A\u0430"], "\u05E8\u05D5\u05DB\u05E1\u05DF": ["Zipper", "\u041C\u043E\u043B\u043D\u0438\u044F"], "\u05D4\u05D1\u05D2\u05D3 \u05DC\u05D0 \u05E0\u05D5\u05D7": ["These clothes are uncomfortable", "\u0412 \u044D\u0442\u043E\u0439 \u043E\u0434\u0435\u0436\u0434\u0435 \u043D\u0435\u0443\u0434\u043E\u0431\u043D\u043E"], "\u05DC\u05D0 \u05D4\u05D1\u05E0\u05EA\u05D9": ["I did not understand", "\u042F \u043D\u0435 \u043F\u043E\u043D\u044F\u043B"], "\u05D0\u05E4\u05E9\u05E8 \u05D4\u05E1\u05D1\u05E8 \u05E0\u05D5\u05E1\u05E3?": ["Can you explain again?", "\u041C\u043E\u0436\u043D\u043E \u043E\u0431\u044A\u044F\u0441\u043D\u0438\u0442\u044C \u0435\u0449\u0451 \u0440\u0430\u0437?"], "\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9": ["I have finished", "\u042F \u0437\u0430\u043A\u043E\u043D\u0447\u0438\u043B"], "\u05E6\u05E8\u05D9\u05DA \u05E2\u05D5\u05D3 \u05D6\u05DE\u05DF": ["I need more time", "\u041C\u043D\u0435 \u043D\u0443\u0436\u043D\u043E \u0431\u043E\u043B\u044C\u0448\u0435 \u0432\u0440\u0435\u043C\u0435\u043D\u0438"], "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E2\u05D1\u05D5\u05D3 \u05D1\u05D9\u05D7\u05D3?": ["Can we work together?", "\u041C\u043E\u0436\u043D\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0432\u043C\u0435\u0441\u0442\u0435?"], "\u05D0\u05D9\u05E4\u05D4 \u05D4\u05DE\u05D7\u05D1\u05E8\u05EA?": ["Where is my notebook?", "\u0413\u0434\u0435 \u043C\u043E\u044F \u0442\u0435\u0442\u0440\u0430\u0434\u044C?"], "\u05D4\u05E2\u05D8 \u05DC\u05D0 \u05DB\u05D5\u05EA\u05D1": ["The pen does not work", "\u0420\u0443\u0447\u043A\u0430 \u043D\u0435 \u043F\u0438\u0448\u0435\u0442"], "\u05E8\u05D5\u05E6\u05D4 \u05DC\u05D4\u05E9\u05EA\u05EA\u05E3": ["I want to join in", "\u042F \u0445\u043E\u0447\u0443 \u0443\u0447\u0430\u0441\u0442\u0432\u043E\u0432\u0430\u0442\u044C"], "\u05E8\u05D5\u05E6\u05D4 \u05DC\u05D4\u05E6\u05D8\u05E8\u05E3": ["I want to join", "\u042F \u0445\u043E\u0447\u0443 \u043F\u0440\u0438\u0441\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u044C\u0441\u044F"], "\u05D1\u05D5\u05D0 \u05E0\u05E9\u05D7\u05E7": ["Let us play", "\u0414\u0430\u0432\u0430\u0439 \u043F\u043E\u0438\u0433\u0440\u0430\u0435\u043C"], "\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC\u05D9": ["My turn", "\u041C\u043E\u044F \u043E\u0447\u0435\u0440\u0435\u0434\u044C"], "\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC\u05DA": ["Your turn", "\u0422\u0432\u043E\u044F \u043E\u0447\u0435\u0440\u0435\u0434\u044C"], "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D7\u05DC\u05D9\u05E3?": ["Can we swap?", "\u041C\u043E\u0436\u043D\u043E \u043F\u043E\u043C\u0435\u043D\u044F\u0442\u044C\u0441\u044F?"], "\u05E8\u05D5\u05E6\u05D4 \u05DC\u05D4\u05D9\u05D5\u05EA \u05DC\u05D1\u05D3": ["I want to be alone", "\u042F \u0445\u043E\u0447\u0443 \u043F\u043E\u0431\u044B\u0442\u044C \u043E\u0434\u0438\u043D"], "\u05E8\u05D5\u05E2\u05E9 \u05DB\u05D0\u05DF": ["It is noisy here", "\u0417\u0434\u0435\u0441\u044C \u0448\u0443\u043C\u043D\u043E"], "\u05D0\u05D9\u05E4\u05D4 \u05D4\u05D4\u05E1\u05E2\u05D4?": ["Where is the school bus?", "\u0413\u0434\u0435 \u0448\u043A\u043E\u043B\u044C\u043D\u044B\u0439 \u0430\u0432\u0442\u043E\u0431\u0443\u0441?"], "\u05D0\u05D9\u05E4\u05D4 \u05D4\u05E0\u05D4\u05D2?": ["Where is the driver?", "\u0413\u0434\u0435 \u0432\u043E\u0434\u0438\u0442\u0435\u043B\u044C?"], "\u05DC\u05D7\u05D2\u05D5\u05E8 \u05D7\u05D2\u05D5\u05E8\u05D4": ["Fasten the seat belt", "\u041F\u0440\u0438\u0441\u0442\u0435\u0433\u043D\u0443\u0442\u044C \u0440\u0435\u043C\u0435\u043D\u044C"], "\u05DE\u05D2\u05D9\u05E2\u05D9\u05DD \u05D4\u05D1\u05D9\u05EA\u05D4": ["We are going home", "\u041C\u044B \u0435\u0434\u0435\u043C \u0434\u043E\u043C\u043E\u0439"], "\u05E6\u05E8\u05D9\u05DA \u05DC\u05E2\u05E6\u05D5\u05E8": ["We need to stop", "\u041D\u0443\u0436\u043D\u043E \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C\u0441\u044F"], "\u05D9\u05E9 \u05DC\u05D9 \u05D1\u05D7\u05D9\u05DC\u05D4": ["I feel sick", "\u041C\u0435\u043D\u044F \u0442\u043E\u0448\u043D\u0438\u0442"], "\u05D0\u05E0\u05D9 \u05DC\u05D0 \u05DE\u05D5\u05E6\u05D0 \u05D0\u05EA \u05D4\u05EA\u05D9\u05E7": ["I cannot find my bag", "\u042F \u043D\u0435 \u043C\u043E\u0433\u0443 \u043D\u0430\u0439\u0442\u0438 \u0440\u044E\u043A\u0437\u0430\u043A"], "\u05DE\u05D7\u05DB\u05D9\u05DD \u05DC\u05D9": ["Someone is waiting for me", "\u041C\u0435\u043D\u044F \u0436\u0434\u0443\u0442"], "\u05DB\u05D5\u05D0\u05D1 \u05D1\u05E8\u05D0\u05E9": ["My head hurts", "\u0423 \u043C\u0435\u043D\u044F \u0431\u043E\u043B\u0438\u0442 \u0433\u043E\u043B\u043E\u0432\u0430"], "\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D1\u05D8\u05DF": ["My stomach hurts", "\u0423 \u043C\u0435\u043D\u044F \u0431\u043E\u043B\u0438\u0442 \u0436\u0438\u0432\u043E\u0442"], "\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D2\u05E8\u05D5\u05DF": ["My throat hurts", "\u0423 \u043C\u0435\u043D\u044F \u0431\u043E\u043B\u0438\u0442 \u0433\u043E\u0440\u043B\u043E"], "\u05DB\u05D5\u05D0\u05D1\u05EA \u05E9\u05DF": ["My tooth hurts", "\u0423 \u043C\u0435\u043D\u044F \u0431\u043E\u043B\u0438\u0442 \u0437\u0443\u0431"], "\u05DB\u05D5\u05D0\u05D1\u05EA \u05D4\u05D9\u05D3": ["My hand hurts", "\u0423 \u043C\u0435\u043D\u044F \u0431\u043E\u043B\u0438\u0442 \u0440\u0443\u043A\u0430"], "\u05DB\u05D5\u05D0\u05D1\u05EA \u05D4\u05E8\u05D2\u05DC": ["My leg hurts", "\u0423 \u043C\u0435\u043D\u044F \u0431\u043E\u043B\u0438\u0442 \u043D\u043E\u0433\u0430"], "\u05E6\u05E8\u05D9\u05DA \u05E8\u05D5\u05E4\u05D0": ["I need a doctor", "\u041C\u043D\u0435 \u043D\u0443\u0436\u0435\u043D \u0432\u0440\u0430\u0447"], "\u05EA\u05E2\u05E6\u05D5\u05E8 \u05D1\u05D1\u05E7\u05E9\u05D4": ["Please stop", "\u041F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430, \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0441\u044C"], "\u05D6\u05D4 \u05DC\u05D0 \u05E0\u05E2\u05D9\u05DD \u05DC\u05D9": ["This makes me uncomfortable", "\u041C\u043D\u0435 \u043D\u0435\u043F\u0440\u0438\u044F\u0442\u043D\u043E"], "\u05D0\u05DC \u05EA\u05D9\u05D2\u05E2 \u05D1\u05D9": ["Do not touch me", "\u041D\u0435 \u0442\u0440\u043E\u0433\u0430\u0439 \u043C\u0435\u043D\u044F"], "\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05DE\u05D1\u05D5\u05D2\u05E8": ["I need an adult", "\u041C\u043D\u0435 \u043D\u0443\u0436\u0435\u043D \u0432\u0437\u0440\u043E\u0441\u043B\u044B\u0439"], "\u05D0\u05E0\u05D9 \u05DC\u05D0 \u05DE\u05E8\u05D2\u05D9\u05E9 \u05D1\u05D8\u05D5\u05D7": ["I do not feel safe", "\u042F \u043D\u0435 \u0447\u0443\u0432\u0441\u0442\u0432\u0443\u044E \u0441\u0435\u0431\u044F \u0432 \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u0438"], "\u05D4\u05DC\u05DB\u05EA\u05D9 \u05DC\u05D0\u05D9\u05D1\u05D5\u05D3": ["I am lost", "\u042F \u043F\u043E\u0442\u0435\u0440\u044F\u043B\u0441\u044F"], "\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05E2\u05D6\u05E8\u05D4 \u05E2\u05DB\u05E9\u05D9\u05D5": ["I need help now", "\u041C\u043D\u0435 \u043D\u0443\u0436\u043D\u0430 \u043F\u043E\u043C\u043E\u0449\u044C \u0441\u0435\u0439\u0447\u0430\u0441"], "\u05E6\u05E8\u05D9\u05DA \u05DE\u05E7\u05D5\u05DD \u05E9\u05E7\u05D8": ["I need a quiet place", "\u041C\u043D\u0435 \u043D\u0443\u0436\u043D\u043E \u0442\u0438\u0445\u043E\u0435 \u043C\u0435\u0441\u0442\u043E"], "\u05E0\u05E9\u05D9\u05DE\u05D5\u05EA": ["Breathing", "\u0414\u044B\u0448\u0430\u0442\u044C"], "\u05E8\u05D5\u05E6\u05D4 \u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA": ["I want headphones", "\u042F \u0445\u043E\u0447\u0443 \u043D\u0430\u0443\u0448\u043D\u0438\u043A\u0438"], "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05DB\u05D1\u05D5\u05EA \u05D0\u05EA \u05D4\u05D0\u05D5\u05E8?": ["Can we turn off the light?", "\u041C\u043E\u0436\u043D\u043E \u0432\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u0432\u0435\u0442?"], "\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4 \u05DC\u05D4\u05D9\u05E8\u05D2\u05E2": ["I want to calm down", "\u042F \u0445\u043E\u0447\u0443 \u0443\u0441\u043F\u043E\u043A\u043E\u0438\u0442\u044C\u0441\u044F"], "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05D1\u05EA \u05DC\u05D9\u05D3\u05D9?": ["Can you sit beside me?", "\u041C\u043E\u0436\u043D\u043E \u0441\u0435\u0441\u0442\u044C \u0440\u044F\u0434\u043E\u043C \u0441\u043E \u043C\u043D\u043E\u0439?"], "\u05D1\u05D9\u05D5\u05DD \u05D9\u05D5\u05DD": ["Everyday life", "\u041F\u043E\u0432\u0441\u0435\u0434\u043D\u0435\u0432\u043D\u0430\u044F \u0436\u0438\u0437\u043D\u044C"], "\u05D0\u05D5\u05DB\u05DC \u05D5\u05E9\u05EA\u05D9\u05D9\u05D4": ["Food and drink", "\u0415\u0434\u0430 \u0438 \u043D\u0430\u043F\u0438\u0442\u043A\u0438"], "\u05E0\u05D9\u05E7\u05D9\u05D5\u05DF \u05D5\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD": ["Hygiene and toilet", "\u0413\u0438\u0433\u0438\u0435\u043D\u0430 \u0438 \u0442\u0443\u0430\u043B\u0435\u0442"], "\u05DE\u05EA\u05DC\u05D1\u05E9\u05D9\u05DD": ["Getting dressed", "\u041E\u0434\u0435\u0432\u0430\u0435\u043C\u0441\u044F"], "\u05D1\u05D9\u05EA \u05D4\u05E1\u05E4\u05E8 \u05D5\u05D4\u05D3\u05E8\u05DA": ["School and travel", "\u0428\u043A\u043E\u043B\u0430 \u0438 \u0434\u043E\u0440\u043E\u0433\u0430"], "\u05DC\u05D5\u05DE\u05D3\u05D9\u05DD \u05D1\u05DB\u05D9\u05EA\u05D4": ["In the classroom", "\u0412 \u043A\u043B\u0430\u0441\u0441\u0435"], "\u05D1\u05D4\u05E4\u05E1\u05E7\u05D4": ["At break time", "\u041D\u0430 \u043F\u0435\u0440\u0435\u043C\u0435\u043D\u0435"], "\u05D4\u05E1\u05E2\u05D5\u05EA \u05D5\u05E0\u05E1\u05D9\u05E2\u05D5\u05EA": ["Transport and journeys", "\u0422\u0440\u0430\u043D\u0441\u043F\u043E\u0440\u0442 \u0438 \u043F\u043E\u0435\u0437\u0434\u043A\u0438"], "\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA \u05D5\u05D1\u05D8\u05D9\u05D7\u05D5\u05EA": ["Health and safety", "\u0417\u0434\u043E\u0440\u043E\u0432\u044C\u0435 \u0438 \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C"], "\u05DE\u05D4 \u05DB\u05D5\u05D0\u05D1 \u05DC\u05D9": ["Where it hurts", "\u0427\u0442\u043E \u0443 \u043C\u0435\u043D\u044F \u0431\u043E\u043B\u0438\u0442"], "\u05E2\u05D6\u05E8\u05D4 \u05D5\u05D2\u05D1\u05D5\u05DC\u05D5\u05EA": ["Help and boundaries", "\u041F\u043E\u043C\u043E\u0449\u044C \u0438 \u0433\u0440\u0430\u043D\u0438\u0446\u044B"], "\u05E0\u05E8\u05D2\u05E2\u05D9\u05DD \u05D5\u05E0\u05D7\u05D9\u05DD": ["Calm and rest", "\u0423\u0441\u043F\u043E\u043A\u043E\u0438\u0442\u044C\u0441\u044F \u0438 \u043E\u0442\u0434\u043E\u0445\u043D\u0443\u0442\u044C"] });
+  const READY_SRC = [
+    ["\u05DE\u05D9\u05DC\u05D9\u05DD \u05E9\u05EA\u05DE\u05D9\u05D3 \u05E6\u05E8\u05D9\u05DA", 5584, [
+      ["core", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05D1\u05E1\u05D9\u05E1\u05D9\u05D5\u05EA", 26913, "\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4=5441|\u05DC\u05D0 \u05E8\u05D5\u05E6\u05D4=6156|\u05E2\u05D5\u05D3=26913|\u05D3\u05D9=28429|\u05DB\u05DF=5584|\u05DC\u05D0=5526|\u05E2\u05D6\u05E8\u05D4=12252|\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9=32814|\u05DC\u05D7\u05DB\u05D5\u05EA=36914|\u05D4\u05E4\u05E1\u05E7\u05D4=36109|\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD=2430|\u05DE\u05D9\u05DD=2248|\u05D1\u05D1\u05E7\u05E9\u05D4=38907|\u05EA\u05D5\u05D3\u05D4=8128|\u05D0\u05E0\u05D9 \u05DC\u05D0 \u05DE\u05D1\u05D9\u05DF=27363|\u05E8\u05D5\u05E6\u05D4 \u05DC\u05D1\u05D7\u05D5\u05E8=30510"],
+      ["questions", "\u05DE\u05D9\u05DC\u05D5\u05EA \u05E9\u05D0\u05DC\u05D4 \u05D5\u05D6\u05DE\u05DF", 22620, "\u05DE\u05D9?=9853|\u05DE\u05D4?=22620|\u05D0\u05D9\u05E4\u05D4?=7764|\u05DE\u05EA\u05D9?=22621|\u05DC\u05DE\u05D4?=36719|\u05D0\u05D9\u05DA?=22619|\u05DB\u05DE\u05D4?=24731|\u05D0\u05D9\u05D6\u05D4?=26022|\u05E2\u05DB\u05E9\u05D9\u05D5=13026|\u05D0\u05D7\u05E8 \u05DB\u05DA=32749|\u05D4\u05D9\u05D5\u05DD=7131|\u05DE\u05D7\u05E8=7152"],
+      ["chat", "\u05E9\u05D9\u05D7\u05D4 \u05D5\u05D4\u05D9\u05DB\u05E8\u05D5\u05EA", 10273, "\u05E9\u05DC\u05D5\u05DD=6009|\u05DE\u05D4 \u05E9\u05DC\u05D5\u05DE\u05DA?=10273|\u05D0\u05D9\u05DA \u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05DC\u05DA?=38570|\u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05DC\u05D9=27357|\u05D1\u05DF \u05DB\u05DE\u05D4 \u05D0\u05EA\u05D4?=7072|\u05D1\u05D5\u05D0=11708|\u05D0\u05E0\u05D9 \u05D0\u05D5\u05D4\u05D1 \u05D0\u05EA \u05D6\u05D4=38891|\u05D0\u05E0\u05D9 \u05DC\u05D0 \u05D0\u05D5\u05D4\u05D1 \u05D0\u05EA \u05D6\u05D4=38890|\u05EA\u05D5\u05D3\u05D4=8128|\u05E1\u05DC\u05D9\u05D7\u05D4=38361|\u05D1\u05D1\u05E7\u05E9\u05D4=38907|\u05DC\u05D4\u05EA\u05E8\u05D0\u05D5\u05EA=5896"],
+      ["needs", "\u05DE\u05D4 \u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA", 12252, "\u05DE\u05D9\u05DD=2248|\u05D0\u05D5\u05DB\u05DC=2349|\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD=2430|\u05DE\u05E0\u05D5\u05D7\u05D4=31937|\u05E2\u05D6\u05E8\u05D4=12252|\u05D4\u05E4\u05E1\u05E7\u05D4=36109|\u05D7\u05D9\u05D1\u05D5\u05E7=4550|\u05E9\u05E7\u05D8=5936|\u05E7\u05E8 \u05DC\u05D9=35557|\u05D7\u05DD \u05DC\u05D9=2300|\u05D0\u05E0\u05D9 \u05E8\u05E2\u05D1=31890|\u05D0\u05E0\u05D9 \u05E6\u05DE\u05D0=32140"],
+      ["people", "\u05DE\u05E9\u05E4\u05D7\u05D4 \u05D5\u05D0\u05E0\u05E9\u05D9\u05DD", 2392, "\u05D0\u05E0\u05D9=7309|\u05D0\u05DE\u05D0=31148|\u05D0\u05D1\u05D0=2497|\u05D0\u05D7=2423|\u05D0\u05D7\u05D5\u05EA=2422|\u05E1\u05D1\u05D0=23718|\u05E1\u05D1\u05EA\u05D0=23710|\u05EA\u05D9\u05E0\u05D5\u05E7=28215|\u05DE\u05E9\u05E4\u05D7\u05D4=2392|\u05D7\u05D1\u05E8=8487|\u05D7\u05D1\u05E8\u05D4=8486|\u05DB\u05D5\u05DC\u05DD=36081"],
+      ["actions", "\u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD", 23392, "\u05DC\u05E9\u05D7\u05E7=23392|\u05DC\u05E6\u05D9\u05D9\u05E8=8088|\u05DC\u05E7\u05E8\u05D5\u05D0=31680|\u05DC\u05E9\u05DE\u05D5\u05E2 \u05DE\u05D5\u05D6\u05D9\u05E7\u05D4=2746|\u05DC\u05D3\u05D1\u05E8=36544|\u05DC\u05D4\u05E7\u05E9\u05D9\u05D1=2381|\u05DC\u05D0\u05DB\u05D5\u05DC=2349|\u05DC\u05E9\u05EA\u05D5\u05EA=2276|\u05DC\u05E9\u05D1\u05EA=2801|\u05DC\u05DC\u05DB\u05EA=2432|\u05DC\u05E6\u05D0\u05EA=28689|\u05DC\u05E0\u05D5\u05D7=31937"],
+      ["places", "\u05DC\u05D0\u05DF \u05D4\u05D5\u05DC\u05DB\u05D9\u05DD", 3082, "\u05D1\u05D9\u05EA=6964|\u05D1\u05D9\u05EA \u05E1\u05E4\u05E8=3082|\u05DB\u05D9\u05EA\u05D4=33072|\u05D7\u05E6\u05E8=33064|\u05D2\u05D9\u05E0\u05D4=2434|\u05D7\u05D3\u05E8 \u05D0\u05D5\u05DB\u05DC=9824|\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD=2430|\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4=3065|\u05D7\u05E0\u05D5\u05EA=35695|\u05D9\u05DD=2826|\u05D4\u05E1\u05E2\u05D4=35600|\u05E8\u05D5\u05E4\u05D0=2467"],
+      ["day", "\u05D4\u05D9\u05D5\u05DD \u05E9\u05DC\u05D9", 25704, "\u05D1\u05D5\u05E7\u05E8=25704|\u05E2\u05E8\u05D1=7268|\u05DC\u05D9\u05DC\u05D4=7181|\u05E7\u05D5\u05D3\u05DD=32745|\u05D0\u05D7\u05E8 \u05DB\u05DA=32749|\u05E2\u05DB\u05E9\u05D9\u05D5=13026|\u05D0\u05EA\u05DE\u05D5\u05DC=6926|\u05D4\u05D9\u05D5\u05DD=7131|\u05DE\u05D7\u05E8=7152|\u05E9\u05E2\u05D5\u05DF=7230|\u05DC\u05D5\u05D7 \u05E9\u05E0\u05D4=37731|\u05D7\u05D5\u05E4\u05E9=3166"]
+    ]],
+    ["\u05E8\u05D2\u05E9\u05D5\u05EA", 31923, [
+      ["emotions", "\u05DB\u05DC \u05D4\u05E8\u05D2\u05E9\u05D5\u05EA", 31923, "\u05E9\u05DE\u05D7=31923|\u05E2\u05E6\u05D5\u05D1=31939|\u05DB\u05D5\u05E2\u05E1=31884|\u05DE\u05E4\u05D7\u05D3=31896|\u05E2\u05D9\u05D9\u05E3=tired-zzz|\u05DE\u05E9\u05D5\u05E2\u05DE\u05DD=31744|\u05DE\u05EA\u05E8\u05D2\u05E9=39090|\u05E0\u05D1\u05D5\u05DA=31919|\u05D2\u05D0\u05D4=31408|\u05DE\u05D1\u05D5\u05DC\u05D1\u05DC=31855|\u05DE\u05D5\u05E4\u05EA\u05E2=32170|\u05E8\u05D2\u05D5\u05E2=38932|\u05DE\u05D5\u05D3\u05D0\u05D2=26985|\u05D1\u05D5\u05D3\u05D3=39247|\u05D1\u05D5\u05DB\u05D4=32298|\u05E6\u05D5\u05D7\u05E7=30393|\u05DE\u05EA\u05D2\u05E2\u05D2\u05E2=36909|\u05DB\u05D5\u05D0\u05D1 \u05DC\u05D9=2367|\u05DC\u05D0 \u05DE\u05E8\u05D2\u05D9\u05E9 \u05D8\u05D5\u05D1=28741"],
+      ["angry", "\u05DB\u05E9\u05D0\u05E0\u05D9 \u05DB\u05D5\u05E2\u05E1", 31884, "\u05D0\u05E0\u05D9 \u05DB\u05D5\u05E2\u05E1=31884|\u05DC\u05D0 \u05E8\u05D5\u05E6\u05D4=6156|\u05EA\u05E2\u05E6\u05D5\u05E8 \u05D1\u05D1\u05E7\u05E9\u05D4=7195|\u05E6\u05E8\u05D9\u05DA \u05D4\u05E4\u05E1\u05E7\u05D4=36109|\u05E6\u05E8\u05D9\u05DA \u05DE\u05E7\u05D5\u05DD \u05E9\u05E7\u05D8=5936|\u05DC\u05E0\u05E9\u05D5\u05DD=34508|\u05DC\u05E1\u05E4\u05D5\u05E8=2714|\u05DB\u05D3\u05D5\u05E8 \u05DC\u05D7\u05D9\u05E6\u05D4=11180|\u05DC\u05D4\u05D9\u05D5\u05EA \u05DC\u05D1\u05D3=7253|\u05DC\u05D3\u05D1\u05E8=36544|\u05E1\u05DC\u05D9\u05D7\u05D4=38361|\u05D0\u05E0\u05D9 \u05E8\u05D2\u05D5\u05E2=38932"],
+      ["calm", "\u05DE\u05D4 \u05DE\u05E8\u05D2\u05D9\u05E2 \u05D0\u05D5\u05EA\u05D9", 34508, "\u05DC\u05E0\u05E9\u05D5\u05DD=34508|\u05D7\u05D9\u05D1\u05D5\u05E7=4550|\u05E6\u05E8\u05D9\u05DA \u05DE\u05E7\u05D5\u05DD \u05E9\u05E7\u05D8=5936|\u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA \u05E0\u05D2\u05D3 \u05E8\u05E2\u05E9=36357|\u05DC\u05E9\u05DE\u05D5\u05E2 \u05DE\u05D5\u05D6\u05D9\u05E7\u05D4=2746|\u05DC\u05D4\u05D9\u05D5\u05EA \u05DC\u05D1\u05D3=7253|\u05E9\u05DE\u05D9\u05DB\u05D4=2459|\u05DE\u05D9\u05DD=2248|\u05DC\u05E1\u05E4\u05D5\u05E8=2714|\u05DB\u05D3\u05D5\u05E8 \u05DC\u05D7\u05D9\u05E6\u05D4=11180|\u05E0\u05D3\u05E0\u05D3\u05D4=4608|\u05DC\u05E6\u05D0\u05EA \u05D4\u05D7\u05D5\u05E6\u05D4=28689"],
+      ["senses", "\u05E7\u05E9\u05D4 \u05DC\u05D9 \u05E2\u05DB\u05E9\u05D9\u05D5", 7157, "\u05E8\u05D5\u05E2\u05E9 \u05DC\u05D9=7157|\u05D4\u05D0\u05D5\u05E8 \u05D7\u05D6\u05E7 \u05DE\u05D3\u05D9=37159|\u05E8\u05D9\u05D7 \u05DC\u05D0 \u05E0\u05E2\u05D9\u05DD=31137|\u05E6\u05E4\u05D5\u05E3 \u05DC\u05D9=38445|\u05D7\u05DD \u05DC\u05D9=2300|\u05E7\u05E8 \u05DC\u05D9=35557|\u05DE\u05D2\u05E8\u05D3 \u05DC\u05D9=11356|\u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA \u05E0\u05D2\u05D3 \u05E8\u05E2\u05E9=36357|\u05DE\u05E9\u05E7\u05E4\u05D9 \u05E9\u05DE\u05E9=3330|\u05DC\u05E7\u05E4\u05D5\u05E5=28447|\u05D7\u05D9\u05D1\u05D5\u05E7=4550|\u05D4\u05E4\u05E1\u05E7\u05D4=36109"]
+    ]],
+    ["\u05D7\u05D1\u05E8\u05D9\u05DD \u05D5\u05D2\u05D1\u05D5\u05DC\u05D5\u05EA", 2255, [
+      ["friends", "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E2\u05DD \u05D7\u05D1\u05E8\u05D9\u05DD", 2439, "\u05E8\u05D5\u05E6\u05D4 \u05DC\u05E9\u05D7\u05E7?=2439|\u05D7\u05D1\u05E8\u05D9\u05DD=2255|\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC\u05D9=7158|\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC\u05DA=31801|\u05DC\u05D4\u05EA\u05D7\u05DC\u05E3=31953|\u05DC\u05D7\u05DC\u05D5\u05E7=15361|\u05DC\u05D7\u05DB\u05D5\u05EA=36914|\u05E0\u05D9\u05E6\u05D7\u05EA\u05D9=11578|\u05D4\u05E4\u05E1\u05D3\u05EA\u05D9=22031|\u05DB\u05D9\u05E3=8992|\u05E1\u05DC\u05D9\u05D7\u05D4=38361|\u05DC\u05D4\u05E9\u05DC\u05D9\u05DD=6610"],
+      ["social", "\u05E7\u05E9\u05E8 \u05E2\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD", 35197, "\u05DC\u05EA\u05EA \u05DB\u05D9\u05E3=35197|\u05DC\u05D7\u05D9\u05E6\u05EA \u05D9\u05D3=6609|\u05DC\u05D4\u05D7\u05D6\u05D9\u05E7 \u05D9\u05D3=13024|\u05D7\u05D9\u05D1\u05D5\u05E7=4550|\u05E0\u05E9\u05D9\u05E7\u05D4=4576|\u05D0\u05D5\u05D4\u05D1 \u05D0\u05D5\u05EA\u05DA=7232|\u05DC\u05EA\u05EA \u05DE\u05EA\u05E0\u05D4=15361|\u05DC\u05E1\u05E4\u05E8 \u05E1\u05D5\u05D3=9037|\u05DC\u05D3\u05D1\u05E8=36544|\u05E1\u05DC\u05D9\u05D7\u05D4=38361|\u05EA\u05D5\u05D3\u05D4=8128|\u05DC\u05D4\u05D9\u05D5\u05EA \u05DC\u05D1\u05D3=7253"],
+      ["safety", "\u05E9\u05D5\u05DE\u05E8 \u05E2\u05DC \u05E2\u05E6\u05DE\u05D9", 7195, "\u05DC\u05D0=5526|\u05EA\u05E2\u05E6\u05D5\u05E8 \u05D1\u05D1\u05E7\u05E9\u05D4=7195|\u05D0\u05DC \u05EA\u05D9\u05D2\u05E2 \u05D1\u05D9=11595|\u05EA\u05EA\u05E8\u05D7\u05E7 \u05DE\u05DE\u05E0\u05D9=32154|\u05D3\u05D5\u05D7\u05E4\u05D9\u05DD \u05D0\u05D5\u05EA\u05D9=15375|\u05DE\u05E8\u05D1\u05D9\u05E6\u05D9\u05DD \u05DC\u05D9=24254|\u05E6\u05D5\u05E2\u05E7\u05D9\u05DD \u05E2\u05DC\u05D9\u05D9=4686|\u05E6\u05D5\u05D7\u05E7\u05D9\u05DD \u05E2\u05DC\u05D9\u05D9=39759|\u05DC\u05E1\u05E4\u05E8 \u05DC\u05DE\u05D1\u05D5\u05D2\u05E8=3345|\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05DE\u05D1\u05D5\u05D2\u05E8=28201|\u05DC\u05D4\u05D9\u05D5\u05EA \u05DC\u05D1\u05D3=7253|\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05E2\u05D6\u05E8\u05D4 \u05E2\u05DB\u05E9\u05D9\u05D5=19524"],
+      ["happened", "\u05DE\u05D4 \u05E7\u05E8\u05D4", 4736, "\u05E0\u05E4\u05DC\u05EA\u05D9=4582|\u05E0\u05E9\u05D1\u05E8=4736|\u05E0\u05E9\u05E4\u05DA=5982|\u05E0\u05E7\u05E8\u05E2=38521|\u05E0\u05E8\u05D8\u05D1\u05EA\u05D9=36559|\u05D4\u05EA\u05DC\u05DB\u05DC\u05DB\u05EA\u05D9=37339|\u05D1\u05E8\u05D7 \u05DC\u05D9=36399|\u05D0\u05D9\u05D1\u05D3\u05EA\u05D9 \u05DE\u05E9\u05D4\u05D5=16159|\u05D4\u05DC\u05DB\u05EA\u05D9 \u05DC\u05D0\u05D9\u05D1\u05D5\u05D3=36295|\u05DC\u05E7\u05D7\u05D5 \u05DC\u05D9=31271|\u05E7\u05D9\u05DC\u05DC\u05D5 \u05D0\u05D5\u05EA\u05D9=8139|\u05DB\u05D5\u05D0\u05D1 \u05DC\u05D9=2367|\u05DC\u05E1\u05E4\u05E8 \u05DC\u05DE\u05D1\u05D5\u05D2\u05E8=3345"]
+    ]],
+    ["\u05D1\u05D1\u05D9\u05EA \u05D4\u05E1\u05E4\u05E8", 28003, [
+      ["circle", "\u05DE\u05E4\u05D2\u05E9 \u05D1\u05D5\u05E7\u05E8", 11371, "\u05D1\u05D5\u05E7\u05E8 \u05D8\u05D5\u05D1=38568|\u05E9\u05DC\u05D5\u05DD=6009|\u05DE\u05D9 \u05D4\u05D2\u05D9\u05E2 \u05D4\u05D9\u05D5\u05DD?=13358|\u05D0\u05D9\u05D6\u05D4 \u05D9\u05D5\u05DD \u05D4\u05D9\u05D5\u05DD?=37731|\u05DE\u05D4 \u05DE\u05D6\u05D2 \u05D4\u05D0\u05D5\u05D5\u05D9\u05E8?=7223|\u05DC\u05E9\u05D1\u05EA \u05D1\u05DE\u05E2\u05D2\u05DC=11371|\u05DC\u05E9\u05D9\u05E8=32015|\u05E1\u05D9\u05E4\u05D5\u05E8=8346|\u05DC\u05D4\u05E7\u05E9\u05D9\u05D1=2381|\u05DC\u05D4\u05E8\u05D9\u05DD \u05D9\u05D3=9034|\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC\u05D9=7158|\u05D7\u05D1\u05E8\u05D9\u05DD=2255"],
+      ["lesson", "\u05D1\u05E9\u05D9\u05E2\u05D5\u05E8", 2380, "\u05DC\u05DB\u05EA\u05D5\u05D1=2380|\u05DC\u05E7\u05E8\u05D5\u05D0=31680|\u05DC\u05D0 \u05D4\u05D1\u05E0\u05EA\u05D9=27363|\u05E9\u05D5\u05D1 \u05D1\u05D1\u05E7\u05E9\u05D4=37163|\u05D9\u05E9 \u05DC\u05D9 \u05E9\u05D0\u05DC\u05D4=9844|\u05E6\u05E8\u05D9\u05DA \u05E2\u05D5\u05D3 \u05D6\u05DE\u05DF=22631|\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9=32814|\u05DE\u05D7\u05D1\u05E8\u05EA=2359|\u05E2\u05D9\u05E4\u05E8\u05D5\u05DF=2440|\u05DE\u05D7\u05E7=2409|\u05DE\u05E1\u05E4\u05E8\u05D9\u05D9\u05DD=6664|\u05D3\u05D1\u05E7=2510"],
+      ["recess", "\u05D4\u05E4\u05E1\u05E7\u05D4 \u05D1\u05D7\u05E6\u05E8", 3241, "\u05DB\u05D3\u05D5\u05E8=3241|\u05E0\u05D3\u05E0\u05D3\u05D4=4608|\u05DE\u05D2\u05DC\u05E9\u05D4=4759|\u05DC\u05E8\u05D5\u05E5=28439|\u05EA\u05D5\u05E4\u05E1\u05EA=8187|\u05DE\u05D7\u05D1\u05D5\u05D0\u05D9\u05DD=4642|\u05DC\u05E9\u05D7\u05E7 \u05D1\u05D9\u05D7\u05D3=2439|\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC\u05D9=7158|\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC\u05DA=31801|\u05DE\u05D9\u05DD=2248|\u05E0\u05E4\u05DC\u05EA\u05D9=4582|\u05D7\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05DB\u05D9\u05EA\u05D4=33072"],
+      ["snack", "\u05D0\u05E8\u05D5\u05D7\u05EA \u05E2\u05E9\u05E8", 3383, "\u05DB\u05E8\u05D9\u05DA=3383|\u05E4\u05E8\u05D9=28339|\u05D9\u05E8\u05E7\u05D5\u05EA=29131|\u05D9\u05D5\u05D2\u05D5\u05E8\u05D8=2618|\u05DE\u05D9\u05DD=2248|\u05D0\u05E0\u05D9 \u05E8\u05E2\u05D1=31890|\u05D0\u05E0\u05D9 \u05E9\u05D1\u05E2=38801|\u05D6\u05D4 \u05D8\u05E2\u05D9\u05DD=32340|\u05D6\u05D4 \u05DC\u05D0 \u05D8\u05E2\u05D9\u05DD=32338|\u05DC\u05E4\u05EA\u05D5\u05D7 \u05DC\u05D9 \u05D1\u05D1\u05E7\u05E9\u05D4=7020|\u05DE\u05E4\u05D9\u05EA=2569|\u05DC\u05D6\u05E8\u05D5\u05E7 \u05DC\u05E4\u05D7=36673"],
+      ["test", "\u05DE\u05D1\u05D7\u05DF \u05D5\u05E9\u05D9\u05E2\u05D5\u05E8\u05D9 \u05D1\u05D9\u05EA", 38462, "\u05DE\u05D1\u05D7\u05DF=38462|\u05E9\u05D9\u05E2\u05D5\u05E8\u05D9 \u05D1\u05D9\u05EA=32556|\u05E7\u05E9\u05D4 \u05DC\u05D9=31888|\u05DC\u05D0 \u05D4\u05D1\u05E0\u05EA\u05D9=27363|\u05D9\u05E9 \u05DC\u05D9 \u05E9\u05D0\u05DC\u05D4=9844|\u05E6\u05E8\u05D9\u05DA \u05E2\u05D5\u05D3 \u05D6\u05DE\u05DF=22631|\u05E2\u05D6\u05E8\u05D4=12252|\u05DC\u05DB\u05EA\u05D5\u05D1=2380|\u05E2\u05D9\u05E4\u05E8\u05D5\u05DF=2440|\u05DE\u05D7\u05E7=2409|\u05D4\u05E4\u05E1\u05E7\u05D4=36109|\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9=32814"],
+      ["library", "\u05D1\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4", 3279, "\u05E1\u05E4\u05E8=25191|\u05DC\u05D1\u05D7\u05D5\u05E8=30510|\u05DE\u05D3\u05E3 \u05E1\u05E4\u05E8\u05D9\u05DD=3279|\u05E1\u05E4\u05E8\u05E0\u05D9\u05EA=34531|\u05DB\u05E8\u05D8\u05D9\u05E1 \u05E1\u05E4\u05E8\u05D9\u05D9\u05D4=6073|\u05E1\u05D9\u05E4\u05D5\u05E8=8346|\u05E7\u05D5\u05DE\u05D9\u05E7\u05E1=3401|\u05E2\u05D9\u05EA\u05D5\u05DF=2845|\u05DC\u05E7\u05E8\u05D5\u05D0=31680|\u05E9\u05E7\u05D8=5936|\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9=32814"],
+      ["art", "\u05D9\u05E6\u05D9\u05E8\u05D4", 8088, "\u05DC\u05E6\u05D9\u05D9\u05E8=8088|\u05DC\u05E6\u05D1\u05D5\u05E2=2348|\u05DC\u05D2\u05D6\u05D5\u05E8=2547|\u05DC\u05D4\u05D3\u05D1\u05D9\u05E7=2511|\u05E6\u05D1\u05E2\u05D9\u05DD=16855|\u05DE\u05DB\u05D7\u05D5\u05DC=2523|\u05D3\u05E3=8349|\u05DE\u05D3\u05D1\u05E7\u05D5\u05EA=4932|\u05E1\u05D9\u05E0\u05E8=2366|\u05D9\u05E4\u05D4=11194|\u05D4\u05EA\u05DC\u05DB\u05DC\u05DB\u05EA\u05D9=37339|\u05DC\u05E9\u05D8\u05D5\u05E3 \u05D9\u05D3\u05D9\u05D9\u05DD=8975"],
+      ["music", "\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4", 2417, "\u05DC\u05E9\u05D9\u05E8=32015|\u05DC\u05E8\u05E7\u05D5\u05D3=35747|\u05DC\u05DE\u05D7\u05D5\u05D0 \u05DB\u05E4\u05D9\u05D9\u05DD=4563|\u05EA\u05D5\u05E3=2578|\u05D2\u05D9\u05D8\u05E8\u05D4=2417|\u05E4\u05E1\u05E0\u05EA\u05E8=2521|\u05DE\u05E6\u05D9\u05DC\u05EA\u05D9\u05D9\u05DD=2531|\u05E4\u05E2\u05DE\u05D5\u05DF=5938|\u05D7\u05D6\u05E7=38216|\u05D7\u05DC\u05E9=38215|\u05DE\u05D4\u05E8=5306|\u05DC\u05D0\u05D8=4676"],
+      ["sport", "\u05E1\u05E4\u05D5\u05E8\u05D8", 35255, "\u05DC\u05E8\u05D5\u05E5=28439|\u05DC\u05E7\u05E4\u05D5\u05E5=28447|\u05DC\u05D6\u05E8\u05D5\u05E7 \u05DB\u05D3\u05D5\u05E8=6542|\u05DC\u05EA\u05E4\u05D5\u05E1 \u05DB\u05D3\u05D5\u05E8=39647|\u05DC\u05D1\u05E2\u05D5\u05D8 \u05D1\u05DB\u05D3\u05D5\u05E8=5961|\u05DB\u05D3\u05D5\u05E8\u05D2\u05DC=35255|\u05DB\u05D3\u05D5\u05E8\u05E1\u05DC=10166|\u05D7\u05D9\u05E9\u05D5\u05E7=3253|\u05DE\u05D6\u05E8\u05DF=4793|\u05DC\u05D4\u05EA\u05DE\u05EA\u05D7=36637|\u05DC\u05E0\u05D5\u05D7=31937|\u05E0\u05D9\u05E6\u05D7\u05E0\u05D5=11578"],
+      ["computer", "\u05DE\u05D7\u05E9\u05D1 \u05D5\u05D8\u05D0\u05D1\u05DC\u05D8", 7190, "\u05DE\u05D7\u05E9\u05D1=7190|\u05D8\u05D0\u05D1\u05DC\u05D8=28099|\u05DC\u05D4\u05D3\u05DC\u05D9\u05E7=21818|\u05DC\u05DB\u05D1\u05D5\u05EA=21365|\u05DE\u05E9\u05D7\u05E7 \u05DE\u05D7\u05E9\u05D1=10162|\u05DC\u05E9\u05DE\u05D5\u05E2 \u05DE\u05D5\u05D6\u05D9\u05E7\u05D4=2746|\u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA=11208|\u05DC\u05D4\u05D2\u05D1\u05D9\u05E8=6218|\u05DC\u05D4\u05E0\u05DE\u05D9\u05DA=5916|\u05D6\u05D4 \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3=39984|\u05DE\u05D8\u05E2\u05DF=27651|\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9=32814"],
+      ["therapies", "\u05D4\u05D8\u05D9\u05E4\u05D5\u05DC\u05D9\u05DD \u05E9\u05DC\u05D9", 2395, "\u05E7\u05DC\u05D9\u05E0\u05D0\u05D9\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA=2454|\u05E4\u05D9\u05D6\u05D9\u05D5\u05EA\u05E8\u05E4\u05D9\u05D4=2395|\u05E8\u05D9\u05E4\u05D5\u05D9 \u05D1\u05E2\u05D9\u05E1\u05D5\u05E7=16084|\u05EA\u05E8\u05D2\u05D9\u05DC\u05D9\u05DD=10156|\u05D8\u05E8\u05DE\u05E4\u05D5\u05DC\u05D9\u05E0\u05D4=23887|\u05D1\u05E8\u05D9\u05DB\u05EA \u05DB\u05D3\u05D5\u05E8\u05D9\u05DD=8191|\u05E0\u05D3\u05E0\u05D3\u05D4=4608|\u05DB\u05D3\u05D5\u05E8 \u05EA\u05D7\u05D5\u05E9\u05D4=34288|\u05E2\u05D9\u05E1\u05D5\u05D9=9010|\u05DB\u05DC\u05D1 \u05E1\u05D9\u05D5\u05E2=35997|\u05D4\u05E4\u05E1\u05E7\u05D4=36109|\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9=32814"],
+      ["tools", "\u05DB\u05DC\u05D9\u05DD \u05E9\u05E2\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05D9", 35127, "\u05DC\u05D5\u05D7 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA=31882|\u05D8\u05D0\u05D1\u05DC\u05D8=28099|\u05DE\u05D7\u05E9\u05D1=7190|\u05DE\u05EA\u05D2=30223|\u05D8\u05D9\u05D9\u05DE\u05E8=35127|\u05E9\u05E2\u05D5\u05DF \u05D7\u05D5\u05DC=11359|\u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA \u05E0\u05D2\u05D3 \u05E8\u05E2\u05E9=36357|\u05DB\u05D3\u05D5\u05E8 \u05DC\u05D7\u05D9\u05E6\u05D4=11180|\u05DB\u05D3\u05D5\u05E8 \u05EA\u05D7\u05D5\u05E9\u05D4=34288|\u05E2\u05D6\u05E8\u05D4=12252"],
+      ["staff", "\u05DE\u05D9 \u05D1\u05D1\u05D9\u05EA \u05D4\u05E1\u05E4\u05E8", 28003, "\u05DE\u05D5\u05E8\u05D4=28003|\u05E7\u05DC\u05D9\u05E0\u05D0\u05D9\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA=2454|\u05E4\u05D9\u05D6\u05D9\u05D5\u05EA\u05E8\u05E4\u05D9\u05E1\u05D8=38688|\u05D0\u05D7\u05D5\u05EA \u05E8\u05E4\u05D5\u05D0\u05D9\u05EA=31390|\u05E0\u05D4\u05D2=3019|\u05D7\u05D1\u05E8=8487|\u05D7\u05D1\u05E8\u05D4=8486|\u05D7\u05D1\u05E8\u05D9\u05DD=2255|\u05D0\u05E0\u05D9=7309|\u05DB\u05D5\u05DC\u05DD=36081"],
+      ["ride", "\u05D1\u05D4\u05E1\u05E2\u05D4", 35600, "\u05D4\u05E1\u05E2\u05D4=35600|\u05DC\u05E2\u05DC\u05D5\u05EA=28173|\u05DC\u05E8\u05D3\u05EA=36843|\u05E0\u05D4\u05D2=3019|\u05DC\u05D7\u05D2\u05D5\u05E8 \u05D7\u05D2\u05D5\u05E8\u05D4=32316|\u05DC\u05E9\u05D1\u05EA=2801|\u05D7\u05DC\u05D5\u05DF=2611|\u05DC\u05E9\u05DE\u05D5\u05E2 \u05DE\u05D5\u05D6\u05D9\u05E7\u05D4=2746|\u05D9\u05E9 \u05DC\u05D9 \u05D1\u05D7\u05D9\u05DC\u05D4=38404|\u05E8\u05D5\u05E2\u05E9 \u05DC\u05D9=7157|\u05D1\u05D9\u05EA=6964|\u05EA\u05D9\u05E7=2475"]
+    ]],
+    ["\u05D0\u05D5\u05DB\u05DC \u05D5\u05E9\u05EA\u05D9\u05D9\u05D4", 29012, [
+      ["breakfast", "\u05D0\u05E8\u05D5\u05D7\u05EA \u05D1\u05D5\u05E7\u05E8", 2328, "\u05DC\u05D7\u05DD=2494|\u05D7\u05DE\u05D0\u05D4=2461|\u05E8\u05D9\u05D1\u05D4=36988|\u05D3\u05D1\u05E9=2911|\u05D2\u05D1\u05D9\u05E0\u05D4=25363|\u05D7\u05D1\u05D9\u05EA\u05D4=4967|\u05D3\u05D2\u05E0\u05D9 \u05D1\u05D5\u05E7\u05E8=2328|\u05D9\u05D5\u05D2\u05D5\u05E8\u05D8=2618|\u05D7\u05DC\u05D1=2445|\u05E9\u05D5\u05E7\u05D5=8503|\u05D9\u05E8\u05E7\u05D5\u05EA=29131|\u05D0\u05E0\u05D9 \u05E9\u05D1\u05E2=38801"],
+      ["dinner", "\u05D0\u05E8\u05D5\u05D7\u05EA \u05E6\u05D4\u05E8\u05D9\u05D9\u05DD \u05D5\u05E2\u05E8\u05D1", 29012, "\u05D1\u05D9\u05E6\u05D4=2428|\u05DC\u05D7\u05DD=2494|\u05D2\u05D1\u05D9\u05E0\u05D4=25363|\u05E1\u05DC\u05D8=2377|\u05D0\u05D5\u05E8\u05D6=39387|\u05E2\u05D5\u05E3=24815|\u05E4\u05E1\u05D8\u05D4=29012|\u05D1\u05E9\u05E8=24807|\u05E9\u05E0\u05D9\u05E6\u05DC=6502|\u05DE\u05E8\u05E7=2573|\u05DE\u05D9\u05E5=11461|\u05DB\u05E3=2362|\u05DE\u05D6\u05DC\u05D2=2588|\u05DB\u05D5\u05E1=2610"],
+      ["drinks", "\u05E9\u05EA\u05D9\u05D9\u05D4", 2624, "\u05DE\u05D9\u05DD=2248|\u05D7\u05DC\u05D1=2445|\u05E9\u05D5\u05E7\u05D5=8503|\u05DE\u05D9\u05E5 \u05EA\u05E4\u05D5\u05D6\u05D9\u05DD=2624|\u05DE\u05D9\u05E5 \u05EA\u05E4\u05D5\u05D7\u05D9\u05DD=11403|\u05E7\u05D5\u05DC\u05D4=2338|\u05EA\u05D4 \u05E7\u05E8=37734|\u05E7\u05E4\u05D4=2296|\u05E7\u05E8\u05D7=7128|\u05DB\u05D5\u05E1=2610|\u05D1\u05E7\u05D1\u05D5\u05E7=38604|\u05DC\u05E4\u05EA\u05D5\u05D7 \u05DC\u05D9 \u05D1\u05D1\u05E7\u05E9\u05D4=7020|\u05D0\u05E0\u05D9 \u05E6\u05DE\u05D0=32140|\u05D3\u05D9=28429"],
+      ["fruit", "\u05E4\u05D9\u05E8\u05D5\u05EA", 2462, "\u05EA\u05E4\u05D5\u05D7=2462|\u05D1\u05E0\u05E0\u05D4=2530|\u05EA\u05E4\u05D5\u05D6=2483|\u05E7\u05DC\u05DE\u05E0\u05D8\u05D9\u05E0\u05D4=11298|\u05E2\u05E0\u05D1\u05D9\u05DD=3247|\u05D0\u05D1\u05D8\u05D9\u05D7=2557|\u05DE\u05DC\u05D5\u05DF=2469|\u05EA\u05D5\u05EA=2400|\u05D0\u05D2\u05E1=2561|\u05D0\u05E4\u05E8\u05E1\u05E7=2468|\u05E9\u05D6\u05D9\u05E3=8305|\u05D3\u05D5\u05D1\u05D3\u05D1\u05DF=8303|\u05D0\u05E0\u05E0\u05E1=2525|\u05E7\u05D9\u05D5\u05D5\u05D9=2955|\u05DE\u05E0\u05D2\u05D5=16813|\u05DC\u05D9\u05DE\u05D5\u05DF=3022|\u05E8\u05D9\u05DE\u05D5\u05DF=8594"],
+      ["veg", "\u05D9\u05E8\u05E7\u05D5\u05EA", 2594, "\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF=2847|\u05E2\u05D2\u05D1\u05E0\u05D9\u05D9\u05D4=2594|\u05D2\u05D6\u05E8=2619|\u05E4\u05DC\u05E4\u05DC=2839|\u05D7\u05E1\u05D4=2446|\u05EA\u05D9\u05E8\u05E1=36287|\u05D1\u05E6\u05DC=2323|\u05EA\u05E4\u05D5\u05D7 \u05D0\u05D3\u05DE\u05D4=2503|\u05D1\u05E8\u05D5\u05E7\u05D5\u05DC\u05D9=23853|\u05DB\u05E8\u05D5\u05D1\u05D9\u05EA=23953|\u05D7\u05E6\u05D9\u05DC=2660|\u05D3\u05DC\u05E2\u05EA=2679|\u05D0\u05D1\u05D5\u05E7\u05D3\u05D5=8009|\u05D6\u05D9\u05EA=8317"],
+      ["sweets", "\u05DE\u05DE\u05EA\u05E7\u05D9\u05DD \u05D5\u05D7\u05D8\u05D9\u05E4\u05D9\u05DD", 2334, "\u05E9\u05D5\u05E7\u05D5\u05DC\u05D3=2334|\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4 \u05E2\u05DC \u05DE\u05E7\u05DC=2832|\u05E1\u05D5\u05DB\u05E8\u05D9\u05D5\u05EA \u05D2\u05D5\u05DE\u05D9=7118|\u05DE\u05E1\u05D8\u05D9\u05E7=8724|\u05E2\u05D5\u05D2\u05D9\u05D5\u05EA=2402|\u05E2\u05D5\u05D2\u05D4=2502|\u05D3\u05D5\u05E0\u05D0\u05D8=36025|\u05D2\u05DC\u05D9\u05D3\u05D4=34092|\u05D0\u05E8\u05D8\u05D9\u05E7=3348|\u05E4\u05D5\u05E4\u05E7\u05D5\u05E8\u05DF=5534|\u05D7\u05D8\u05D9\u05E3=24555|\u05D0\u05D2\u05D5\u05D6\u05D9\u05DD=20105|\u05D3\u05D9=28429"],
+      ["cook", "\u05DE\u05D1\u05E9\u05DC\u05D9\u05DD \u05D5\u05D0\u05D5\u05E4\u05D9\u05DD", 25738, "\u05DC\u05E2\u05E8\u05D1\u05D1=25738|\u05DC\u05E9\u05E4\u05D5\u05DA=7298|\u05DC\u05D7\u05EA\u05D5\u05DA=5975|\u05DC\u05D8\u05E2\u05D5\u05DD=2702|\u05E7\u05DE\u05D7=8600|\u05E1\u05D5\u05DB\u05E8=25560|\u05D1\u05D9\u05E6\u05D9\u05DD=34039|\u05E7\u05E2\u05E8\u05D4=3257|\u05EA\u05E0\u05D5\u05E8=10135|\u05E2\u05D5\u05D2\u05D4=2502|\u05E2\u05D5\u05D2\u05D9\u05D5\u05EA=2402|\u05D6\u05D4\u05D9\u05E8\u05D5\u05EA, \u05D7\u05DD!=10266"]
+    ]],
+    ["\u05D1\u05D1\u05D9\u05EA", 6964, [
+      ["morning", "\u05E7\u05DE\u05D9\u05DD \u05D1\u05D1\u05D5\u05E7\u05E8", 31857, "\u05DC\u05D4\u05EA\u05E2\u05D5\u05E8\u05E8=31857|\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD=2430|\u05DC\u05E9\u05D8\u05D5\u05E3 \u05E4\u05E0\u05D9\u05DD=34775|\u05DC\u05E6\u05D7\u05E6\u05D7 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD=31880|\u05DC\u05D4\u05EA\u05DC\u05D1\u05E9=2781|\u05DC\u05D4\u05E1\u05EA\u05E8\u05E7=2512|\u05D0\u05E8\u05D5\u05D7\u05EA \u05D1\u05D5\u05E7\u05E8=28667|\u05DC\u05E0\u05E2\u05D5\u05DC \u05E0\u05E2\u05DC\u05D9\u05D9\u05DD=14534|\u05EA\u05D9\u05E7=2475|\u05E2\u05D5\u05D3 \u05E7\u05E6\u05EA \u05DC\u05D9\u05E9\u05D5\u05DF=2369|\u05DE\u05D0\u05D7\u05E8\u05D9\u05DD=37780|\u05DC\u05D4\u05EA\u05E8\u05D0\u05D5\u05EA=5896"],
+      ["toilet", "\u05D1\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD", 2430, "\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD=2430|\u05E4\u05D9\u05E4\u05D9=37458|\u05E7\u05E7\u05D9=35348|\u05E0\u05D9\u05D9\u05E8 \u05D8\u05D5\u05D0\u05DC\u05D8=2862|\u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05DE\u05DB\u05E0\u05E1\u05D9\u05D9\u05DD=10143|\u05DC\u05D4\u05E8\u05D9\u05DD \u05DE\u05DB\u05E0\u05E1\u05D9\u05D9\u05DD=10180|\u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05DE\u05D9\u05DD=39547|\u05DC\u05E9\u05D8\u05D5\u05E3 \u05D9\u05D3\u05D9\u05D9\u05DD=8975|\u05E1\u05D1\u05D5\u05DF=8094|\u05DC\u05D9\u05D9\u05D1\u05E9 \u05D9\u05D3\u05D9\u05D9\u05DD=2566|\u05DC\u05E1\u05D2\u05D5\u05E8 \u05D0\u05EA \u05D4\u05D3\u05DC\u05EA=24021|\u05D1\u05E8\u05D7 \u05DC\u05D9=36399|\u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA \u05E2\u05D6\u05E8\u05D4 \u05D1\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD=toilet-help"],
+      ["shower", "\u05DE\u05E7\u05DC\u05D7\u05EA \u05D5\u05D0\u05DE\u05D1\u05D8\u05D9\u05D4", 32162, "\u05DE\u05E7\u05DC\u05D7\u05EA=32162|\u05D0\u05DE\u05D1\u05D8\u05D9\u05D4=2272|\u05E9\u05DE\u05E4\u05D5=2699|\u05E1\u05D1\u05D5\u05DF=8094|\u05DC\u05D7\u05E4\u05D5\u05E3 \u05E8\u05D0\u05E9=35037|\u05D4\u05DE\u05D9\u05DD \u05D7\u05DE\u05D9\u05DD=26716|\u05D4\u05DE\u05D9\u05DD \u05E7\u05E8\u05D9\u05DD=26865|\u05E6\u05E2\u05E6\u05D5\u05E2\u05D9\u05DD=32568|\u05DE\u05D2\u05D1\u05EA=2593|\u05DC\u05D4\u05EA\u05E0\u05D2\u05D1=28503|\u05E4\u05D9\u05D2\u05F3\u05DE\u05D4=2522|\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9=32814"],
+      ["hygiene", "\u05D4\u05D9\u05D2\u05D9\u05D9\u05E0\u05D4 \u05D0\u05D9\u05E9\u05D9\u05EA", 2735, "\u05DE\u05E7\u05DC\u05D7\u05EA=32162|\u05D3\u05D0\u05D5\u05D3\u05D5\u05E8\u05E0\u05D8=2735|\u05D1\u05D5\u05E9\u05DD=2710|\u05DC\u05D4\u05EA\u05D2\u05DC\u05D7=5361|\u05DC\u05D7\u05E4\u05D5\u05E3 \u05E8\u05D0\u05E9=35037|\u05DC\u05D4\u05E1\u05EA\u05E8\u05E7=2512|\u05DC\u05E6\u05D7\u05E6\u05D7 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD=31880|\u05D7\u05D5\u05D8 \u05D3\u05E0\u05D8\u05DC\u05D9=9144|\u05DC\u05D2\u05D6\u05D5\u05E8 \u05E6\u05D9\u05E4\u05D5\u05E8\u05E0\u05D9\u05D9\u05DD=10152|\u05E7\u05E8\u05DD \u05D9\u05D3\u05D9\u05D9\u05DD=4873|\u05DE\u05D7\u05D6\u05D5\u05E8=8165|\u05EA\u05D7\u05D1\u05D5\u05E9\u05EA \u05D4\u05D9\u05D2\u05D9\u05D9\u05E0\u05D9\u05EA=3018"],
+      ["dress", "\u05DE\u05EA\u05DC\u05D1\u05E9\u05D9\u05DD", 2781, "\u05DC\u05D4\u05EA\u05DC\u05D1\u05E9=2781|\u05D7\u05D5\u05DC\u05E6\u05D4=2309|\u05DE\u05DB\u05E0\u05E1\u05D9\u05D9\u05DD=2565|\u05D2\u05E8\u05D1\u05D9\u05D9\u05DD=2298|\u05E0\u05E2\u05DC\u05D9\u05D9\u05DD=2621|\u05DE\u05E2\u05D9\u05DC=27978|\u05E1\u05D5\u05D5\u05D3\u05E8=2436|\u05DB\u05D5\u05D1\u05E2=2411|\u05E9\u05DE\u05DC\u05D4=2613|\u05EA\u05D7\u05EA\u05D5\u05E0\u05D9\u05DD=2303|\u05E8\u05D5\u05DB\u05E1\u05DF=2723|\u05DB\u05E4\u05EA\u05D5\u05E8=2668|\u05DE\u05D2\u05E8\u05D3 \u05DC\u05D9=11356"],
+      ["playhome", "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05D1\u05D9\u05EA", 4935, "\u05E7\u05D5\u05D1\u05D9\u05D5\u05EA=4935|\u05E4\u05D0\u05D6\u05DC=2540|\u05D1\u05D5\u05D1\u05D4=26238|\u05DE\u05DB\u05D5\u05E0\u05D9\u05EA=6981|\u05DE\u05E9\u05D7\u05E7 \u05E7\u05D5\u05E4\u05E1\u05D4=2501|\u05E7\u05DC\u05E4\u05D9\u05DD=3182|\u05D1\u05DC\u05D5\u05DF=8313|\u05D1\u05D5\u05E2\u05D5\u05EA \u05E1\u05D1\u05D5\u05DF=6945|\u05D8\u05DC\u05D5\u05D5\u05D9\u05D6\u05D9\u05D4=25498|\u05E1\u05E4\u05E8=25191|\u05DC\u05D1\u05D7\u05D5\u05E8=30510|\u05DC\u05E1\u05D3\u05E8=8680"],
+      ["hobbies", "\u05EA\u05D7\u05D1\u05D9\u05D1\u05D9\u05DD \u05D5\u05E6\u05E2\u05E6\u05D5\u05E2\u05D9\u05DD", 8508, "\u05DC\u05D2\u05D5=8508|\u05E4\u05D0\u05D6\u05DC=2540|\u05E9\u05D7\u05DE\u05D8=3054|\u05D3\u05D5\u05DE\u05D9\u05E0\u05D5=3095|\u05D2\u05D5\u05DC\u05D5\u05EA=32516|\u05D9\u05D5\u05BE\u05D9\u05D5=8734|\u05D7\u05D1\u05DC \u05E7\u05E4\u05D9\u05E6\u05D4=3265|\u05E2\u05E4\u05D9\u05E4\u05D5\u05DF=2350|\u05D2\u05DC\u05D2\u05D9\u05DC\u05D9\u05D5\u05EA=30602|\u05E1\u05E7\u05D9\u05D9\u05D8\u05D1\u05D5\u05E8\u05D3=2507|\u05E8\u05D5\u05D1\u05D5\u05D8=6208|\u05D3\u05D9\u05E0\u05D5\u05D6\u05D0\u05D5\u05E8=2738"],
+      ["phone", "\u05D8\u05DC\u05E4\u05D5\u05DF", 37867, "\u05D8\u05DC\u05E4\u05D5\u05DF=25269|\u05DC\u05D4\u05EA\u05E7\u05E9\u05E8=21980|\u05DC\u05E9\u05DC\u05D5\u05D7 \u05D4\u05D5\u05D3\u05E2\u05D4=37867|\u05E9\u05D9\u05D7\u05EA \u05D5\u05D9\u05D3\u05D0\u05D5=8537|\u05DC\u05E6\u05DC\u05DD=7108|\u05DC\u05E9\u05DE\u05D5\u05E2 \u05DE\u05D5\u05D6\u05D9\u05E7\u05D4=2746|\u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA=11208|\u05DC\u05D4\u05D2\u05D1\u05D9\u05E8=6218|\u05DC\u05D4\u05E0\u05DE\u05D9\u05DA=5916|\u05DE\u05D8\u05E2\u05DF=27651|\u05D6\u05D4 \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3=39984|\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9=32814"],
+      ["chores", "\u05E2\u05D5\u05D6\u05E8\u05D9\u05DD \u05D1\u05D1\u05D9\u05EA", 29740, "\u05DC\u05E1\u05D3\u05E8=8680|\u05DC\u05D8\u05D0\u05D8\u05D0=2658|\u05DC\u05E9\u05D8\u05D5\u05E3 \u05E8\u05E6\u05E4\u05D4=3323|\u05DC\u05E9\u05D0\u05D5\u05D1 \u05D0\u05D1\u05E7=29740|\u05DC\u05E9\u05D8\u05D5\u05E3 \u05DB\u05DC\u05D9\u05DD=30967|\u05DC\u05E2\u05E8\u05D5\u05DA \u05E9\u05D5\u05DC\u05D7\u05DF=5549|\u05DC\u05D4\u05E6\u05D9\u05E2 \u05DE\u05D9\u05D8\u05D4=5481|\u05DC\u05EA\u05DC\u05D5\u05EA \u05DB\u05D1\u05D9\u05E1\u05D4=26487|\u05DC\u05D2\u05D4\u05E5=2830|\u05DC\u05D4\u05E9\u05E7\u05D5\u05EA=2816|\u05DC\u05D6\u05E8\u05D5\u05E7 \u05DC\u05E4\u05D7=36673|\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9=32814"],
+      ["rooms", "\u05D7\u05D3\u05E8\u05D9\u05DD \u05D5\u05E8\u05D4\u05D9\u05D8\u05D9\u05DD", 33074, "\u05E1\u05DC\u05D5\u05DF=33074|\u05DE\u05D8\u05D1\u05D7=33070|\u05D7\u05D3\u05E8 \u05E9\u05D9\u05E0\u05D4=33068|\u05D7\u05D3\u05E8 \u05D0\u05DE\u05D1\u05D8\u05D9\u05D4=15905|\u05DE\u05E8\u05E4\u05E1\u05EA=8254|\u05DE\u05D3\u05E8\u05D2\u05D5\u05EA=2379|\u05D3\u05DC\u05EA=3244|\u05E1\u05E4\u05D4=2571|\u05DE\u05D9\u05D8\u05D4=2304|\u05E9\u05D5\u05DC\u05D7\u05DF=37873|\u05DB\u05D9\u05E1\u05D0=4961|\u05E9\u05D9\u05D3\u05D4=21474|\u05DE\u05E0\u05D5\u05E8\u05D4=4936|\u05E9\u05D8\u05D9\u05D7=2249"],
+      ["electric", "\u05DE\u05DB\u05E9\u05D9\u05E8\u05D9\u05DD \u05D7\u05E9\u05DE\u05DC\u05D9\u05D9\u05DD", 3272, "\u05D8\u05DC\u05D5\u05D5\u05D9\u05D6\u05D9\u05D4=25498|\u05E9\u05DC\u05D8=26182|\u05DE\u05D7\u05E9\u05D1=7190|\u05DE\u05E0\u05D5\u05E8\u05D4=4936|\u05DE\u05D0\u05D5\u05D5\u05E8\u05E8=2612|\u05DE\u05D6\u05D2\u05DF=2640|\u05EA\u05E0\u05D5\u05E8 \u05D7\u05D9\u05DE\u05D5\u05DD=2389|\u05DE\u05E7\u05E8\u05E8=3272|\u05EA\u05E0\u05D5\u05E8=10135|\u05DE\u05D9\u05E7\u05E8\u05D5\u05D2\u05DC=2473|\u05D8\u05D5\u05E1\u05D8\u05E8=2598|\u05DE\u05DB\u05D5\u05E0\u05EA \u05DB\u05D1\u05D9\u05E1\u05D4=2442|\u05DE\u05D3\u05D9\u05D7 \u05DB\u05DC\u05D9\u05DD=2444|\u05E9\u05D5\u05D0\u05D1 \u05D0\u05D1\u05E7=3227"],
+      ["night", "\u05DC\u05D9\u05DC\u05D4 \u05D8\u05D5\u05D1", 2369, "\u05DC\u05D9\u05DC\u05D4 \u05D8\u05D5\u05D1=38569|\u05DC\u05D9\u05E9\u05D5\u05DF=2369|\u05DE\u05D9\u05D8\u05D4=2304|\u05E9\u05DE\u05D9\u05DB\u05D4=2459|\u05DB\u05E8\u05D9\u05EA=2250|\u05D3\u05D5\u05D1\u05D9=4945|\u05E1\u05D9\u05E4\u05D5\u05E8=8346|\u05DC\u05D4\u05D3\u05DC\u05D9\u05E7 \u05D0\u05D5\u05E8=8103|\u05DC\u05DB\u05D1\u05D5\u05EA \u05D0\u05D5\u05E8=8027|\u05D7\u05D9\u05D1\u05D5\u05E7=4550|\u05D7\u05DC\u05D5\u05DD \u05E8\u05E2=24272|\u05D0\u05E0\u05D9 \u05DE\u05E4\u05D7\u05D3=31896"]
+    ]],
+    ["\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA \u05D5\u05D2\u05D5\u05E3", 2467, [
+      ["pain", "\u05D0\u05D9\u05E4\u05D4 \u05DB\u05D5\u05D0\u05D1", 28765, "\u05DB\u05D5\u05D0\u05D1 \u05D1\u05E8\u05D0\u05E9=28753|\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D1\u05D8\u05DF=28765|\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D2\u05E8\u05D5\u05DF=28761|\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D0\u05D5\u05D6\u05DF=28777|\u05DB\u05D5\u05D0\u05D1\u05EA \u05E9\u05DF=28757|\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D2\u05D1=28785|\u05DB\u05D5\u05D0\u05D1\u05EA \u05D4\u05D9\u05D3=37532|\u05DB\u05D5\u05D0\u05D1\u05EA \u05D4\u05E8\u05D2\u05DC=28769|\u05E7\u05E6\u05EA=5546|\u05D4\u05E8\u05D1\u05D4=5521|\u05EA\u05E8\u05D5\u05E4\u05D4=2962|\u05E8\u05D5\u05E4\u05D0=2467"],
+      ["sick", "\u05DC\u05D0 \u05DE\u05E8\u05D2\u05D9\u05E9 \u05D8\u05D5\u05D1", 5470, "\u05D9\u05E9 \u05DC\u05D9 \u05D7\u05D5\u05DD=5470|\u05D9\u05E9 \u05DC\u05D9 \u05D1\u05D7\u05D9\u05DC\u05D4=38404|\u05DC\u05D4\u05E7\u05D9\u05D0=2777|\u05E9\u05D9\u05E2\u05D5\u05DC=3406|\u05E0\u05D6\u05DC\u05EA=26384|\u05DC\u05E7\u05E0\u05D7 \u05D0\u05E3=28793|\u05E1\u05D7\u05E8\u05D7\u05D5\u05E8\u05EA=31795|\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D1\u05D8\u05DF=28765|\u05DE\u05D2\u05E8\u05D3 \u05DC\u05D9=11356|\u05EA\u05E8\u05D5\u05E4\u05D4=2962|\u05DC\u05E0\u05D5\u05D7=31937|\u05E8\u05D5\u05E4\u05D0=2467"],
+      ["body", "\u05D4\u05D2\u05D5\u05E3 \u05E9\u05DC\u05D9", 2673, "\u05E8\u05D0\u05E9=2673|\u05E2\u05D9\u05E0\u05D9\u05D9\u05DD=2876|\u05D0\u05D5\u05D6\u05DF=2871|\u05D0\u05E3=2887|\u05E4\u05D4=2663|\u05E9\u05D9\u05E0\u05D9\u05D9\u05DD=2737|\u05D9\u05D3=2928|\u05D0\u05E6\u05D1\u05E2=3298|\u05D1\u05D8\u05DF=2786|\u05D2\u05D1=2748|\u05E8\u05D2\u05DC=8666|\u05D1\u05E8\u05DA=2810"],
+      ["doctor", "\u05D0\u05E6\u05DC \u05D4\u05E8\u05D5\u05E4\u05D0", 20095, "\u05E8\u05D5\u05E4\u05D0=2467|\u05D0\u05D7\u05D5\u05EA \u05E8\u05E4\u05D5\u05D0\u05D9\u05EA=31390|\u05DB\u05D5\u05D0\u05D1 \u05DC\u05D9=2367|\u05D9\u05E9 \u05DC\u05D9 \u05D7\u05D5\u05DD=5470|\u05DC\u05E4\u05EA\u05D5\u05D7 \u05E4\u05D4=2663|\u05DC\u05D4\u05E7\u05E9\u05D9\u05D1 \u05DC\u05DC\u05D1=20095|\u05D6\u05E8\u05D9\u05E7\u05D4=5601|\u05EA\u05E8\u05D5\u05E4\u05D4=2962|\u05E4\u05DC\u05E1\u05D8\u05E8=8331|\u05DC\u05D7\u05DB\u05D5\u05EA=36914|\u05D0\u05E0\u05D9 \u05DE\u05E4\u05D7\u05D3=31896|\u05DC\u05D4\u05D7\u05D6\u05D9\u05E7 \u05D9\u05D3=13024"],
+      ["dentist", "\u05E8\u05D5\u05E4\u05D0 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD", 11229, "\u05E8\u05D5\u05E4\u05D0 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD=11229|\u05DB\u05D9\u05E1\u05D0 \u05D4\u05D8\u05D9\u05E4\u05D5\u05DC\u05D9\u05DD=35173|\u05DC\u05E4\u05EA\u05D5\u05D7 \u05E4\u05D4=2663|\u05E9\u05D9\u05E0\u05D9\u05D9\u05DD=2737|\u05DB\u05D5\u05D0\u05D1\u05EA \u05E9\u05DF=28757|\u05DE\u05E8\u05D0\u05D4 \u05E7\u05D8\u05E0\u05D4=35221|\u05D0\u05D5\u05E8=6015|\u05DC\u05E9\u05D8\u05D5\u05E3 \u05E4\u05D4=30032|\u05DE\u05D1\u05E8\u05E9\u05EA \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD=2694|\u05E8\u05D5\u05E2\u05E9 \u05DC\u05D9=7157|\u05D0\u05E0\u05D9 \u05DE\u05E4\u05D7\u05D3=31896|\u05EA\u05E2\u05E6\u05D5\u05E8 \u05D1\u05D1\u05E7\u05E9\u05D4=7195"],
+      ["hospital", "\u05D1\u05D1\u05D9\u05EA \u05D7\u05D5\u05DC\u05D9\u05DD", 36207, "\u05D1\u05D9\u05EA \u05D7\u05D5\u05DC\u05D9\u05DD=36207|\u05D0\u05DE\u05D1\u05D5\u05DC\u05E0\u05E1=36214|\u05E8\u05D5\u05E4\u05D0=2467|\u05D0\u05D7\u05D5\u05EA \u05E8\u05E4\u05D5\u05D0\u05D9\u05EA=31390|\u05E6\u05D9\u05DC\u05D5\u05DD \u05E8\u05E0\u05D8\u05D2\u05DF=30109|\u05D1\u05D3\u05D9\u05E7\u05EA \u05D3\u05DD=5901|\u05E2\u05D9\u05E8\u05D5\u05D9=27933|\u05EA\u05D7\u05D1\u05D5\u05E9\u05EA=30652|\u05E0\u05D9\u05EA\u05D5\u05D7=27925|\u05EA\u05E8\u05D5\u05E4\u05D4=2962|\u05D1\u05D0\u05D5 \u05DC\u05D1\u05E7\u05E8 \u05D0\u05D5\u05EA\u05D9=28187|\u05D0\u05E0\u05D9 \u05DE\u05E4\u05D7\u05D3=31896|\u05DC\u05D4\u05D7\u05D6\u05D9\u05E7 \u05D9\u05D3=13024|\u05D4\u05D5\u05DC\u05DB\u05D9\u05DD \u05D4\u05D1\u05D9\u05EA\u05D4=16805"],
+      ["mobility", "\u05D4\u05E6\u05D9\u05D5\u05D3 \u05E9\u05DC\u05D9", 6212, "\u05DB\u05D9\u05E1\u05D0 \u05D2\u05DC\u05D2\u05DC\u05D9\u05DD=6212|\u05D4\u05DC\u05D9\u05DB\u05D5\u05DF=5902|\u05E7\u05D1\u05D9\u05D9\u05DD=6154|\u05E2\u05DE\u05D9\u05D3\u05D5\u05DF=11192|\u05E1\u05D3 \u05DC\u05E8\u05D2\u05DC=36419|\u05DE\u05E9\u05E7\u05E4\u05D9\u05D9\u05DD=3329|\u05DE\u05DB\u05E9\u05D9\u05E8 \u05E9\u05DE\u05D9\u05E2\u05D4=34278|\u05DE\u05E2\u05DC\u05D9\u05EA=2260|\u05E8\u05DE\u05E4\u05D4=2542|\u05DC\u05DC\u05DB\u05EA=2432|\u05DC\u05E0\u05D5\u05D7=31937|\u05E2\u05D6\u05E8\u05D4=12252"]
+    ]],
+    ["\u05D9\u05D5\u05E6\u05D0\u05D9\u05DD \u05DE\u05D4\u05D1\u05D9\u05EA", 4759, [
+      ["playground", "\u05D2\u05DF \u05E9\u05E2\u05E9\u05D5\u05E2\u05D9\u05DD", 4759, "\u05E0\u05D3\u05E0\u05D3\u05D4=4608|\u05DE\u05D2\u05DC\u05E9\u05D4=4759|\u05DC\u05D8\u05E4\u05E1=8226|\u05D0\u05E8\u05D2\u05D6 \u05D7\u05D5\u05DC=6049|\u05E7\u05E8\u05D5\u05E1\u05DC\u05D4=38554|\u05D0\u05D5\u05E4\u05E0\u05D9\u05D9\u05DD=2277|\u05E7\u05D5\u05E8\u05E7\u05D9\u05E0\u05D8=2508|\u05DC\u05D7\u05DB\u05D5\u05EA \u05D1\u05EA\u05D5\u05E8=35123|\u05D2\u05DC\u05D9\u05D3\u05D4=34092|\u05DE\u05D9\u05DD=2248|\u05E0\u05E4\u05DC\u05EA\u05D9=4582|\u05D4\u05D5\u05DC\u05DB\u05D9\u05DD \u05D4\u05D1\u05D9\u05EA\u05D4=16805"],
+      ["shop", "\u05D1\u05E1\u05D5\u05E4\u05E8", 5948, "\u05E2\u05D2\u05DC\u05D4=5948|\u05E1\u05DC=26748|\u05E8\u05E9\u05D9\u05DE\u05D4=7144|\u05DC\u05E7\u05E0\u05D5\u05EA=28665|\u05DC\u05E9\u05DC\u05DD=29070|\u05DB\u05E1\u05E3=4630|\u05E9\u05E7\u05D9\u05EA=27616|\u05D7\u05DC\u05D1=2445|\u05DC\u05D7\u05DD=2494|\u05E4\u05D9\u05E8\u05D5\u05EA=28339|\u05DE\u05DE\u05EA\u05E7\u05D9\u05DD=22182|\u05E7\u05D5\u05E4\u05D4=3001"],
+      ["restaurant", "\u05D1\u05DE\u05E1\u05E2\u05D3\u05D4", 32514, "\u05EA\u05E4\u05E8\u05D9\u05D8=32514|\u05DE\u05DC\u05E6\u05E8=6072|\u05E9\u05D5\u05DC\u05D7\u05DF=37873|\u05DC\u05D1\u05D7\u05D5\u05E8=30510|\u05E4\u05D9\u05E6\u05D4=2527|\u05D4\u05DE\u05D1\u05D5\u05E8\u05D2\u05E8=2419|\u05E6\u05F3\u05D9\u05E4\u05E1=8653|\u05E4\u05DC\u05D0\u05E4\u05DC=36097|\u05E7\u05D8\u05E9\u05D5\u05E4=6540|\u05DC\u05E9\u05EA\u05D5\u05EA=2276|\u05E7\u05D9\u05E0\u05D5\u05D7=7216|\u05D7\u05E9\u05D1\u05D5\u05DF=15517"],
+      ["sea", "\u05D9\u05DD \u05D5\u05D1\u05E8\u05D9\u05DB\u05D4", 2826, "\u05D9\u05DD=2826|\u05D1\u05E8\u05D9\u05DB\u05D4=3142|\u05DC\u05E9\u05D7\u05D5\u05EA=24903|\u05D1\u05D2\u05D3 \u05D9\u05DD=2601|\u05E7\u05E8\u05DD \u05D4\u05D2\u05E0\u05D4=21568|\u05DB\u05D5\u05D1\u05E2=2572|\u05DE\u05E6\u05D5\u05E4\u05D9\u05DD=15455|\u05D7\u05D5\u05DC=4565|\u05D3\u05DC\u05D9=34363|\u05D2\u05DC\u05D9\u05DD=4706|\u05DE\u05E6\u05D9\u05DC=3156|\u05DE\u05D2\u05D1\u05EA=4758"],
+      ["trip", "\u05D9\u05D5\u05E6\u05D0\u05D9\u05DD \u05DC\u05D8\u05D9\u05D5\u05DC", 31839, "\u05DC\u05D8\u05D9\u05D9\u05DC=31839|\u05D0\u05D5\u05D8\u05D5\u05D1\u05D5\u05E1=2263|\u05EA\u05D9\u05E7=2475|\u05DE\u05D9\u05DD=2248|\u05DB\u05D5\u05D1\u05E2=2572|\u05E7\u05E8\u05DD \u05D4\u05D2\u05E0\u05D4=21568|\u05DC\u05DC\u05DB\u05EA=2432|\u05E2\u05E5=3057|\u05E4\u05E8\u05D7=3127|\u05DE\u05D3\u05D5\u05E8\u05D4=4664|\u05DC\u05E6\u05DC\u05DD=7108|\u05DC\u05E0\u05D5\u05D7=31937|\u05D4\u05D5\u05DC\u05DB\u05D9\u05DD \u05D4\u05D1\u05D9\u05EA\u05D4=16805"],
+      ["travel", "\u05E0\u05D5\u05E1\u05E2\u05D9\u05DD", 2339, "\u05DE\u05DB\u05D5\u05E0\u05D9\u05EA=2339|\u05D0\u05D5\u05D8\u05D5\u05D1\u05D5\u05E1=2263|\u05E8\u05DB\u05D1\u05EA=2603|\u05DE\u05D5\u05E0\u05D9\u05EA=2580|\u05DE\u05D8\u05D5\u05E1=2264|\u05D0\u05D5\u05E4\u05E0\u05D9\u05D9\u05DD=2277|\u05EA\u05D7\u05E0\u05D4=2499|\u05DB\u05E8\u05D8\u05D9\u05E1=36851|\u05DE\u05E2\u05D1\u05E8 \u05D7\u05E6\u05D9\u05D4=3430|\u05E8\u05DE\u05D6\u05D5\u05E8=2567|\u05DC\u05D7\u05DB\u05D5\u05EA=36914|\u05D4\u05DC\u05DB\u05EA\u05D9 \u05DC\u05D0\u05D9\u05D1\u05D5\u05D3=36295"],
+      ["vehicles", "\u05DB\u05DC\u05D9 \u05E8\u05DB\u05D1", 4925, "\u05DE\u05DB\u05D5\u05E0\u05D9\u05EA=2339|\u05D0\u05D5\u05D8\u05D5\u05D1\u05D5\u05E1=2263|\u05DE\u05E9\u05D0\u05D9\u05EA=6956|\u05DE\u05E9\u05D0\u05D9\u05EA \u05D6\u05D1\u05DC=8523|\u05D2\u05E8\u05E8=21545|\u05D8\u05E8\u05E7\u05D8\u05D5\u05E8=2600|\u05D0\u05D5\u05E4\u05E0\u05D5\u05E2=2480|\u05E0\u05D9\u05D9\u05D3\u05EA \u05DE\u05E9\u05D8\u05E8\u05D4=3426|\u05D0\u05DE\u05D1\u05D5\u05DC\u05E0\u05E1=36214|\u05DB\u05D1\u05D0\u05D9\u05EA=4925|\u05E8\u05DB\u05D1\u05EA \u05E7\u05DC\u05D4=27081|\u05DE\u05E1\u05D5\u05E7=7126|\u05DE\u05D8\u05D5\u05E1=2264|\u05D0\u05D5\u05E0\u05D9\u05D9\u05D4=2273"],
+      ["cinema", "\u05E1\u05E8\u05D8 \u05D5\u05D4\u05E6\u05D2\u05D4", 30387, "\u05E1\u05E8\u05D8=30387|\u05D4\u05E6\u05D2\u05D4=11319|\u05D4\u05E6\u05D2\u05EA \u05D1\u05D5\u05D1\u05D5\u05EA=4754|\u05DB\u05E8\u05D8\u05D9\u05E1 \u05DB\u05E0\u05D9\u05E1\u05D4=11255|\u05DE\u05D5\u05E9\u05D1=36505|\u05E4\u05D5\u05E4\u05E7\u05D5\u05E8\u05DF=5534|\u05DE\u05D9\u05DD=2248|\u05DC\u05DE\u05D7\u05D5\u05D0 \u05DB\u05E4\u05D9\u05D9\u05DD=4563|\u05E9\u05E7\u05D8=5936|\u05E8\u05D5\u05E2\u05E9 \u05DC\u05D9=7157|\u05D0\u05E0\u05D9 \u05DE\u05E4\u05D7\u05D3=31896|\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD=2430"],
+      ["amuse", "\u05DC\u05D5\u05E0\u05D4 \u05E4\u05D0\u05E8\u05E7", 4704, "\u05D2\u05DC\u05D2\u05DC \u05E2\u05E0\u05E7=4704|\u05E8\u05DB\u05D1\u05EA \u05D4\u05E8\u05D9\u05DD=4699|\u05E7\u05E8\u05D5\u05E1\u05DC\u05EA \u05E1\u05D5\u05E1\u05D9\u05DD=4757|\u05DE\u05DB\u05D5\u05E0\u05D9\u05D5\u05EA \u05DE\u05EA\u05E0\u05D2\u05E9\u05D5\u05EA=4605|\u05DE\u05EA\u05E0\u05E4\u05D7\u05D9\u05DD=28259|\u05D8\u05E8\u05DE\u05E4\u05D5\u05DC\u05D9\u05E0\u05D4=23887|\u05E6\u05DE\u05E8 \u05D2\u05E4\u05DF \u05DE\u05EA\u05D5\u05E7=11174|\u05D2\u05DC\u05D9\u05D3\u05D4=34092|\u05DC\u05D7\u05DB\u05D5\u05EA \u05D1\u05EA\u05D5\u05E8=35123|\u05DB\u05D9\u05E3=8992|\u05E2\u05D5\u05D3=26913|\u05D0\u05E0\u05D9 \u05DE\u05E4\u05D7\u05D3=31896"],
+      ["zoo", "\u05D2\u05DF \u05D7\u05D9\u05D5\u05EA", 25187, "\u05D0\u05E8\u05D9\u05D4=25187|\u05E4\u05D9\u05DC=2372|\u05D2\u05F3\u05D9\u05E8\u05E4\u05D4=2437|\u05E7\u05D5\u05E3=2477|\u05D6\u05D1\u05E8\u05D4=2324|\u05D3\u05D5\u05D1=2488|\u05E0\u05D7\u05E9=2568|\u05EA\u05D5\u05DB\u05D9=2934|\u05EA\u05DE\u05E1\u05D7=2343|\u05DC\u05E6\u05DC\u05DD=7108|\u05DC\u05D0 \u05DC\u05D2\u05E2\u05EA=11595|\u05DC\u05D7\u05DB\u05D5\u05EA \u05D1\u05EA\u05D5\u05E8=35123"],
+      ["haircut", "\u05DE\u05E1\u05EA\u05E4\u05E8\u05D9\u05DD", 27695, "\u05DC\u05D4\u05E1\u05EA\u05E4\u05E8=27695|\u05DE\u05E1\u05E4\u05E8\u05D4=2849|\u05DE\u05E1\u05E4\u05E8\u05D9\u05D9\u05DD=6664|\u05DE\u05DB\u05D5\u05E0\u05EA \u05EA\u05E1\u05E4\u05D5\u05E8\u05EA=36558|\u05DE\u05E1\u05E8\u05E7=2852|\u05DE\u05E8\u05D0\u05D4=8573|\u05DC\u05D7\u05E4\u05D5\u05E3 \u05E8\u05D0\u05E9=35037|\u05E4\u05DF=2560|\u05E9\u05D9\u05E2\u05E8 \u05E7\u05E6\u05E8=28683|\u05E9\u05D9\u05E2\u05E8 \u05D0\u05E8\u05D5\u05DA=28681|\u05DE\u05D2\u05E8\u05D3 \u05DC\u05D9=11356|\u05E8\u05D5\u05E2\u05E9 \u05DC\u05D9=7157"]
+    ]],
+    ["\u05D7\u05D9\u05E8\u05D5\u05DD", 36214, [
+      ["alarm", "\u05D0\u05D6\u05E2\u05E7\u05D4 \u05D5\u05DE\u05DE\u05F4\u05D3", 6214, "\u05D0\u05D6\u05E2\u05E7\u05D4=6214|\u05DE\u05DE\u05F4\u05D3=safe-room|\u05DC\u05E8\u05D5\u05E5=28439|\u05DC\u05E1\u05D2\u05D5\u05E8 \u05D0\u05EA \u05D4\u05D3\u05DC\u05EA=24021|\u05DC\u05E9\u05D1\u05EA \u05E2\u05DC \u05D4\u05E8\u05E6\u05E4\u05D4=35031|\u05DC\u05D7\u05DB\u05D5\u05EA=36914|\u05E8\u05D5\u05E2\u05E9 \u05DC\u05D9=7157|\u05D0\u05E0\u05D9 \u05DE\u05E4\u05D7\u05D3=31896|\u05DC\u05D4\u05D7\u05D6\u05D9\u05E7 \u05D9\u05D3=13024|\u05DC\u05E0\u05E9\u05D5\u05DD=34508|\u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA \u05E0\u05D2\u05D3 \u05E8\u05E2\u05E9=36357|\u05D0\u05DE\u05D0 \u05D5\u05D0\u05D1\u05D0=35060|\u05D8\u05DC\u05E4\u05D5\u05DF=25269|\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E6\u05D0\u05EA=28689"],
+      ["emergency", "\u05E6\u05E8\u05D9\u05DA \u05E2\u05D6\u05E8\u05D4 \u05D3\u05D7\u05D5\u05E3", 36214, "\u05D0\u05E0\u05D9 \u05DC\u05D1\u05D3=7253|\u05D4\u05DC\u05DB\u05EA\u05D9 \u05DC\u05D0\u05D9\u05D1\u05D5\u05D3=36295|\u05E9\u05D5\u05D8\u05E8=5547|\u05D0\u05DE\u05D1\u05D5\u05DC\u05E0\u05E1=36214|\u05DB\u05D1\u05D0\u05D9\u05EA=4925|\u05DC\u05D4\u05EA\u05E7\u05E9\u05E8=21980|\u05E0\u05E4\u05DC\u05EA\u05D9=4582|\u05D9\u05D5\u05E8\u05D3 \u05DC\u05D9 \u05D3\u05DD=2803|\u05E9\u05E8\u05E4\u05D4=4668|\u05E7\u05E9\u05D4 \u05DC\u05D9 \u05DC\u05E0\u05E9\u05D5\u05DD=37520|\u05D0\u05DC\u05E8\u05D2\u05D9\u05D4=31987|\u05D1\u05D9\u05EA \u05D7\u05D5\u05DC\u05D9\u05DD=36207"]
+    ]],
+    ["\u05D7\u05D2\u05D9\u05DD \u05D5\u05D0\u05D9\u05E8\u05D5\u05E2\u05D9\u05DD", 2579, [
+      ["birthday", "\u05D9\u05D5\u05DD \u05D4\u05D5\u05DC\u05D3\u05EA", 26781, "\u05D9\u05D5\u05DD \u05D4\u05D5\u05DC\u05D3\u05EA=26781|\u05E2\u05D5\u05D2\u05D4=2579|\u05E0\u05E8=6242|\u05DC\u05DB\u05D1\u05D5\u05EA \u05E0\u05E8\u05D5\u05EA=10179|\u05DE\u05EA\u05E0\u05D4=25381|\u05D1\u05DC\u05D5\u05DF=8313|\u05DC\u05E9\u05D9\u05E8=32015|\u05DC\u05E8\u05E7\u05D5\u05D3=35747|\u05D7\u05D1\u05E8\u05D9\u05DD=2255|\u05DB\u05EA\u05E8=25016|\u05D4\u05E4\u05EA\u05E2\u05D4=8517|\u05DE\u05D6\u05DC \u05D8\u05D5\u05D1=38566"],
+      ["shabbat", "\u05E9\u05D1\u05EA", 36127, "\u05DC\u05D4\u05D3\u05DC\u05D9\u05E7 \u05E0\u05E8=4639|\u05D7\u05DC\u05D4=36127|\u05D9\u05D9\u05DF=2614|\u05DE\u05E9\u05E4\u05D7\u05D4=2392|\u05D0\u05E8\u05D5\u05D7\u05EA \u05E2\u05E8\u05D1=4592|\u05D1\u05D9\u05EA \u05DB\u05E0\u05E1\u05EA=30405|\u05DC\u05E9\u05D9\u05E8=32015|\u05DC\u05E0\u05D5\u05D7=31937|\u05DC\u05D8\u05D9\u05D9\u05DC=31839|\u05E1\u05D1\u05D0 \u05D5\u05E1\u05D1\u05EA\u05D0=30482|\u05DC\u05E9\u05D7\u05E7=23392|\u05E4\u05E8\u05D7\u05D9\u05DD=3271"],
+      ["rosh", "\u05E8\u05D0\u05E9 \u05D4\u05E9\u05E0\u05D4", 2911, "\u05E9\u05D5\u05E4\u05E8=36129|\u05EA\u05E4\u05D5\u05D7=2462|\u05D3\u05D1\u05E9=2911|\u05E8\u05D9\u05DE\u05D5\u05DF=8594|\u05D7\u05DC\u05D4=36127|\u05D3\u05D2=2520|\u05D9\u05D9\u05DF=2614|\u05DE\u05E9\u05E4\u05D7\u05D4=2392|\u05D0\u05E8\u05D5\u05D7\u05EA \u05E2\u05E8\u05D1=4592|\u05D1\u05D9\u05EA \u05DB\u05E0\u05E1\u05EA=30405|\u05DE\u05EA\u05E0\u05D4=25381|\u05DC\u05E9\u05D9\u05E8=32015"],
+      ["sukkot", "\u05E1\u05D5\u05DB\u05D5\u05EA \u05D5\u05E9\u05DE\u05D7\u05EA \u05EA\u05D5\u05E8\u05D4", "sukkah", "\u05E1\u05D5\u05DB\u05D4=sukkah|\u05D0\u05E8\u05D1\u05E2\u05EA \u05D4\u05DE\u05D9\u05E0\u05D9\u05DD=four-species|\u05DC\u05E7\u05E9\u05D8=7008|\u05E7\u05D9\u05E9\u05D5\u05D8\u05D9\u05DD=10318|\u05E4\u05D8\u05D9\u05E9=2922|\u05E8\u05D9\u05DE\u05D5\u05DF=8594|\u05D0\u05D5\u05E8\u05D7\u05D9\u05DD=4772|\u05D0\u05E8\u05D5\u05D7\u05EA \u05E2\u05E8\u05D1=4592|\u05DE\u05E9\u05E4\u05D7\u05D4=2392|\u05E1\u05E4\u05E8 \u05EA\u05D5\u05E8\u05D4=24463|\u05DC\u05E8\u05E7\u05D5\u05D3=35747|\u05DC\u05E9\u05D9\u05E8=32015"],
+      ["hanukkah", "\u05D7\u05E0\u05D5\u05DB\u05D4", 36125, "\u05D7\u05E0\u05D5\u05DB\u05D9\u05D9\u05D4=36125|\u05E0\u05E8=6242|\u05DC\u05D4\u05D3\u05DC\u05D9\u05E7 \u05E0\u05E8=4639|\u05E1\u05D1\u05D9\u05D1\u05D5\u05DF=37939|\u05E1\u05D5\u05E4\u05D2\u05E0\u05D9\u05D9\u05D4=36095|\u05DC\u05D1\u05D9\u05D1\u05D5\u05EA=39813|\u05D3\u05DE\u05D9 \u05D7\u05E0\u05D5\u05DB\u05D4=8633|\u05DE\u05EA\u05E0\u05D4=25381|\u05DC\u05E9\u05D9\u05E8=32015|\u05DE\u05E9\u05E4\u05D7\u05D4=2392|\u05D7\u05D1\u05E8\u05D9\u05DD=2255|\u05D6\u05D4\u05D9\u05E8\u05D5\u05EA, \u05D7\u05DD!=10266"],
+      ["tubishvat", "\u05D8\u05F4\u05D5 \u05D1\u05E9\u05D1\u05D8", 3174, "\u05E9\u05E7\u05D3\u05D9\u05D9\u05D4=3174|\u05E2\u05E5=3057|\u05DC\u05E9\u05EA\u05D5\u05DC=7245|\u05DC\u05D4\u05E9\u05E7\u05D5\u05EA=2816|\u05EA\u05DE\u05E8=36515|\u05EA\u05D0\u05E0\u05D4=2979|\u05E8\u05D9\u05DE\u05D5\u05DF=8594|\u05E2\u05E0\u05D1\u05D9\u05DD=3247|\u05D6\u05D9\u05EA=8317|\u05E9\u05E7\u05D3=35143|\u05D0\u05D2\u05D5\u05D6\u05D9\u05DD=20105|\u05DC\u05E9\u05D9\u05E8=32015"],
+      ["purim", "\u05E4\u05D5\u05E8\u05D9\u05DD", 5985, "\u05EA\u05D7\u05E4\u05D5\u05E9\u05EA=5985|\u05DE\u05E1\u05DB\u05D4=5904|\u05E8\u05E2\u05E9\u05DF=17196|\u05DC\u05D9\u05E6\u05DF=31426|\u05DE\u05DC\u05DB\u05D4=5559|\u05DE\u05DC\u05DA=5563|\u05D2\u05D9\u05D1\u05D5\u05E8 \u05E2\u05DC=8227|\u05DE\u05DB\u05E9\u05E4\u05D4=36382|\u05E6\u05D9\u05D5\u05E8 \u05E2\u05DC \u05D4\u05E4\u05E0\u05D9\u05DD=27875|\u05DE\u05E1\u05D9\u05D1\u05D4=7099|\u05DE\u05DE\u05EA\u05E7\u05D9\u05DD=22182|\u05E8\u05D5\u05E2\u05E9 \u05DC\u05D9=7157"],
+      ["pesach", "\u05E4\u05E1\u05D7", 36117, "\u05DE\u05E6\u05D4=36117|\u05DC\u05D9\u05DC \u05D4\u05E1\u05D3\u05E8=36131|\u05D9\u05D9\u05DF=2614|\u05D1\u05D9\u05E6\u05D4=7132|\u05DE\u05E8\u05E7=2573|\u05DC\u05E7\u05E8\u05D5\u05D0=31680|\u05D9\u05E9 \u05DC\u05D9 \u05E9\u05D0\u05DC\u05D4=9844|\u05DC\u05D7\u05E4\u05E9=32156|\u05DC\u05E9\u05D9\u05E8=32015|\u05DC\u05E0\u05E7\u05D5\u05EA=17269|\u05DE\u05E9\u05E4\u05D7\u05D4=2392|\u05D0\u05D1\u05D9\u05D1=5553"],
+      ["memorial", "\u05D9\u05DE\u05D9 \u05D6\u05D9\u05DB\u05E8\u05D5\u05DF", 37302, "\u05E6\u05E4\u05D9\u05E8\u05D4=6891|\u05DC\u05E2\u05DE\u05D5\u05D3=26075|\u05E9\u05E7\u05D8=5936|\u05E0\u05E8 \u05D6\u05D9\u05DB\u05E8\u05D5\u05DF=37302|\u05D3\u05D2\u05DC \u05D9\u05E9\u05E8\u05D0\u05DC=25170|\u05E2\u05E6\u05D5\u05D1=31939|\u05DE\u05EA\u05D2\u05E2\u05D2\u05E2=36909|\u05E8\u05D5\u05E2\u05E9 \u05DC\u05D9=7157|\u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA \u05E0\u05D2\u05D3 \u05E8\u05E2\u05E9=36357|\u05DC\u05D4\u05D7\u05D6\u05D9\u05E7 \u05D9\u05D3=13024|\u05D7\u05D9\u05D1\u05D5\u05E7=4550|\u05DC\u05D3\u05D1\u05E8=36544"],
+      ["independence", "\u05D9\u05D5\u05DD \u05D4\u05E2\u05E6\u05DE\u05D0\u05D5\u05EA", 25170, "\u05D3\u05D2\u05DC \u05D9\u05E9\u05E8\u05D0\u05DC=25170|\u05D6\u05D9\u05E7\u05D5\u05E7\u05D9\u05DD=5474|\u05DE\u05E0\u05D2\u05DC=5393|\u05DE\u05E1\u05D9\u05D1\u05D4=7099|\u05DC\u05E8\u05E7\u05D5\u05D3=35747|\u05DC\u05E9\u05D9\u05E8=32015|\u05D1\u05DC\u05D5\u05DF=8313|\u05DE\u05E9\u05E4\u05D7\u05D4=2392|\u05D7\u05D1\u05E8\u05D9\u05DD=2255|\u05DC\u05D8\u05D9\u05D9\u05DC=31839|\u05E8\u05D5\u05E2\u05E9 \u05DC\u05D9=7157|\u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA \u05E0\u05D2\u05D3 \u05E8\u05E2\u05E9=36357"],
+      ["shavuot", "\u05E9\u05D1\u05D5\u05E2\u05D5\u05EA", 38499, "\u05E2\u05D5\u05D2\u05EA \u05D2\u05D1\u05D9\u05E0\u05D4=38499|\u05D2\u05D1\u05D9\u05E0\u05D4=25363|\u05D7\u05DC\u05D1=2445|\u05D9\u05D5\u05D2\u05D5\u05E8\u05D8=2618|\u05D7\u05D9\u05D8\u05D4=7285|\u05E1\u05DC\u05E1\u05DC\u05D4=3012|\u05E4\u05D9\u05E8\u05D5\u05EA=28339|\u05E4\u05E8\u05D7\u05D9\u05DD=3271|\u05E1\u05E4\u05E8 \u05EA\u05D5\u05E8\u05D4=24463|\u05D1\u05D9\u05EA \u05DB\u05E0\u05E1\u05EA=30405|\u05DE\u05E9\u05E4\u05D7\u05D4=2392|\u05DC\u05E9\u05D9\u05E8=32015"]
+    ]],
+    ["\u05DC\u05D5\u05DE\u05D3\u05D9\u05DD", 2714, [
+      ["numbers", "\u05DE\u05E1\u05E4\u05E8\u05D9\u05DD", 2627, "0=2626|1=2627|2=2628|3=2629|4=2630|5=2631|6=2632|7=2633|8=2634|9=2635|10=29254|\u05DC\u05E1\u05E4\u05D5\u05E8=2714|\u05E7\u05E6\u05EA=5546|\u05D4\u05E8\u05D1\u05D4=5521"],
+      ["colors", "\u05E6\u05D1\u05E2\u05D9\u05DD", 5968, "\u05D0\u05D3\u05D5\u05DD=2808|\u05DB\u05D7\u05D5\u05DC=4869|\u05E6\u05D4\u05D5\u05D1=2648|\u05D9\u05E8\u05D5\u05E7=4887|\u05DB\u05EA\u05D5\u05DD=2888|\u05E1\u05D2\u05D5\u05DC=2907|\u05D5\u05E8\u05D5\u05D3=2807|\u05D7\u05D5\u05DD=2923|\u05E9\u05D7\u05D5\u05E8=2886|\u05DC\u05D1\u05DF=2662|\u05D0\u05E4\u05D5\u05E8=3340|\u05E6\u05D1\u05E2\u05D5\u05E0\u05D9=5968"],
+      ["shapes", "\u05E6\u05D5\u05E8\u05D5\u05EA", 4763, "\u05E2\u05D9\u05D2\u05D5\u05DC=4603|\u05E8\u05D9\u05D1\u05D5\u05E2=4616|\u05DE\u05E9\u05D5\u05DC\u05E9=4763|\u05DE\u05DC\u05D1\u05DF=4731|\u05D0\u05DC\u05D9\u05E4\u05E1\u05D4=4711|\u05DE\u05E2\u05D5\u05D9\u05DF=4734|\u05DE\u05D7\u05D5\u05DE\u05E9=4715|\u05DB\u05D5\u05DB\u05D1=4644|\u05DC\u05D1=4613"],
+      ["position", "\u05D0\u05D9\u05E4\u05D4 \u05D6\u05D4 \u05E0\u05DE\u05E6\u05D0", 5439, "\u05D1\u05E4\u05E0\u05D9\u05DD=5439|\u05D1\u05D7\u05D5\u05E5=5475|\u05DE\u05E2\u05DC=5451|\u05DE\u05EA\u05D7\u05EA=5437|\u05DC\u05E4\u05E0\u05D9=5438|\u05DE\u05D0\u05D7\u05D5\u05E8\u05D9=5443|\u05DC\u05D9\u05D3=5367|\u05D1\u05D9\u05DF=5449|\u05E7\u05E8\u05D5\u05D1=30383|\u05E8\u05D7\u05D5\u05E7=30385|\u05DC\u05DE\u05E2\u05DC\u05D4=8226|\u05DC\u05DE\u05D8\u05D4=8035|\u05D9\u05DE\u05D9\u05E0\u05D4=e:\u27A1\uFE0F|\u05E9\u05DE\u05D0\u05DC\u05D4=e:\u2B05\uFE0F"],
+      ["describe", "\u05D0\u05D9\u05DA \u05D6\u05D4?", 4658, "\u05D2\u05D3\u05D5\u05DC=4658|\u05E7\u05D8\u05DF=4716|\u05D7\u05DD=26716|\u05E7\u05E8=26865|\u05DE\u05DC\u05D0=4688|\u05E8\u05D9\u05E7=4767|\u05E0\u05E7\u05D9=4680|\u05DE\u05DC\u05D5\u05DB\u05DC\u05DA=4750|\u05E7\u05DC=32302|\u05E7\u05E9\u05D4=31888|\u05DE\u05D4\u05E8=5306|\u05DC\u05D0\u05D8=4676"]
+    ]],
+    ["\u05D4\u05E2\u05D5\u05DC\u05DD \u05E1\u05D1\u05D9\u05D1\u05D9", 7202, [
+      ["weather", "\u05DE\u05D6\u05D2 \u05D0\u05D5\u05D5\u05D9\u05E8", 7148, "\u05E9\u05DE\u05E9=7252|\u05D2\u05E9\u05DD=7148|\u05E2\u05E0\u05DF=34383|\u05E8\u05D5\u05D7=7259|\u05E9\u05DC\u05D2=7172|\u05D1\u05E8\u05E7=7288|\u05E7\u05E9\u05EA=2986|\u05D7\u05DD \u05DC\u05D9=2300|\u05E7\u05E8 \u05DC\u05D9=35557|\u05DE\u05D8\u05E8\u05D9\u05D9\u05D4=2500|\u05DE\u05D2\u05E4\u05D9\u05D9\u05DD=2287|\u05DE\u05E2\u05D9\u05DC \u05D2\u05E9\u05DD=4927"],
+      ["seasons", "\u05E2\u05D5\u05E0\u05D5\u05EA \u05D4\u05E9\u05E0\u05D4 \u05D5\u05D1\u05D2\u05D3\u05D9\u05DD", 5604, "\u05E7\u05D9\u05E5=5604|\u05E1\u05EA\u05D9\u05D5=5531|\u05D7\u05D5\u05E8\u05E3=5493|\u05D0\u05D1\u05D9\u05D1=5553|\u05E1\u05E0\u05D3\u05DC\u05D9\u05DD=2556|\u05D1\u05D2\u05D3 \u05D9\u05DD=2601|\u05DE\u05E9\u05E7\u05E4\u05D9 \u05E9\u05DE\u05E9=3330|\u05DB\u05D5\u05D1\u05E2=2572|\u05DE\u05E2\u05D9\u05DC=27978|\u05E6\u05E2\u05D9\u05E3=2290|\u05DB\u05E4\u05E4\u05D5\u05EA=2415|\u05DE\u05D2\u05E4\u05D9\u05D9\u05DD=2287|\u05DE\u05D8\u05E8\u05D9\u05D9\u05D4=2500"],
+      ["nature", "\u05E9\u05DE\u05D9\u05D9\u05DD \u05D5\u05D8\u05D1\u05E2", 2909, "\u05E9\u05DE\u05E9=7252|\u05D9\u05E8\u05D7=2933|\u05DB\u05D5\u05DB\u05D1\u05D9\u05DD=6978|\u05E2\u05E0\u05DF=34383|\u05D9\u05DD=2826|\u05E0\u05D4\u05E8=2811|\u05D4\u05E8=2909|\u05D9\u05E2\u05E8=2666|\u05E2\u05E5=3057|\u05E4\u05E8\u05D7=3127|\u05D3\u05E9\u05D0=3113|\u05E2\u05DC\u05D4=5076"],
+      ["garden", "\u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D1\u05D2\u05D9\u05E0\u05D4", 2816, "\u05DC\u05E9\u05EA\u05D5\u05DC=7245|\u05DC\u05D4\u05E9\u05E7\u05D5\u05EA=2816|\u05DC\u05D7\u05E4\u05D5\u05E8=5952|\u05DE\u05D6\u05DC\u05E3=2817|\u05E6\u05D9\u05E0\u05D5\u05E8 \u05D4\u05E9\u05E7\u05D9\u05D4=2929|\u05DE\u05D2\u05E8\u05E4\u05D4=6200|\u05DE\u05E8\u05D9\u05E6\u05D4=5947|\u05E2\u05E6\u05D9\u05E5=3126|\u05D2\u05E8\u05E2\u05D9\u05DF=8321|\u05E4\u05E8\u05D7=3127|\u05E2\u05E5=3057|\u05EA\u05D5\u05DC\u05E2\u05EA=2935|\u05DC\u05E9\u05D8\u05D5\u05E3 \u05D9\u05D3\u05D9\u05D9\u05DD=8975"],
+      ["pets", "\u05D7\u05D9\u05D5\u05EA \u05D1\u05D9\u05EA \u05D5\u05DE\u05E9\u05E7", 7202, "\u05DB\u05DC\u05D1=7202|\u05D7\u05EA\u05D5\u05DC=2406|\u05D3\u05D2=2520|\u05E6\u05D9\u05E4\u05D5\u05E8=2490|\u05D0\u05E8\u05E0\u05D1=2351|\u05E1\u05D5\u05E1=2294|\u05E4\u05E8\u05D4=2609|\u05DB\u05D1\u05E9\u05D4=2489|\u05EA\u05E8\u05E0\u05D2\u05D5\u05DC\u05EA=2403|\u05D1\u05E8\u05D5\u05D5\u05D6=28479|\u05E6\u05D1=2596|\u05E2\u05D6=2295|\u05D7\u05DE\u05D5\u05E8=2291|\u05EA\u05E8\u05E0\u05D2\u05D5\u05DC=2404|\u05D0\u05E4\u05E8\u05D5\u05D7=2533"],
+      ["wild", "\u05D7\u05D9\u05D5\u05EA \u05D1\u05E8", 2590, "\u05D0\u05E8\u05D9\u05D4=25187|\u05E0\u05DE\u05E8=2590|\u05D3\u05D5\u05D1=2488|\u05E4\u05D9\u05DC=2372|\u05D4\u05D9\u05E4\u05D5\u05E4\u05D5\u05D8\u05DD=2424|\u05D2\u05DE\u05DC=8522|\u05D6\u05D0\u05D1=5892|\u05E9\u05D5\u05E2\u05DC=2623|\u05D0\u05D9\u05D9\u05DC=3263|\u05E7\u05E0\u05D2\u05D5\u05E8\u05D5=2313|\u05E1\u05E0\u05D0\u05D9=25815|\u05E7\u05D9\u05E4\u05D5\u05D3=26829"],
+      ["seaanimals", "\u05D7\u05D9\u05D5\u05EA \u05D4\u05D9\u05DD", 2732, "\u05D3\u05D2=2520|\u05D3\u05D5\u05DC\u05E4\u05D9\u05DF=2732|\u05DC\u05D5\u05D5\u05D9\u05D9\u05EA\u05DF=2268|\u05DB\u05E8\u05D9\u05E9=2589|\u05EA\u05DE\u05E0\u05D5\u05DF=3379|\u05E1\u05E8\u05D8\u05DF=2312|\u05E6\u05D1 \u05D9\u05DD=10241|\u05E1\u05D5\u05E1\u05D5\u05DF \u05D9\u05DD=2672|\u05DE\u05D3\u05D5\u05D6\u05D4=2920|\u05DB\u05D5\u05DB\u05D1 \u05D9\u05DD=3310|\u05DB\u05DC\u05D1 \u05D9\u05DD=2397|\u05E4\u05D9\u05E0\u05D2\u05D5\u05D5\u05D9\u05DF=3243"],
+      ["insects", "\u05D7\u05E8\u05E7\u05D9\u05DD \u05D5\u05D7\u05D9\u05D5\u05EA \u05E7\u05D8\u05E0\u05D5\u05EA", 2924, "\u05E4\u05E8\u05E4\u05E8=26200|\u05D3\u05D1\u05D5\u05E8\u05D4=2239|\u05E0\u05DE\u05DC\u05D4=2425|\u05E4\u05E8\u05EA \u05DE\u05E9\u05D4 \u05E8\u05D1\u05E0\u05D5=2924|\u05D7\u05D2\u05D1=2805|\u05D6\u05D1\u05D5\u05D1=2478|\u05D9\u05EA\u05D5\u05E9=2479|\u05D2\u05F3\u05D5\u05E7=4617|\u05E2\u05DB\u05D1\u05D9\u05E9=38275|\u05EA\u05D5\u05DC\u05E2\u05EA=2935|\u05D7\u05D9\u05DC\u05D6\u05D5\u05DF=8061|\u05E6\u05E4\u05E8\u05D3\u05E2=2543"],
+      ["jobs", "\u05DE\u05E7\u05E6\u05D5\u05E2\u05D5\u05EA", 2664, "\u05E8\u05D5\u05E4\u05D0=2467|\u05E8\u05D5\u05E4\u05D0 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD=11229|\u05D5\u05D8\u05E8\u05D9\u05E0\u05E8=38623|\u05DE\u05D5\u05E8\u05D4=28003|\u05E9\u05D5\u05D8\u05E8=5547|\u05DB\u05D1\u05D0\u05D9=2664|\u05E0\u05D4\u05D2=3019|\u05D8\u05D9\u05D9\u05E1=3370|\u05D8\u05D1\u05D7=3235|\u05D0\u05D5\u05E4\u05D4=2856|\u05E7\u05D5\u05E4\u05D0\u05D9=11197|\u05E0\u05D2\u05E8=2687|\u05D7\u05E7\u05DC\u05D0\u05D9=2982|\u05D2\u05E0\u05DF=11288|\u05D3\u05D5\u05D5\u05E8=2690"]
+    ]]
+  ];
+  Object.assign(AAC_TRANSLATIONS, { "\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4": ["I want", "\u042F \u0445\u043E\u0447\u0443"], "\u05DC\u05D0 \u05E8\u05D5\u05E6\u05D4": ["I don't want", "\u041D\u0435 \u0445\u043E\u0447\u0443"], "\u05DC\u05D7\u05DB\u05D5\u05EA": ["Wait", "\u0416\u0434\u0430\u0442\u044C"], "\u05DE\u05D9?": ["Who?", "\u041A\u0442\u043E?"], "\u05DE\u05D4?": ["What?", "\u0427\u0442\u043E?"], "\u05D0\u05D9\u05E4\u05D4?": ["Where?", "\u0413\u0434\u0435?"], "\u05DE\u05EA\u05D9?": ["When?", "\u041A\u043E\u0433\u0434\u0430?"], "\u05DC\u05DE\u05D4?": ["Why?", "\u041F\u043E\u0447\u0435\u043C\u0443?"], "\u05D0\u05D9\u05DA?": ["How?", "\u041A\u0430\u043A?"], "\u05DB\u05DE\u05D4?": ["How many?", "\u0421\u043A\u043E\u043B\u044C\u043A\u043E?"], "\u05D0\u05D9\u05D6\u05D4?": ["Which?", "\u041A\u0430\u043A\u043E\u0439?"], "\u05E2\u05DB\u05E9\u05D9\u05D5": ["Now", "\u0421\u0435\u0439\u0447\u0430\u0441"], "\u05D0\u05D7\u05E8 \u05DB\u05DA": ["Later", "\u041F\u043E\u0442\u043E\u043C"], "\u05D4\u05D9\u05D5\u05DD": ["Today", "\u0421\u0435\u0433\u043E\u0434\u043D\u044F"], "\u05DE\u05D7\u05E8": ["Tomorrow", "\u0417\u0430\u0432\u0442\u0440\u0430"], "\u05E9\u05DC\u05D5\u05DD": ["Hello", "\u041F\u0440\u0438\u0432\u0435\u0442"], "\u05DE\u05D4 \u05E9\u05DC\u05D5\u05DE\u05DA?": ["How are you?", "\u041A\u0430\u043A \u0434\u0435\u043B\u0430?"], "\u05D0\u05D9\u05DA \u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05DC\u05DA?": ["What is your name?", "\u041A\u0430\u043A \u0442\u0435\u0431\u044F \u0437\u043E\u0432\u0443\u0442?"], "\u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05DC\u05D9": ["My name is", "\u041C\u0435\u043D\u044F \u0437\u043E\u0432\u0443\u0442"], "\u05D1\u05DF \u05DB\u05DE\u05D4 \u05D0\u05EA\u05D4?": ["How old are you?", "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u0442\u0435\u0431\u0435 \u043B\u0435\u0442?"], "\u05D1\u05D5\u05D0": ["Come", "\u0418\u0434\u0438 \u0441\u044E\u0434\u0430"], "\u05D0\u05E0\u05D9 \u05D0\u05D5\u05D4\u05D1 \u05D0\u05EA \u05D6\u05D4": ["I like it", "\u041C\u043D\u0435 \u044D\u0442\u043E \u043D\u0440\u0430\u0432\u0438\u0442\u0441\u044F"], "\u05D0\u05E0\u05D9 \u05DC\u05D0 \u05D0\u05D5\u05D4\u05D1 \u05D0\u05EA \u05D6\u05D4": ["I don't like it", "\u041C\u043D\u0435 \u044D\u0442\u043E \u043D\u0435 \u043D\u0440\u0430\u0432\u0438\u0442\u0441\u044F"], "\u05E1\u05DC\u05D9\u05D7\u05D4": ["Sorry", "\u0418\u0437\u0432\u0438\u043D\u0438"], "\u05DC\u05D4\u05EA\u05E8\u05D0\u05D5\u05EA": ["Goodbye", "\u0414\u043E \u0441\u0432\u0438\u0434\u0430\u043D\u0438\u044F"], "\u05D2\u05D3\u05D5\u05DC": ["Big", "\u0411\u043E\u043B\u044C\u0448\u043E\u0439"], "\u05E7\u05D8\u05DF": ["Small", "\u041C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439"], "\u05D7\u05DD": ["Hot", "\u0413\u043E\u0440\u044F\u0447\u043E"], "\u05E7\u05E8": ["Cold", "\u0425\u043E\u043B\u043E\u0434\u043D\u043E"], "\u05DE\u05DC\u05D0": ["Full", "\u041F\u043E\u043B\u043D\u044B\u0439"], "\u05E8\u05D9\u05E7": ["Empty", "\u041F\u0443\u0441\u0442\u043E\u0439"], "\u05E0\u05E7\u05D9": ["Clean", "\u0427\u0438\u0441\u0442\u044B\u0439"], "\u05DE\u05DC\u05D5\u05DB\u05DC\u05DA": ["Dirty", "\u0413\u0440\u044F\u0437\u043D\u044B\u0439"], "\u05E7\u05DC": ["Easy", "\u041B\u0435\u0433\u043A\u043E"], "\u05E7\u05E9\u05D4": ["Difficult", "\u0422\u0440\u0443\u0434\u043D\u043E"], "\u05DE\u05D4\u05E8": ["Fast", "\u0411\u044B\u0441\u0442\u0440\u043E"], "\u05DC\u05D0\u05D8": ["Slowly", "\u041C\u0435\u0434\u043B\u0435\u043D\u043D\u043E"], "\u05D1\u05D5\u05E7\u05E8": ["Morning", "\u0423\u0442\u0440\u043E"], "\u05E2\u05E8\u05D1": ["Evening", "\u0412\u0435\u0447\u0435\u0440"], "\u05DC\u05D9\u05DC\u05D4": ["Night", "\u041D\u043E\u0447\u044C"], "\u05E7\u05D5\u05D3\u05DD": ["Before", "\u0420\u0430\u043D\u044C\u0448\u0435"], "\u05D0\u05EA\u05DE\u05D5\u05DC": ["Yesterday", "\u0412\u0447\u0435\u0440\u0430"], "\u05E9\u05E2\u05D5\u05DF": ["Clock", "\u0427\u0430\u0441\u044B"], "\u05DC\u05D5\u05D7 \u05E9\u05E0\u05D4": ["Calendar", "\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C"], "\u05D7\u05D5\u05E4\u05E9": ["Holiday", "\u041A\u0430\u043D\u0438\u043A\u0443\u043B\u044B"], "\u05D1\u05D5\u05E7\u05E8 \u05D8\u05D5\u05D1": ["Good morning", "\u0414\u043E\u0431\u0440\u043E\u0435 \u0443\u0442\u0440\u043E"], "\u05DE\u05D9 \u05D4\u05D2\u05D9\u05E2 \u05D4\u05D9\u05D5\u05DD?": ["Who is here today?", "\u041A\u0442\u043E \u0441\u0435\u0433\u043E\u0434\u043D\u044F \u043F\u0440\u0438\u0448\u0451\u043B?"], "\u05D0\u05D9\u05D6\u05D4 \u05D9\u05D5\u05DD \u05D4\u05D9\u05D5\u05DD?": ["What day is it?", "\u041A\u0430\u043A\u043E\u0439 \u0441\u0435\u0433\u043E\u0434\u043D\u044F \u0434\u0435\u043D\u044C?"], "\u05DE\u05D4 \u05DE\u05D6\u05D2 \u05D4\u05D0\u05D5\u05D5\u05D9\u05E8?": ["What is the weather like?", "\u041A\u0430\u043A\u0430\u044F \u043F\u043E\u0433\u043E\u0434\u0430?"], "\u05DC\u05E9\u05D1\u05EA \u05D1\u05DE\u05E2\u05D2\u05DC": ["Sit in a circle", "\u0421\u0435\u0441\u0442\u044C \u0432 \u043A\u0440\u0443\u0433"], "\u05DC\u05E9\u05D9\u05E8": ["Sing", "\u041F\u0435\u0442\u044C"], "\u05E1\u05D9\u05E4\u05D5\u05E8": ["Story", "\u0421\u043A\u0430\u0437\u043A\u0430"], "\u05DC\u05D4\u05E8\u05D9\u05DD \u05D9\u05D3": ["Raise my hand", "\u041F\u043E\u0434\u043D\u044F\u0442\u044C \u0440\u0443\u043A\u0443"], "\u05D7\u05D1\u05E8\u05D9\u05DD": ["Friends", "\u0414\u0440\u0443\u0437\u044C\u044F"], "\u05DC\u05DB\u05EA\u05D5\u05D1": ["Write", "\u041F\u0438\u0441\u0430\u0442\u044C"], "\u05E9\u05D5\u05D1 \u05D1\u05D1\u05E7\u05E9\u05D4": ["Again, please", "\u0415\u0449\u0451 \u0440\u0430\u0437, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430"], "\u05D9\u05E9 \u05DC\u05D9 \u05E9\u05D0\u05DC\u05D4": ["I have a question", "\u0423 \u043C\u0435\u043D\u044F \u0432\u043E\u043F\u0440\u043E\u0441"], "\u05DE\u05D7\u05D1\u05E8\u05EA": ["Notebook", "\u0422\u0435\u0442\u0440\u0430\u0434\u044C"], "\u05E2\u05D9\u05E4\u05E8\u05D5\u05DF": ["Pencil", "\u041A\u0430\u0440\u0430\u043D\u0434\u0430\u0448"], "\u05DE\u05D7\u05E7": ["Eraser", "\u041B\u0430\u0441\u0442\u0438\u043A"], "\u05DE\u05E1\u05E4\u05E8\u05D9\u05D9\u05DD": ["Scissors", "\u041D\u043E\u0436\u043D\u0438\u0446\u044B"], "\u05D3\u05D1\u05E7": ["Glue", "\u041A\u043B\u0435\u0439"], "\u05DB\u05D3\u05D5\u05E8": ["Ball", "\u041C\u044F\u0447"], "\u05E0\u05D3\u05E0\u05D3\u05D4": ["Swing", "\u041A\u0430\u0447\u0435\u043B\u0438"], "\u05DE\u05D2\u05DC\u05E9\u05D4": ["Slide", "\u0413\u043E\u0440\u043A\u0430"], "\u05DC\u05E8\u05D5\u05E5": ["Run", "\u0411\u0435\u0436\u0430\u0442\u044C"], "\u05EA\u05D5\u05E4\u05E1\u05EA": ["Tag", "\u0414\u043E\u0433\u043E\u043D\u044F\u043B\u043A\u0438"], "\u05DE\u05D7\u05D1\u05D5\u05D0\u05D9\u05DD": ["Hide and seek", "\u041F\u0440\u044F\u0442\u043A\u0438"], "\u05DC\u05E9\u05D7\u05E7 \u05D1\u05D9\u05D7\u05D3": ["Play together", "\u0418\u0433\u0440\u0430\u0442\u044C \u0432\u043C\u0435\u0441\u0442\u0435"], "\u05E0\u05E4\u05DC\u05EA\u05D9": ["I fell", "\u042F \u0443\u043F\u0430\u043B"], "\u05D7\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05DB\u05D9\u05EA\u05D4": ["Back to class", "\u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u043C\u0441\u044F \u0432 \u043A\u043B\u0430\u0441\u0441"], "\u05D9\u05E8\u05E7\u05D5\u05EA": ["Vegetables", "\u041E\u0432\u043E\u0449\u0438"], "\u05D6\u05D4 \u05DC\u05D0 \u05D8\u05E2\u05D9\u05DD": ["It doesn't taste good", "\u042D\u0442\u043E \u043D\u0435\u0432\u043A\u0443\u0441\u043D\u043E"], "\u05DC\u05E4\u05EA\u05D5\u05D7 \u05DC\u05D9 \u05D1\u05D1\u05E7\u05E9\u05D4": ["Please open it for me", "\u041E\u0442\u043A\u0440\u043E\u0439 \u043C\u043D\u0435, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430"], "\u05DE\u05E4\u05D9\u05EA": ["Napkin", "\u0421\u0430\u043B\u0444\u0435\u0442\u043A\u0430"], "\u05DC\u05D6\u05E8\u05D5\u05E7 \u05DC\u05E4\u05D7": ["Throw in the bin", "\u0412\u044B\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0432 \u043C\u0443\u0441\u043E\u0440"], "\u05DC\u05E6\u05D1\u05D5\u05E2": ["Colour in", "\u0420\u0430\u0441\u043A\u0440\u0430\u0448\u0438\u0432\u0430\u0442\u044C"], "\u05DC\u05D2\u05D6\u05D5\u05E8": ["Cut out", "\u0412\u044B\u0440\u0435\u0437\u0430\u0442\u044C"], "\u05DC\u05D4\u05D3\u05D1\u05D9\u05E7": ["Stick", "\u041A\u043B\u0435\u0438\u0442\u044C"], "\u05E6\u05D1\u05E2\u05D9\u05DD": ["Colours", "\u0426\u0432\u0435\u0442\u0430"], "\u05DE\u05DB\u05D7\u05D5\u05DC": ["Paintbrush", "\u041A\u0438\u0441\u0442\u043E\u0447\u043A\u0430"], "\u05D3\u05E3": ["Paper", "\u0411\u0443\u043C\u0430\u0433\u0430"], "\u05DE\u05D3\u05D1\u05E7\u05D5\u05EA": ["Stickers", "\u041D\u0430\u043A\u043B\u0435\u0439\u043A\u0438"], "\u05E1\u05D9\u05E0\u05E8": ["Apron", "\u0424\u0430\u0440\u0442\u0443\u043A"], "\u05D9\u05E4\u05D4": ["Beautiful", "\u041A\u0440\u0430\u0441\u0438\u0432\u043E"], "\u05D4\u05EA\u05DC\u05DB\u05DC\u05DB\u05EA\u05D9": ["I got dirty", "\u042F \u0438\u0441\u043F\u0430\u0447\u043A\u0430\u043B\u0441\u044F"], "\u05DC\u05E8\u05E7\u05D5\u05D3": ["Dance", "\u0422\u0430\u043D\u0446\u0435\u0432\u0430\u0442\u044C"], "\u05DC\u05DE\u05D7\u05D5\u05D0 \u05DB\u05E4\u05D9\u05D9\u05DD": ["Clap", "\u0425\u043B\u043E\u043F\u0430\u0442\u044C"], "\u05EA\u05D5\u05E3": ["Drum", "\u0411\u0430\u0440\u0430\u0431\u0430\u043D"], "\u05D2\u05D9\u05D8\u05E8\u05D4": ["Guitar", "\u0413\u0438\u0442\u0430\u0440\u0430"], "\u05E4\u05E1\u05E0\u05EA\u05E8": ["Piano", "\u041F\u0438\u0430\u043D\u0438\u043D\u043E"], "\u05DE\u05E6\u05D9\u05DC\u05EA\u05D9\u05D9\u05DD": ["Cymbals", "\u0422\u0430\u0440\u0435\u043B\u043A\u0438"], "\u05E4\u05E2\u05DE\u05D5\u05DF": ["Bell", "\u041A\u043E\u043B\u043E\u043A\u043E\u043B\u044C\u0447\u0438\u043A"], "\u05D7\u05D6\u05E7": ["Loud", "\u0413\u0440\u043E\u043C\u043A\u043E"], "\u05D7\u05DC\u05E9": ["Quiet", "\u0422\u0438\u0445\u043E"], "\u05DC\u05E7\u05E4\u05D5\u05E5": ["Jump", "\u041F\u0440\u044B\u0433\u0430\u0442\u044C"], "\u05DC\u05D6\u05E8\u05D5\u05E7 \u05DB\u05D3\u05D5\u05E8": ["Throw the ball", "\u0411\u0440\u043E\u0441\u0438\u0442\u044C \u043C\u044F\u0447"], "\u05DC\u05EA\u05E4\u05D5\u05E1 \u05DB\u05D3\u05D5\u05E8": ["Catch the ball", "\u041F\u043E\u0439\u043C\u0430\u0442\u044C \u043C\u044F\u0447"], "\u05DC\u05D1\u05E2\u05D5\u05D8 \u05D1\u05DB\u05D3\u05D5\u05E8": ["Kick the ball", "\u0423\u0434\u0430\u0440\u0438\u0442\u044C \u043F\u043E \u043C\u044F\u0447\u0443"], "\u05DB\u05D3\u05D5\u05E8\u05D2\u05DC": ["Football", "\u0424\u0443\u0442\u0431\u043E\u043B"], "\u05DB\u05D3\u05D5\u05E8\u05E1\u05DC": ["Basketball", "\u0411\u0430\u0441\u043A\u0435\u0442\u0431\u043E\u043B"], "\u05D7\u05D9\u05E9\u05D5\u05E7": ["Hoop", "\u041E\u0431\u0440\u0443\u0447"], "\u05DE\u05D6\u05E8\u05DF": ["Mat", "\u041A\u043E\u0432\u0440\u0438\u043A"], "\u05DC\u05D4\u05EA\u05DE\u05EA\u05D7": ["Stretch", "\u041F\u043E\u0442\u044F\u043D\u0443\u0442\u044C\u0441\u044F"], "\u05DC\u05E0\u05D5\u05D7": ["Rest", "\u041E\u0442\u0434\u043E\u0445\u043D\u0443\u0442\u044C"], "\u05E0\u05D9\u05E6\u05D7\u05E0\u05D5": ["We won", "\u041C\u044B \u043F\u043E\u0431\u0435\u0434\u0438\u043B\u0438"], "\u05DE\u05D7\u05E9\u05D1": ["Computer", "\u041A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440"], "\u05D8\u05D0\u05D1\u05DC\u05D8": ["Tablet", "\u041F\u043B\u0430\u043D\u0448\u0435\u0442"], "\u05DC\u05D4\u05D3\u05DC\u05D9\u05E7": ["Turn on", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C"], "\u05DC\u05DB\u05D1\u05D5\u05EA": ["Turn off", "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C"], "\u05DE\u05E9\u05D7\u05E7 \u05DE\u05D7\u05E9\u05D1": ["Computer game", "\u041A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u043D\u0430\u044F \u0438\u0433\u0440\u0430"], "\u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA": ["Headphones", "\u041D\u0430\u0443\u0448\u043D\u0438\u043A\u0438"], "\u05DC\u05D4\u05D2\u05D1\u05D9\u05E8": ["Turn it up", "\u0421\u0434\u0435\u043B\u0430\u0442\u044C \u0433\u0440\u043E\u043C\u0447\u0435"], "\u05DC\u05D4\u05E0\u05DE\u05D9\u05DA": ["Turn it down", "\u0421\u0434\u0435\u043B\u0430\u0442\u044C \u0442\u0438\u0448\u0435"], "\u05D6\u05D4 \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3": ["It doesn't work", "\u042D\u0442\u043E \u043D\u0435 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442"], "\u05DE\u05D8\u05E2\u05DF": ["Charger", "\u0417\u0430\u0440\u044F\u0434\u043A\u0430"], "\u05DC\u05E2\u05DC\u05D5\u05EA": ["Get on", "\u0412\u043E\u0439\u0442\u0438 \u0432 \u0430\u0432\u0442\u043E\u0431\u0443\u0441"], "\u05DC\u05E8\u05D3\u05EA": ["Get off", "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0430\u0432\u0442\u043E\u0431\u0443\u0441\u0430"], "\u05E0\u05D4\u05D2": ["Driver", "\u0412\u043E\u0434\u0438\u0442\u0435\u043B\u044C"], "\u05D7\u05DC\u05D5\u05DF": ["Window", "\u041E\u043A\u043D\u043E"], "\u05E8\u05D5\u05E2\u05E9 \u05DC\u05D9": ["It's too noisy for me", "\u041C\u043D\u0435 \u0448\u0443\u043C\u043D\u043E"], "\u05EA\u05D9\u05E7": ["Bag", "\u0420\u044E\u043A\u0437\u0430\u043A"], "\u05E7\u05DC\u05D9\u05E0\u05D0\u05D9\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA": ["Speech therapist", "\u041B\u043E\u0433\u043E\u043F\u0435\u0434"], "\u05E4\u05D9\u05D6\u05D9\u05D5\u05EA\u05E8\u05E4\u05D9\u05E1\u05D8": ["Physiotherapist", "\u0424\u0438\u0437\u0438\u043E\u0442\u0435\u0440\u0430\u043F\u0435\u0432\u0442"], "\u05DC\u05D4\u05EA\u05E2\u05D5\u05E8\u05E8": ["Wake up", "\u041F\u0440\u043E\u0441\u043D\u0443\u0442\u044C\u0441\u044F"], "\u05DC\u05D4\u05EA\u05DC\u05D1\u05E9": ["Get dressed", "\u041E\u0434\u0435\u0442\u044C\u0441\u044F"], "\u05DC\u05D4\u05E1\u05EA\u05E8\u05E7": ["Comb my hair", "\u041F\u0440\u0438\u0447\u0435\u0441\u0430\u0442\u044C\u0441\u044F"], "\u05D0\u05E8\u05D5\u05D7\u05EA \u05D1\u05D5\u05E7\u05E8": ["Breakfast", "\u0417\u0430\u0432\u0442\u0440\u0430\u043A"], "\u05DC\u05E0\u05E2\u05D5\u05DC \u05E0\u05E2\u05DC\u05D9\u05D9\u05DD": ["Put on shoes", "\u041E\u0431\u0443\u0442\u044C\u0441\u044F"], "\u05E2\u05D5\u05D3 \u05E7\u05E6\u05EA \u05DC\u05D9\u05E9\u05D5\u05DF": ["Sleep a little more", "\u041F\u043E\u0441\u043F\u0430\u0442\u044C \u0435\u0449\u0451 \u043D\u0435\u043C\u043D\u043E\u0433\u043E"], "\u05DE\u05D0\u05D7\u05E8\u05D9\u05DD": ["We are late", "\u041C\u044B \u043E\u043F\u0430\u0437\u0434\u044B\u0432\u0430\u0435\u043C"], "\u05E4\u05D9\u05E4\u05D9": ["Pee", "\u041F\u043E\u043F\u0438\u0441\u0430\u0442\u044C"], "\u05E7\u05E7\u05D9": ["Poo", "\u041F\u043E\u043A\u0430\u043A\u0430\u0442\u044C"], "\u05E0\u05D9\u05D9\u05E8 \u05D8\u05D5\u05D0\u05DC\u05D8": ["Toilet paper", "\u0422\u0443\u0430\u043B\u0435\u0442\u043D\u0430\u044F \u0431\u0443\u043C\u0430\u0433\u0430"], "\u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05DE\u05DB\u05E0\u05E1\u05D9\u05D9\u05DD": ["Pull trousers down", "\u0421\u043D\u044F\u0442\u044C \u0448\u0442\u0430\u043D\u044B"], "\u05DC\u05D4\u05E8\u05D9\u05DD \u05DE\u05DB\u05E0\u05E1\u05D9\u05D9\u05DD": ["Pull trousers up", "\u041D\u0430\u0434\u0435\u0442\u044C \u0448\u0442\u0430\u043D\u044B"], "\u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05DE\u05D9\u05DD": ["Flush", "\u0421\u043C\u044B\u0442\u044C \u0432\u043E\u0434\u0443"], "\u05E1\u05D1\u05D5\u05DF": ["Soap", "\u041C\u044B\u043B\u043E"], "\u05DC\u05D9\u05D9\u05D1\u05E9 \u05D9\u05D3\u05D9\u05D9\u05DD": ["Dry hands", "\u0412\u044B\u0442\u0435\u0440\u0435\u0442\u044C \u0440\u0443\u043A\u0438"], "\u05DC\u05E1\u05D2\u05D5\u05E8 \u05D0\u05EA \u05D4\u05D3\u05DC\u05EA": ["Close the door", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u0434\u0432\u0435\u0440\u044C"], "\u05D1\u05E8\u05D7 \u05DC\u05D9": ["I had an accident", "\u042F \u043D\u0435 \u0443\u0441\u043F\u0435\u043B \u0432 \u0442\u0443\u0430\u043B\u0435\u0442"], "\u05DE\u05E7\u05DC\u05D7\u05EA": ["Shower", "\u0414\u0443\u0448"], "\u05D0\u05DE\u05D1\u05D8\u05D9\u05D4": ["Bath", "\u0412\u0430\u043D\u043D\u0430"], "\u05E9\u05DE\u05E4\u05D5": ["Shampoo", "\u0428\u0430\u043C\u043F\u0443\u043D\u044C"], "\u05DC\u05D7\u05E4\u05D5\u05E3 \u05E8\u05D0\u05E9": ["Wash my hair", "\u041F\u043E\u043C\u044B\u0442\u044C \u0433\u043E\u043B\u043E\u0432\u0443"], "\u05D4\u05DE\u05D9\u05DD \u05D7\u05DE\u05D9\u05DD": ["The water is hot", "\u0412\u043E\u0434\u0430 \u0433\u043E\u0440\u044F\u0447\u0430\u044F"], "\u05D4\u05DE\u05D9\u05DD \u05E7\u05E8\u05D9\u05DD": ["The water is cold", "\u0412\u043E\u0434\u0430 \u0445\u043E\u043B\u043E\u0434\u043D\u0430\u044F"], "\u05E6\u05E2\u05E6\u05D5\u05E2\u05D9\u05DD": ["Toys", "\u0418\u0433\u0440\u0443\u0448\u043A\u0438"], "\u05DE\u05D2\u05D1\u05EA": ["Towel", "\u041F\u043E\u043B\u043E\u0442\u0435\u043D\u0446\u0435"], "\u05DC\u05D4\u05EA\u05E0\u05D2\u05D1": ["Dry myself", "\u0412\u044B\u0442\u0435\u0440\u0435\u0442\u044C\u0441\u044F"], "\u05E4\u05D9\u05D2\u05F3\u05DE\u05D4": ["Pyjamas", "\u041F\u0438\u0436\u0430\u043C\u0430"], "\u05D7\u05D5\u05DC\u05E6\u05D4": ["Shirt", "\u0424\u0443\u0442\u0431\u043E\u043B\u043A\u0430"], "\u05DE\u05DB\u05E0\u05E1\u05D9\u05D9\u05DD": ["Trousers", "\u0411\u0440\u044E\u043A\u0438"], "\u05E1\u05D5\u05D5\u05D3\u05E8": ["Sweater", "\u0421\u0432\u0438\u0442\u0435\u0440"], "\u05E9\u05DE\u05DC\u05D4": ["Dress", "\u041F\u043B\u0430\u0442\u044C\u0435"], "\u05EA\u05D7\u05EA\u05D5\u05E0\u05D9\u05DD": ["Underpants", "\u0422\u0440\u0443\u0441\u044B"], "\u05DB\u05E4\u05EA\u05D5\u05E8": ["Button", "\u041F\u0443\u0433\u043E\u0432\u0438\u0446\u0430"], "\u05DE\u05D2\u05E8\u05D3 \u05DC\u05D9": ["I'm itchy", "\u0423 \u043C\u0435\u043D\u044F \u0447\u0435\u0448\u0435\u0442\u0441\u044F"], "\u05D1\u05D9\u05E6\u05D4": ["Egg", "\u042F\u0439\u0446\u043E"], "\u05D2\u05D1\u05D9\u05E0\u05D4": ["Cheese", "\u0421\u044B\u0440"], "\u05E1\u05DC\u05D8": ["Salad", "\u0421\u0430\u043B\u0430\u0442"], "\u05D0\u05D5\u05E8\u05D6": ["Rice", "\u0420\u0438\u0441"], "\u05E2\u05D5\u05E3": ["Chicken", "\u041A\u0443\u0440\u0438\u0446\u0430"], "\u05E4\u05E1\u05D8\u05D4": ["Pasta", "\u041C\u0430\u043A\u0430\u0440\u043E\u043D\u044B"], "\u05DE\u05E8\u05E7": ["Soup", "\u0421\u0443\u043F"], "\u05DE\u05D9\u05E5": ["Juice", "\u0421\u043E\u043A"], "\u05DB\u05E3": ["Spoon", "\u041B\u043E\u0436\u043A\u0430"], "\u05DE\u05D6\u05DC\u05D2": ["Fork", "\u0412\u0438\u043B\u043A\u0430"], "\u05DB\u05D5\u05E1": ["Glass", "\u0421\u0442\u0430\u043A\u0430\u043D"], "\u05EA\u05E4\u05D5\u05D7": ["Apple", "\u042F\u0431\u043B\u043E\u043A\u043E"], "\u05D1\u05E0\u05E0\u05D4": ["Banana", "\u0411\u0430\u043D\u0430\u043D"], "\u05EA\u05E4\u05D5\u05D6": ["Orange", "\u0410\u043F\u0435\u043B\u044C\u0441\u0438\u043D"], "\u05E2\u05E0\u05D1\u05D9\u05DD": ["Grapes", "\u0412\u0438\u043D\u043E\u0433\u0440\u0430\u0434"], "\u05D0\u05D1\u05D8\u05D9\u05D7": ["Watermelon", "\u0410\u0440\u0431\u0443\u0437"], "\u05EA\u05D5\u05EA": ["Strawberry", "\u041A\u043B\u0443\u0431\u043D\u0438\u043A\u0430"], "\u05E8\u05D9\u05DE\u05D5\u05DF": ["Pomegranate", "\u0413\u0440\u0430\u043D\u0430\u0442"], "\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF": ["Cucumber", "\u041E\u0433\u0443\u0440\u0435\u0446"], "\u05D2\u05D6\u05E8": ["Carrot", "\u041C\u043E\u0440\u043A\u043E\u0432\u044C"], "\u05DC\u05E2\u05E8\u05D1\u05D1": ["Stir", "\u041C\u0435\u0448\u0430\u0442\u044C"], "\u05DC\u05E9\u05E4\u05D5\u05DA": ["Pour", "\u041D\u0430\u043B\u0438\u0442\u044C"], "\u05DC\u05D7\u05EA\u05D5\u05DA": ["Cut", "\u0420\u0435\u0437\u0430\u0442\u044C"], "\u05DC\u05D8\u05E2\u05D5\u05DD": ["Taste", "\u041F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C"], "\u05E7\u05DE\u05D7": ["Flour", "\u041C\u0443\u043A\u0430"], "\u05E1\u05D5\u05DB\u05E8": ["Sugar", "\u0421\u0430\u0445\u0430\u0440"], "\u05D1\u05D9\u05E6\u05D9\u05DD": ["Eggs", "\u042F\u0439\u0446\u0430"], "\u05E7\u05E2\u05E8\u05D4": ["Bowl", "\u041C\u0438\u0441\u043A\u0430"], "\u05EA\u05E0\u05D5\u05E8": ["Oven", "\u0414\u0443\u0445\u043E\u0432\u043A\u0430"], "\u05E2\u05D5\u05D2\u05D4": ["Cake", "\u0422\u043E\u0440\u0442"], "\u05E2\u05D5\u05D2\u05D9\u05D5\u05EA": ["Cookies", "\u041F\u0435\u0447\u0435\u043D\u044C\u0435"], "\u05D6\u05D4\u05D9\u05E8\u05D5\u05EA, \u05D7\u05DD!": ["Careful, hot!", "\u041E\u0441\u0442\u043E\u0440\u043E\u0436\u043D\u043E, \u0433\u043E\u0440\u044F\u0447\u043E!"], "\u05E7\u05D5\u05D1\u05D9\u05D5\u05EA": ["Blocks", "\u041A\u0443\u0431\u0438\u043A\u0438"], "\u05E4\u05D0\u05D6\u05DC": ["Puzzle", "\u041F\u0430\u0437\u043B"], "\u05D1\u05D5\u05D1\u05D4": ["Doll", "\u041A\u0443\u043A\u043B\u0430"], "\u05DE\u05DB\u05D5\u05E0\u05D9\u05EA": ["Car", "\u041C\u0430\u0448\u0438\u043D\u0430"], "\u05DE\u05E9\u05D7\u05E7 \u05E7\u05D5\u05E4\u05E1\u05D4": ["Board game", "\u041D\u0430\u0441\u0442\u043E\u043B\u044C\u043D\u0430\u044F \u0438\u0433\u0440\u0430"], "\u05E7\u05DC\u05E4\u05D9\u05DD": ["Cards", "\u041A\u0430\u0440\u0442\u044B"], "\u05D1\u05DC\u05D5\u05DF": ["Balloon", "\u0412\u043E\u0437\u0434\u0443\u0448\u043D\u044B\u0439 \u0448\u0430\u0440\u0438\u043A"], "\u05D1\u05D5\u05E2\u05D5\u05EA \u05E1\u05D1\u05D5\u05DF": ["Soap bubbles", "\u041C\u044B\u043B\u044C\u043D\u044B\u0435 \u043F\u0443\u0437\u044B\u0440\u0438"], "\u05D8\u05DC\u05D5\u05D5\u05D9\u05D6\u05D9\u05D4": ["Television", "\u0422\u0435\u043B\u0435\u0432\u0438\u0437\u043E\u0440"], "\u05E1\u05E4\u05E8": ["Book", "\u041A\u043D\u0438\u0433\u0430"], "\u05DC\u05D1\u05D7\u05D5\u05E8": ["Choose", "\u0412\u044B\u0431\u0440\u0430\u0442\u044C"], "\u05DC\u05E1\u05D3\u05E8": ["Tidy up", "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0433\u0440\u0443\u0448\u043A\u0438"], "\u05DC\u05D9\u05DC\u05D4 \u05D8\u05D5\u05D1": ["Bedtime", "\u041F\u043E\u0440\u0430 \u0441\u043F\u0430\u0442\u044C"], "\u05DC\u05D9\u05E9\u05D5\u05DF": ["Sleep", "\u0421\u043F\u0430\u0442\u044C"], "\u05DE\u05D9\u05D8\u05D4": ["Bed", "\u041A\u0440\u043E\u0432\u0430\u0442\u044C"], "\u05E9\u05DE\u05D9\u05DB\u05D4": ["Blanket", "\u041E\u0434\u0435\u044F\u043B\u043E"], "\u05DB\u05E8\u05D9\u05EA": ["Pillow", "\u041F\u043E\u0434\u0443\u0448\u043A\u0430"], "\u05D3\u05D5\u05D1\u05D9": ["Teddy bear", "\u041C\u0438\u0448\u043A\u0430"], "\u05DC\u05D4\u05D3\u05DC\u05D9\u05E7 \u05D0\u05D5\u05E8": ["Turn on the light", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u0432\u0435\u0442"], "\u05DC\u05DB\u05D1\u05D5\u05EA \u05D0\u05D5\u05E8": ["Turn off the light", "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u0432\u0435\u0442"], "\u05D7\u05DC\u05D5\u05DD \u05E8\u05E2": ["Bad dream", "\u041F\u043B\u043E\u0445\u043E\u0439 \u0441\u043E\u043D"], "\u05D0\u05E0\u05D9 \u05DE\u05E4\u05D7\u05D3": ["I'm scared", "\u041C\u043D\u0435 \u0441\u0442\u0440\u0430\u0448\u043D\u043E"], "\u05DC\u05D8\u05E4\u05E1": ["Climb", "\u041B\u0430\u0437\u0430\u0442\u044C"], "\u05D0\u05E8\u05D2\u05D6 \u05D7\u05D5\u05DC": ["Sandbox", "\u041F\u0435\u0441\u043E\u0447\u043D\u0438\u0446\u0430"], "\u05E7\u05E8\u05D5\u05E1\u05DC\u05D4": ["Merry-go-round", "\u041A\u0430\u0440\u0443\u0441\u0435\u043B\u044C"], "\u05D0\u05D5\u05E4\u05E0\u05D9\u05D9\u05DD": ["Bicycle", "\u0412\u0435\u043B\u043E\u0441\u0438\u043F\u0435\u0434"], "\u05E7\u05D5\u05E8\u05E7\u05D9\u05E0\u05D8": ["Scooter", "\u0421\u0430\u043C\u043E\u043A\u0430\u0442"], "\u05DC\u05D7\u05DB\u05D5\u05EA \u05D1\u05EA\u05D5\u05E8": ["Wait in line", "\u0416\u0434\u0430\u0442\u044C \u0432 \u043E\u0447\u0435\u0440\u0435\u0434\u0438"], "\u05D2\u05DC\u05D9\u05D3\u05D4": ["Ice cream", "\u041C\u043E\u0440\u043E\u0436\u0435\u043D\u043E\u0435"], "\u05D4\u05D5\u05DC\u05DB\u05D9\u05DD \u05D4\u05D1\u05D9\u05EA\u05D4": ["Going home", "\u0418\u0434\u0451\u043C \u0434\u043E\u043C\u043E\u0439"], "\u05E2\u05D2\u05DC\u05D4": ["Shopping cart", "\u0422\u0435\u043B\u0435\u0436\u043A\u0430"], "\u05E1\u05DC": ["Basket", "\u041A\u043E\u0440\u0437\u0438\u043D\u0430"], "\u05E8\u05E9\u05D9\u05DE\u05D4": ["Shopping list", "\u0421\u043F\u0438\u0441\u043E\u043A \u043F\u043E\u043A\u0443\u043F\u043E\u043A"], "\u05DC\u05E7\u05E0\u05D5\u05EA": ["Buy", "\u041F\u043E\u043A\u0443\u043F\u0430\u0442\u044C"], "\u05DC\u05E9\u05DC\u05DD": ["Pay", "\u041F\u043B\u0430\u0442\u0438\u0442\u044C"], "\u05DB\u05E1\u05E3": ["Money", "\u0414\u0435\u043D\u044C\u0433\u0438"], "\u05E9\u05E7\u05D9\u05EA": ["Bag", "\u041F\u0430\u043A\u0435\u0442"], "\u05D7\u05DC\u05D1": ["Milk", "\u041C\u043E\u043B\u043E\u043A\u043E"], "\u05E4\u05D9\u05E8\u05D5\u05EA": ["Fruit", "\u0424\u0440\u0443\u043A\u0442\u044B"], "\u05DE\u05DE\u05EA\u05E7\u05D9\u05DD": ["Sweets", "\u041A\u043E\u043D\u0444\u0435\u0442\u044B"], "\u05E7\u05D5\u05E4\u05D4": ["Checkout", "\u041A\u0430\u0441\u0441\u0430"], "\u05EA\u05E4\u05E8\u05D9\u05D8": ["Menu", "\u041C\u0435\u043D\u044E"], "\u05DE\u05DC\u05E6\u05E8": ["Waiter", "\u041E\u0444\u0438\u0446\u0438\u0430\u043D\u0442"], "\u05E9\u05D5\u05DC\u05D7\u05DF": ["Table", "\u0421\u0442\u043E\u043B"], "\u05E4\u05D9\u05E6\u05D4": ["Pizza", "\u041F\u0438\u0446\u0446\u0430"], "\u05D4\u05DE\u05D1\u05D5\u05E8\u05D2\u05E8": ["Hamburger", "\u0413\u0430\u043C\u0431\u0443\u0440\u0433\u0435\u0440"], "\u05E6\u05F3\u05D9\u05E4\u05E1": ["French fries", "\u041A\u0430\u0440\u0442\u043E\u0448\u043A\u0430 \u0444\u0440\u0438"], "\u05E4\u05DC\u05D0\u05E4\u05DC": ["Falafel", "\u0424\u0430\u043B\u0430\u0444\u0435\u043B\u044C"], "\u05E7\u05D8\u05E9\u05D5\u05E4": ["Ketchup", "\u041A\u0435\u0442\u0447\u0443\u043F"], "\u05E7\u05D9\u05E0\u05D5\u05D7": ["Dessert", "\u0414\u0435\u0441\u0435\u0440\u0442"], "\u05D7\u05E9\u05D1\u05D5\u05DF": ["Bill", "\u0421\u0447\u0451\u0442"], "\u05D9\u05DD": ["Sea", "\u041C\u043E\u0440\u0435"], "\u05D1\u05E8\u05D9\u05DB\u05D4": ["Pool", "\u0411\u0430\u0441\u0441\u0435\u0439\u043D"], "\u05DC\u05E9\u05D7\u05D5\u05EA": ["Swim", "\u041F\u043B\u0430\u0432\u0430\u0442\u044C"], "\u05D1\u05D2\u05D3 \u05D9\u05DD": ["Swimsuit", "\u041F\u043B\u0430\u0432\u043A\u0438"], "\u05E7\u05E8\u05DD \u05D4\u05D2\u05E0\u05D4": ["Sunscreen", "\u0421\u043E\u043B\u043D\u0446\u0435\u0437\u0430\u0449\u0438\u0442\u043D\u044B\u0439 \u043A\u0440\u0435\u043C"], "\u05DE\u05E6\u05D5\u05E4\u05D9\u05DD": ["Armbands", "\u041D\u0430\u0440\u0443\u043A\u0430\u0432\u043D\u0438\u043A\u0438"], "\u05D7\u05D5\u05DC": ["Sand", "\u041F\u0435\u0441\u043E\u043A"], "\u05D3\u05DC\u05D9": ["Bucket", "\u0412\u0435\u0434\u0440\u043E"], "\u05D2\u05DC\u05D9\u05DD": ["Waves", "\u0412\u043E\u043B\u043D\u044B"], "\u05DE\u05E6\u05D9\u05DC": ["Lifeguard", "\u0421\u043F\u0430\u0441\u0430\u0442\u0435\u043B\u044C"], "\u05D0\u05D5\u05D8\u05D5\u05D1\u05D5\u05E1": ["Bus", "\u0410\u0432\u0442\u043E\u0431\u0443\u0441"], "\u05E2\u05E5": ["Tree", "\u0414\u0435\u0440\u0435\u0432\u043E"], "\u05E4\u05E8\u05D7": ["Flower", "\u0426\u0432\u0435\u0442\u043E\u043A"], "\u05DE\u05D3\u05D5\u05E8\u05D4": ["Campfire", "\u041A\u043E\u0441\u0442\u0451\u0440"], "\u05DC\u05E6\u05DC\u05DD": ["Take a photo", "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0440\u043E\u0432\u0430\u0442\u044C"], "\u05E8\u05DB\u05D1\u05EA": ["Train", "\u041F\u043E\u0435\u0437\u0434"], "\u05DE\u05D5\u05E0\u05D9\u05EA": ["Taxi", "\u0422\u0430\u043A\u0441\u0438"], "\u05DE\u05D8\u05D5\u05E1": ["Aeroplane", "\u0421\u0430\u043C\u043E\u043B\u0451\u0442"], "\u05EA\u05D7\u05E0\u05D4": ["Bus stop", "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430"], "\u05DB\u05E8\u05D8\u05D9\u05E1": ["Ticket", "\u0411\u0438\u043B\u0435\u0442"], "\u05DE\u05E2\u05D1\u05E8 \u05D7\u05E6\u05D9\u05D4": ["Crosswalk", "\u041F\u0435\u0448\u0435\u0445\u043E\u0434\u043D\u044B\u0439 \u043F\u0435\u0440\u0435\u0445\u043E\u0434"], "\u05E8\u05DE\u05D6\u05D5\u05E8": ["Traffic light", "\u0421\u0432\u0435\u0442\u043E\u0444\u043E\u0440"], "\u05D9\u05E9 \u05DC\u05D9 \u05D7\u05D5\u05DD": ["I have a fever", "\u0423 \u043C\u0435\u043D\u044F \u0442\u0435\u043C\u043F\u0435\u0440\u0430\u0442\u0443\u0440\u0430"], "\u05DC\u05E4\u05EA\u05D5\u05D7 \u05E4\u05D4": ["Open my mouth", "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0440\u043E\u0442"], "\u05DC\u05D4\u05E7\u05E9\u05D9\u05D1 \u05DC\u05DC\u05D1": ["Listen to my heart", "\u041F\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u0441\u0435\u0440\u0434\u0446\u0435"], "\u05D6\u05E8\u05D9\u05E7\u05D4": ["Injection", "\u0423\u043A\u043E\u043B"], "\u05EA\u05E8\u05D5\u05E4\u05D4": ["Medicine", "\u041B\u0435\u043A\u0430\u0440\u0441\u0442\u0432\u043E"], "\u05E4\u05DC\u05E1\u05D8\u05E8": ["Plaster", "\u041F\u043B\u0430\u0441\u0442\u044B\u0440\u044C"], "\u05DC\u05D4\u05D7\u05D6\u05D9\u05E7 \u05D9\u05D3": ["Hold hands", "\u0414\u0435\u0440\u0436\u0430\u0442\u044C \u0437\u0430 \u0440\u0443\u043A\u0443"], "\u05E8\u05D5\u05E4\u05D0 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD": ["At the dentist", "\u0423 \u0441\u0442\u043E\u043C\u0430\u0442\u043E\u043B\u043E\u0433\u0430"], "\u05DB\u05D9\u05E1\u05D0 \u05D4\u05D8\u05D9\u05E4\u05D5\u05DC\u05D9\u05DD": ["Dentist's chair", "\u041A\u0440\u0435\u0441\u043B\u043E \u0441\u0442\u043E\u043C\u0430\u0442\u043E\u043B\u043E\u0433\u0430"], "\u05E9\u05D9\u05E0\u05D9\u05D9\u05DD": ["Teeth", "\u0417\u0443\u0431\u044B"], "\u05DE\u05E8\u05D0\u05D4 \u05E7\u05D8\u05E0\u05D4": ["Small mirror", "\u041C\u0430\u043B\u0435\u043D\u044C\u043A\u043E\u0435 \u0437\u0435\u0440\u043A\u0430\u043B\u043E"], "\u05D0\u05D5\u05E8": ["Light", "\u0421\u0432\u0435\u0442"], "\u05DC\u05E9\u05D8\u05D5\u05E3 \u05E4\u05D4": ["Rinse my mouth", "\u041F\u043E\u043B\u043E\u0441\u043A\u0430\u0442\u044C \u0440\u043E\u0442"], "\u05DE\u05D1\u05E8\u05E9\u05EA \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD": ["Toothbrush", "\u0417\u0443\u0431\u043D\u0430\u044F \u0449\u0451\u0442\u043A\u0430"], "\u05DC\u05D4\u05E1\u05EA\u05E4\u05E8": ["Get a haircut", "\u041F\u043E\u0434\u0441\u0442\u0440\u0438\u0447\u044C\u0441\u044F"], "\u05DE\u05E1\u05E4\u05E8\u05D4": ["Hair salon", "\u041F\u0430\u0440\u0438\u043A\u043C\u0430\u0445\u0435\u0440\u0441\u043A\u0430\u044F"], "\u05DE\u05DB\u05D5\u05E0\u05EA \u05EA\u05E1\u05E4\u05D5\u05E8\u05EA": ["Hair clipper", "\u041C\u0430\u0448\u0438\u043D\u043A\u0430 \u0434\u043B\u044F \u0441\u0442\u0440\u0438\u0436\u043A\u0438"], "\u05DE\u05E1\u05E8\u05E7": ["Comb", "\u0420\u0430\u0441\u0447\u0451\u0441\u043A\u0430"], "\u05DE\u05E8\u05D0\u05D4": ["Mirror", "\u0417\u0435\u0440\u043A\u0430\u043B\u043E"], "\u05E4\u05DF": ["Hairdryer", "\u0424\u0435\u043D"], "\u05E9\u05D9\u05E2\u05E8 \u05E7\u05E6\u05E8": ["Short hair", "\u041A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 \u0432\u043E\u043B\u043E\u0441\u044B"], "\u05E9\u05D9\u05E2\u05E8 \u05D0\u05E8\u05D5\u05DA": ["Long hair", "\u0414\u043B\u0438\u043D\u043D\u044B\u0435 \u0432\u043E\u043B\u043E\u0441\u044B"], "\u05D0\u05E8\u05D9\u05D4": ["Lion", "\u041B\u0435\u0432"], "\u05E4\u05D9\u05DC": ["Elephant", "\u0421\u043B\u043E\u043D"], "\u05D2\u05F3\u05D9\u05E8\u05E4\u05D4": ["Giraffe", "\u0416\u0438\u0440\u0430\u0444"], "\u05E7\u05D5\u05E3": ["Monkey", "\u041E\u0431\u0435\u0437\u044C\u044F\u043D\u0430"], "\u05D6\u05D1\u05E8\u05D4": ["Zebra", "\u0417\u0435\u0431\u0440\u0430"], "\u05D3\u05D5\u05D1": ["Bear", "\u041C\u0435\u0434\u0432\u0435\u0434\u044C"], "\u05E0\u05D7\u05E9": ["Snake", "\u0417\u043C\u0435\u044F"], "\u05EA\u05D5\u05DB\u05D9": ["Parrot", "\u041F\u043E\u043F\u0443\u0433\u0430\u0439"], "\u05EA\u05DE\u05E1\u05D7": ["Crocodile", "\u041A\u0440\u043E\u043A\u043E\u0434\u0438\u043B"], "\u05DC\u05D0 \u05DC\u05D2\u05E2\u05EA": ["Don't touch", "\u041D\u0435 \u0442\u0440\u043E\u0433\u0430\u0442\u044C"], "\u05DE\u05D5\u05E4\u05EA\u05E2": ["Surprised", "\u042F \u0443\u0434\u0438\u0432\u043B\u0451\u043D"], "\u05DE\u05D5\u05D3\u05D0\u05D2": ["Worried", "\u042F \u0432\u043E\u043B\u043D\u0443\u044E\u0441\u044C"], "\u05D1\u05D5\u05DB\u05D4": ["Crying", "\u042F \u043F\u043B\u0430\u0447\u0443"], "\u05E6\u05D5\u05D7\u05E7": ["Laughing", "\u042F \u0441\u043C\u0435\u044E\u0441\u044C"], "\u05D0\u05E0\u05D9 \u05DB\u05D5\u05E2\u05E1": ["I'm angry", "\u042F \u0437\u043B\u044E\u0441\u044C"], "\u05E6\u05E8\u05D9\u05DA \u05D4\u05E4\u05E1\u05E7\u05D4": ["I need a break", "\u041C\u043D\u0435 \u043D\u0443\u0436\u0435\u043D \u043F\u0435\u0440\u0435\u0440\u044B\u0432"], "\u05DC\u05E0\u05E9\u05D5\u05DD": ["Breathe", "\u0414\u044B\u0448\u0430\u0442\u044C"], "\u05DC\u05E1\u05E4\u05D5\u05E8": ["Count", "\u0421\u0447\u0438\u0442\u0430\u0442\u044C"], "\u05DB\u05D3\u05D5\u05E8 \u05DC\u05D7\u05D9\u05E6\u05D4": ["Squeeze ball", "\u041C\u044F\u0447\u0438\u043A-\u0430\u043D\u0442\u0438\u0441\u0442\u0440\u0435\u0441\u0441"], "\u05DC\u05D4\u05D9\u05D5\u05EA \u05DC\u05D1\u05D3": ["Be alone", "\u041F\u043E\u0431\u044B\u0442\u044C \u043E\u0434\u043D\u043E\u043C\u0443"], "\u05D0\u05E0\u05D9 \u05E8\u05D2\u05D5\u05E2": ["I'm calm", "\u042F \u0441\u043F\u043E\u043A\u043E\u0435\u043D"], "\u05D0\u05D5\u05D6\u05E0\u05D9\u05D5\u05EA \u05E0\u05D2\u05D3 \u05E8\u05E2\u05E9": ["Ear defenders", "\u041D\u0430\u0443\u0448\u043D\u0438\u043A\u0438 \u043E\u0442 \u0448\u0443\u043C\u0430"], "\u05DC\u05E6\u05D0\u05EA \u05D4\u05D7\u05D5\u05E6\u05D4": ["Go outside", "\u0412\u044B\u0439\u0442\u0438 \u043D\u0430 \u0443\u043B\u0438\u0446\u0443"], "\u05D4\u05D0\u05D5\u05E8 \u05D7\u05D6\u05E7 \u05DE\u05D3\u05D9": ["The light is too bright", "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u044F\u0440\u043A\u0438\u0439 \u0441\u0432\u0435\u0442"], "\u05E8\u05D9\u05D7 \u05DC\u05D0 \u05E0\u05E2\u05D9\u05DD": ["Bad smell", "\u041D\u0435\u043F\u0440\u0438\u044F\u0442\u043D\u044B\u0439 \u0437\u0430\u043F\u0430\u0445"], "\u05E6\u05E4\u05D5\u05E3 \u05DC\u05D9": ["It's too crowded for me", "\u041C\u043D\u0435 \u0442\u0435\u0441\u043D\u043E"], "\u05DE\u05E9\u05E7\u05E4\u05D9 \u05E9\u05DE\u05E9": ["Sunglasses", "\u0421\u043E\u043B\u043D\u0435\u0447\u043D\u044B\u0435 \u043E\u0447\u043A\u0438"], "\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D0\u05D5\u05D6\u05DF": ["My ear hurts", "\u0411\u043E\u043B\u0438\u0442 \u0443\u0445\u043E"], "\u05DB\u05D5\u05D0\u05D1 \u05D1\u05D2\u05D1": ["My back hurts", "\u0411\u043E\u043B\u0438\u0442 \u0441\u043F\u0438\u043D\u0430"], "\u05E7\u05E6\u05EA": ["A little", "\u041D\u0435\u043C\u043D\u043E\u0433\u043E"], "\u05D4\u05E8\u05D1\u05D4": ["A lot", "\u041C\u043D\u043E\u0433\u043E"], "\u05DC\u05D4\u05E7\u05D9\u05D0": ["Vomit", "\u041C\u0435\u043D\u044F \u0440\u0432\u0451\u0442"], "\u05E9\u05D9\u05E2\u05D5\u05DC": ["Cough", "\u041A\u0430\u0448\u0435\u043B\u044C"], "\u05E0\u05D6\u05DC\u05EA": ["Runny nose", "\u041D\u0430\u0441\u043C\u043E\u0440\u043A"], "\u05DC\u05E7\u05E0\u05D7 \u05D0\u05E3": ["Blow my nose", "\u0412\u044B\u0441\u043C\u043E\u0440\u043A\u0430\u0442\u044C\u0441\u044F"], "\u05E1\u05D7\u05E8\u05D7\u05D5\u05E8\u05EA": ["Dizzy", "\u041A\u0440\u0443\u0436\u0438\u0442\u0441\u044F \u0433\u043E\u043B\u043E\u0432\u0430"], "\u05E8\u05D0\u05E9": ["Head", "\u0413\u043E\u043B\u043E\u0432\u0430"], "\u05E2\u05D9\u05E0\u05D9\u05D9\u05DD": ["Eyes", "\u0413\u043B\u0430\u0437\u0430"], "\u05D0\u05D5\u05D6\u05DF": ["Ear", "\u0423\u0445\u043E"], "\u05D0\u05E3": ["Nose", "\u041D\u043E\u0441"], "\u05E4\u05D4": ["Mouth", "\u0420\u043E\u0442"], "\u05D9\u05D3": ["Hand", "\u0420\u0443\u043A\u0430"], "\u05D0\u05E6\u05D1\u05E2": ["Finger", "\u041F\u0430\u043B\u0435\u0446"], "\u05D1\u05D8\u05DF": ["Tummy", "\u0416\u0438\u0432\u043E\u0442"], "\u05D2\u05D1": ["Back", "\u0421\u043F\u0438\u043D\u0430"], "\u05E8\u05D2\u05DC": ["Leg", "\u041D\u043E\u0433\u0430"], "\u05D1\u05E8\u05DA": ["Knee", "\u041A\u043E\u043B\u0435\u043D\u043E"], "\u05E8\u05D5\u05E6\u05D4 \u05DC\u05E9\u05D7\u05E7?": ["Do you want to play?", "\u0425\u043E\u0447\u0435\u0448\u044C \u043F\u043E\u0438\u0433\u0440\u0430\u0442\u044C?"], "\u05DC\u05D4\u05EA\u05D7\u05DC\u05E3": ["Swap", "\u041F\u043E\u043C\u0435\u043D\u044F\u0442\u044C\u0441\u044F"], "\u05DC\u05D7\u05DC\u05D5\u05E7": ["Share", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F"], "\u05E0\u05D9\u05E6\u05D7\u05EA\u05D9": ["I won", "\u042F \u043F\u043E\u0431\u0435\u0434\u0438\u043B"], "\u05D4\u05E4\u05E1\u05D3\u05EA\u05D9": ["I lost", "\u042F \u043F\u0440\u043E\u0438\u0433\u0440\u0430\u043B"], "\u05DB\u05D9\u05E3": ["Fun", "\u0412\u0435\u0441\u0435\u043B\u043E"], "\u05DC\u05D4\u05E9\u05DC\u05D9\u05DD": ["Make up", "\u041F\u043E\u043C\u0438\u0440\u0438\u0442\u044C\u0441\u044F"], "\u05EA\u05EA\u05E8\u05D7\u05E7 \u05DE\u05DE\u05E0\u05D9": ["Move away from me", "\u041E\u0442\u043E\u0439\u0434\u0438 \u043E\u0442 \u043C\u0435\u043D\u044F"], "\u05D3\u05D5\u05D7\u05E4\u05D9\u05DD \u05D0\u05D5\u05EA\u05D9": ["I'm being pushed", "\u041C\u0435\u043D\u044F \u0442\u043E\u043B\u043A\u0430\u044E\u0442"], "\u05DE\u05E8\u05D1\u05D9\u05E6\u05D9\u05DD \u05DC\u05D9": ["I'm being hit", "\u041C\u0435\u043D\u044F \u0431\u044C\u044E\u0442"], "\u05E6\u05D5\u05E2\u05E7\u05D9\u05DD \u05E2\u05DC\u05D9\u05D9": ["I'm being shouted at", "\u041D\u0430 \u043C\u0435\u043D\u044F \u043A\u0440\u0438\u0447\u0430\u0442"], "\u05E6\u05D5\u05D7\u05E7\u05D9\u05DD \u05E2\u05DC\u05D9\u05D9": ["They are laughing at me", "\u041D\u0430\u0434\u043E \u043C\u043D\u043E\u0439 \u0441\u043C\u0435\u044E\u0442\u0441\u044F"], "\u05DC\u05E1\u05E4\u05E8 \u05DC\u05DE\u05D1\u05D5\u05D2\u05E8": ["Tell an adult", "\u0420\u0430\u0441\u0441\u043A\u0430\u0437\u0430\u0442\u044C \u0432\u0437\u0440\u043E\u0441\u043B\u043E\u043C\u0443"], "\u05D0\u05D6\u05E2\u05E7\u05D4": ["Siren", "\u0421\u0438\u0440\u0435\u043D\u0430"], "\u05DE\u05DE\u05F4\u05D3": ["Safe room", "\u0417\u0430\u0449\u0438\u0449\u0451\u043D\u043D\u0430\u044F \u043A\u043E\u043C\u043D\u0430\u0442\u0430"], "\u05DC\u05E9\u05D1\u05EA \u05E2\u05DC \u05D4\u05E8\u05E6\u05E4\u05D4": ["Sit on the floor", "\u0421\u0435\u0441\u0442\u044C \u043D\u0430 \u043F\u043E\u043B"], "\u05D0\u05DE\u05D0 \u05D5\u05D0\u05D1\u05D0": ["Mom and Dad", "\u041C\u0430\u043C\u0430 \u0438 \u043F\u0430\u043F\u0430"], "\u05D8\u05DC\u05E4\u05D5\u05DF": ["Phone", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D"], "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E6\u05D0\u05EA": ["We can go out", "\u041C\u043E\u0436\u043D\u043E \u0432\u044B\u0445\u043E\u0434\u0438\u0442\u044C"], "\u05D0\u05E0\u05D9 \u05DC\u05D1\u05D3": ["I'm alone", "\u042F \u043E\u0434\u0438\u043D"], "\u05E9\u05D5\u05D8\u05E8": ["Police officer", "\u041F\u043E\u043B\u0438\u0446\u0435\u0439\u0441\u043A\u0438\u0439"], "\u05D0\u05DE\u05D1\u05D5\u05DC\u05E0\u05E1": ["Ambulance", "\u0421\u043A\u043E\u0440\u0430\u044F \u043F\u043E\u043C\u043E\u0449\u044C"], "\u05DB\u05D1\u05D0\u05D9\u05EA": ["Fire engine", "\u041F\u043E\u0436\u0430\u0440\u043D\u0430\u044F \u043C\u0430\u0448\u0438\u043D\u0430"], "\u05DC\u05D4\u05EA\u05E7\u05E9\u05E8": ["Make a call", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C"], "\u05D9\u05D5\u05E8\u05D3 \u05DC\u05D9 \u05D3\u05DD": ["I'm bleeding", "\u0423 \u043C\u0435\u043D\u044F \u0438\u0434\u0451\u0442 \u043A\u0440\u043E\u0432\u044C"], "\u05E9\u05E8\u05E4\u05D4": ["Fire", "\u041F\u043E\u0436\u0430\u0440"], "\u05E7\u05E9\u05D4 \u05DC\u05D9 \u05DC\u05E0\u05E9\u05D5\u05DD": ["It's hard for me to breathe", "\u041C\u043D\u0435 \u0442\u0440\u0443\u0434\u043D\u043E \u0434\u044B\u0448\u0430\u0442\u044C"], "\u05D0\u05DC\u05E8\u05D2\u05D9\u05D4": ["Allergy", "\u0410\u043B\u043B\u0435\u0440\u0433\u0438\u044F"], "\u05D1\u05D9\u05EA \u05D7\u05D5\u05DC\u05D9\u05DD": ["Hospital", "\u0411\u043E\u043B\u044C\u043D\u0438\u0446\u0430"], "\u05D9\u05D5\u05DD \u05D4\u05D5\u05DC\u05D3\u05EA": ["Birthday", "\u0414\u0435\u043D\u044C \u0440\u043E\u0436\u0434\u0435\u043D\u0438\u044F"], "\u05E0\u05E8": ["Candle", "\u0421\u0432\u0435\u0447\u0430"], "\u05DC\u05DB\u05D1\u05D5\u05EA \u05E0\u05E8\u05D5\u05EA": ["Blow out the candles", "\u0417\u0430\u0434\u0443\u0442\u044C \u0441\u0432\u0435\u0447\u0438"], "\u05DE\u05EA\u05E0\u05D4": ["Present", "\u041F\u043E\u0434\u0430\u0440\u043E\u043A"], "\u05DB\u05EA\u05E8": ["Crown", "\u041A\u043E\u0440\u043E\u043D\u0430"], "\u05D4\u05E4\u05EA\u05E2\u05D4": ["Surprise", "\u0421\u044E\u0440\u043F\u0440\u0438\u0437"], "\u05DE\u05D6\u05DC \u05D8\u05D5\u05D1": ["Congratulations", "\u041F\u043E\u0437\u0434\u0440\u0430\u0432\u043B\u044F\u044E"], "\u05DC\u05D4\u05D3\u05DC\u05D9\u05E7 \u05E0\u05E8": ["Light a candle", "\u0417\u0430\u0436\u0435\u0447\u044C \u0441\u0432\u0435\u0447\u0443"], "\u05D7\u05DC\u05D4": ["Challah", "\u0425\u0430\u043B\u0430"], "\u05D9\u05D9\u05DF": ["Wine", "\u0412\u0438\u043D\u043E"], "\u05D0\u05E8\u05D5\u05D7\u05EA \u05E2\u05E8\u05D1": ["Dinner", "\u0423\u0436\u0438\u043D"], "\u05D1\u05D9\u05EA \u05DB\u05E0\u05E1\u05EA": ["Synagogue", "\u0421\u0438\u043D\u0430\u0433\u043E\u0433\u0430"], "\u05DC\u05D8\u05D9\u05D9\u05DC": ["Go for a walk", "\u0413\u0443\u043B\u044F\u0442\u044C"], "\u05E1\u05D1\u05D0 \u05D5\u05E1\u05D1\u05EA\u05D0": ["Grandma and Grandpa", "\u0411\u0430\u0431\u0443\u0448\u043A\u0430 \u0438 \u0434\u0435\u0434\u0443\u0448\u043A\u0430"], "\u05E4\u05E8\u05D7\u05D9\u05DD": ["Flowers", "\u0426\u0432\u0435\u0442\u044B"], "\u05E9\u05D5\u05E4\u05E8": ["Shofar", "\u0428\u043E\u0444\u0430\u0440"], "\u05D3\u05D1\u05E9": ["Honey", "\u041C\u0451\u0434"], "\u05D3\u05D2": ["Fish", "\u0420\u044B\u0431\u0430"], "\u05D7\u05E0\u05D5\u05DB\u05D9\u05D9\u05D4": ["Hanukkah menorah", "\u0425\u0430\u043D\u0443\u043A\u0438\u044F"], "\u05E1\u05D1\u05D9\u05D1\u05D5\u05DF": ["Dreidel", "\u0412\u043E\u043B\u0447\u043E\u043A"], "\u05E1\u05D5\u05E4\u05D2\u05E0\u05D9\u05D9\u05D4": ["Doughnut", "\u041F\u043E\u043D\u0447\u0438\u043A"], "\u05DC\u05D1\u05D9\u05D1\u05D5\u05EA": ["Latkes", "\u041B\u0430\u0442\u043A\u0435\u0441"], "\u05D3\u05DE\u05D9 \u05D7\u05E0\u05D5\u05DB\u05D4": ["Hanukkah money", "\u0414\u0435\u043D\u044C\u0433\u0438 \u043D\u0430 \u0425\u0430\u043D\u0443\u043A\u0443"], "\u05EA\u05D7\u05E4\u05D5\u05E9\u05EA": ["Costume", "\u041A\u043E\u0441\u0442\u044E\u043C"], "\u05DE\u05E1\u05DB\u05D4": ["Mask", "\u041C\u0430\u0441\u043A\u0430"], "\u05E8\u05E2\u05E9\u05DF": ["Noisemaker", "\u0422\u0440\u0435\u0449\u043E\u0442\u043A\u0430"], "\u05DC\u05D9\u05E6\u05DF": ["Clown", "\u041A\u043B\u043E\u0443\u043D"], "\u05DE\u05DC\u05DB\u05D4": ["Queen", "\u041A\u043E\u0440\u043E\u043B\u0435\u0432\u0430"], "\u05DE\u05DC\u05DA": ["King", "\u041A\u043E\u0440\u043E\u043B\u044C"], "\u05D2\u05D9\u05D1\u05D5\u05E8 \u05E2\u05DC": ["Superhero", "\u0421\u0443\u043F\u0435\u0440\u0433\u0435\u0440\u043E\u0439"], "\u05DE\u05DB\u05E9\u05E4\u05D4": ["Witch", "\u0412\u0435\u0434\u044C\u043C\u0430"], "\u05E6\u05D9\u05D5\u05E8 \u05E2\u05DC \u05D4\u05E4\u05E0\u05D9\u05DD": ["Face painting", "\u0420\u0438\u0441\u0443\u043D\u043E\u043A \u043D\u0430 \u043B\u0438\u0446\u0435"], "\u05DE\u05E1\u05D9\u05D1\u05D4": ["Party", "\u041F\u0440\u0430\u0437\u0434\u043D\u0438\u043A"], "\u05DE\u05E6\u05D4": ["Matzah", "\u041C\u0430\u0446\u0430"], "\u05DC\u05D9\u05DC \u05D4\u05E1\u05D3\u05E8": ["Seder night", "\u041F\u0430\u0441\u0445\u0430\u043B\u044C\u043D\u044B\u0439 \u0441\u0435\u0434\u0435\u0440"], "\u05DC\u05D7\u05E4\u05E9": ["Search", "\u0418\u0441\u043A\u0430\u0442\u044C"], "\u05DC\u05E0\u05E7\u05D5\u05EA": ["Clean", "\u0423\u0431\u0438\u0440\u0430\u0442\u044C"], "\u05D0\u05D1\u05D9\u05D1": ["Spring", "\u0412\u0435\u0441\u043D\u0430"], "\u05E9\u05DE\u05E9": ["Sun", "\u0421\u043E\u043B\u043D\u0446\u0435"], "\u05D2\u05E9\u05DD": ["Rain", "\u0414\u043E\u0436\u0434\u044C"], "\u05E2\u05E0\u05DF": ["Cloud", "\u041E\u0431\u043B\u0430\u043A\u043E"], "\u05E8\u05D5\u05D7": ["Wind", "\u0412\u0435\u0442\u0435\u0440"], "\u05E9\u05DC\u05D2": ["Snow", "\u0421\u043D\u0435\u0433"], "\u05D1\u05E8\u05E7": ["Lightning", "\u041C\u043E\u043B\u043D\u0438\u044F"], "\u05E7\u05E9\u05EA": ["Rainbow", "\u0420\u0430\u0434\u0443\u0433\u0430"], "\u05DE\u05D8\u05E8\u05D9\u05D9\u05D4": ["Umbrella", "\u0417\u043E\u043D\u0442"], "\u05DE\u05D2\u05E4\u05D9\u05D9\u05DD": ["Boots", "\u0421\u0430\u043F\u043E\u0433\u0438"], "\u05DE\u05E2\u05D9\u05DC \u05D2\u05E9\u05DD": ["Raincoat", "\u0414\u043E\u0436\u0434\u0435\u0432\u0438\u043A"], "\u05D0\u05D3\u05D5\u05DD": ["Red", "\u041A\u0440\u0430\u0441\u043D\u044B\u0439"], "\u05DB\u05D7\u05D5\u05DC": ["Blue", "\u0421\u0438\u043D\u0438\u0439"], "\u05E6\u05D4\u05D5\u05D1": ["Yellow", "\u0416\u0451\u043B\u0442\u044B\u0439"], "\u05D9\u05E8\u05D5\u05E7": ["Green", "\u0417\u0435\u043B\u0451\u043D\u044B\u0439"], "\u05DB\u05EA\u05D5\u05DD": ["Orange", "\u041E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439"], "\u05E1\u05D2\u05D5\u05DC": ["Purple", "\u0424\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439"], "\u05D5\u05E8\u05D5\u05D3": ["Pink", "\u0420\u043E\u0437\u043E\u0432\u044B\u0439"], "\u05D7\u05D5\u05DD": ["Brown", "\u041A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439"], "\u05E9\u05D7\u05D5\u05E8": ["Black", "\u0427\u0451\u0440\u043D\u044B\u0439"], "\u05DC\u05D1\u05DF": ["White", "\u0411\u0435\u043B\u044B\u0439"], "\u05D0\u05E4\u05D5\u05E8": ["Grey", "\u0421\u0435\u0440\u044B\u0439"], "\u05E6\u05D1\u05E2\u05D5\u05E0\u05D9": ["Colourful", "\u0420\u0430\u0437\u043D\u043E\u0446\u0432\u0435\u0442\u043D\u044B\u0439"], "\u05DB\u05DC\u05D1": ["Dog", "\u0421\u043E\u0431\u0430\u043A\u0430"], "\u05D7\u05EA\u05D5\u05DC": ["Cat", "\u041A\u043E\u0448\u043A\u0430"], "\u05E6\u05D9\u05E4\u05D5\u05E8": ["Bird", "\u041F\u0442\u0438\u0446\u0430"], "\u05D0\u05E8\u05E0\u05D1": ["Rabbit", "\u041A\u0440\u043E\u043B\u0438\u043A"], "\u05E1\u05D5\u05E1": ["Horse", "\u041B\u043E\u0448\u0430\u0434\u044C"], "\u05E4\u05E8\u05D4": ["Cow", "\u041A\u043E\u0440\u043E\u0432\u0430"], "\u05DB\u05D1\u05E9\u05D4": ["Sheep", "\u041E\u0432\u0446\u0430"], "\u05EA\u05E8\u05E0\u05D2\u05D5\u05DC\u05EA": ["Hen", "\u041A\u0443\u0440\u0438\u0446\u0430"], "\u05D1\u05E8\u05D5\u05D5\u05D6": ["Duck", "\u0423\u0442\u043A\u0430"], "\u05E4\u05E8\u05E4\u05E8": ["Butterfly", "\u0411\u0430\u0431\u043E\u0447\u043A\u0430"], "\u05E6\u05D1": ["Turtle", "\u0427\u0435\u0440\u0435\u043F\u0430\u0445\u0430"], "\u05DE\u05D9\u05DC\u05D9\u05DD \u05E9\u05EA\u05DE\u05D9\u05D3 \u05E6\u05E8\u05D9\u05DA": ["Everyday words", "\u0412\u0430\u0436\u043D\u044B\u0435 \u0441\u043B\u043E\u0432\u0430"], "\u05DE\u05D9\u05DC\u05D9\u05DD \u05D1\u05E1\u05D9\u05E1\u05D9\u05D5\u05EA": ["Core words", "\u041E\u0441\u043D\u043E\u0432\u043D\u044B\u0435 \u0441\u043B\u043E\u0432\u0430"], "\u05DE\u05D9\u05DC\u05D5\u05EA \u05E9\u05D0\u05DC\u05D4 \u05D5\u05D6\u05DE\u05DF": ["Questions", "\u0412\u043E\u043F\u0440\u043E\u0441\u044B"], "\u05E9\u05D9\u05D7\u05D4 \u05D5\u05D4\u05D9\u05DB\u05E8\u05D5\u05EA": ["Talking and meeting", "\u0417\u043D\u0430\u043A\u043E\u043C\u0441\u0442\u0432\u043E"], "\u05DE\u05D4 \u05D0\u05E0\u05D9 \u05E6\u05E8\u05D9\u05DA": ["What I need", "\u0427\u0442\u043E \u043C\u043D\u0435 \u043D\u0443\u0436\u043D\u043E"], "\u05DE\u05E9\u05E4\u05D7\u05D4 \u05D5\u05D0\u05E0\u05E9\u05D9\u05DD": ["Family and people", "\u0421\u0435\u043C\u044C\u044F \u0438 \u043B\u044E\u0434\u0438"], "\u05EA\u05D9\u05E0\u05D5\u05E7": ["Baby", "\u041C\u0430\u043B\u044B\u0448"], "\u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD": ["What we do", "\u0427\u0442\u043E \u0434\u0435\u043B\u0430\u0435\u043C"], "\u05DC\u05D0\u05DF \u05D4\u05D5\u05DC\u05DB\u05D9\u05DD": ["Where we go", "\u041A\u0443\u0434\u0430 \u0438\u0434\u0451\u043C"], "\u05D4\u05D9\u05D5\u05DD \u05E9\u05DC\u05D9": ["My day", "\u041C\u043E\u0439 \u0434\u0435\u043D\u044C"], "\u05E8\u05D2\u05E9\u05D5\u05EA": ["Feelings", "\u0427\u0443\u0432\u0441\u0442\u0432\u0430"], "\u05DB\u05DC \u05D4\u05E8\u05D2\u05E9\u05D5\u05EA": ["All feelings", "\u0412\u0441\u0435 \u0447\u0443\u0432\u0441\u0442\u0432\u0430"], "\u05DB\u05E9\u05D0\u05E0\u05D9 \u05DB\u05D5\u05E2\u05E1": ["When I am angry", "\u041A\u043E\u0433\u0434\u0430 \u044F \u0437\u043B\u044E\u0441\u044C"], "\u05DE\u05D4 \u05DE\u05E8\u05D2\u05D9\u05E2 \u05D0\u05D5\u05EA\u05D9": ["What calms me", "\u0427\u0442\u043E \u043C\u0435\u043D\u044F \u0443\u0441\u043F\u043E\u043A\u0430\u0438\u0432\u0430\u0435\u0442"], "\u05E7\u05E9\u05D4 \u05DC\u05D9 \u05E2\u05DB\u05E9\u05D9\u05D5": ["Too much for me", "\u041C\u043D\u0435 \u0441\u0435\u0439\u0447\u0430\u0441 \u0442\u0440\u0443\u0434\u043D\u043E"], "\u05D7\u05D1\u05E8\u05D9\u05DD \u05D5\u05D2\u05D1\u05D5\u05DC\u05D5\u05EA": ["Friends and boundaries", "\u0414\u0440\u0443\u0437\u044C\u044F \u0438 \u0433\u0440\u0430\u043D\u0438\u0446\u044B"], "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E2\u05DD \u05D7\u05D1\u05E8\u05D9\u05DD": ["Playing with friends", "\u0418\u0433\u0440\u0430\u0435\u043C \u0441 \u0434\u0440\u0443\u0437\u044C\u044F\u043C\u0438"], "\u05E7\u05E9\u05E8 \u05E2\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD": ["Being with others", "\u041E\u0431\u0449\u0435\u043D\u0438\u0435 \u0441 \u0434\u0440\u0443\u0433\u0438\u043C\u0438"], "\u05DC\u05EA\u05EA \u05DB\u05D9\u05E3": ["High five", "\u0414\u0430\u0442\u044C \u043F\u044F\u0442\u044C"], "\u05DC\u05D7\u05D9\u05E6\u05EA \u05D9\u05D3": ["Handshake", "\u0420\u0443\u043A\u043E\u043F\u043E\u0436\u0430\u0442\u0438\u0435"], "\u05E0\u05E9\u05D9\u05E7\u05D4": ["Kiss", "\u041F\u043E\u0446\u0435\u043B\u0443\u0439"], "\u05D0\u05D5\u05D4\u05D1 \u05D0\u05D5\u05EA\u05DA": ["I love you", "\u042F \u0442\u0435\u0431\u044F \u043B\u044E\u0431\u043B\u044E"], "\u05DC\u05EA\u05EA \u05DE\u05EA\u05E0\u05D4": ["Give a present", "\u0414\u0430\u0440\u0438\u0442\u044C \u043F\u043E\u0434\u0430\u0440\u043E\u043A"], "\u05DC\u05E1\u05E4\u05E8 \u05E1\u05D5\u05D3": ["Tell a secret", "\u0420\u0430\u0441\u0441\u043A\u0430\u0437\u0430\u0442\u044C \u0441\u0435\u043A\u0440\u0435\u0442"], "\u05E9\u05D5\u05DE\u05E8 \u05E2\u05DC \u05E2\u05E6\u05DE\u05D9": ["Keeping myself safe", "\u0411\u0435\u0440\u0435\u0433\u0443 \u0441\u0435\u0431\u044F"], "\u05DE\u05D4 \u05E7\u05E8\u05D4": ["What happened", "\u0427\u0442\u043E \u0441\u043B\u0443\u0447\u0438\u043B\u043E\u0441\u044C"], "\u05E0\u05E9\u05D1\u05E8": ["It broke", "\u0421\u043B\u043E\u043C\u0430\u043B\u043E\u0441\u044C"], "\u05E0\u05E9\u05E4\u05DA": ["It spilled", "\u041F\u0440\u043E\u043B\u0438\u043B\u043E\u0441\u044C"], "\u05E0\u05E7\u05E8\u05E2": ["It tore", "\u041F\u043E\u0440\u0432\u0430\u043B\u043E\u0441\u044C"], "\u05E0\u05E8\u05D8\u05D1\u05EA\u05D9": ["I got wet", "\u042F \u043F\u0440\u043E\u043C\u043E\u043A"], "\u05D0\u05D9\u05D1\u05D3\u05EA\u05D9 \u05DE\u05E9\u05D4\u05D5": ["I lost something", "\u042F \u0447\u0442\u043E-\u0442\u043E \u043F\u043E\u0442\u0435\u0440\u044F\u043B"], "\u05DC\u05E7\u05D7\u05D5 \u05DC\u05D9": ["Someone took my thing", "\u0423 \u043C\u0435\u043D\u044F \u0437\u0430\u0431\u0440\u0430\u043B\u0438"], "\u05E7\u05D9\u05DC\u05DC\u05D5 \u05D0\u05D5\u05EA\u05D9": ["Someone insulted me", "\u041C\u0435\u043D\u044F \u043E\u0431\u043E\u0437\u0432\u0430\u043B\u0438"], "\u05D1\u05D1\u05D9\u05EA \u05D4\u05E1\u05E4\u05E8": ["At school", "\u0412 \u0448\u043A\u043E\u043B\u0435"], "\u05DE\u05E4\u05D2\u05E9 \u05D1\u05D5\u05E7\u05E8": ["Morning meeting", "\u0423\u0442\u0440\u0435\u043D\u043D\u0438\u0439 \u043A\u0440\u0443\u0433"], "\u05D1\u05E9\u05D9\u05E2\u05D5\u05E8": ["In class", "\u041D\u0430 \u0443\u0440\u043E\u043A\u0435"], "\u05D4\u05E4\u05E1\u05E7\u05D4 \u05D1\u05D7\u05E6\u05E8": ["Recess", "\u041F\u0435\u0440\u0435\u043C\u0435\u043D\u0430 \u0432\u043E \u0434\u0432\u043E\u0440\u0435"], "\u05D0\u05E8\u05D5\u05D7\u05EA \u05E2\u05E9\u05E8": ["Snack time", "\u041F\u0435\u0440\u0435\u043A\u0443\u0441"], "\u05DE\u05D1\u05D7\u05DF \u05D5\u05E9\u05D9\u05E2\u05D5\u05E8\u05D9 \u05D1\u05D9\u05EA": ["Tests and homework", "\u0422\u0435\u0441\u0442 \u0438 \u0434\u043E\u043C\u0430\u0448\u043D\u0435\u0435 \u0437\u0430\u0434\u0430\u043D\u0438\u0435"], "\u05DE\u05D1\u05D7\u05DF": ["Test", "\u0422\u0435\u0441\u0442"], "\u05E9\u05D9\u05E2\u05D5\u05E8\u05D9 \u05D1\u05D9\u05EA": ["Homework", "\u0414\u043E\u043C\u0430\u0448\u043D\u0435\u0435 \u0437\u0430\u0434\u0430\u043D\u0438\u0435"], "\u05E7\u05E9\u05D4 \u05DC\u05D9": ["It is hard for me", "\u041C\u043D\u0435 \u0442\u0440\u0443\u0434\u043D\u043E"], "\u05D1\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4": ["In the library", "\u0412 \u0431\u0438\u0431\u043B\u0438\u043E\u0442\u0435\u043A\u0435"], "\u05DE\u05D3\u05E3 \u05E1\u05E4\u05E8\u05D9\u05DD": ["Bookshelf", "\u041A\u043D\u0438\u0436\u043D\u0430\u044F \u043F\u043E\u043B\u043A\u0430"], "\u05E1\u05E4\u05E8\u05E0\u05D9\u05EA": ["Librarian", "\u0411\u0438\u0431\u043B\u0438\u043E\u0442\u0435\u043A\u0430\u0440\u044C"], "\u05DB\u05E8\u05D8\u05D9\u05E1 \u05E1\u05E4\u05E8\u05D9\u05D9\u05D4": ["Library card", "\u0427\u0438\u0442\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0438\u0439 \u0431\u0438\u043B\u0435\u0442"], "\u05E7\u05D5\u05DE\u05D9\u05E7\u05E1": ["Comic", "\u041A\u043E\u043C\u0438\u043A\u0441"], "\u05E2\u05D9\u05EA\u05D5\u05DF": ["Newspaper", "\u0413\u0430\u0437\u0435\u0442\u0430"], "\u05D9\u05E6\u05D9\u05E8\u05D4": ["Art", "\u0422\u0432\u043E\u0440\u0447\u0435\u0441\u0442\u0432\u043E"], "\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4": ["Music", "\u041C\u0443\u0437\u044B\u043A\u0430"], "\u05E1\u05E4\u05D5\u05E8\u05D8": ["Sports", "\u0421\u043F\u043E\u0440\u0442"], "\u05DE\u05D7\u05E9\u05D1 \u05D5\u05D8\u05D0\u05D1\u05DC\u05D8": ["Computer and tablet", "\u041A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440 \u0438 \u043F\u043B\u0430\u043D\u0448\u0435\u0442"], "\u05D4\u05D8\u05D9\u05E4\u05D5\u05DC\u05D9\u05DD \u05E9\u05DC\u05D9": ["My therapies", "\u041C\u043E\u0438 \u0437\u0430\u043D\u044F\u0442\u0438\u044F"], "\u05E4\u05D9\u05D6\u05D9\u05D5\u05EA\u05E8\u05E4\u05D9\u05D4": ["Physiotherapy", "\u0424\u0438\u0437\u0438\u043E\u0442\u0435\u0440\u0430\u043F\u0438\u044F"], "\u05E8\u05D9\u05E4\u05D5\u05D9 \u05D1\u05E2\u05D9\u05E1\u05D5\u05E7": ["Occupational therapy", "\u042D\u0440\u0433\u043E\u0442\u0435\u0440\u0430\u043F\u0438\u044F"], "\u05EA\u05E8\u05D2\u05D9\u05DC\u05D9\u05DD": ["Exercises", "\u0423\u043F\u0440\u0430\u0436\u043D\u0435\u043D\u0438\u044F"], "\u05D8\u05E8\u05DE\u05E4\u05D5\u05DC\u05D9\u05E0\u05D4": ["Trampoline", "\u0411\u0430\u0442\u0443\u0442"], "\u05D1\u05E8\u05D9\u05DB\u05EA \u05DB\u05D3\u05D5\u05E8\u05D9\u05DD": ["Ball pool", "\u0421\u0443\u0445\u043E\u0439 \u0431\u0430\u0441\u0441\u0435\u0439\u043D"], "\u05DB\u05D3\u05D5\u05E8 \u05EA\u05D7\u05D5\u05E9\u05D4": ["Sensory ball", "\u0421\u0435\u043D\u0441\u043E\u0440\u043D\u044B\u0439 \u043C\u044F\u0447"], "\u05E2\u05D9\u05E1\u05D5\u05D9": ["Massage", "\u041C\u0430\u0441\u0441\u0430\u0436"], "\u05DB\u05DC\u05D1 \u05E1\u05D9\u05D5\u05E2": ["Assistance dog", "\u0421\u043E\u0431\u0430\u043A\u0430-\u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A"], "\u05DB\u05DC\u05D9\u05DD \u05E9\u05E2\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05D9": ["Tools that help me", "\u0427\u0442\u043E \u043C\u043D\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u0435\u0442"], "\u05DC\u05D5\u05D7 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA": ["Picture board", "\u0414\u043E\u0441\u043A\u0430 \u0441 \u043A\u0430\u0440\u0442\u0438\u043D\u043A\u0430\u043C\u0438"], "\u05DE\u05EA\u05D2": ["Switch", "\u041A\u043D\u043E\u043F\u043A\u0430"], "\u05D8\u05D9\u05D9\u05DE\u05E8": ["Timer", "\u0422\u0430\u0439\u043C\u0435\u0440"], "\u05E9\u05E2\u05D5\u05DF \u05D7\u05D5\u05DC": ["Sand timer", "\u041F\u0435\u0441\u043E\u0447\u043D\u044B\u0435 \u0447\u0430\u0441\u044B"], "\u05DE\u05D9 \u05D1\u05D1\u05D9\u05EA \u05D4\u05E1\u05E4\u05E8": ["People at school", "\u041A\u0442\u043E \u0432 \u0448\u043A\u043E\u043B\u0435"], "\u05D1\u05D4\u05E1\u05E2\u05D4": ["On the school bus", "\u0412 \u0430\u0432\u0442\u043E\u0431\u0443\u0441\u0435"], "\u05D0\u05D5\u05DB\u05DC \u05D5\u05E9\u05EA\u05D9\u05D9\u05D4": ["Food and drinks", "\u0415\u0434\u0430 \u0438 \u043D\u0430\u043F\u0438\u0442\u043A\u0438"], "\u05D7\u05DE\u05D0\u05D4": ["Butter", "\u041C\u0430\u0441\u043B\u043E"], "\u05E8\u05D9\u05D1\u05D4": ["Jam", "\u0412\u0430\u0440\u0435\u043D\u044C\u0435"], "\u05D7\u05D1\u05D9\u05EA\u05D4": ["Omelette", "\u041E\u043C\u043B\u0435\u0442"], "\u05D3\u05D2\u05E0\u05D9 \u05D1\u05D5\u05E7\u05E8": ["Cereal", "\u0425\u043B\u043E\u043F\u044C\u044F"], "\u05E9\u05D5\u05E7\u05D5": ["Chocolate milk", "\u041A\u0430\u043A\u0430\u043E"], "\u05D0\u05E8\u05D5\u05D7\u05EA \u05E6\u05D4\u05E8\u05D9\u05D9\u05DD \u05D5\u05E2\u05E8\u05D1": ["Lunch and dinner", "\u041E\u0431\u0435\u0434 \u0438 \u0443\u0436\u0438\u043D"], "\u05D1\u05E9\u05E8": ["Meat", "\u041C\u044F\u0441\u043E"], "\u05E9\u05E0\u05D9\u05E6\u05DC": ["Schnitzel", "\u0428\u043D\u0438\u0446\u0435\u043B\u044C"], "\u05E9\u05EA\u05D9\u05D9\u05D4": ["Drinks", "\u041D\u0430\u043F\u0438\u0442\u043A\u0438"], "\u05DE\u05D9\u05E5 \u05EA\u05E4\u05D5\u05D6\u05D9\u05DD": ["Orange juice", "\u0410\u043F\u0435\u043B\u044C\u0441\u0438\u043D\u043E\u0432\u044B\u0439 \u0441\u043E\u043A"], "\u05DE\u05D9\u05E5 \u05EA\u05E4\u05D5\u05D7\u05D9\u05DD": ["Apple juice", "\u042F\u0431\u043B\u043E\u0447\u043D\u044B\u0439 \u0441\u043E\u043A"], "\u05E7\u05D5\u05DC\u05D4": ["Cola", "\u041A\u043E\u043B\u0430"], "\u05EA\u05D4 \u05E7\u05E8": ["Iced tea", "\u0425\u043E\u043B\u043E\u0434\u043D\u044B\u0439 \u0447\u0430\u0439"], "\u05E7\u05E4\u05D4": ["Coffee", "\u041A\u043E\u0444\u0435"], "\u05E7\u05E8\u05D7": ["Ice", "\u041B\u0451\u0434"], "\u05D1\u05E7\u05D1\u05D5\u05E7": ["Bottle", "\u0411\u0443\u0442\u044B\u043B\u043A\u0430"], "\u05E7\u05DC\u05DE\u05E0\u05D8\u05D9\u05E0\u05D4": ["Tangerine", "\u041C\u0430\u043D\u0434\u0430\u0440\u0438\u043D"], "\u05DE\u05DC\u05D5\u05DF": ["Melon", "\u0414\u044B\u043D\u044F"], "\u05D0\u05D2\u05E1": ["Pear", "\u0413\u0440\u0443\u0448\u0430"], "\u05D0\u05E4\u05E8\u05E1\u05E7": ["Peach", "\u041F\u0435\u0440\u0441\u0438\u043A"], "\u05E9\u05D6\u05D9\u05E3": ["Plum", "\u0421\u043B\u0438\u0432\u0430"], "\u05D3\u05D5\u05D1\u05D3\u05D1\u05DF": ["Cherry", "\u0412\u0438\u0448\u043D\u044F"], "\u05D0\u05E0\u05E0\u05E1": ["Pineapple", "\u0410\u043D\u0430\u043D\u0430\u0441"], "\u05E7\u05D9\u05D5\u05D5\u05D9": ["Kiwi", "\u041A\u0438\u0432\u0438"], "\u05DE\u05E0\u05D2\u05D5": ["Mango", "\u041C\u0430\u043D\u0433\u043E"], "\u05DC\u05D9\u05DE\u05D5\u05DF": ["Lemon", "\u041B\u0438\u043C\u043E\u043D"], "\u05E2\u05D2\u05D1\u05E0\u05D9\u05D9\u05D4": ["Tomato", "\u041F\u043E\u043C\u0438\u0434\u043E\u0440"], "\u05E4\u05DC\u05E4\u05DC": ["Pepper", "\u041F\u0435\u0440\u0435\u0446"], "\u05D7\u05E1\u05D4": ["Lettuce", "\u0421\u0430\u043B\u0430\u0442-\u043B\u0430\u0442\u0443\u043A"], "\u05EA\u05D9\u05E8\u05E1": ["Corn", "\u041A\u0443\u043A\u0443\u0440\u0443\u0437\u0430"], "\u05D1\u05E6\u05DC": ["Onion", "\u041B\u0443\u043A"], "\u05EA\u05E4\u05D5\u05D7 \u05D0\u05D3\u05DE\u05D4": ["Potato", "\u041A\u0430\u0440\u0442\u043E\u0444\u0435\u043B\u044C"], "\u05D1\u05E8\u05D5\u05E7\u05D5\u05DC\u05D9": ["Broccoli", "\u0411\u0440\u043E\u043A\u043A\u043E\u043B\u0438"], "\u05DB\u05E8\u05D5\u05D1\u05D9\u05EA": ["Cauliflower", "\u0426\u0432\u0435\u0442\u043D\u0430\u044F \u043A\u0430\u043F\u0443\u0441\u0442\u0430"], "\u05D7\u05E6\u05D9\u05DC": ["Aubergine", "\u0411\u0430\u043A\u043B\u0430\u0436\u0430\u043D"], "\u05D3\u05DC\u05E2\u05EA": ["Pumpkin", "\u0422\u044B\u043A\u0432\u0430"], "\u05D0\u05D1\u05D5\u05E7\u05D3\u05D5": ["Avocado", "\u0410\u0432\u043E\u043A\u0430\u0434\u043E"], "\u05D6\u05D9\u05EA": ["Olive", "\u041E\u043B\u0438\u0432\u043A\u0430"], "\u05DE\u05DE\u05EA\u05E7\u05D9\u05DD \u05D5\u05D7\u05D8\u05D9\u05E4\u05D9\u05DD": ["Sweets and snacks", "\u0421\u043B\u0430\u0434\u043E\u0441\u0442\u0438 \u0438 \u0441\u043D\u0435\u043A\u0438"], "\u05E9\u05D5\u05E7\u05D5\u05DC\u05D3": ["Chocolate", "\u0428\u043E\u043A\u043E\u043B\u0430\u0434"], "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4 \u05E2\u05DC \u05DE\u05E7\u05DC": ["Lollipop", "\u041B\u0435\u0434\u0435\u043D\u0435\u0446"], "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D5\u05EA \u05D2\u05D5\u05DE\u05D9": ["Gummy sweets", "\u041C\u0430\u0440\u043C\u0435\u043B\u0430\u0434"], "\u05DE\u05E1\u05D8\u05D9\u05E7": ["Chewing gum", "\u0416\u0432\u0430\u0447\u043A\u0430"], "\u05D3\u05D5\u05E0\u05D0\u05D8": ["Doughnut", "\u041F\u043E\u043D\u0447\u0438\u043A"], "\u05D0\u05E8\u05D8\u05D9\u05E7": ["Ice lolly", "\u0424\u0440\u0443\u043A\u0442\u043E\u0432\u044B\u0439 \u043B\u0451\u0434"], "\u05E4\u05D5\u05E4\u05E7\u05D5\u05E8\u05DF": ["Popcorn", "\u041F\u043E\u043F\u043A\u043E\u0440\u043D"], "\u05D7\u05D8\u05D9\u05E3": ["Crisps", "\u0427\u0438\u043F\u0441\u044B"], "\u05D0\u05D2\u05D5\u05D6\u05D9\u05DD": ["Nuts", "\u041E\u0440\u0435\u0445\u0438"], "\u05DE\u05D1\u05E9\u05DC\u05D9\u05DD \u05D5\u05D0\u05D5\u05E4\u05D9\u05DD": ["Cooking and baking", "\u0413\u043E\u0442\u043E\u0432\u0438\u043C \u0438 \u043F\u0435\u0447\u0451\u043C"], "\u05D1\u05D1\u05D9\u05EA": ["At home", "\u0414\u043E\u043C\u0430"], "\u05E7\u05DE\u05D9\u05DD \u05D1\u05D1\u05D5\u05E7\u05E8": ["Waking up", "\u041F\u0440\u043E\u0441\u044B\u043F\u0430\u0435\u043C\u0441\u044F"], "\u05D1\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD": ["In the toilet", "\u0412 \u0442\u0443\u0430\u043B\u0435\u0442\u0435"], "\u05DE\u05E7\u05DC\u05D7\u05EA \u05D5\u05D0\u05DE\u05D1\u05D8\u05D9\u05D4": ["Shower and bath", "\u0414\u0443\u0448 \u0438 \u0432\u0430\u043D\u043D\u0430"], "\u05D4\u05D9\u05D2\u05D9\u05D9\u05E0\u05D4 \u05D0\u05D9\u05E9\u05D9\u05EA": ["Personal care", "\u041B\u0438\u0447\u043D\u0430\u044F \u0433\u0438\u0433\u0438\u0435\u043D\u0430"], "\u05D3\u05D0\u05D5\u05D3\u05D5\u05E8\u05E0\u05D8": ["Deodorant", "\u0414\u0435\u0437\u043E\u0434\u043E\u0440\u0430\u043D\u0442"], "\u05D1\u05D5\u05E9\u05DD": ["Perfume", "\u0414\u0443\u0445\u0438"], "\u05DC\u05D4\u05EA\u05D2\u05DC\u05D7": ["Shave", "\u0411\u0440\u0438\u0442\u044C\u0441\u044F"], "\u05D7\u05D5\u05D8 \u05D3\u05E0\u05D8\u05DC\u05D9": ["Dental floss", "\u0417\u0443\u0431\u043D\u0430\u044F \u043D\u0438\u0442\u044C"], "\u05DC\u05D2\u05D6\u05D5\u05E8 \u05E6\u05D9\u05E4\u05D5\u05E8\u05E0\u05D9\u05D9\u05DD": ["Cut my nails", "\u0421\u0442\u0440\u0438\u0447\u044C \u043D\u043E\u0433\u0442\u0438"], "\u05E7\u05E8\u05DD \u05D9\u05D3\u05D9\u05D9\u05DD": ["Hand cream", "\u041A\u0440\u0435\u043C \u0434\u043B\u044F \u0440\u0443\u043A"], "\u05DE\u05D7\u05D6\u05D5\u05E8": ["Period", "\u041C\u0435\u0441\u044F\u0447\u043D\u044B\u0435"], "\u05EA\u05D7\u05D1\u05D5\u05E9\u05EA \u05D4\u05D9\u05D2\u05D9\u05D9\u05E0\u05D9\u05EA": ["Sanitary pad", "\u041F\u0440\u043E\u043A\u043B\u0430\u0434\u043A\u0430"], "\u05DE\u05EA\u05DC\u05D1\u05E9\u05D9\u05DD": ["Getting dressed", "\u041E\u0434\u0435\u0432\u0430\u0435\u043C\u0441\u044F"], "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05D1\u05D9\u05EA": ["Playing at home", "\u0418\u0433\u0440\u0430\u0435\u043C \u0434\u043E\u043C\u0430"], "\u05EA\u05D7\u05D1\u05D9\u05D1\u05D9\u05DD \u05D5\u05E6\u05E2\u05E6\u05D5\u05E2\u05D9\u05DD": ["Hobbies and toys", "\u0425\u043E\u0431\u0431\u0438 \u0438 \u0438\u0433\u0440\u0443\u0448\u043A\u0438"], "\u05DC\u05D2\u05D5": ["Building bricks", "\u041A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0442\u043E\u0440"], "\u05E9\u05D7\u05DE\u05D8": ["Chess", "\u0428\u0430\u0445\u043C\u0430\u0442\u044B"], "\u05D3\u05D5\u05DE\u05D9\u05E0\u05D5": ["Dominoes", "\u0414\u043E\u043C\u0438\u043D\u043E"], "\u05D2\u05D5\u05DC\u05D5\u05EA": ["Marbles", "\u0428\u0430\u0440\u0438\u043A\u0438"], "\u05D9\u05D5\u05BE\u05D9\u05D5": ["Yo-yo", "\u0419\u043E-\u0439\u043E"], "\u05D7\u05D1\u05DC \u05E7\u05E4\u05D9\u05E6\u05D4": ["Skipping rope", "\u0421\u043A\u0430\u043A\u0430\u043B\u043A\u0430"], "\u05E2\u05E4\u05D9\u05E4\u05D5\u05DF": ["Kite", "\u0412\u043E\u0437\u0434\u0443\u0448\u043D\u044B\u0439 \u0437\u043C\u0435\u0439"], "\u05D2\u05DC\u05D2\u05D9\u05DC\u05D9\u05D5\u05EA": ["Roller skates", "\u0420\u043E\u043B\u0438\u043A\u0438"], "\u05E1\u05E7\u05D9\u05D9\u05D8\u05D1\u05D5\u05E8\u05D3": ["Skateboard", "\u0421\u043A\u0435\u0439\u0442\u0431\u043E\u0440\u0434"], "\u05E8\u05D5\u05D1\u05D5\u05D8": ["Robot", "\u0420\u043E\u0431\u043E\u0442"], "\u05D3\u05D9\u05E0\u05D5\u05D6\u05D0\u05D5\u05E8": ["Dinosaur", "\u0414\u0438\u043D\u043E\u0437\u0430\u0432\u0440"], "\u05DC\u05E9\u05DC\u05D5\u05D7 \u05D4\u05D5\u05D3\u05E2\u05D4": ["Send a message", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435"], "\u05E9\u05D9\u05D7\u05EA \u05D5\u05D9\u05D3\u05D0\u05D5": ["Video call", "\u0412\u0438\u0434\u0435\u043E\u0437\u0432\u043E\u043D\u043E\u043A"], "\u05E2\u05D5\u05D6\u05E8\u05D9\u05DD \u05D1\u05D1\u05D9\u05EA": ["Helping at home", "\u041F\u043E\u043C\u043E\u0433\u0430\u0435\u043C \u0434\u043E\u043C\u0430"], "\u05DC\u05D8\u05D0\u05D8\u05D0": ["Sweep", "\u041F\u043E\u0434\u043C\u0435\u0442\u0430\u0442\u044C"], "\u05DC\u05E9\u05D8\u05D5\u05E3 \u05E8\u05E6\u05E4\u05D4": ["Mop the floor", "\u041C\u044B\u0442\u044C \u043F\u043E\u043B"], "\u05DC\u05E9\u05D0\u05D5\u05D1 \u05D0\u05D1\u05E7": ["Vacuum", "\u041F\u044B\u043B\u0435\u0441\u043E\u0441\u0438\u0442\u044C"], "\u05DC\u05E9\u05D8\u05D5\u05E3 \u05DB\u05DC\u05D9\u05DD": ["Wash the dishes", "\u041C\u044B\u0442\u044C \u043F\u043E\u0441\u0443\u0434\u0443"], "\u05DC\u05E2\u05E8\u05D5\u05DA \u05E9\u05D5\u05DC\u05D7\u05DF": ["Set the table", "\u041D\u0430\u043A\u0440\u044B\u0432\u0430\u0442\u044C \u043D\u0430 \u0441\u0442\u043E\u043B"], "\u05DC\u05D4\u05E6\u05D9\u05E2 \u05DE\u05D9\u05D8\u05D4": ["Make the bed", "\u0417\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C \u043A\u0440\u043E\u0432\u0430\u0442\u044C"], "\u05DC\u05EA\u05DC\u05D5\u05EA \u05DB\u05D1\u05D9\u05E1\u05D4": ["Hang the laundry", "\u0412\u0435\u0448\u0430\u0442\u044C \u0431\u0435\u043B\u044C\u0451"], "\u05DC\u05D2\u05D4\u05E5": ["Iron", "\u0413\u043B\u0430\u0434\u0438\u0442\u044C"], "\u05DC\u05D4\u05E9\u05E7\u05D5\u05EA": ["Water the plants", "\u041F\u043E\u043B\u0438\u0432\u0430\u0442\u044C"], "\u05D7\u05D3\u05E8\u05D9\u05DD \u05D5\u05E8\u05D4\u05D9\u05D8\u05D9\u05DD": ["Rooms and furniture", "\u041A\u043E\u043C\u043D\u0430\u0442\u044B \u0438 \u043C\u0435\u0431\u0435\u043B\u044C"], "\u05E1\u05DC\u05D5\u05DF": ["Living room", "\u0413\u043E\u0441\u0442\u0438\u043D\u0430\u044F"], "\u05DE\u05D8\u05D1\u05D7": ["Kitchen", "\u041A\u0443\u0445\u043D\u044F"], "\u05D7\u05D3\u05E8 \u05E9\u05D9\u05E0\u05D4": ["Bedroom", "\u0421\u043F\u0430\u043B\u044C\u043D\u044F"], "\u05D7\u05D3\u05E8 \u05D0\u05DE\u05D1\u05D8\u05D9\u05D4": ["Bathroom", "\u0412\u0430\u043D\u043D\u0430\u044F"], "\u05DE\u05E8\u05E4\u05E1\u05EA": ["Balcony", "\u0411\u0430\u043B\u043A\u043E\u043D"], "\u05DE\u05D3\u05E8\u05D2\u05D5\u05EA": ["Stairs", "\u041B\u0435\u0441\u0442\u043D\u0438\u0446\u0430"], "\u05D3\u05DC\u05EA": ["Door", "\u0414\u0432\u0435\u0440\u044C"], "\u05E1\u05E4\u05D4": ["Sofa", "\u0414\u0438\u0432\u0430\u043D"], "\u05DB\u05D9\u05E1\u05D0": ["Chair", "\u0421\u0442\u0443\u043B"], "\u05E9\u05D9\u05D3\u05D4": ["Chest of drawers", "\u041A\u043E\u043C\u043E\u0434"], "\u05DE\u05E0\u05D5\u05E8\u05D4": ["Lamp", "\u041B\u0430\u043C\u043F\u0430"], "\u05E9\u05D8\u05D9\u05D7": ["Carpet", "\u041A\u043E\u0432\u0451\u0440"], "\u05DE\u05DB\u05E9\u05D9\u05E8\u05D9\u05DD \u05D7\u05E9\u05DE\u05DC\u05D9\u05D9\u05DD": ["Appliances", "\u0422\u0435\u0445\u043D\u0438\u043A\u0430"], "\u05E9\u05DC\u05D8": ["Remote control", "\u041F\u0443\u043B\u044C\u0442"], "\u05DE\u05D0\u05D5\u05D5\u05E8\u05E8": ["Fan", "\u0412\u0435\u043D\u0442\u0438\u043B\u044F\u0442\u043E\u0440"], "\u05DE\u05D6\u05D2\u05DF": ["Air conditioner", "\u041A\u043E\u043D\u0434\u0438\u0446\u0438\u043E\u043D\u0435\u0440"], "\u05EA\u05E0\u05D5\u05E8 \u05D7\u05D9\u05DE\u05D5\u05DD": ["Heater", "\u041E\u0431\u043E\u0433\u0440\u0435\u0432\u0430\u0442\u0435\u043B\u044C"], "\u05DE\u05E7\u05E8\u05E8": ["Fridge", "\u0425\u043E\u043B\u043E\u0434\u0438\u043B\u044C\u043D\u0438\u043A"], "\u05DE\u05D9\u05E7\u05E8\u05D5\u05D2\u05DC": ["Microwave", "\u041C\u0438\u043A\u0440\u043E\u0432\u043E\u043B\u043D\u043E\u0432\u043A\u0430"], "\u05D8\u05D5\u05E1\u05D8\u05E8": ["Toaster", "\u0422\u043E\u0441\u0442\u0435\u0440"], "\u05DE\u05DB\u05D5\u05E0\u05EA \u05DB\u05D1\u05D9\u05E1\u05D4": ["Washing machine", "\u0421\u0442\u0438\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u043C\u0430\u0448\u0438\u043D\u0430"], "\u05DE\u05D3\u05D9\u05D7 \u05DB\u05DC\u05D9\u05DD": ["Dishwasher", "\u041F\u043E\u0441\u0443\u0434\u043E\u043C\u043E\u0439\u043A\u0430"], "\u05E9\u05D5\u05D0\u05D1 \u05D0\u05D1\u05E7": ["Vacuum cleaner", "\u041F\u044B\u043B\u0435\u0441\u043E\u0441"], "\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA \u05D5\u05D2\u05D5\u05E3": ["Health and body", "\u0417\u0434\u043E\u0440\u043E\u0432\u044C\u0435 \u0438 \u0442\u0435\u043B\u043E"], "\u05D0\u05D9\u05E4\u05D4 \u05DB\u05D5\u05D0\u05D1": ["Where it hurts", "\u0413\u0434\u0435 \u0431\u043E\u043B\u0438\u0442"], "\u05DC\u05D0 \u05DE\u05E8\u05D2\u05D9\u05E9 \u05D8\u05D5\u05D1": ["Feeling sick", "\u041F\u043B\u043E\u0445\u043E \u0441\u0435\u0431\u044F \u0447\u0443\u0432\u0441\u0442\u0432\u0443\u044E"], "\u05D4\u05D2\u05D5\u05E3 \u05E9\u05DC\u05D9": ["My body", "\u041C\u043E\u0451 \u0442\u0435\u043B\u043E"], "\u05D0\u05E6\u05DC \u05D4\u05E8\u05D5\u05E4\u05D0": ["At the doctor", "\u0423 \u0432\u0440\u0430\u0447\u0430"], "\u05D1\u05D1\u05D9\u05EA \u05D7\u05D5\u05DC\u05D9\u05DD": ["In hospital", "\u0412 \u0431\u043E\u043B\u044C\u043D\u0438\u0446\u0435"], "\u05D0\u05D7\u05D5\u05EA \u05E8\u05E4\u05D5\u05D0\u05D9\u05EA": ["Nurse", "\u041C\u0435\u0434\u0441\u0435\u0441\u0442\u0440\u0430"], "\u05E6\u05D9\u05DC\u05D5\u05DD \u05E8\u05E0\u05D8\u05D2\u05DF": ["X-ray", "\u0420\u0435\u043D\u0442\u0433\u0435\u043D"], "\u05D1\u05D3\u05D9\u05E7\u05EA \u05D3\u05DD": ["Blood test", "\u0410\u043D\u0430\u043B\u0438\u0437 \u043A\u0440\u043E\u0432\u0438"], "\u05E2\u05D9\u05E8\u05D5\u05D9": ["Drip", "\u041A\u0430\u043F\u0435\u043B\u044C\u043D\u0438\u0446\u0430"], "\u05EA\u05D7\u05D1\u05D5\u05E9\u05EA": ["Bandage", "\u041F\u043E\u0432\u044F\u0437\u043A\u0430"], "\u05E0\u05D9\u05EA\u05D5\u05D7": ["Operation", "\u041E\u043F\u0435\u0440\u0430\u0446\u0438\u044F"], "\u05D1\u05D0\u05D5 \u05DC\u05D1\u05E7\u05E8 \u05D0\u05D5\u05EA\u05D9": ["People came to visit me", "\u041C\u0435\u043D\u044F \u043F\u0440\u0438\u0448\u043B\u0438 \u043D\u0430\u0432\u0435\u0441\u0442\u0438\u0442\u044C"], "\u05D4\u05E6\u05D9\u05D5\u05D3 \u05E9\u05DC\u05D9": ["My equipment", "\u041C\u043E\u0451 \u043E\u0431\u043E\u0440\u0443\u0434\u043E\u0432\u0430\u043D\u0438\u0435"], "\u05DB\u05D9\u05E1\u05D0 \u05D2\u05DC\u05D2\u05DC\u05D9\u05DD": ["Wheelchair", "\u0418\u043D\u0432\u0430\u043B\u0438\u0434\u043D\u0430\u044F \u043A\u043E\u043B\u044F\u0441\u043A\u0430"], "\u05D4\u05DC\u05D9\u05DB\u05D5\u05DF": ["Walker", "\u0425\u043E\u0434\u0443\u043D\u043A\u0438"], "\u05E7\u05D1\u05D9\u05D9\u05DD": ["Crutches", "\u041A\u043E\u0441\u0442\u044B\u043B\u0438"], "\u05E2\u05DE\u05D9\u05D3\u05D5\u05DF": ["Standing frame", "\u0412\u0435\u0440\u0442\u0438\u043A\u0430\u043B\u0438\u0437\u0430\u0442\u043E\u0440"], "\u05E1\u05D3 \u05DC\u05E8\u05D2\u05DC": ["Leg splint", "\u0428\u0438\u043D\u0430 \u043D\u0430 \u043D\u043E\u0433\u0443"], "\u05DE\u05E9\u05E7\u05E4\u05D9\u05D9\u05DD": ["Glasses", "\u041E\u0447\u043A\u0438"], "\u05DE\u05DB\u05E9\u05D9\u05E8 \u05E9\u05DE\u05D9\u05E2\u05D4": ["Hearing aid", "\u0421\u043B\u0443\u0445\u043E\u0432\u043E\u0439 \u0430\u043F\u043F\u0430\u0440\u0430\u0442"], "\u05DE\u05E2\u05DC\u05D9\u05EA": ["Lift", "\u041B\u0438\u0444\u0442"], "\u05E8\u05DE\u05E4\u05D4": ["Ramp", "\u041F\u0430\u043D\u0434\u0443\u0441"], "\u05D9\u05D5\u05E6\u05D0\u05D9\u05DD \u05DE\u05D4\u05D1\u05D9\u05EA": ["Going out", "\u0412\u044B\u0445\u043E\u0434\u0438\u043C \u0438\u0437 \u0434\u043E\u043C\u0430"], "\u05D2\u05DF \u05E9\u05E2\u05E9\u05D5\u05E2\u05D9\u05DD": ["Playground", "\u0414\u0435\u0442\u0441\u043A\u0430\u044F \u043F\u043B\u043E\u0449\u0430\u0434\u043A\u0430"], "\u05D1\u05E1\u05D5\u05E4\u05E8": ["At the supermarket", "\u0412 \u0441\u0443\u043F\u0435\u0440\u043C\u0430\u0440\u043A\u0435\u0442\u0435"], "\u05D1\u05DE\u05E1\u05E2\u05D3\u05D4": ["At a restaurant", "\u0412 \u0440\u0435\u0441\u0442\u043E\u0440\u0430\u043D\u0435"], "\u05D9\u05DD \u05D5\u05D1\u05E8\u05D9\u05DB\u05D4": ["Sea and pool", "\u041C\u043E\u0440\u0435 \u0438 \u0431\u0430\u0441\u0441\u0435\u0439\u043D"], "\u05D9\u05D5\u05E6\u05D0\u05D9\u05DD \u05DC\u05D8\u05D9\u05D5\u05DC": ["On a trip", "\u041D\u0430 \u044D\u043A\u0441\u043A\u0443\u0440\u0441\u0438\u0438"], "\u05E0\u05D5\u05E1\u05E2\u05D9\u05DD": ["Getting around", "\u0422\u0440\u0430\u043D\u0441\u043F\u043E\u0440\u0442"], "\u05DB\u05DC\u05D9 \u05E8\u05DB\u05D1": ["Vehicles", "\u0422\u0440\u0430\u043D\u0441\u043F\u043E\u0440\u0442\u043D\u044B\u0435 \u0441\u0440\u0435\u0434\u0441\u0442\u0432\u0430"], "\u05DE\u05E9\u05D0\u05D9\u05EA": ["Truck", "\u0413\u0440\u0443\u0437\u043E\u0432\u0438\u043A"], "\u05DE\u05E9\u05D0\u05D9\u05EA \u05D6\u05D1\u05DC": ["Rubbish truck", "\u041C\u0443\u0441\u043E\u0440\u043E\u0432\u043E\u0437"], "\u05D2\u05E8\u05E8": ["Tow truck", "\u042D\u0432\u0430\u043A\u0443\u0430\u0442\u043E\u0440"], "\u05D8\u05E8\u05E7\u05D8\u05D5\u05E8": ["Tractor", "\u0422\u0440\u0430\u043A\u0442\u043E\u0440"], "\u05D0\u05D5\u05E4\u05E0\u05D5\u05E2": ["Motorbike", "\u041C\u043E\u0442\u043E\u0446\u0438\u043A\u043B"], "\u05E0\u05D9\u05D9\u05D3\u05EA \u05DE\u05E9\u05D8\u05E8\u05D4": ["Police car", "\u041F\u043E\u043B\u0438\u0446\u0435\u0439\u0441\u043A\u0430\u044F \u043C\u0430\u0448\u0438\u043D\u0430"], "\u05E8\u05DB\u05D1\u05EA \u05E7\u05DC\u05D4": ["Light rail", "\u0422\u0440\u0430\u043C\u0432\u0430\u0439"], "\u05DE\u05E1\u05D5\u05E7": ["Helicopter", "\u0412\u0435\u0440\u0442\u043E\u043B\u0451\u0442"], "\u05D0\u05D5\u05E0\u05D9\u05D9\u05D4": ["Ship", "\u041A\u043E\u0440\u0430\u0431\u043B\u044C"], "\u05E1\u05E8\u05D8 \u05D5\u05D4\u05E6\u05D2\u05D4": ["Film and show", "\u041A\u0438\u043D\u043E \u0438 \u0441\u043F\u0435\u043A\u0442\u0430\u043A\u043B\u044C"], "\u05E1\u05E8\u05D8": ["Film", "\u0424\u0438\u043B\u044C\u043C"], "\u05D4\u05E6\u05D2\u05D4": ["Show", "\u0421\u043F\u0435\u043A\u0442\u0430\u043A\u043B\u044C"], "\u05D4\u05E6\u05D2\u05EA \u05D1\u05D5\u05D1\u05D5\u05EA": ["Puppet show", "\u041A\u0443\u043A\u043E\u043B\u044C\u043D\u044B\u0439 \u0442\u0435\u0430\u0442\u0440"], "\u05DB\u05E8\u05D8\u05D9\u05E1 \u05DB\u05E0\u05D9\u05E1\u05D4": ["Entry ticket", "\u0412\u0445\u043E\u0434\u043D\u043E\u0439 \u0431\u0438\u043B\u0435\u0442"], "\u05DE\u05D5\u05E9\u05D1": ["Seat", "\u041C\u0435\u0441\u0442\u043E"], "\u05DC\u05D5\u05E0\u05D4 \u05E4\u05D0\u05E8\u05E7": ["Amusement park", "\u041F\u0430\u0440\u043A \u0430\u0442\u0442\u0440\u0430\u043A\u0446\u0438\u043E\u043D\u043E\u0432"], "\u05D2\u05DC\u05D2\u05DC \u05E2\u05E0\u05E7": ["Ferris wheel", "\u041A\u043E\u043B\u0435\u0441\u043E \u043E\u0431\u043E\u0437\u0440\u0435\u043D\u0438\u044F"], "\u05E8\u05DB\u05D1\u05EA \u05D4\u05E8\u05D9\u05DD": ["Roller coaster", "\u0410\u043C\u0435\u0440\u0438\u043A\u0430\u043D\u0441\u043A\u0438\u0435 \u0433\u043E\u0440\u043A\u0438"], "\u05E7\u05E8\u05D5\u05E1\u05DC\u05EA \u05E1\u05D5\u05E1\u05D9\u05DD": ["Merry-go-round", "\u041A\u0430\u0440\u0443\u0441\u0435\u043B\u044C \u0441 \u043B\u043E\u0448\u0430\u0434\u043A\u0430\u043C\u0438"], "\u05DE\u05DB\u05D5\u05E0\u05D9\u05D5\u05EA \u05DE\u05EA\u05E0\u05D2\u05E9\u05D5\u05EA": ["Bumper cars", "\u0410\u0432\u0442\u043E\u0434\u0440\u043E\u043C"], "\u05DE\u05EA\u05E0\u05E4\u05D7\u05D9\u05DD": ["Bouncy castle", "\u041D\u0430\u0434\u0443\u0432\u043D\u043E\u0439 \u0437\u0430\u043C\u043E\u043A"], "\u05E6\u05DE\u05E8 \u05D2\u05E4\u05DF \u05DE\u05EA\u05D5\u05E7": ["Candy floss", "\u0421\u0430\u0445\u0430\u0440\u043D\u0430\u044F \u0432\u0430\u0442\u0430"], "\u05D2\u05DF \u05D7\u05D9\u05D5\u05EA": ["At the zoo", "\u0412 \u0437\u043E\u043E\u043F\u0430\u0440\u043A\u0435"], "\u05DE\u05E1\u05EA\u05E4\u05E8\u05D9\u05DD": ["Getting a haircut", "\u0421\u0442\u0440\u0438\u0436\u043A\u0430"], "\u05D7\u05D9\u05E8\u05D5\u05DD": ["Emergency", "\u042D\u043A\u0441\u0442\u0440\u0435\u043D\u043D\u044B\u0435 \u0441\u0438\u0442\u0443\u0430\u0446\u0438\u0438"], "\u05D0\u05D6\u05E2\u05E7\u05D4 \u05D5\u05DE\u05DE\u05F4\u05D3": ["Siren and safe room", "\u0421\u0438\u0440\u0435\u043D\u0430 \u0438 \u0443\u0431\u0435\u0436\u0438\u0449\u0435"], "\u05E6\u05E8\u05D9\u05DA \u05E2\u05D6\u05E8\u05D4 \u05D3\u05D7\u05D5\u05E3": ["I need help now", "\u0421\u0440\u043E\u0447\u043D\u043E \u043D\u0443\u0436\u043D\u0430 \u043F\u043E\u043C\u043E\u0449\u044C"], "\u05D7\u05D2\u05D9\u05DD \u05D5\u05D0\u05D9\u05E8\u05D5\u05E2\u05D9\u05DD": ["Holidays and events", "\u041F\u0440\u0430\u0437\u0434\u043D\u0438\u043A\u0438"], "\u05E9\u05D1\u05EA": ["Shabbat", "\u0428\u0430\u0431\u0431\u0430\u0442"], "\u05E8\u05D0\u05E9 \u05D4\u05E9\u05E0\u05D4": ["Rosh Hashanah", "\u0420\u043E\u0448 \u0445\u0430-\u0428\u0430\u043D\u0430"], "\u05E1\u05D5\u05DB\u05D5\u05EA \u05D5\u05E9\u05DE\u05D7\u05EA \u05EA\u05D5\u05E8\u05D4": ["Sukkot and Simchat Torah", "\u0421\u0443\u043A\u043A\u043E\u0442 \u0438 \u0421\u0438\u043C\u0445\u0430\u0442-\u0422\u043E\u0440\u0430"], "\u05E1\u05D5\u05DB\u05D4": ["Sukkah", "\u0421\u0443\u043A\u043A\u0430"], "\u05D0\u05E8\u05D1\u05E2\u05EA \u05D4\u05DE\u05D9\u05E0\u05D9\u05DD": ["The four species", "\u0427\u0435\u0442\u044B\u0440\u0435 \u0432\u0438\u0434\u0430"], "\u05DC\u05E7\u05E9\u05D8": ["Decorate", "\u0423\u043A\u0440\u0430\u0448\u0430\u0442\u044C"], "\u05E7\u05D9\u05E9\u05D5\u05D8\u05D9\u05DD": ["Decorations", "\u0423\u043A\u0440\u0430\u0448\u0435\u043D\u0438\u044F"], "\u05E4\u05D8\u05D9\u05E9": ["Hammer", "\u041C\u043E\u043B\u043E\u0442\u043E\u043A"], "\u05D0\u05D5\u05E8\u05D7\u05D9\u05DD": ["Guests", "\u0413\u043E\u0441\u0442\u0438"], "\u05E1\u05E4\u05E8 \u05EA\u05D5\u05E8\u05D4": ["Torah scroll", "\u0421\u0432\u0438\u0442\u043E\u043A \u0422\u043E\u0440\u044B"], "\u05D7\u05E0\u05D5\u05DB\u05D4": ["Hanukkah", "\u0425\u0430\u043D\u0443\u043A\u0430"], "\u05D8\u05F4\u05D5 \u05D1\u05E9\u05D1\u05D8": ["Tu BiShvat", "\u0422\u0443 \u0431\u0438-\u0428\u0432\u0430\u0442"], "\u05E9\u05E7\u05D3\u05D9\u05D9\u05D4": ["Almond tree", "\u041C\u0438\u043D\u0434\u0430\u043B\u044C\u043D\u043E\u0435 \u0434\u0435\u0440\u0435\u0432\u043E"], "\u05DC\u05E9\u05EA\u05D5\u05DC": ["Plant", "\u0421\u0430\u0436\u0430\u0442\u044C"], "\u05EA\u05DE\u05E8": ["Date", "\u0424\u0438\u043D\u0438\u043A"], "\u05EA\u05D0\u05E0\u05D4": ["Fig", "\u0418\u043D\u0436\u0438\u0440"], "\u05E9\u05E7\u05D3": ["Almond", "\u041C\u0438\u043D\u0434\u0430\u043B\u044C"], "\u05E4\u05D5\u05E8\u05D9\u05DD": ["Purim", "\u041F\u0443\u0440\u0438\u043C"], "\u05E4\u05E1\u05D7": ["Passover", "\u041F\u0435\u0441\u0430\u0445"], "\u05D9\u05DE\u05D9 \u05D6\u05D9\u05DB\u05E8\u05D5\u05DF": ["Memorial days", "\u0414\u043D\u0438 \u043F\u0430\u043C\u044F\u0442\u0438"], "\u05E6\u05E4\u05D9\u05E8\u05D4": ["Memorial siren", "\u0421\u0438\u0440\u0435\u043D\u0430 \u043F\u0430\u043C\u044F\u0442\u0438"], "\u05DC\u05E2\u05DE\u05D5\u05D3": ["Stand", "\u0421\u0442\u043E\u044F\u0442\u044C"], "\u05E0\u05E8 \u05D6\u05D9\u05DB\u05E8\u05D5\u05DF": ["Memorial candle", "\u0421\u0432\u0435\u0447\u0430 \u043F\u0430\u043C\u044F\u0442\u0438"], "\u05D3\u05D2\u05DC \u05D9\u05E9\u05E8\u05D0\u05DC": ["Flag of Israel", "\u0424\u043B\u0430\u0433 \u0418\u0437\u0440\u0430\u0438\u043B\u044F"], "\u05D9\u05D5\u05DD \u05D4\u05E2\u05E6\u05DE\u05D0\u05D5\u05EA": ["Independence Day", "\u0414\u0435\u043D\u044C \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C\u043E\u0441\u0442\u0438"], "\u05D6\u05D9\u05E7\u05D5\u05E7\u05D9\u05DD": ["Fireworks", "\u0421\u0430\u043B\u044E\u0442"], "\u05DE\u05E0\u05D2\u05DC": ["Barbecue", "\u041C\u0430\u043D\u0433\u0430\u043B"], "\u05E9\u05D1\u05D5\u05E2\u05D5\u05EA": ["Shavuot", "\u0428\u0430\u0432\u0443\u043E\u0442"], "\u05E2\u05D5\u05D2\u05EA \u05D2\u05D1\u05D9\u05E0\u05D4": ["Cheesecake", "\u0427\u0438\u0437\u043A\u0435\u0439\u043A"], "\u05D7\u05D9\u05D8\u05D4": ["Wheat", "\u041F\u0448\u0435\u043D\u0438\u0446\u0430"], "\u05E1\u05DC\u05E1\u05DC\u05D4": ["Basket", "\u041A\u043E\u0440\u0437\u0438\u043D\u0430"], "\u05DC\u05D5\u05DE\u05D3\u05D9\u05DD": ["Learning", "\u0423\u0447\u0438\u043C\u0441\u044F"], "\u05DE\u05E1\u05E4\u05E8\u05D9\u05DD": ["Numbers", "\u0427\u0438\u0441\u043B\u0430"], "0": ["0", "0"], "1": ["1", "1"], "2": ["2", "2"], "3": ["3", "3"], "4": ["4", "4"], "5": ["5", "5"], "6": ["6", "6"], "7": ["7", "7"], "8": ["8", "8"], "9": ["9", "9"], "10": ["10", "10"], "\u05E6\u05D5\u05E8\u05D5\u05EA": ["Shapes", "\u0424\u0438\u0433\u0443\u0440\u044B"], "\u05E2\u05D9\u05D2\u05D5\u05DC": ["Circle", "\u041A\u0440\u0443\u0433"], "\u05E8\u05D9\u05D1\u05D5\u05E2": ["Square", "\u041A\u0432\u0430\u0434\u0440\u0430\u0442"], "\u05DE\u05E9\u05D5\u05DC\u05E9": ["Triangle", "\u0422\u0440\u0435\u0443\u0433\u043E\u043B\u044C\u043D\u0438\u043A"], "\u05DE\u05DC\u05D1\u05DF": ["Rectangle", "\u041F\u0440\u044F\u043C\u043E\u0443\u0433\u043E\u043B\u044C\u043D\u0438\u043A"], "\u05D0\u05DC\u05D9\u05E4\u05E1\u05D4": ["Oval", "\u041E\u0432\u0430\u043B"], "\u05DE\u05E2\u05D5\u05D9\u05DF": ["Rhombus", "\u0420\u043E\u043C\u0431"], "\u05DE\u05D7\u05D5\u05DE\u05E9": ["Pentagon", "\u041F\u044F\u0442\u0438\u0443\u0433\u043E\u043B\u044C\u043D\u0438\u043A"], "\u05DB\u05D5\u05DB\u05D1": ["Star", "\u0417\u0432\u0435\u0437\u0434\u0430"], "\u05DC\u05D1": ["Heart", "\u0421\u0435\u0440\u0434\u0446\u0435"], "\u05D0\u05D9\u05E4\u05D4 \u05D6\u05D4 \u05E0\u05DE\u05E6\u05D0": ["Where it is", "\u0413\u0434\u0435 \u044D\u0442\u043E \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u0441\u044F"], "\u05D1\u05E4\u05E0\u05D9\u05DD": ["Inside", "\u0412\u043D\u0443\u0442\u0440\u0438"], "\u05D1\u05D7\u05D5\u05E5": ["Outside", "\u0421\u043D\u0430\u0440\u0443\u0436\u0438"], "\u05DE\u05E2\u05DC": ["Above", "\u041D\u0430\u0434"], "\u05DE\u05EA\u05D7\u05EA": ["Under", "\u041F\u043E\u0434"], "\u05DC\u05E4\u05E0\u05D9": ["In front", "\u041F\u0435\u0440\u0435\u0434"], "\u05DE\u05D0\u05D7\u05D5\u05E8\u05D9": ["Behind", "\u041F\u043E\u0437\u0430\u0434\u0438"], "\u05DC\u05D9\u05D3": ["Next to", "\u0420\u044F\u0434\u043E\u043C"], "\u05D1\u05D9\u05DF": ["Between", "\u041C\u0435\u0436\u0434\u0443"], "\u05E7\u05E8\u05D5\u05D1": ["Near", "\u0411\u043B\u0438\u0437\u043A\u043E"], "\u05E8\u05D7\u05D5\u05E7": ["Far", "\u0414\u0430\u043B\u0435\u043A\u043E"], "\u05DC\u05DE\u05E2\u05DC\u05D4": ["Up", "\u0412\u0432\u0435\u0440\u0445"], "\u05DC\u05DE\u05D8\u05D4": ["Down", "\u0412\u043D\u0438\u0437"], "\u05D9\u05DE\u05D9\u05E0\u05D4": ["Right", "\u041D\u0430\u043F\u0440\u0430\u0432\u043E"], "\u05E9\u05DE\u05D0\u05DC\u05D4": ["Left", "\u041D\u0430\u043B\u0435\u0432\u043E"], "\u05D0\u05D9\u05DA \u05D6\u05D4?": ["What is it like?", "\u041A\u0430\u043A\u043E\u0435 \u044D\u0442\u043E?"], "\u05D4\u05E2\u05D5\u05DC\u05DD \u05E1\u05D1\u05D9\u05D1\u05D9": ["The world around me", "\u041C\u0438\u0440 \u0432\u043E\u043A\u0440\u0443\u0433"], "\u05DE\u05D6\u05D2 \u05D0\u05D5\u05D5\u05D9\u05E8": ["Weather", "\u041F\u043E\u0433\u043E\u0434\u0430"], "\u05E2\u05D5\u05E0\u05D5\u05EA \u05D4\u05E9\u05E0\u05D4 \u05D5\u05D1\u05D2\u05D3\u05D9\u05DD": ["Seasons and clothes", "\u0412\u0440\u0435\u043C\u0435\u043D\u0430 \u0433\u043E\u0434\u0430 \u0438 \u043E\u0434\u0435\u0436\u0434\u0430"], "\u05E7\u05D9\u05E5": ["Summer", "\u041B\u0435\u0442\u043E"], "\u05E1\u05EA\u05D9\u05D5": ["Autumn", "\u041E\u0441\u0435\u043D\u044C"], "\u05D7\u05D5\u05E8\u05E3": ["Winter", "\u0417\u0438\u043C\u0430"], "\u05E1\u05E0\u05D3\u05DC\u05D9\u05DD": ["Sandals", "\u0421\u0430\u043D\u0434\u0430\u043B\u0438\u0438"], "\u05E6\u05E2\u05D9\u05E3": ["Scarf", "\u0428\u0430\u0440\u0444"], "\u05DB\u05E4\u05E4\u05D5\u05EA": ["Gloves", "\u041F\u0435\u0440\u0447\u0430\u0442\u043A\u0438"], "\u05E9\u05DE\u05D9\u05D9\u05DD \u05D5\u05D8\u05D1\u05E2": ["Sky and nature", "\u041D\u0435\u0431\u043E \u0438 \u043F\u0440\u0438\u0440\u043E\u0434\u0430"], "\u05D9\u05E8\u05D7": ["Moon", "\u041B\u0443\u043D\u0430"], "\u05DB\u05D5\u05DB\u05D1\u05D9\u05DD": ["Stars", "\u0417\u0432\u0451\u0437\u0434\u044B"], "\u05E0\u05D4\u05E8": ["River", "\u0420\u0435\u043A\u0430"], "\u05D4\u05E8": ["Mountain", "\u0413\u043E\u0440\u0430"], "\u05D9\u05E2\u05E8": ["Forest", "\u041B\u0435\u0441"], "\u05D3\u05E9\u05D0": ["Grass", "\u0422\u0440\u0430\u0432\u0430"], "\u05E2\u05DC\u05D4": ["Leaf", "\u041B\u0438\u0441\u0442"], "\u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D1\u05D2\u05D9\u05E0\u05D4": ["Gardening", "\u0420\u0430\u0431\u043E\u0442\u0430\u0435\u043C \u0432 \u0441\u0430\u0434\u0443"], "\u05DC\u05D7\u05E4\u05D5\u05E8": ["Dig", "\u041A\u043E\u043F\u0430\u0442\u044C"], "\u05DE\u05D6\u05DC\u05E3": ["Watering can", "\u041B\u0435\u0439\u043A\u0430"], "\u05E6\u05D9\u05E0\u05D5\u05E8 \u05D4\u05E9\u05E7\u05D9\u05D4": ["Garden hose", "\u0421\u0430\u0434\u043E\u0432\u044B\u0439 \u0448\u043B\u0430\u043D\u0433"], "\u05DE\u05D2\u05E8\u05E4\u05D4": ["Rake", "\u0413\u0440\u0430\u0431\u043B\u0438"], "\u05DE\u05E8\u05D9\u05E6\u05D4": ["Wheelbarrow", "\u0422\u0430\u0447\u043A\u0430"], "\u05E2\u05E6\u05D9\u05E5": ["Flowerpot", "\u0426\u0432\u0435\u0442\u043E\u0447\u043D\u044B\u0439 \u0433\u043E\u0440\u0448\u043E\u043A"], "\u05D2\u05E8\u05E2\u05D9\u05DF": ["Seed", "\u0421\u0435\u043C\u0435\u0447\u043A\u043E"], "\u05EA\u05D5\u05DC\u05E2\u05EA": ["Worm", "\u0427\u0435\u0440\u0432\u044F\u043A"], "\u05D7\u05D9\u05D5\u05EA \u05D1\u05D9\u05EA \u05D5\u05DE\u05E9\u05E7": ["Pets and farm animals", "\u0414\u043E\u043C\u0430\u0448\u043D\u0438\u0435 \u0436\u0438\u0432\u043E\u0442\u043D\u044B\u0435"], "\u05E2\u05D6": ["Goat", "\u041A\u043E\u0437\u0430"], "\u05D7\u05DE\u05D5\u05E8": ["Donkey", "\u041E\u0441\u0451\u043B"], "\u05EA\u05E8\u05E0\u05D2\u05D5\u05DC": ["Rooster", "\u041F\u0435\u0442\u0443\u0445"], "\u05D0\u05E4\u05E8\u05D5\u05D7": ["Chick", "\u0426\u044B\u043F\u043B\u0451\u043D\u043E\u043A"], "\u05D7\u05D9\u05D5\u05EA \u05D1\u05E8": ["Wild animals", "\u0414\u0438\u043A\u0438\u0435 \u0436\u0438\u0432\u043E\u0442\u043D\u044B\u0435"], "\u05E0\u05DE\u05E8": ["Tiger", "\u0422\u0438\u0433\u0440"], "\u05D4\u05D9\u05E4\u05D5\u05E4\u05D5\u05D8\u05DD": ["Hippo", "\u0411\u0435\u0433\u0435\u043C\u043E\u0442"], "\u05D2\u05DE\u05DC": ["Camel", "\u0412\u0435\u0440\u0431\u043B\u044E\u0434"], "\u05D6\u05D0\u05D1": ["Wolf", "\u0412\u043E\u043B\u043A"], "\u05E9\u05D5\u05E2\u05DC": ["Fox", "\u041B\u0438\u0441\u0430"], "\u05D0\u05D9\u05D9\u05DC": ["Deer", "\u041E\u043B\u0435\u043D\u044C"], "\u05E7\u05E0\u05D2\u05D5\u05E8\u05D5": ["Kangaroo", "\u041A\u0435\u043D\u0433\u0443\u0440\u0443"], "\u05E1\u05E0\u05D0\u05D9": ["Squirrel", "\u0411\u0435\u043B\u043A\u0430"], "\u05E7\u05D9\u05E4\u05D5\u05D3": ["Hedgehog", "\u0401\u0436"], "\u05D7\u05D9\u05D5\u05EA \u05D4\u05D9\u05DD": ["Sea animals", "\u041C\u043E\u0440\u0441\u043A\u0438\u0435 \u0436\u0438\u0432\u043E\u0442\u043D\u044B\u0435"], "\u05D3\u05D5\u05DC\u05E4\u05D9\u05DF": ["Dolphin", "\u0414\u0435\u043B\u044C\u0444\u0438\u043D"], "\u05DC\u05D5\u05D5\u05D9\u05D9\u05EA\u05DF": ["Whale", "\u041A\u0438\u0442"], "\u05DB\u05E8\u05D9\u05E9": ["Shark", "\u0410\u043A\u0443\u043B\u0430"], "\u05EA\u05DE\u05E0\u05D5\u05DF": ["Octopus", "\u041E\u0441\u044C\u043C\u0438\u043D\u043E\u0433"], "\u05E1\u05E8\u05D8\u05DF": ["Crab", "\u041A\u0440\u0430\u0431"], "\u05E6\u05D1 \u05D9\u05DD": ["Sea turtle", "\u041C\u043E\u0440\u0441\u043A\u0430\u044F \u0447\u0435\u0440\u0435\u043F\u0430\u0445\u0430"], "\u05E1\u05D5\u05E1\u05D5\u05DF \u05D9\u05DD": ["Seahorse", "\u041C\u043E\u0440\u0441\u043A\u043E\u0439 \u043A\u043E\u043D\u0451\u043A"], "\u05DE\u05D3\u05D5\u05D6\u05D4": ["Jellyfish", "\u041C\u0435\u0434\u0443\u0437\u0430"], "\u05DB\u05D5\u05DB\u05D1 \u05D9\u05DD": ["Starfish", "\u041C\u043E\u0440\u0441\u043A\u0430\u044F \u0437\u0432\u0435\u0437\u0434\u0430"], "\u05DB\u05DC\u05D1 \u05D9\u05DD": ["Seal", "\u0422\u044E\u043B\u0435\u043D\u044C"], "\u05E4\u05D9\u05E0\u05D2\u05D5\u05D5\u05D9\u05DF": ["Penguin", "\u041F\u0438\u043D\u0433\u0432\u0438\u043D"], "\u05D7\u05E8\u05E7\u05D9\u05DD \u05D5\u05D7\u05D9\u05D5\u05EA \u05E7\u05D8\u05E0\u05D5\u05EA": ["Insects and small animals", "\u041D\u0430\u0441\u0435\u043A\u043E\u043C\u044B\u0435 \u0438 \u043C\u0435\u043B\u043A\u0438\u0435 \u0436\u0438\u0432\u043E\u0442\u043D\u044B\u0435"], "\u05D3\u05D1\u05D5\u05E8\u05D4": ["Bee", "\u041F\u0447\u0435\u043B\u0430"], "\u05E0\u05DE\u05DC\u05D4": ["Ant", "\u041C\u0443\u0440\u0430\u0432\u0435\u0439"], "\u05E4\u05E8\u05EA \u05DE\u05E9\u05D4 \u05E8\u05D1\u05E0\u05D5": ["Ladybird", "\u0411\u043E\u0436\u044C\u044F \u043A\u043E\u0440\u043E\u0432\u043A\u0430"], "\u05D7\u05D2\u05D1": ["Grasshopper", "\u041A\u0443\u0437\u043D\u0435\u0447\u0438\u043A"], "\u05D6\u05D1\u05D5\u05D1": ["Fly", "\u041C\u0443\u0445\u0430"], "\u05D9\u05EA\u05D5\u05E9": ["Mosquito", "\u041A\u043E\u043C\u0430\u0440"], "\u05D2\u05F3\u05D5\u05E7": ["Cockroach", "\u0422\u0430\u0440\u0430\u043A\u0430\u043D"], "\u05E2\u05DB\u05D1\u05D9\u05E9": ["Spider", "\u041F\u0430\u0443\u043A"], "\u05D7\u05D9\u05DC\u05D6\u05D5\u05DF": ["Snail", "\u0423\u043B\u0438\u0442\u043A\u0430"], "\u05E6\u05E4\u05E8\u05D3\u05E2": ["Frog", "\u041B\u044F\u0433\u0443\u0448\u043A\u0430"], "\u05DE\u05E7\u05E6\u05D5\u05E2\u05D5\u05EA": ["Jobs", "\u041F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u0438"], "\u05D5\u05D8\u05E8\u05D9\u05E0\u05E8": ["Vet", "\u0412\u0435\u0442\u0435\u0440\u0438\u043D\u0430\u0440"], "\u05DB\u05D1\u05D0\u05D9": ["Firefighter", "\u041F\u043E\u0436\u0430\u0440\u043D\u044B\u0439"], "\u05D8\u05D9\u05D9\u05E1": ["Pilot", "\u041F\u0438\u043B\u043E\u0442"], "\u05D8\u05D1\u05D7": ["Cook", "\u041F\u043E\u0432\u0430\u0440"], "\u05D0\u05D5\u05E4\u05D4": ["Baker", "\u041F\u0435\u043A\u0430\u0440\u044C"], "\u05E7\u05D5\u05E4\u05D0\u05D9": ["Cashier", "\u041A\u0430\u0441\u0441\u0438\u0440"], "\u05E0\u05D2\u05E8": ["Carpenter", "\u041F\u043B\u043E\u0442\u043D\u0438\u043A"], "\u05D7\u05E7\u05DC\u05D0\u05D9": ["Farmer", "\u0424\u0435\u0440\u043C\u0435\u0440"], "\u05D2\u05E0\u05DF": ["Gardener", "\u0421\u0430\u0434\u043E\u0432\u043D\u0438\u043A"], "\u05D3\u05D5\u05D5\u05E8": ["Postman", "\u041F\u043E\u0447\u0442\u0430\u043B\u044C\u043E\u043D"] });
+  Object.assign(AAC_TRANSLATIONS, { "\u05D4\u05DB\u05D5\u05DC": ["All", "\u0412\u0441\u0435"], "\u05D7\u05D9\u05E4\u05D5\u05E9": ["Search", "\u041F\u043E\u0438\u0441\u043A"], "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9": ["My boards", "\u041C\u043E\u0438 \u0434\u043E\u0441\u043A\u0438"], "\u05DC\u05D5\u05D7\u05D5\u05EA": ["Boards", "\u0414\u043E\u0441\u043A\u0438"] });
+  const symId = (x) => /^\d+$/.test(x) ? +x : x;
+  const READY = READY_SRC.flatMap(([group, , list]) => list.map(([id, text, cover, cards]) => ({ id, group, text, cover: symURL(cover), items: cards.split("|").map((card3, i) => {
+    const at = card3.lastIndexOf("="), pic = card3.slice(at + 1), emoji = pic.startsWith("e:") ? pic.slice(2) : "", sym = emoji ? "" : symId(pic);
+    return { id: "ready-" + id + "-" + i, text: card3.slice(0, at), sym, emoji, img: emoji ? "" : symURL(sym) };
+  }) })));
+  const READY_CATS = READY.map((b) => ({ id: "ready-" + b.id, ready: b.id, text: b.text, emoji: "", img: b.cover, parentId: "", items: b.items.map(({ id, text, emoji, img }) => ({ id, text, emoji, img })) })), READY_BY = new Map(READY_CATS.map((c) => [c.ready, c])), READY_GROUP = new Map(READY.map((b) => [b.id, b.group]));
+  const TOPIC_TONES = [["#e4f4ff", "#1583b8"], ["#fff2d7", "#a36800"], ["#ffe8ee", "#c04870"], ["#e8f5df", "#3f8a20"], ["#ffe9dc", "#c2561b"], ["#f1e9ff", "#7d4bbd"], ["#e2f5f1", "#1f7f71"], ["#e6ecff", "#4a62c4"], ["#ffe3e3", "#c73d3d"], ["#fdeafd", "#a3479f"], ["#e4f4ff", "#1583b8"], ["#e8f5df", "#3f8a20"]];
+  const AAC_TOPICS = READY_SRC.map(([name, cover], i) => ({ id: name, text: name, img: symURL(cover), tone: TOPIC_TONES[i % TOPIC_TONES.length] }));
   const languageRequests = /* @__PURE__ */ new Map();
   const CATEGORY_TRANSLATIONS = {
     "\u05D0\u05D9\u05DA \u05D0\u05E0\u05D9 \u05DE\u05E8\u05D2\u05D9\u05E9": ["How I feel", "\u041A\u0430\u043A \u044F \u0441\u0435\u0431\u044F \u0447\u0443\u0432\u0441\u0442\u0432\u0443\u044E"],
@@ -7891,6 +9134,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   surfaceReturnRow.className = "surface-return-row";
   surfaceReturnRow.hidden = true;
   surfaceReturnRow.append(surfaceBack);
+  const STARTERS = new Map(AAC_DEFAULTS.map((c) => [c.id, c]));
+  let generalCache = null;
+  let aacTopic = AAC_TOPICS[0].id, aacFind = "", aacStripX = 0, aacAllY = 0;
   const emojiOK = /* @__PURE__ */ (() => {
     const cache = /* @__PURE__ */ new Map();
     let cx = null, tofu = "", base = 0;
@@ -7941,6 +9187,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   for (const query of ["(max-width:700px)", "(max-width:1000px)"]) matchMedia(query).addEventListener("change", () => {
     if (view === "portal" && portal.querySelector(".shortcut-section")) portal.querySelector(".shortcut-section").outerHTML = renderShortcuts2();
   });
+  const TIMER_ART = '<svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg"><ellipse cx="180" cy="213" rx="96" ry="8" fill="#d98a8d" opacity=".28"/><g transform="translate(90 14) scale(.45)"><path d="M92 356 66 394M308 356l26 38" stroke="#c23a41" stroke-width="24" stroke-linecap="round"/><path d="M200 66V38" stroke="#526674" stroke-width="10" stroke-linecap="round"/><circle cx="200" cy="30" r="13" fill="#526674"/><path d="M56 128a56 56 0 0 1 92-62ZM344 128a56 56 0 0 0-92-62Z" fill="#ffc83d" stroke="#e5a91a" stroke-width="7" stroke-linejoin="round"/><circle cx="200" cy="244" r="168" fill="#c23a41"/><circle cx="200" cy="232" r="168" fill="#f2636a"/><circle cx="200" cy="232" r="146" fill="#fff"/><path d="M200 232V104A128 128 0 1 1 89 296Z" fill="#ffc9cb"/><path d="M200 232V146M200 232l52 34" stroke="#22313b" stroke-width="16" stroke-linecap="round"/><circle cx="200" cy="232" r="15" fill="#22313b"/></g><g fill="none" stroke="#ffc83d" stroke-width="7" stroke-linecap="round"><path d="M76 62q3-18 16-29M284 62q-3-18-16-29"/></g><g fill="#f4c75d"><path d="m312 104 3.4-9 3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4Z"/><path d="m42 124 2.6-7 2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6Z"/></g></svg>';
   portal.addEventListener("click", (e) => {
     var _a2, _b2;
     const page = e.target.closest("[data-shortcut-page]");
@@ -7971,6 +9218,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (isAdmin2()) location.href = "presentations/";
       else slidesSoon2();
     }
+    if (target === "timer") location.href = "timer/";
   });
   const AAC_TONES = [["#e4f4ff", "#168bc4"], ["#e8f5df", "#479b24"], ["#fff2d7", "#b67b00"], ["#f1e9ff", "#8754c6"], ["#ffe8ee", "#c6577b"], ["#e2f5f1", "#258b78"]];
   let aacTypingQueue = [], aacTypingReading = false, aacTypingEpoch = 0;
@@ -8002,6 +9250,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   const BOARDS_ART = `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="bb" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#123a52" flood-opacity=".17"/></filter></defs><circle cx="200" cy="104" r="86" fill="#fff" opacity=".55"/><g filter="url(#bb)"><rect x="128" y="34" width="176" height="136" rx="24" fill="#fff"/><rect x="142" y="48" width="70" height="52" rx="14" fill="#fff1c2"/><circle cx="177" cy="74" r="15" fill="#ffc93c"/><circle cx="172" cy="70" r="2" fill="#3b2d12"/><circle cx="182" cy="70" r="2" fill="#3b2d12"/><path d="M170 78q7 6 14 0" fill="none" stroke="#3b2d12" stroke-width="2.4" stroke-linecap="round"/><rect x="220" y="48" width="70" height="52" rx="14" fill="#dff1ff"/><path d="M255 58c7 10 11 15 11 20a11 11 0 0 1-22 0c0-5 4-10 11-20Z" fill="#1cb0f6"/><rect x="142" y="106" width="70" height="52" rx="14" fill="#e4f7d8"/><path d="M162 134l15-13 15 13v13h-30Z" fill="#58a700"/><rect x="173" y="137" width="8" height="10" rx="2" fill="#e4f7d8"/><rect x="220" y="106" width="70" height="52" rx="14" fill="#ffe1e8"/><path d="M255 147s-14-8-14-17a7.5 7.5 0 0 1 14-3.5 7.5 7.5 0 0 1 14 3.5c0 9-14 17-14 17Z" fill="#ff4b6e"/></g><g filter="url(#bb)" transform="translate(-30 18)"><path d="M66 112h74a22 22 0 0 1 22 22v6a22 22 0 0 1-22 22H98l-18 14v-14H66a22 22 0 0 1-22-22v-6a22 22 0 0 1 22-22Z" fill="#1cb0f6"/><circle cx="82" cy="137" r="5" fill="#fff"/><circle cx="103" cy="137" r="5" fill="#fff"/><circle cx="124" cy="137" r="5" fill="#fff"/></g><path d="M320 40l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#ffc800"/><circle cx="96" cy="64" r="6" fill="#1cb0f6" opacity=".55"/><circle cx="330" cy="150" r="5" fill="#ff9600" opacity=".7"/></svg>`;
   let BAN = 0;
+  let aacReady = "", aacReadyFrom = "", aacReadyQ = "";
+  const generalStamp = () => (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA");
+  const freshGeneral = () => {
+    var _a2;
+    return { version: 1, defaultsVersion: 3, language: ((_a2 = META.communicationBoard) == null ? void 0 : _a2.language) || SLANG, categories: clone(AAC_DEFAULTS) };
+  };
   function readBoardZip(_0) {
     return __async(this, arguments, function* (buffer, limits = {}) {
       const maxEntry = limits.maxEntry || 12 * 1024 * 1024, maxTotal = limits.maxTotal || 80 * 1024 * 1024;
@@ -8090,7 +9344,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         if (typeof root !== "string" || !files.has(root)) throw Error("\u05D4\u05DC\u05D5\u05D7 \u05D4\u05E8\u05D0\u05E9\u05D9 \u05D7\u05E1\u05E8 \u05D1\u05D0\u05E8\u05DB\u05D9\u05D5\u05DF.");
         for (const [path, bytes] of files) if (path.endsWith(".obf")) boards.push({ path, board: json(bytes) });
       } else boards = [{ path: file.name, board: json(new Uint8Array(yield file.arrayBuffer())) }];
-      if (!boards.length || boards.length > 100) throw Error("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05D9\u05E0\u05D9\u05DD, \u05D0\u05D5 \u05E9\u05D9\u05E9 \u05D9\u05D5\u05EA\u05E8 \u05DE\u05BE100 \u05DC\u05D5\u05D7\u05D5\u05EA \u05D1\u05E7\u05D5\u05D1\u05E5.");
+      if (!boards.length || boards.length > 250) throw Error("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05D9\u05E0\u05D9\u05DD, \u05D0\u05D5 \u05E9\u05D9\u05E9 \u05D9\u05D5\u05EA\u05E8 \u05DE\u05BE250 \u05DC\u05D5\u05D7\u05D5\u05EA \u05D1\u05E7\u05D5\u05D1\u05E5.");
       const prefix = "import-" + uid() + "-", byId = /* @__PURE__ */ new Map(), byPath = /* @__PURE__ */ new Map(), ids = /* @__PURE__ */ new Set();
       for (const [index, entry] of boards.entries()) {
         const b = entry.board;
@@ -8681,6 +9935,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       hush2();
       return;
     }
+    if (e.target.closest("[data-aac-ready]")) return openReady2(aacScope);
+    if (aacStep === "ready" && readyClick2(e)) return;
+    if (aacStep === "board" && topicClick2(e)) return;
     if (e.target.closest("[data-aac-general]")) return enterBoard2("general");
     if (e.target.closest("[data-aac-students]")) {
       if (needAccount2("\u05DC\u05E2\u05D1\u05D5\u05D3 \u05E2\u05DD \u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD")) return;
@@ -8716,7 +9973,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (e.target.closest("[data-aac-import]")) return boardImportDialog2();
     if (e.target.closest("[data-aac-mute]")) {
       cancelBoardTypingQueue2();
-      writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { version: 1, categories: clone(boardData2()), muted: !((_a2 = aacBoard2()) == null ? void 0 : _a2.muted) }));
+      writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { version: 1, muted: !((_a2 = aacBoard2()) == null ? void 0 : _a2.muted) }));
       renderBoard2();
       aac.querySelector("[data-aac-mute]").focus({ preventScroll: true });
       return;
@@ -8742,7 +9999,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       aacCategory = ((_c2 = boardData2().find((c) => c.id === aacCategory)) == null ? void 0 : _c2.parentId) || "";
       aacLast = "";
       renderBoard2();
-      aac.querySelector("h1").focus();
+      const all = !aacCategory && aacScope === "general" && aacTopic === "all";
+      aac.querySelector("h1").focus({ preventScroll: all });
+      if (all) (aacPresenting ? aac : window).scrollTo(0, aacAllY);
       return;
     }
     if (e.target.closest("[data-aac-add-subcategory]")) return aacForm2("", null, { id: uid(), text: "", emoji: "\u{1F4C2}", img: "", items: [], parentId: aacCategory });
@@ -8751,6 +10010,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (categoryEdit) return aacForm2("", categoryEdit.dataset.aacCategoryEdit);
     const cat = e.target.closest("[data-aac-category]");
     if (cat) {
+      if (!aacCategory && aacTopic === "all") aacAllY = aacPresenting ? aac.scrollTop : scrollY;
       aacCategory = cat.dataset.aacCategory;
       aacLast = "";
       renderBoard2();
@@ -9045,6 +10305,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   });
   const count = (g) => ["math", "more", "pattern", "odd", "vanish", "plate", "meal"].includes(g.type) ? +g.rounds || 6 : g.type === "clock" ? g.items.length : g.items.filter(hasFace).length;
   const MVE = ["\u{1F34E}", "\u{1F436}", "\u2B50", "\u{1F697}", "\u{1F338}", "\u{1F388}", "\u{1F431}", "\u{1F34C}"];
+  const rowFit = window.ResizeObserver ? new ResizeObserver((es) => es.forEach((e) => fitRow2(e.target))) : null;
   const fmtD = (t) => {
     const d = new Date(t);
     return d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric" }) + " " + d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
@@ -9505,7 +10766,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       c.items.forEach((it) => objs.push(it, it.b, ...it.opts || []));
       (c.cols || []).forEach((x) => objs.push(x));
       for (const o of objs) {
-        if (o && typeof o.img === "string" && o.img.startsWith("/_blob/")) {
+        if (o && typeof o.img === "string" && (o.img.startsWith("/_blob/") || isSym(o.img))) {
           try {
             const bl = yield (yield fetch(o.img)).blob();
             o.img = yield new Promise((r) => {
@@ -9793,6 +11054,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const over = g.cBg || g.cCard || g.cInk || g.cGood;
       return `
   ${lookExample2(g)}
+  ${DESIGNS[g.type] ? sec("design", "\u05E2\u05D9\u05E6\u05D5\u05D1 \u05D4\u05DE\u05E9\u05D7\u05E7", designPick(g, (v) => `data-set="design" data-v="${v}"`), "\u05E1\u05DC\u05D9\u05DD \u05D5\u05DE\u05D3\u05E3, \u05D0\u05D5 \u05D4\u05EA\u05E6\u05D5\u05D2\u05D4 \u05D4\u05E7\u05DC\u05D0\u05E1\u05D9\u05EA") : ""}
   ${sec("scene", "\u05E1\u05D2\u05E0\u05D5\u05DF \u05D5\u05E8\u05E7\u05E2", `<div class="bgseg"><button class="${wallOn ? "" : "on"}" aria-pressed="${!wallOn}" data-bgm="solid">\u05E2\u05E8\u05DB\u05EA \u05E6\u05D1\u05E2\u05D9\u05DD</button><button class="${wallOn ? "on" : ""}" aria-pressed="${wallOn}" data-bgm="wall">\u05D8\u05E4\u05D8 \u05DE\u05D0\u05D5\u05D9\u05E8</button></div>
   ${wallOn ? `<div class="artg">${Object.entries(BGART).map(([k, v]) => `<button aria-pressed="${g.bgArt === k}" class="artc ${g.bgArt === k ? "on" : ""}" data-set="bgArt" data-v="${k}"><span class="arti" style="${artStyle(k)}"></span><b>${v.n}</b></button>`).join("")}</div>` : `<div class="thg">${Object.entries(THEMES).map(([k, v]) => `<button aria-pressed="${g.theme === k}" class="thc ${g.theme === k ? "on" : ""}" data-set="theme" data-v="${k}" style="--a:${v.bg};--b2:${v.pc};--l:${v.line};--g2:${v.good}"><span class="thp"><i></i><i></i><b></b></span>${esc(v.n)}</button>`).join("")}</div>`}
   ${over ? "\u05D1\u05D7\u05D9\u05E8\u05EA \u05E2\u05E8\u05DB\u05D4 \u05EA\u05D7\u05DC\u05D9\u05E3 \u05D0\u05EA \u05D4\u05E6\u05D1\u05E2\u05D9\u05DD \u05D4\u05D0\u05D9\u05E9\u05D9\u05D9\u05DD \u05D1\u05DE\u05E9\u05D7\u05E7 \u05D4\u05D6\u05D4." : ""}`, "\u05E2\u05E8\u05DB\u05EA \u05E6\u05D1\u05E2\u05D9\u05DD \u05D0\u05D5 \u05D8\u05E4\u05D8 \u05DE\u05D0\u05D5\u05D9\u05E8")}
@@ -9940,12 +11202,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } catch (e) {
     }
   };
+  const PICK_TABS = [["mine", "folder", "\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9"], ["lib", "smile", "\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9"], ["sym", "chat", "\u05E1\u05DE\u05DC\u05D9\u05DD"]];
+  const pickTabs = (ids, on, key = "mt") => {
+    const list = PICK_TABS.filter((t) => ids.includes(t[0]));
+    return list.length < 2 ? "" : `<div class="mtabs mt-slide" role="tablist" aria-label="\u05DE\u05D0\u05D9\u05E4\u05D4 \u05DC\u05E7\u05D7\u05EA \u05D0\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" style="--n:${list.length};--i:${list.findIndex((t) => t[0] === on)}"><i class="mt-pill" aria-hidden="true"></i>${list.map(([id, icon, name]) => `<button class="${id === on ? "on" : ""}" data-${key}="${id}" role="tab" aria-selected="${id === on}">${ic(icon)}${name}</button>`).join("")}</div>`;
+  };
+  let swapT = 0;
   const SYMSRC = {
-    "\u05DB\u05D0\u05D1 \u05D5\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA": "\u05DB\u05D0\u05D1 \u05D1\u05D8\u05DF 28765 28766 10264|\u05DB\u05D0\u05D1 \u05E8\u05D0\u05E9 28753 28754|\u05DB\u05D0\u05D1 \u05D0\u05D5\u05D6\u05E0\u05D9\u05D9\u05DD 28777|\u05DB\u05D0\u05D1 \u05D2\u05E8\u05D5\u05DF 28761 28762|\u05DB\u05D0\u05D1 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD 28757 28758 10263|\u05DB\u05D0\u05D1 \u05D2\u05D1 28785 28786|\u05DB\u05D0\u05D1 2367|\u05D7\u05D5\u05DD 5470 28729|\u05D7\u05D5\u05DC\u05D4 3308 28741|\u05DC\u05D4\u05E7\u05D9\u05D0 2777 28739|\u05E9\u05D9\u05E2\u05D5\u05DC 35585|\u05DC\u05D4\u05E9\u05EA\u05E2\u05DC 3406 26507|\u05DC\u05D4\u05EA\u05E2\u05D8\u05E9 35965|\u05E0\u05D6\u05DC\u05EA 25249|\u05E1\u05D7\u05E8\u05D7\u05D5\u05E8\u05EA 35569|\u05D1\u05D7\u05D9\u05DC\u05D4 38403 38404|\u05E9\u05DC\u05E9\u05D5\u05DC 7023|\u05E2\u05E6\u05D9\u05E8\u05D5\u05EA 7097 28737|\u05D3\u05D9\u05DE\u05D5\u05DD 39616|\u05E4\u05DC\u05E1\u05D8\u05E8 8331|\u05D0\u05DC\u05E8\u05D2\u05D9\u05D4 31662 31823|\u05DC\u05E0\u05D5\u05D7 31937 28649|\u05EA\u05E8\u05D5\u05E4\u05D4 2855 30119|\u05DC\u05E7\u05D7\u05EA \u05EA\u05E8\u05D5\u05E4\u05D4 30120|\u05E8\u05D5\u05E4\u05D0 2467|\u05D0\u05D7\u05D5\u05EA 35307|\u05DE\u05D3\u05D7\u05D5\u05DD 32051|\u05DC\u05D4\u05D6\u05D9\u05E2 8469|\u05E7\u05E8 35557 26865|\u05D7\u05DD 28655 26716|\u05E2\u05D9\u05D9\u05E3 31925",
-    "\u05E8\u05D2\u05E9\u05D5\u05EA": "\u05E9\u05DE\u05D7 3250 3245|\u05E2\u05E6\u05D5\u05D1 31939 2606|\u05DB\u05D5\u05E2\u05E1 31884 21820|\u05DE\u05E4\u05D7\u05D3 31896 2261|\u05DE\u05D5\u05E4\u05EA\u05E2 32170|\u05DE\u05E9\u05D5\u05E2\u05DE\u05DD 31744|\u05E2\u05E6\u05D1\u05E0\u05D9 38930 37176|\u05E8\u05D2\u05D5\u05E2 37828|\u05DE\u05EA\u05D1\u05D9\u05D9\u05E9 31750|\u05D1\u05D9\u05D9\u05E9\u05DF 8707|\u05D2\u05D0\u05D4 31408|\u05DE\u05D0\u05D5\u05D4\u05D1 31995|\u05DE\u05D1\u05D5\u05DC\u05D1\u05DC 31855|\u05DE\u05D5\u05D3\u05D0\u05D2 26985|\u05D1\u05D5\u05D3\u05D3 39247|\u05E7\u05E0\u05D0\u05D9 30630|\u05E0\u05E8\u05D2\u05E9 39090|\u05DC\u05D1\u05DB\u05D5\u05EA 32298 28645|\u05DC\u05E6\u05D7\u05D5\u05E7 13354|\u05DC\u05E6\u05E2\u05D5\u05E7 4686 31125",
+    "\u05DB\u05D0\u05D1 \u05D5\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA": "\u05DB\u05D0\u05D1 \u05D1\u05D8\u05DF 28765 28766 10264|\u05DB\u05D0\u05D1 \u05E8\u05D0\u05E9 28753 28754|\u05DB\u05D0\u05D1 \u05D0\u05D5\u05D6\u05E0\u05D9\u05D9\u05DD 28777|\u05DB\u05D0\u05D1 \u05D2\u05E8\u05D5\u05DF 28761 28762|\u05DB\u05D0\u05D1 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD 28757 28758 10263|\u05DB\u05D0\u05D1 \u05D2\u05D1 28785 28786|\u05DB\u05D0\u05D1 2367|\u05D7\u05D5\u05DD 5470 28729|\u05D7\u05D5\u05DC\u05D4 3308 28741|\u05DC\u05D4\u05E7\u05D9\u05D0 2777 28739|\u05E9\u05D9\u05E2\u05D5\u05DC 35585|\u05DC\u05D4\u05E9\u05EA\u05E2\u05DC 3406 26507|\u05DC\u05D4\u05EA\u05E2\u05D8\u05E9 35965|\u05E0\u05D6\u05DC\u05EA 26384|\u05E1\u05D7\u05E8\u05D7\u05D5\u05E8\u05EA 35569|\u05D1\u05D7\u05D9\u05DC\u05D4 38403 38404|\u05E9\u05DC\u05E9\u05D5\u05DC 7023|\u05E2\u05E6\u05D9\u05E8\u05D5\u05EA 7097 28737|\u05D3\u05D9\u05DE\u05D5\u05DD 39616|\u05E4\u05DC\u05E1\u05D8\u05E8 8331|\u05D0\u05DC\u05E8\u05D2\u05D9\u05D4 31662 31823|\u05DC\u05E0\u05D5\u05D7 31937 28649|\u05EA\u05E8\u05D5\u05E4\u05D4 2855 30119|\u05DC\u05E7\u05D7\u05EA \u05EA\u05E8\u05D5\u05E4\u05D4 30120|\u05E8\u05D5\u05E4\u05D0 2467|\u05D0\u05D7\u05D5\u05EA 35307|\u05DE\u05D3\u05D7\u05D5\u05DD 32051|\u05DC\u05D4\u05D6\u05D9\u05E2 8469|\u05E7\u05E8 35557 26865|\u05D7\u05DD 28655 26716|\u05E2\u05D9\u05D9\u05E3 31925",
+    "\u05E8\u05D2\u05E9\u05D5\u05EA": "\u05E9\u05DE\u05D7 3250 3245|\u05E2\u05E6\u05D5\u05D1 31939 2606|\u05DB\u05D5\u05E2\u05E1 31884 21820|\u05DE\u05E4\u05D7\u05D3 31896 2261|\u05DE\u05D5\u05E4\u05EA\u05E2 32170|\u05DE\u05E9\u05D5\u05E2\u05DE\u05DD 31744|\u05E2\u05E6\u05D1\u05E0\u05D9 38930 37176|\u05E8\u05D2\u05D5\u05E2 38932 37828|\u05DE\u05EA\u05D1\u05D9\u05D9\u05E9 31750|\u05D1\u05D9\u05D9\u05E9\u05DF 8707|\u05D2\u05D0\u05D4 31408|\u05DE\u05D0\u05D5\u05D4\u05D1 31995|\u05DE\u05D1\u05D5\u05DC\u05D1\u05DC 31855|\u05DE\u05D5\u05D3\u05D0\u05D2 26985|\u05D1\u05D5\u05D3\u05D3 39247|\u05E7\u05E0\u05D0\u05D9 30630|\u05E0\u05E8\u05D2\u05E9 39090|\u05DC\u05D1\u05DB\u05D5\u05EA 32298 28645|\u05DC\u05E6\u05D7\u05D5\u05E7 35555|\u05DC\u05E6\u05E2\u05D5\u05E7 4686 31125",
     "\u05E6\u05E8\u05DB\u05D9\u05DD \u05D5\u05D1\u05E7\u05E9\u05D5\u05EA": "\u05E2\u05D6\u05E8\u05D4 12252 19524|\u05DC\u05E2\u05D6\u05D5\u05E8 32648|\u05DC\u05E9\u05EA\u05D5\u05EA 2276 29716|\u05DC\u05D0\u05DB\u05D5\u05DC 2349 28641|\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD 2430 33936|\u05DC\u05D4\u05E9\u05EA\u05D9\u05DF 3429|\u05E8\u05E2\u05D1 31890|\u05E6\u05DE\u05D0 32140|\u05DC\u05D9\u05E9\u05D5\u05DF 2369 28623|\u05D4\u05E4\u05E1\u05E7\u05D4 27339|\u05DC\u05D7\u05DB\u05D5\u05EA 28677 16697|\u05DC\u05D4\u05E4\u05E1\u05D9\u05E7 37185|\u05D3\u05D9 28429|\u05E2\u05D5\u05D3 26913|\u05DB\u05DF 5584 31973 34521|\u05DC\u05D0 5526 31859|\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4 5441|\u05D0\u05E0\u05D9 \u05DC\u05D0 \u05E8\u05D5\u05E6\u05D4 6156|\u05E9\u05E7\u05D8 5936 25453|\u05E8\u05E2\u05E9 24832|\u05DC\u05D4\u05E7\u05E9\u05D9\u05D1 2381 28659|\u05DC\u05D4\u05E1\u05EA\u05DB\u05DC 2474 28673|\u05D7\u05D9\u05D1\u05D5\u05E7 4550|\u05DC\u05D7\u05D1\u05E7 6023|\u05DC\u05D1\u05D3 7253 39247|\u05D1\u05D9\u05D7\u05D3 39181|\u05DC\u05E1\u05D9\u05D9\u05DD 32814|\u05DC\u05D0 \u05D9\u05D5\u05D3\u05E2 7180|\u05EA\u05D5\u05D3\u05D4 8128 31206|\u05D1\u05D1\u05E7\u05E9\u05D4 8194 38907|\u05E1\u05DC\u05D9\u05D7\u05D4 38361 38360|\u05E9\u05DC\u05D5\u05DD 34567 6009",
     "\u05D4\u05D9\u05D2\u05D9\u05D9\u05E0\u05D4": "\u05DC\u05E9\u05D8\u05D5\u05E3 \u05D9\u05D3\u05D9\u05D9\u05DD 2443 8975|\u05DC\u05E6\u05D7\u05E6\u05D7 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD 27489 31880|\u05DC\u05D4\u05EA\u05E7\u05DC\u05D7 26803 27728|\u05DE\u05E7\u05DC\u05D7\u05EA 2370 15904|\u05D0\u05DE\u05D1\u05D8\u05D9\u05D4 2272|\u05DC\u05D4\u05EA\u05E8\u05D7\u05E5 2271|\u05DC\u05E9\u05D8\u05D5\u05E3 \u05E4\u05E0\u05D9\u05DD 34775 34611|\u05DC\u05D4\u05E1\u05EA\u05E8\u05E7 2512 22029|\u05DC\u05E0\u05D2\u05D1 17271|\u05E1\u05D1\u05D5\u05DF 8094|\u05E9\u05DE\u05E4\u05D5 2699|\u05DE\u05D2\u05D1\u05EA 2593|\u05E0\u05D9\u05D9\u05E8 \u05D8\u05D5\u05D0\u05DC\u05D8 2862 37261|\u05DE\u05D1\u05E8\u05E9\u05EA \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD 2694|\u05DE\u05E9\u05D7\u05EA \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD 2858|\u05D7\u05D9\u05EA\u05D5\u05DC 22017|\u05DC\u05D2\u05D6\u05D5\u05E8 \u05E6\u05D9\u05E4\u05D5\u05E8\u05E0\u05D9\u05D9\u05DD 10152|\u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05DE\u05D9\u05DD 36601|\u05D3\u05D0\u05D5\u05D3\u05D5\u05E8\u05E0\u05D8 2735|\u05EA\u05D7\u05D1\u05D5\u05E9\u05EA \u05D4\u05D9\u05D2\u05D9\u05D9\u05E0\u05D9\u05EA 3018",
-    "\u05DC\u05D4\u05EA\u05DC\u05D1\u05E9": "\u05DC\u05D4\u05EA\u05DC\u05D1\u05E9 6627|\u05DC\u05D4\u05EA\u05E4\u05E9\u05D8 11233|\u05D7\u05D5\u05DC\u05E6\u05D4 2309 13640|\u05DE\u05DB\u05E0\u05E1\u05D9\u05D9\u05DD 2565 7193|\u05D2\u05E8\u05D1\u05D9\u05D9\u05DD 2298|\u05E0\u05E2\u05DC\u05D9\u05D9\u05DD 24801|\u05DC\u05E0\u05E2\u05D5\u05DC \u05E0\u05E2\u05DC\u05D9\u05D9\u05DD 37934|\u05DE\u05E2\u05D9\u05DC 2242 2319|\u05DB\u05D5\u05D1\u05E2 2572|\u05E9\u05DE\u05DC\u05D4 2613|\u05D7\u05E6\u05D0\u05D9\u05EA 2391|\u05EA\u05D7\u05EA\u05D5\u05E0\u05D9\u05DD 2303 2289|\u05E4\u05D9\u05D2'\u05DE\u05D4 2522|\u05DE\u05E9\u05E7\u05E4\u05D9\u05D9\u05DD 3329|\u05E6\u05E2\u05D9\u05E3 2290|\u05DB\u05E4\u05E4\u05D5\u05EA 2415 2927|\u05E1\u05E0\u05D3\u05DC\u05D9\u05DD 2556|\u05D1\u05D2\u05D3 \u05D9\u05DD 2270 2601|\u05EA\u05D9\u05E7 27620",
+    "\u05DC\u05D4\u05EA\u05DC\u05D1\u05E9": "\u05DC\u05D4\u05EA\u05DC\u05D1\u05E9 6627|\u05DC\u05D4\u05EA\u05E4\u05E9\u05D8 11233|\u05D7\u05D5\u05DC\u05E6\u05D4 2309 13640|\u05DE\u05DB\u05E0\u05E1\u05D9\u05D9\u05DD 2565 7193|\u05D2\u05E8\u05D1\u05D9\u05D9\u05DD 2298|\u05E0\u05E2\u05DC\u05D9\u05D9\u05DD 24801|\u05DC\u05E0\u05E2\u05D5\u05DC \u05E0\u05E2\u05DC\u05D9\u05D9\u05DD 37934|\u05DE\u05E2\u05D9\u05DC 2242 2319|\u05DB\u05D5\u05D1\u05E2 2572|\u05E9\u05DE\u05DC\u05D4 2613|\u05D7\u05E6\u05D0\u05D9\u05EA 2391|\u05EA\u05D7\u05EA\u05D5\u05E0\u05D9\u05DD 2303 2289|\u05E4\u05D9\u05D2'\u05DE\u05D4 2522|\u05DE\u05E9\u05E7\u05E4\u05D9\u05D9\u05DD 3329|\u05E6\u05E2\u05D9\u05E3 2290|\u05DB\u05E4\u05E4\u05D5\u05EA 2415 2927|\u05E1\u05E0\u05D3\u05DC\u05D9\u05DD 2556|\u05D1\u05D2\u05D3 \u05D9\u05DD 2270 2601|\u05EA\u05D9\u05E7 2475 27620",
     "\u05E4\u05E2\u05D5\u05DC\u05D5\u05EA": "\u05DC\u05E9\u05D7\u05E7 2439 23392 35717|\u05DC\u05E7\u05E8\u05D5\u05D0 28643 31680|\u05DC\u05DB\u05EA\u05D5\u05D1 2380|\u05DC\u05E6\u05D9\u05D9\u05E8 8088 5574|\u05DC\u05E6\u05D1\u05D5\u05E2 2348|\u05DC\u05D2\u05D6\u05D5\u05E8 2547|\u05DC\u05D4\u05D3\u05D1\u05D9\u05E7 2511|\u05DC\u05E9\u05D9\u05E8 32015 28657|\u05DC\u05E8\u05E7\u05D5\u05D3 35747|\u05DC\u05E8\u05D5\u05E5 2719 28439|\u05DC\u05DC\u05DB\u05EA 2432|\u05DC\u05E7\u05E4\u05D5\u05E5 28447 2804|\u05DC\u05E9\u05D1\u05EA 2801 30051|\u05DC\u05E2\u05DE\u05D5\u05D3 13368|\u05DC\u05E9\u05D7\u05D5\u05EA 6568|\u05DC\u05D3\u05D1\u05E8 36544|\u05DC\u05D7\u05E9\u05D5\u05D1 31847|\u05DC\u05E4\u05EA\u05D5\u05D7 6875 2637|\u05DC\u05E1\u05D2\u05D5\u05E8 7056 2697|\u05DC\u05EA\u05EA 28431|\u05DC\u05E7\u05D7\u05EA 24208|\u05DC\u05D6\u05E8\u05D5\u05E7 6542 28449|\u05DC\u05D1\u05E9\u05DC 3235|\u05DC\u05E0\u05E7\u05D5\u05EA 3351|\u05DC\u05E1\u05D3\u05E8 8680|\u05DC\u05E7\u05E0\u05D5\u05EA 8985|\u05DC\u05D8\u05D9\u05D9\u05DC 4670|\u05DC\u05E0\u05E1\u05D5\u05E2 28173|\u05DC\u05D1\u05E0\u05D5\u05EA 2713|\u05DC\u05D7\u05E4\u05E9 6946|\u05DC\u05E6\u05DC\u05DD 7108|\u05DC\u05D4\u05EA\u05E7\u05E9\u05E8 38375|\u05DC\u05E6\u05E4\u05D5\u05EA \u05D1\u05D8\u05DC\u05D5\u05D5\u05D9\u05D6\u05D9\u05D4 2782 28661",
     "\u05D1\u05D9\u05EA \u05D4\u05E1\u05E4\u05E8": "\u05D1\u05D9\u05EA \u05E1\u05E4\u05E8 3082 32446|\u05DB\u05D9\u05EA\u05D4 9911 33072|\u05DE\u05D5\u05E8\u05D4 28003 28002|\u05EA\u05DC\u05DE\u05D9\u05D3 5900 32666|\u05DE\u05D7\u05D1\u05E8\u05EA 2359|\u05E1\u05E4\u05E8 25191 2450|\u05E2\u05D9\u05E4\u05E8\u05D5\u05DF 2440|\u05DE\u05D7\u05E7 2409|\u05DE\u05E1\u05E4\u05E8\u05D9\u05D9\u05DD 6664|\u05D3\u05D1\u05E7 2510 2709|\u05E7\u05DC\u05DE\u05E8 8575|\u05D9\u05DC\u05E7\u05D5\u05D8 2475|\u05DC\u05D5\u05D7 2526|\u05DE\u05D7\u05E9\u05D1 7190|\u05D8\u05D0\u05D1\u05DC\u05D8 28099|\u05D7\u05E6\u05E8 33064 33065|\u05D4\u05E4\u05E1\u05E7\u05D4 36109|\u05E9\u05D9\u05E2\u05D5\u05E8 30030|\u05D4\u05EA\u05E2\u05DE\u05DC\u05D5\u05EA 13036|\u05DE\u05EA\u05DE\u05D8\u05D9\u05E7\u05D4 36373|\u05DC\u05D4\u05E8\u05D9\u05DD \u05D9\u05D3 28420 28421|\u05DC\u05E2\u05D1\u05D5\u05D3 2599 34393|\u05DE\u05E4\u05D2\u05E9 27575 34325|\u05D7\u05D1\u05E8 8487|\u05D7\u05D1\u05E8\u05D9\u05DD 2255|\u05D0\u05D5\u05D8\u05D5\u05D1\u05D5\u05E1 2262 2263",
     "\u05D0\u05E0\u05E9\u05D9\u05DD": "\u05D0\u05DE\u05D0 31148|\u05D0\u05D1\u05D0 2497 31146|\u05D0\u05D7 2423|\u05D0\u05D7\u05D5\u05EA 2422|\u05E1\u05D1\u05D0 23718 2244|\u05E1\u05D1\u05EA\u05D0 23710 2243|\u05EA\u05D9\u05E0\u05D5\u05E7 2275|\u05D9\u05DC\u05D3 7176 2485|\u05D9\u05DC\u05D3\u05D4 27509 2484|\u05DE\u05E9\u05E4\u05D7\u05D4 2392 11728|\u05D7\u05D1\u05E8 8487|\u05D7\u05D1\u05E8\u05D4 8486|\u05D0\u05E0\u05D9 7309|\u05D0\u05EA\u05D4 31801 7289|\u05D0\u05E0\u05D7\u05E0\u05D5 31672|\u05DE\u05D5\u05E8\u05D4 28003 28002|\u05E8\u05D5\u05E4\u05D0 2467|\u05E0\u05D4\u05D2 3019|\u05E9\u05D5\u05D8\u05E8 5547|\u05DB\u05D1\u05D0\u05D9 2664|\u05E7\u05DC\u05D9\u05E0\u05D0\u05D9\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA 2454|\u05E4\u05D9\u05D6\u05D9\u05D5\u05EA\u05E8\u05E4\u05D9\u05E1\u05D8 38688|\u05E4\u05E1\u05D9\u05DB\u05D5\u05DC\u05D5\u05D2 32976|\u05DE\u05D8\u05E4\u05DC 15992",
@@ -9959,8 +11227,29 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const n = parts.filter((p) => !/^\d+$/.test(p)).join(" ");
     for (const id of ids) SYMS.push({ id: +id, n, c });
   }
-  const symURL = (id) => "https://static.arasaac.org/pictograms/" + id + "/" + id + "_300.png", SYM_SKIP = /* @__PURE__ */ new Set([36426]), symCache = /* @__PURE__ */ new Map();
-  let symQ = "", symSeq = 0;
+  {
+    const have = new Set(SYMS.map((s) => s.id + "|" + s.n));
+    for (const board3 of READY) for (const item of board3.items) if (item.sym && !have.has(item.sym + "|" + item.text)) {
+      have.add(item.sym + "|" + item.text);
+      SYMS.push({ id: item.sym, n: item.text, c: "" });
+    }
+  }
+  const SYM_SKIP = /* @__PURE__ */ new Set([36426]), symCache = /* @__PURE__ */ new Map();
+  let symQ = "", symSeq = 0, symFor = "";
+  const SYM_STOP = ["\u05D0\u05E0\u05D9", "\u05DC\u05D9", "\u05D0\u05EA", "\u05E9\u05DC", "\u05DC\u05D0", "\u05E8\u05D5\u05E6\u05D4", "\u05E6\u05E8\u05D9\u05DA", "\u05E6\u05E8\u05D9\u05DB\u05D4", "\u05E2\u05DD", "\u05E2\u05DC", "\u05D0\u05E4\u05E9\u05E8", "\u05D9\u05E9"], SYM_FIN = { "\u05DA": "\u05DB", "\u05DD": "\u05DE", "\u05DF": "\u05E0", "\u05E3": "\u05E4", "\u05E5": "\u05E6" };
+  const symWords = (q) => {
+    const all = q.replace(/[^\u05d0-\u05ea\s]/g, "").split(/\s+/).filter(Boolean), w = all.filter((x) => !SYM_STOP.includes(x));
+    return w.length ? w : all;
+  };
+  const symRoot = (w) => {
+    let x = w;
+    if (x.length > 4) x = x.replace(/^(לה|מת|הת|[להמ])/, "");
+    if (x.length === 4) x = x.replace(/^[להמ](?=...)/, "");
+    if (x.length > 4) x = x.replace(/(ים|ות)$/, "");
+    if (x.length > 3) x = x.replace(/[התי]$/, "");
+    const y = x.replace(/(?!^)[וי]/g, "");
+    return (y.length > 1 ? y : x).replace(/[ךםןףץ]$/, (c) => SYM_FIN[c]);
+  };
   function symFetch(kind, q) {
     return __async(this, null, function* () {
       try {
@@ -9993,19 +11282,27 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }
   const symCard = (s) => `<button class="li sym" data-sym="${s.id}" data-sn="${esc(s.n)}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${symURL(s.id)}" alt="" loading="lazy" onerror="this.closest('button').hidden=true"><small>${esc(s.n)}</small></button>`;
+  let symPainted = null;
   function symGrid() {
     return __async(this, null, function* () {
       const grid = $("#symgrid"), q = symQ.trim(), seq = ++symSeq;
       if (!grid) return;
       const section = (cat, items) => `<section class="emoji-section" data-sym-section="${esc(cat)}"><h4>${esc(cat)}</h4><div class="emoji-section-grid">${items.map(symCard).join("")}</div></section>`;
       if (!q) {
-        grid.innerHTML = Object.keys(SYMSRC).map((cat) => section(cat, SYMS.filter((s) => s.c === cat))).join("");
+        const near = symLocal2(symFor), fits = (list) => list.length ? section("\u05DE\u05EA\u05D0\u05D9\u05DD \u05DC\u05F4" + symFor + "\u05F4", list) : "";
+        grid.innerHTML = `<div id="symfits">${fits(near.slice(0, 12))}</div>` + Object.keys(SYMSRC).map((cat) => section(cat, SYMS.filter((s) => s.c === cat))).join("");
+        symPainted == null ? void 0 : symPainted();
+        if (symFor && near.length < 4) {
+          const found2 = yield symSearch(symFor), box = $("#symfits");
+          if (seq === symSeq && box && (found2 == null ? void 0 : found2.length)) box.innerHTML = fits([...near, ...found2.filter((s) => !near.some((n) => n.id === s.id))].slice(0, 12));
+        }
         return;
       }
-      const local = SYMS.filter((s, i, a) => s.n.includes(q) && a.findIndex((o) => o.id === s.id) === i).sort((a, b) => (b.n === q) - (a.n === q)), ready = symCache.get(q);
+      const local = symLocal2(q), ready = symCache.get(q);
       const paint = (list, note) => {
         const ids = new Set(local.map((s) => s.id)), items = [...local, ...list.filter((s) => !ids.has(s.id))];
         grid.innerHTML = (items.length ? section("\u05EA\u05D5\u05E6\u05D0\u05D5\u05EA \u05D7\u05D9\u05E4\u05D5\u05E9", items) : "") + (note ? `<p class="hint sym-note">${note}</p>` : "");
+        symPainted == null ? void 0 : symPainted();
       };
       if (ready) return paint(ready, ready.length || local.length ? "" : "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05E1\u05DE\u05DC. \u05E0\u05E1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05E7\u05E6\u05E8\u05D4 \u05D0\u05D5 \u05D0\u05D7\u05E8\u05EA.");
       paint([], "\u05DE\u05D7\u05E4\u05E9\u05D9\u05DD \u05E1\u05DE\u05DC\u05D9\u05DD\u2026");
@@ -10016,7 +11313,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       paint(found || [], !found ? "\u05D4\u05D7\u05D9\u05E4\u05D5\u05E9 \u05DC\u05D0 \u05D6\u05DE\u05D9\u05DF \u05DB\u05E8\u05D2\u05E2. \u05D1\u05D3\u05E7\u05D5 \u05E9\u05D9\u05E9 \u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8." : found.length || local.length ? "" : "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05E1\u05DE\u05DC. \u05E0\u05E1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05E7\u05E6\u05E8\u05D4 \u05D0\u05D5 \u05D0\u05D7\u05E8\u05EA.");
     });
   }
-  const MEDIA = /* @__PURE__ */ new Map();
+  const pickTabOf = (o) => isSym(o.img) ? "sym" : safeSrc(o.img) ? "mine" : o.emoji ? "lib" : MEDIA.size ? "mine" : "lib";
+  const MEDIA = /* @__PURE__ */ new Map(), freshMedia = /* @__PURE__ */ new Set();
   let mDbl = null;
   $("#modal").addEventListener("dblclick", (e) => {
     mDbl && mDbl(e);
@@ -10090,9 +11388,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const target = libraryDrop;
     if (!(target == null ? void 0 : target.owner.isConnected) || !e.target.closest(".storage-browser")) return;
     e.preventDefault();
-    uploadToLib(e.dataTransfer.files, { folder: target.folder, onDone: () => {
+    uploadToLib(e.dataTransfer.files, { folder: target.folder, photo: target.photo, mx: target.mx, onDone: (ids) => {
       if (target.owner.isConnected) {
         mQuery = "";
+        ids.forEach((id) => freshMedia.add(id));
         target.redraw();
       }
     } });
@@ -10100,18 +11399,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let transferBusy = false, transferCloseTimer;
   function uploadToLib(_0) {
     return __async(this, arguments, function* (files, options = {}) {
-      const fl = [...files].filter((f) => /^(image|video)\//.test(f.type));
-      if (!fl.length) return toast2("\u05D1\u05D7\u05E8\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05D5 \u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD \u05DC\u05D4\u05E2\u05DC\u05D0\u05D4.");
-      if (fl.length < files.length) toast2("\u05E7\u05D1\u05E6\u05D9\u05DD \u05E9\u05D0\u05D9\u05E0\u05DD \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E1\u05E8\u05D8\u05D5\u05DF \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5.");
+      const fl = [...files].filter((f) => (options.photo ? /^image\// : /^(image|video)\//).test(f.type));
+      if (!fl.length) return toast2(options.photo ? "\u05D1\u05D7\u05E8\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DC\u05D4\u05E2\u05DC\u05D0\u05D4." : "\u05D1\u05D7\u05E8\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05D5 \u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD \u05DC\u05D4\u05E2\u05DC\u05D0\u05D4.");
+      if (fl.length < files.length) toast2(options.photo ? "\u05DB\u05D0\u05DF \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E2\u05DC\u05D5\u05EA \u05E8\u05E7 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA." : "\u05E7\u05D1\u05E6\u05D9\u05DD \u05E9\u05D0\u05D9\u05E0\u05DD \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E1\u05E8\u05D8\u05D5\u05DF \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5.");
       const job = beginTransfer2(fl.length, "\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D1\u05E6\u05D9\u05DD \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF");
       if (!job) return;
-      const folder = options.folder || mFolder || "\u05DB\u05DC\u05DC\u05D9";
+      const folder = options.folder || mFolder || "\u05DB\u05DC\u05DC\u05D9", added = [];
       try {
         for (const f of fl) {
           job.progress(0, "\u05DE\u05DB\u05D9\u05DF \u05D0\u05EA " + f.name);
           try {
-            const img = yield procImg(f, void 0, (p) => job.progress(p, f.name));
-            addToLib2(img, nameOf(f) || "\u05EA\u05DE\u05D5\u05E0\u05D4", folder);
+            const img = yield procImg(f, options.mx, (p) => job.progress(p, f.name));
+            added.push(addToLib2(img, nameOf(f) || "\u05EA\u05DE\u05D5\u05E0\u05D4", folder));
             job.step();
           } catch (e) {
             job.step(false);
@@ -10119,7 +11418,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         }
       } finally {
         job.finish();
-        if (options.onDone) options.onDone();
+        if (options.onDone) options.onDone(added);
         else libRedraw && $(".mgrid") && libRedraw();
         typeof HTAB !== "undefined" && HTAB === "files" && view === "home" && renderFiles2();
       }
@@ -10225,7 +11524,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           }).join("");
         }
       }
-      const css = `@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Rubik,Arial,sans-serif;direction:rtl;color:#111;margin:0;padding:10px}
+      if (usesSym(g)) body += SYM_CREDIT;
+      const css = `@page{size:A4;margin:12mm}.sym-credit{font-size:11px;text-align:center}*{box-sizing:border-box}body{font-family:Rubik,Arial,sans-serif;direction:rtl;color:#111;margin:0;padding:10px}
  .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #111;padding-bottom:8px;margin-bottom:12px}.top h1{margin:0;font-size:28px}.nm{font-size:16px}
  .pbtn{position:fixed;left:12px;top:12px;font:700 16px Rubik,Arial;padding:10px 18px;border-radius:12px;border:0;background:#58cc02;color:#fff;cursor:pointer}@media print{.pbtn{display:none}}
  .ins{font-size:18px;font-weight:700;margin:6px 0 12px}.focus{background:#fff3c4;border-radius:10px;padding:8px 12px;font-weight:700;margin-bottom:10px}
@@ -10447,40 +11747,9 @@ ${printCSS}</style>
     const fs = [...e.target.files];
     e.target.value = "";
     $("#fimg").multiple = true;
-    if (typeof pickTarget === "string" && pickTarget.startsWith("@stu:")) {
-      const n = pickTarget.slice(5);
-      pickTarget = null;
-      $("#fimg").accept = $("#fimg").dataset.oacc || $("#fimg").accept;
-      if (!fs[0]) return;
-      toast2("\u05DE\u05E2\u05DC\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D4\u2026");
-      try {
-        const img = yield procImg(fs[0], 400);
-        setStuInfo2(n, { img, emoji: "" });
-        toast2("\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E0\u05E9\u05DE\u05E8\u05D4");
-        if (!$("#modal").hidden && stuEdit === n) settingsModal2();
-      } catch (er) {
-        toast2("\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4");
-      }
-      return;
-    }
     if (pickTarget === "@lib") {
       pickTarget = null;
       return uploadToLib(fs);
-    }
-    if (pickTarget === "@bg") {
-      const target = E;
-      pickTarget = null;
-      if (!fs[0]) return;
-      toast2("\u05DE\u05E2\u05DC\u05D4 \u05EA\u05DE\u05D5\u05E0\u05EA \u05E8\u05E7\u05E2\u2026");
-      try {
-        const img = yield procImg(fs[0], ASSETS ? 1400 : 900);
-        if (E !== target) return;
-        E.bgImg = img;
-        change2();
-      } catch (er) {
-        toast2("\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4");
-      }
-      return;
     }
     if (pickTarget) {
       const p = pickTarget;
@@ -10507,6 +11776,8 @@ ${printCSS}</style>
     var _a2;
     if (e.target.matches("details[data-tone]")) activeTone = ((_a2 = ed.querySelector("[data-tone][open]")) == null ? void 0 : _a2.dataset.tone) || "";
   }, true);
+  const DESIGNS = { sort: [["", "\u05E1\u05DC\u05D9\u05DD \u05D5\u05DE\u05D3\u05E3", '<path d="M6 16h48" stroke="#c98d52" stroke-width="4"/><circle cx="16" cy="10" r="5" fill="#ff6b6b"/><circle cx="30" cy="10" r="5" fill="#58cc02"/><circle cx="44" cy="10" r="5" fill="#ffc800"/><path d="M7 25h21l-3 15H10z" fill="#d99a4e"/><path d="M32 25h21l-3 15H35z" fill="#8fbf3f"/><path d="M5 25h25M30 25h25" stroke="#a86f30" stroke-width="3"/>'], ["classic", "\u05E7\u05DC\u05D0\u05E1\u05D9", '<rect x="5" y="4" width="23" height="21" rx="4" fill="#fff" stroke="#58cc02" stroke-width="2"/><rect x="32" y="4" width="23" height="21" rx="4" fill="#fff" stroke="#ff9600" stroke-width="2"/><rect x="8" y="30" width="12" height="12" rx="3" fill="#cdefff"/><rect x="24" y="30" width="12" height="12" rx="3" fill="#ffe1a8"/><rect x="40" y="30" width="12" height="12" rx="3" fill="#ffd6e7"/>']] };
+  const designPick = (g, attr) => `<div class="dsgs">${DESIGNS[g.type].map(([v, l, art]) => `<button type="button" class="dsg ${(g.design || "") === v ? "on" : ""}" aria-pressed="${(g.design || "") === v}" ${attr(v)}><svg viewBox="0 0 60 46" aria-hidden="true">${art}</svg><b>${l}</b></button>`).join("")}</div><p class="dsg-note">${["hc", "min"].includes(g.theme) ? "\u05D1\u05E2\u05E8\u05DB\u05EA \u05D4\u05E6\u05D1\u05E2\u05D9\u05DD \u05E9\u05D1\u05D7\u05E8\u05EA\u05DD \u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05D5\u05E6\u05D2 \u05D1\u05E2\u05D9\u05E6\u05D5\u05D1 \u05D4\u05E7\u05DC\u05D0\u05E1\u05D9." : "\u05D8\u05E4\u05D8 \u05D0\u05D5 \u05E6\u05D1\u05E2 \u05E8\u05E7\u05E2 \u05DE\u05E9\u05E0\u05D9\u05DD \u05E8\u05E7 \u05D0\u05EA \u05D4\u05E7\u05D9\u05E8 \u05E9\u05DE\u05D0\u05D7\u05D5\u05E8."}</p>`;
   ed.addEventListener("toggle", (e) => {
     var _a2;
     const menu = e.target;
@@ -10731,15 +12002,13 @@ ${printCSS}</style>
     if (a === "undo") return undo2();
     if (a === "redo") return redo2();
     if (a === "sayi") return say2(E.instr || T[E.type].ins, true);
-    if (a === "pick") {
-      pickTarget = null;
-      $("#fimg").multiple = true;
-      return $("#fimg").click();
-    }
     if (a === "bgimg") {
-      pickTarget = "@bg";
-      $("#fimg").multiple = false;
-      return $("#fimg").click();
+      const target = E;
+      return pickMedia2({ title: "\u05EA\u05DE\u05D5\u05E0\u05EA \u05E8\u05E7\u05E2", tabs: ["mine"], photo: true, mx: 1400, onPick: (x) => {
+        if (E !== target) return;
+        E.bgImg = x.img;
+        change2();
+      } });
     }
     if (a === "bgrm") {
       E.bgImg = "";
@@ -10786,32 +12055,15 @@ ${printCSS}</style>
       });
       return toast2("\u05D4\u05D2\u05DC\u05D2\u05DC \u05DE\u05D5\u05DC\u05D0 \u05D1\u05BE" + st.length + " \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD");
     }
-    if (a === "add" && !b.dataset.raw && !["quiz", "spell", "tf", "money"].includes(E.type)) {
-      const TI = TINFO[E.type] || ["\u05E4\u05E8\u05D9\u05D8", "\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD"];
-      modal2(`<div class="addpick"><h3>\u05D4\u05D5\u05E1\u05E4\u05EA ${TI[0]}</h3><p class="hint">\u05DE\u05D0\u05D9\u05E4\u05D4 \u05DC\u05D4\u05D1\u05D9\u05D0 \u05D0\u05EA \u05D4${TI[0]} \u05D4\u05D7\u05D3\u05E9?</p><div class="ewys"><button class="ew" data-ap="lib">${ic("dots")}<b>\u05D1\u05D7\u05D9\u05E8\u05D4 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4</b><small>\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD, \u05E2\u05DD \u05D4\u05E9\u05DD \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DB\u05DE\u05D4</small></button><button class="ew" data-ap="up">${ic("image")}<b>\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4</b><small>\u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF</small></button></div><button class="addpick-txt" data-ap="txt">\u05D0\u05D5 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05E9\u05D5\u05E8\u05D4 \u05E2\u05DD \u05DE\u05D9\u05DC\u05D4 \u05D1\u05DC\u05D1\u05D3</button></div>`, (e2) => {
-        const p2 = e2.target.closest("[data-ap]");
-        if (!p2) return;
-        const k = p2.dataset.ap;
-        closeM2();
-        setTimeout(() => {
-          if (k === "lib") bulkLib2();
-          else if (k === "up") {
-            pickTarget = null;
-            $("#fimg").multiple = true;
-            $("#fimg").click();
-          } else {
-            const r = document.createElement("button");
-            r.dataset.a = "add";
-            r.dataset.raw = "1";
-            r.hidden = true;
-            ed.append(r);
-            r.click();
-            r.remove();
-          }
-        }, k === "up" ? 0 : 60);
-      });
-      return;
-    }
+    if (a === "add" && !b.dataset.raw && !["quiz", "spell", "tf", "money"].includes(E.type)) return bulkLib2({ word: () => setTimeout(() => {
+      const r = document.createElement("button");
+      r.dataset.a = "add";
+      r.dataset.raw = "1";
+      r.hidden = true;
+      ed.append(r);
+      r.click();
+      r.remove();
+    }, 60) });
     if (a === "add") {
       if (E.type === "memory" && E.memPair === "custom") {
         flip2(() => {
@@ -11157,7 +12409,7 @@ ${printCSS}</style>
   const cAttr = (c) => c ? `style="--c:${esc(c)}"` : "";
   const face = (o, txt = true) => {
     const s = safeSrc(o.img);
-    const vis = s ? `<img src="${esc(s)}" alt="${esc(o.text || "")}" draggable="false">${vbadge(s)}` : o.emoji ? `<span class="em">${esc(o.emoji)}</span>` : "";
+    const vis = isSym(s) ? symImg(o, "em", o.text || "") : s ? `<img src="${esc(s)}" alt="${esc(o.text || "")}" draggable="false">${vbadge(s)}` : o.emoji ? `<span class="em">${esc(o.emoji)}</span>` : "";
     const showT = txt && o.text && (!vis || !S.g || S.g.showText !== false);
     const tx = showT ? `<span class="tx">${esc(o.text)}</span>` : "";
     return `<div class="fc ${vis ? "" : "only"}">${vis}${tx}</div>`;
@@ -11234,7 +12486,7 @@ ${printCSS}</style>
     if (!it || it.classList.contains("done")) return;
     e.preventDefault();
     const sx = e.clientX, sy = e.clientY, r = it.getBoundingClientRect();
-    let gh = null, over = null, lx = sx, ly = sy, raf = 0;
+    let gh = null, over = null, lx = sx, ly = sy, raf = 0, px = sx, tilt = 0;
     const st = $("#stage"), hit = () => {
       var _a2;
       const t = (_a2 = document.elementFromPoint(lx, ly)) == null ? void 0 : _a2.closest(".dt");
@@ -11267,13 +12519,22 @@ ${printCSS}</style>
         gh = it.cloneNode(true);
         gh.classList.remove("sel", "shake", "popin");
         gh.classList.add("ghost");
+        gh.style.setProperty("--is", getComputedStyle(it).getPropertyValue("--is") || 1);
         Object.assign(gh.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
         $("#play").append(gh);
         it.classList.add("lift");
         unsel2();
+        if (S.world) {
+          gh.classList.add("wghost");
+          wfx2("pick");
+        }
       }
       if (gh) {
-        gh.style.transform = `translate(${dx}px,${dy}px) rotate(-2deg) scale(1.05)`;
+        if (S.world) {
+          tilt = tilt * 0.8 + Math.max(-16, Math.min(16, (ev.clientX - px) * 1.6)) * 0.2;
+          px = ev.clientX;
+          gh.style.transform = `translate(${dx}px,${dy}px) rotate(${tilt.toFixed(1)}deg) scale(1.14)`;
+        } else gh.style.transform = `translate(${dx}px,${dy}px) rotate(-2deg) scale(1.05)`;
         const t = (_a2 = document.elementFromPoint(ev.clientX, ev.clientY)) == null ? void 0 : _a2.closest(".dt");
         if (t !== over) {
           over && over.classList.remove("over");
@@ -11291,10 +12552,14 @@ ${printCSS}</style>
       raf = 0;
       over && over.classList.remove("over");
       if (gh) {
+        const gr = S.world ? gh.getBoundingClientRect() : null;
         gh.remove();
         it.classList.remove("lift");
         const t = ev.type === "pointercancel" ? null : (_a2 = document.elementFromPoint(ev.clientX, ev.clientY)) == null ? void 0 : _a2.closest(".dt");
+        S.gr = gr;
         if (t && S.drop) S.drop(it, t);
+        if (S.gr && S.goHome && it.isConnected) S.goHome(it, S.gr);
+        S.gr = null;
       } else selEl2(it);
     };
     window.addEventListener("pointermove", mv3);
@@ -11365,6 +12630,7 @@ ${printCSS}</style>
       w();
     }, ok ? 1100 : 700);
   };
+  const WSCALE = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
   const ENG = {
     memory(g, st) {
       const its = g.items.filter(hasFace);
@@ -11438,6 +12704,7 @@ ${printCSS}</style>
       };
     },
     sort(g, st) {
+      if (g.design !== "classic" && !["hc", "min"].includes(g.theme)) return sortWorld2(g, st);
       const its = g.items.filter(hasFace);
       S.total = its.length;
       const ids = new Set(g.cols.map((c) => c.id));
@@ -11768,7 +13035,7 @@ ${printCSS}</style>
           const d = n === 1 ? `M-${R} 0a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 -${2 * R} 0` : `M0 0L${(R * Math.cos(a0)).toFixed(2)} ${(R * Math.sin(a0)).toFixed(2)}A${R} ${R} 0 ${step > 180 ? 1 : 0} 1 ${(R * Math.cos(a1)).toFixed(2)} ${(R * Math.sin(a1)).toFixed(2)}Z`;
           const am = (i + 0.5) * step - 90;
           const lab = it.emoji || (it.text || "").slice(0, n > 10 ? 7 : 11) || String(i + 1);
-          return `<path d="${d}" fill="${esc(it.c)}" stroke="#fff" stroke-width="2"/><text transform="rotate(${am.toFixed(2)}) translate(60 0)" text-anchor="middle" dominant-baseline="central" font-size="${it.emoji ? fs + 6 : fs}" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:2px">${esc(lab)}</text>`;
+          return `<path d="${d}" fill="${esc(it.c)}" stroke="#fff" stroke-width="2"/>${isSym(it.img) ? `<g transform="rotate(${am.toFixed(2)}) translate(62 0) rotate(90)"><circle r="${n <= 6 ? 25 : n <= 10 ? 17 : 12}" fill="#fff"/><image href="${esc(it.img)}" x="${n <= 6 ? -19 : n <= 10 ? -13 : -9}" y="${n <= 6 ? -19 : n <= 10 ? -13 : -9}" width="${n <= 6 ? 38 : n <= 10 ? 26 : 18}" height="${n <= 6 ? 38 : n <= 10 ? 26 : 18}" onerror="var t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');t.textContent='${esc(it.emoji || "")}';this.replaceWith(t)"/></g>` : `<text transform="rotate(${am.toFixed(2)}) translate(60 0)" text-anchor="middle" dominant-baseline="central" font-size="${it.emoji ? fs + 6 : fs}" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:2px">${esc(lab)}</text>`}`;
         }).join("");
         st.innerHTML = `<div class="qz"><div class="wl"><div class="wh"><div class="wptr"></div><svg viewBox="-104 -104 208 208" id="whs" style="transform:rotate(${rot}deg)">${segsH}<circle r="13" fill="#fff" stroke="rgba(0,0,0,.15)" stroke-width="2"/></svg></div><div class="wside"><button class="btn g go" data-spin>\u05E1\u05D5\u05D1\u05D1\u05D5!</button><div class="wres" id="wres"></div></div></div></div>`;
         st.querySelector("[data-spin]").onclick = spin;

@@ -1207,6 +1207,48 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 .slide .sgt:focus-visible{outline:5px solid var(--acc);outline-offset:3px}
 .slide.live .sgt:hover{transform:translateY(-4px)}
 .slide .sgt.on{transform:translateY(-4px)}
+.sort-mv{transition:transform .22s cubic-bezier(.2,.8,.3,1)}
+.sort-src{opacity:0!important}
+.sorting{user-select:none;-webkit-user-select:none}
+.sort-ghost{transition:transform .06s linear,box-shadow .2s;border-radius:16px;box-shadow:0 18px 40px rgba(20,40,55,.28)!important;cursor:grabbing;background:#fff}
+.sort-ghost.up{box-shadow:0 22px 46px rgba(20,40,55,.3)!important}
+.sort-ghost.drop{transition:transform .19s cubic-bezier(.2,.8,.3,1),box-shadow .19s;box-shadow:0 4px 10px rgba(20,40,55,.12)!important}
+.sthumb .box,.ch-link{cursor:grab}
+@media (prefers-reduced-motion:reduce){.sort-mv,.sort-ghost,.sort-ghost.drop{transition:none}}
+/* new things arrive softly: they drop in from above and fade, one after another */
+@keyframes rvIn{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+.rv{animation:rvIn .42s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(min(var(--i,0),14) * 35ms)}
+@keyframes ddIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.filter-pick[open]>.filter-options{animation:ddIn .2s cubic-bezier(.2,.8,.3,1)}
+.filter-group[open]>button{animation:ddIn .22s cubic-bezier(.2,.8,.3,1) both}
+@media (prefers-reduced-motion:reduce){.rv,.filter-pick[open]>.filter-options,.filter-group[open]>button{animation:none}}
+.sttop{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.sttop .picq{flex:1;margin:0}
+.stup{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px;font-weight:800;cursor:pointer;white-space:nowrap}
+.stup .ic{width:20px;height:20px}
+.stfold{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.stfold:empty{display:none}
+.stfold button{all:unset;cursor:pointer;padding:6px 14px;border-radius:99px;background:var(--soft);font-weight:700;font-size:14px;color:#2b4a60}
+.stfold button.on{background:#1cb0f6;color:#fff}
+.stfold button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pgr.stg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.pk.st{height:auto;padding:6px;display:flex;flex-direction:column;gap:3px;background:#fff;border-color:#e6edf1}
+.pk.st img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--soft)}
+.pk.st small{font-size:12px;font-weight:700;color:var(--ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.picbody.over{outline:3px dashed var(--blue);outline-offset:-6px;border-radius:16px}
+.stnote{font-size:12.5px;color:var(--mute);margin:12px 0 0}
+.stempty{min-height:220px}
+@media (max-width:600px){.sttop{flex-wrap:wrap}.stup{width:100%;justify-content:center}}
+.pictabs{position:relative}
+.pictabs .pind{position:absolute;top:4px;bottom:4px;border-radius:11px;background:#fff;box-shadow:0 2px 6px rgba(20,60,80,.1);transition:left .3s cubic-bezier(.3,.9,.3,1.1),width .3s cubic-bezier(.3,.9,.3,1.1);z-index:0}
+.pictabs button{position:relative;z-index:1;transition:color .2s}
+.pictabs button.on{background:transparent!important;box-shadow:none!important}
+@keyframes pinF{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes pinB{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.picbody.pin-f{animation:pinF .3s cubic-bezier(.2,.8,.3,1)}
+.picbody.pin-b{animation:pinB .3s cubic-bezier(.2,.8,.3,1)}
+
+@media (prefers-reduced-motion:reduce){.pictabs .pind{transition:none}.picbody.pin-f,.picbody.pin-b{animation:none}}
 </style>
 </head>
 <body>
@@ -1623,7 +1665,7 @@ function renderSlide(s, mode, thKey, stArg){
     if (live) setTimeout(burst, 150);
   }
   else if (['change','remind','rules','guest','quiet'].includes(s.type)) renderDaily(s, C, th, live);
-  else if (s.type === 'day' && live && s.play === 'drag') dayGame(C, s, th);
+  else if (s.type === 'day' && s.play === 'drag') dayGame(C, s, th, live);
   else if (s.type === 'day') {
     const list = s.items || [{e:'🧺',t:'מפגש בוקר'},{e:'📚',t:'שיעור'},{e:'🍎',t:'ארוחה'},{e:'🎨',t:'יצירה'}];
     C.innerHTML = '<div style="font-size:38px">'+esc(T||'סדר היום')+'</div>';
@@ -1793,12 +1835,52 @@ function shut(scrim, after){
     if (back && back.isConnected && typeof back.focus === 'function') back.focus(); }, 165);
 }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
-function say(t){
-  try{ if (!t || !window.speechSynthesis) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(t)); u.lang = 'he-IL'; u.rate = .95;
+/* reading aloud: the same clear Hebrew voice as the rest of the site (on the site's own address),
+   and the best Hebrew voice of the device anywhere else. Pictures and symbols are never read out. */
+const SAY_KEY = 'AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M', SAY_CLOUD = /(^|\.)gesher-ronaramon\.github\.io$/.test(location.hostname);
+/* words the voice tends to misread: niqqud is added for the voice only, the slide text stays as it is */
+const SAY_FIX = [['נשחק','נְשַׂחֵק'],['לשחק','לְשַׂחֵק'],['משחקים','מִשְׂחָקִים'],['משחק','מִשְׂחָק'],['כל הכבוד','כׇּל הַכָּבוֹד'],['עוד','עוֹד'],['כן','כֵּן'],['לא','לֹא'],
+  ['היום','הַיּוֹם'],['יום','יוֹם'],['מי','מִי'],['כאן','כָּאן'],['פה','פֹּה'],['מרגיש','מַרְגִּישׁ'],['מרגישה','מַרְגִּישָׁה'],['מרגישים','מַרְגִּישִׁים'],['מזג האוויר','מֶזֶג הָאֲוִיר'],
+  ['סדר היום','סֵדֶר הַיּוֹם'],['אחר כך','אַחַר כָּךְ'],['עכשיו','עַכְשָׁיו'],['ראשון','רִאשׁוֹן'],['שני','שֵׁנִי'],['שלישי','שְׁלִישִׁי'],['רביעי','רְבִיעִי'],['חמישי','חֲמִישִׁי'],
+  ['שישי','שִׁישִׁי'],['שבת','שַׁבָּת'],['בוקר טוב','בֹּקֶר טוֹב'],['בוקר','בֹּקֶר'],['ארוחה','אֲרוּחָה'],['הפסקה','הַפְסָקָה'],['שיעור','שִׁעוּר'],['מפגש','מִפְגָּשׁ'],['יצירה','יְצִירָה'],
+  ['סיימנו','סִיַּמְנוּ'],['נכון','נָכוֹן'],['שמח','שָׂמֵחַ'],['עצוב','עָצוּב'],['כועס','כּוֹעֵס'],['עייף','עָיֵף'],['גשם','גֶּשֶׁם'],['שמש','שֶׁמֶשׁ'],['קר','קַר'],['חם','חַם'],
+  ['המורה','הַמּוֹרָה'],['הסייעת','הַסַּיַּעַת'],['המטפלת','הַמְּטַפֶּלֶת'],['תלמידים','תַּלְמִידִים'],['צוות','צֶוֶת'],['מוכן','מוּכָן']];
+function sayClean(t){
+  return String(t || '').replace(/https?:\S+/g, ' ').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}]/gu, ' ')
+    .replace(/[_*#|<>]+/g, ' ').replace(/\s*\n+\s*/g, '. ').replace(/\s{2,}/g, ' ').trim();
+}
+function sayFix(t){ SAY_FIX.slice().sort((a, b) => b[0].length - a[0].length).forEach(([w, r]) => { t = t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])' + w + '(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])', 'g'), '$1' + r); }); return t; }
+let sayAud = null, saySeq = 0; const sayMem = new Map();
+function sayVoice(){ let V = []; try { V = speechSynthesis.getVoices() || []; } catch(e){}
+  const he = V.filter(v => /^(he|iw)/i.test(v.lang || ''));
+  const sc = v => (/natural|online|neural|wavenet/i.test(v.name) ? 4 : 0) + (/google|microsoft/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+  return he.sort((a, b) => sc(b) - sc(a))[0] || null; }
+try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => {}); } catch(e){}
+function sayWeb(t){
+  try { if (!window.speechSynthesis) return; speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t), v = sayVoice(); u.lang = 'he-IL'; if (v) u.voice = v; u.rate = .9;
     speechSynthesis.speak(u);
-  }catch(e){}
+    setTimeout(() => { try { if (!speechSynthesis.speaking && !speechSynthesis.pending) speechSynthesis.resume(); } catch(e){} }, 300);
+  } catch(e){}
+}
+async function sayCloud(t, my){
+  let url = sayMem.get(t);
+  if (!url) {
+    const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + SAY_KEY, { method:'POST', headers:{ 'Content-Type':'application/json' },
+      body:JSON.stringify({ input:{ text:t }, voice:{ languageCode:'he-IL', name:'he-IL-Wavenet-A' }, audioConfig:{ audioEncoding:'MP3', speakingRate:.92 } }) });
+    if (!r.ok) throw new Error('tts ' + r.status);
+    const j = await r.json(), bin = atob(j.audioContent), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    url = URL.createObjectURL(new Blob([a], { type:'audio/mpeg' })); sayMem.set(t, url);
+  }
+  if (my !== saySeq) return;
+  if (sayAud) sayAud.pause(); sayAud = new Audio(url); await sayAud.play();
+}
+function hushSay(){ saySeq++; try { sayAud && sayAud.pause(); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} }
+function say(t){
+  const clean = sayClean(t).slice(0, 400); if (!clean || !/[\p{L}\p{N}]/u.test(clean)) return;
+  hushSay(); const my = saySeq, spoken = sayFix(clean);
+  if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); });
+  else sayWeb(spoken);
 }
 function toast(t){ /* announced to a screen reader too */
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
@@ -2389,7 +2471,9 @@ function openTemplate(t){
 /* ============================= going over the slides one by one: keep, change, replace, remove, add ============================= */
 function walkSlides(slides, o){
   let at = 0, picking = null;   /* picking: null | 'swap' | 'after' */
-  let lookOne = true, lookMore = false;
+  const orig = new WeakMap(); slides.forEach(x => orig.set(x, JSON.stringify(x)));
+  const changed = x => !orig.has(x) || JSON.stringify(x) !== orig.get(x);
+  let lookOne = true, lookMore = false, lookReveal = false;
   const scrim = document.createElement('div'); scrim.className = 'scrim walkscrim';
   const m = document.createElement('div'); m.className = 'modal walk';
   scrim.appendChild(m); document.body.appendChild(scrim);
@@ -2406,13 +2490,15 @@ function walkSlides(slides, o){
       b.onclick = e => { e.preventDefault(); openPic({ value:v, onPick:nv => { v = nv; on(nv); b.innerHTML = picHTML(nv, '＋'); redraw(); } }); }; return b; };
     row(s.type === 'word' ? 'המילה' : s.type === 'sentence' ? 'המשפט' : 'כותרת', inp(s.title, v => s.title = v, tn(s)));
     if ('sub' in s || s.type === 'title') row(s.type === 'guest' ? 'מי מגיע' : 'תת־כותרת', inp(s.sub, v => s.sub = v, 'לא חובה'));
-    if (SOPTS[s.type]) { const box = document.createElement('div'); box.className = 'wkopts'; optSegs(s, n => box.appendChild(n), op => op && op.full ? draw2() : redraw()); host.appendChild(box); }
+    if (SOPTS[s.type]) { const box = document.createElement('div'); box.className = 'wkopts'; optSegs(s, n => box.appendChild(n), op => op && op.full ? draw2() : redraw(), s.th || o.theme); host.appendChild(box); }
+    if (s.type === 'day' && s.mark === 'time') host.appendChild(timeFill(s, draw2));
     if ('answer' in s) row(s.type === 'guest' ? 'מי זה' : 'התשובה', inp(s.answer, v => s.answer = v, ''));
     if ('emoji' in s && !(s.type === 'music' && (s.songs || []).length > 1)) { const r = document.createElement('div'); r.className = 'wkf'; r.innerHTML = '<span>תמונה</span>'; const bb = emo(s.emoji, v => s.emoji = v); bb.classList.add('wkbig1'); r.appendChild(bb); host.appendChild(r); }
     const list = (arr, lab, max, mkNew, ok) => { if (!arr) return; const h = document.createElement('div'); h.className = 'wkh'; h.textContent = lab; host.appendChild(h);
       arr.forEach((it, i) => { const r = document.createElement('div'); r.className = 'wkrow';
         r.appendChild(emo(it.e, v => it.e = v)); r.appendChild(inp(it.t || it.n, v => { if ('n' in it) it.n = v; else it.t = v; }, ''));
         if ('url' in it) { const u = inp(it.url, v => it.url = v, 'קישור לשיר (לא חובה)', 'wkurl'); u.dir = 'ltr'; r.appendChild(u); }
+        if (arr === s.items && s.type === 'day' && s.mark === 'time') { const tm = inp(it.time, v => it.time = v, '', 'tin'); tm.type = 'time'; tm.setAttribute('aria-label', 'שעה'); r.insertBefore(tm, r.firstChild); }
         if (ok) { const b = document.createElement('button'); b.className = 'b wkok' + (it.ok ? ' on' : ''); b.textContent = 'נכון'; b.title = 'זאת התשובה הנכונה';
           b.onclick = () => { arr.forEach(x => delete x.ok); it.ok = true; draw2(); }; r.appendChild(b); }
         const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרה'); x.disabled = arr.length <= 1;
@@ -2425,13 +2511,16 @@ function walkSlides(slides, o){
     if (s.a && s.b) { const h = document.createElement('div'); h.className = 'wkh'; h.textContent = 'שני הצדדים'; host.appendChild(h);
       [s.a, s.b].forEach(x => { const r = document.createElement('div'); r.className = 'wkrow'; r.appendChild(emo(x.e, v => x.e = v)); r.appendChild(inp(x.t, v => x.t = v, '')); host.appendChild(r); }); }
   }
-  function typeGrid(host, onPick){
+  function typeGrid(host, onPick, onPeek, onLeave){
     const g = document.createElement('div'); g.className = 'wktypes';
-    CATS.forEach(c => { const ks = Object.keys(TYPES).filter(k => TYPES[k].c === c.k && k !== 'class'); if (!ks.length) return;
-      const h = document.createElement('div'); h.className = 'wkh'; h.textContent = c.n; g.appendChild(h);
+    CATS.forEach((c, ci) => { const ks = Object.keys(TYPES).filter(k => TYPES[k].c === c.k && k !== 'class'); if (!ks.length) return;
+      const h = document.createElement('div'); h.className = 'wkh wkcat c' + ci; h.innerHTML = '<span class="ci">' + ic(c.i) + '</span>' + c.n; g.appendChild(h);
       const r = document.createElement('div'); r.className = 'wktrow';
-      ks.forEach(k => { const b = document.createElement('button'); b.className = 'wkt'; b.innerHTML = '<span class="mini"></span><b>' + TYPES[k].n + '</b>';
-        miniInto(b.querySelector('.mini'), sample(k), o.theme); b.onclick = () => onPick(k); r.appendChild(b); });
+      ks.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'wkt c' + ci;
+        b.innerHTML = '<span class="mini"></span><span class="wktx"><b>' + TYPES[k].n + '</b><small>' + esc(TYPES[k].d || '') + '</small></span>';
+        miniInto(b.querySelector('.mini'), sample(k), o.theme); b.onclick = () => onPick(k);
+        if (onPeek) { b.onmouseenter = b.onfocus = () => onPeek(k); b.onmouseleave = b.onblur = () => onLeave && onLeave(); }
+        r.appendChild(b); });
       g.appendChild(r); });
     host.appendChild(g);
   }
@@ -2447,7 +2536,11 @@ function walkSlides(slides, o){
     slides.forEach((x, i) => { const b = document.createElement('button'); b.setAttribute('role', 'listitem');
       b.className = 'wkth' + (i < at ? ' done' : i === at ? ' on' : ' later'); b.setAttribute('aria-label', 'שקופית ' + (i + 1) + ': ' + tn(x));
       b.innerHTML = '<span class="mini"></span>' + (i < at ? '<i>\u2713</i>' : '') ; miniInto(b.querySelector('.mini'), x, o.theme);
-      b.onclick = () => { at = i; picking = null; draw2(); }; st.appendChild(b); });
+      b.onclick = () => { at = i; picking = null; draw2(); }; st.appendChild(b);
+      /* a plus between this slide and the next: a new slide goes right there */
+      const ins = document.createElement('button'); ins.type = 'button'; ins.className = 'wkins' + (i === at ? ' near' : '');
+      ins.innerHTML = '<span>＋</span>'; ins.title = 'שקופית חדשה כאן'; ins.setAttribute('aria-label', 'הוספת שקופית אחרי שקופית ' + (i + 1));
+      ins.onclick = () => { at = i; picking = 'after'; draw2(); }; st.appendChild(ins); });
     const fin = document.createElement('button'); fin.className = 'wkth fin' + (last ? ' on' : ''); fin.innerHTML = '<span>' + ic('check') + '</span>'; fin.setAttribute('aria-label', 'סיום');
     fin.onclick = () => { at = slides.length; picking = null; draw2(); }; st.appendChild(fin);
     setTimeout(() => { const on = st.querySelector('.on'); if (on) on.scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' }); }, 30);
@@ -2474,42 +2567,53 @@ function walkSlides(slides, o){
     repaint();
     if (picking) {
       side.innerHTML = '<div class="wkchip">' + (picking === 'swap' ? 'במקום "' + esc(tn(s)) + '", איזו שקופית?' : 'איזו שקופית להוסיף אחרי זאת?') + '</div>';
-      typeGrid(side, k => { const ns = sample(k); if (picking === 'swap') { if (s.title && ns.type !== 'title') ns.title = ns.title || s.title; slides[at] = ns; } else { slides.splice(at + 1, 0, ns); at++; } picking = null; draw2(); });
+      typeGrid(side, k => { const ns = sample(k); orig.set(ns, JSON.stringify(ns));
+        if (picking === 'swap') {
+          const ch = changed(s);
+          confirmBox({ title:'להחליף את "' + tn(s) + '" ב"' + TYPES[k].n + '"?', preview:ns, theme:o.theme, yes:'להחליף', no:'לא, להשאיר',
+            text:ch ? 'שיניתם דברים בשקופית הזאת. אם מחליפים, השינויים שלה לא יישמרו.' : 'השקופית הזאת תוחלף בשקופית חדשה מהסוג שבחרתם.',
+            ok:() => { slides[at] = ns; picking = null; draw2(); } });
+          return;
+        }
+        slides.splice(at + 1, 0, ns); at++; picking = null; draw2(); },
+        k => { big.innerHTML = ''; miniInto(big, sample(k), o.theme); }, () => repaint());
       foot.innerHTML = '<button class="b" id="wc">ביטול</button>';
       foot.querySelector('#wc').onclick = () => { picking = null; draw2(); };
       return;
     }
     const f = document.createElement('div'); f.className = 'wkfields'; side.appendChild(f);
     fields(s, f, repaint);
-    /* the look: this slide only, or the whole deck */
-    const lk = document.createElement('div'); lk.className = 'wklook'; side.appendChild(lk);
+    /* the look of this slide only: the whole deck's look was chosen at the start */
+    const lk = document.createElement('div'); lk.className = 'wklook';
     const paintLook = () => {
-      const one = lookOne, curK = one ? (s.th || '') : o.theme;
-      lk.innerHTML = '<div class="wkh">עיצוב' + qm('אפשר לתת לשקופית אחת רקע משלה, למשל חצר לשקופית על ההפסקה. "כל המצגת" משנה את כולן יחד.') + '</div>' +
-        '<div class="seg"><button type="button" data-lo="1" class="' + (one ? 'on' : '') + '" aria-pressed="' + one + '">רק לשקופית הזאת</button>' +
-        '<button type="button" data-lo="0" class="' + (one ? '' : 'on') + '" aria-pressed="' + !one + '">לכל המצגת</button></div><div class="themes wkths"></div>';
-      lk.querySelectorAll('[data-lo]').forEach(x => x.onclick = () => { lookOne = x.dataset.lo === '1'; paintLook(); });
+      const one = true, curK = s.th || '';
+      lk.innerHTML = '<div class="wkh">' + ic('palette') + 'רקע לשקופית הזאת' + qm('הרקע של כל המצגת נבחר בהתחלה. כאן אפשר לתת לשקופית אחת רקע אחר, למשל חצר לשקופית על ההפסקה.') + '</div><div class="themes wkths"></div>';
       const g = lk.querySelector('.wkths');
       const fit = LOOKFIT[o.kind] || LOOKFIT.blank;
-      const keys = lookMore ? Object.keys(THEMES) : [...new Set([...fit, o.theme, s.th].filter(k => k && THEMES[k]))];
+      const firstK = [...new Set([s.th, o.theme, ...fit].filter(k => k && THEMES[k]))].slice(0, 5);
+      const keys = lookMore ? firstK.concat(Object.keys(THEMES).filter(k => !firstK.includes(k))) : firstK;
+      const rvl = lookReveal; lookReveal = false;
       const tile = (k, lab, bg, art, on, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'th' + (on ? ' on' : ''); x.setAttribute('aria-pressed', on);
-        x.innerHTML = '<i style="background:' + bg + '">' + art + '</i><b>' + lab + '</b>'; x.onclick = fn; g.appendChild(x); };
+        x.innerHTML = '<i style="background:' + bg + '">' + art + '</i><b>' + lab + '</b>'; x.onclick = fn;
+        if (rvl && k && !firstK.includes(k)) { x.classList.add('rv'); x.style.setProperty('--i', g.querySelectorAll('.rv').length); }
+        g.appendChild(x); };
       if (one) tile('', 'כמו המצגת', 'repeating-linear-gradient(45deg,#eef3f6 0 6px,#fff 6px 12px)', '', curK === '', () => { delete s.th; repaint(); paintLook(); });
       keys.forEach(k => tile(k, k === 'hc' ? 'ניגודיות' : THEMES[k].n, SCENES[k] ? SCENES[k].bg : THEMES[k].bg, sceneSVG(k), curK === k,
-        () => { if (one) { if (k === o.theme) delete s.th; else s.th = k; repaint(); paintLook(); } else { o.theme = k; draw2(); } }));
+        () => { if (k === o.theme) delete s.th; else s.th = k; repaint(); paintLook(); }));
       if (!lookMore) { const mo = document.createElement('button'); mo.type = 'button'; mo.className = 'link wkmore'; mo.textContent = 'עוד ' + (Object.keys(THEMES).length - keys.length) + ' רקעים';
-        mo.onclick = () => { lookMore = true; paintLook(); }; lk.appendChild(mo); }
+        mo.onclick = () => { lookMore = true; lookReveal = true; paintLook(); const f = lk.querySelector('.th.rv'); if (f) setTimeout(() => f.scrollIntoView({ block:'nearest', behavior:'smooth' }), 120); }; lk.appendChild(mo); }
     };
     paintLook();
     const acts = document.createElement('div'); acts.className = 'wkacts';
-    acts.innerHTML = '<button class="b" data-a="swap">' + ic('swap') + 'להחליף בסוג אחר</button><button class="b" data-a="after"><span class="bigplus">＋</span>שקופית אחריה</button>' +
+    acts.innerHTML = '<button class="b" data-a="swap">' + ic('swap') + 'להחליף בסוג אחר</button>' +
       '<button class="b wkdel" data-a="del" ' + (slides.length <= 1 ? 'disabled' : '') + '>' + ic('trash') + 'להסיר</button>';
     acts.querySelector('[data-a="swap"]').onclick = () => { picking = 'swap'; draw2(); };
-    acts.querySelector('[data-a="after"]').onclick = () => { picking = 'after'; draw2(); };
-    acts.querySelector('[data-a="del"]').onclick = () => { const gone = slides.splice(at, 1)[0]; toast('השקופית "' + tn(gone) + '" הוסרה');
-      const u = document.createElement('button'); u.className = 'link'; u.textContent = 'להחזיר'; draw2();
-      const tb = document.querySelector('.toast'); if (tb) { u.onclick = () => { slides.splice(at, 0, gone); draw2(); tb.remove(); }; tb.appendChild(u); } };
-    pv.appendChild(acts);
+    acts.querySelector('[data-a="del"]').onclick = () => confirmBox({ title:'להסיר את השקופית "' + tn(s) + '"?', preview:s, theme:s.th || o.theme, yes:'להסיר', no:'לא, להשאיר',
+      text:changed(s) ? 'שיניתם דברים בשקופית הזאת, והם יוסרו איתה.' : 'השקופית תצא מהמצגת.',
+      ok:() => { const gone = slides.splice(at, 1)[0]; toast('השקופית "' + tn(gone) + '" הוסרה');
+        const u = document.createElement('button'); u.className = 'link'; u.textContent = 'להחזיר'; draw2();
+        const tb = document.querySelector('.toast'); if (tb) { u.onclick = () => { slides.splice(at, 0, gone); draw2(); tb.remove(); }; tb.appendChild(u); } } });
+    pv.appendChild(acts); pv.appendChild(lk);
     foot.innerHTML = (at ? '<button class="b" id="wb">' + ic('back') + 'הקודמת</button>' : '') + '<span style="flex-grow:1"></span>' +
       '<button class="pri" id="wn">' + (at === slides.length - 1 ? 'זהו, לסיום' : 'השקופית הבאה') + '<span class="wkar">\u2190</span></button>';
     if (at) foot.querySelector('#wb').onclick = () => { at--; draw2(); };
@@ -2723,7 +2827,7 @@ function wzRender(soft){
     const chip = t => t ? '<em class="lv">' + t + '</em>' : '';
     const links = W.chain.map((b, i) => { const sl = blockOf(b), x = b.set ? SETS.find(z => z.k === b.set) : null, nm = x ? x.n : TYPES[b.one].n;
       return (i ? '<span class="ch-ar" aria-hidden="true">\u2190</span>' : '') +
-        '<div class="ch-link" draggable="true" data-ci="' + i + '" role="listitem" aria-label="' + (i + 1) + '. ' + esc(nm) + ', ' + sl.length + ' שקופיות">' +
+        '<div class="ch-link" data-ci="' + i + '" role="listitem" aria-label="' + (i + 1) + '. ' + esc(nm) + ', ' + sl.length + ' שקופיות">' +
         '<span class="ch-n">' + (i + 1) + '</span><span class="pp" data-chi="' + i + '"></span><b>' + esc(nm) + '</b><small>' + (sl.length > 1 ? sl.length + ' שקופיות' : 'שקופית אחת') + '</small>' +
         '<span class="ch-tools"><button class="b sm" data-cmv="' + i + '" data-d="-1" aria-label="להקדים" ' + (i ? '' : 'disabled') + '>\u2192</button>' +
         '<button class="b sm" data-cx="' + i + '" aria-label="להסיר את ' + esc(nm) + '">' + ic('close') + '</button>' +
@@ -2783,11 +2887,15 @@ function wzRender(soft){
     const s0 = buildDeck(true); const sl = s0[Math.min(1, s0.length - 1)] || s0[0];
     const fit = (LOOKFIT[W.kind] || LOOKFIT.blank).filter(t => THEMES[t]);
     if (!fit.includes(W.theme) && !W.allLooks) fit.unshift(W.theme);
-    const list = W.allLooks ? Object.keys(THEMES) : fit.concat(fit.includes('hc') ? [] : ['hc']);
+    const first = fit.concat(fit.includes('hc') ? [] : ['hc']);
+    /* "more" keeps the ones already seen in place and lets the new ones arrive under them */
+    const list = W.allLooks ? first.concat(Object.keys(THEMES).filter(t => !first.includes(t))) : first;
+    const fresh = W._lookReveal ? t => !first.includes(t) : () => false;
     body = '<h2 class="wz-h">איך המצגת תיראה?</h2><p class="wz-p">' + (W.allLooks ? 'כל הרקעים.' : 'רקעים שמתאימים ל' + (K ? K.n : 'מצגת') + '.') + ' ניגודיות גבוהה מתאימה לתלמידים שקשה להם לראות.</p><div class="wz-themes">' +
-      list.map(t => '<button class="wz-theme' + (W.theme === t ? ' on' : '') + '" data-th="' + t + '" aria-pressed="' + (W.theme === t) + '"><span class="pp" data-thp="' + t + '"></span><b>' + (t === 'hc' ? 'ניגודיות גבוהה' : THEMES[t].n) + '</b></button>').join('') + '</div>' +
+      list.map((t, i) => '<button class="wz-theme' + (W.theme === t ? ' on' : '') + (fresh(t) ? ' rv" style="--i:' + (i - first.length) : '') + '" data-th="' + t + '" aria-pressed="' + (W.theme === t) + '"><span class="pp" data-thp="' + t + '"></span><b>' + (t === 'hc' ? 'ניגודיות גבוהה' : THEMES[t].n) + '</b></button>').join('') + '</div>' +
       (W.allLooks ? '' : '<button class="b wz-more" data-w="alllooks">' + ic('palette') + 'עוד ' + (Object.keys(THEMES).length - list.length) + ' רקעים</button>');
     W._lookSlide = sl;
+    if (W._lookReveal) { W._lookReveal = false; setTimeout(() => { const r = document.querySelector('.wz-theme.rv'); if (r) r.scrollIntoView({ block:'nearest', behavior:'smooth' }); }, 120); }
   }
   else if (k === 'name') {
     if (!W.named) { W.name = W.name || W.title.trim() || (W.kind === 'blank' ? 'מצגת חדשה' : KINDS[W.kind].n); W.named = true; }
@@ -2811,12 +2919,7 @@ function wzRender(soft){
   card.querySelectorAll('[data-addset] .pp').forEach(b => miniInto(b, SETS.find(z => z.k === b.parentNode.dataset.addset).mk()[0], W.theme));
   card.querySelectorAll('[data-addone] .pp').forEach(b => miniInto(b, sample(b.parentNode.dataset.addone), W.theme));
   if (k === 'chain') { const row = card.querySelector('.ch-row'); let from = null;
-    row.querySelectorAll('.ch-link').forEach(l => {
-      l.ondragstart = e => { from = +l.dataset.ci; l.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; };
-      l.ondragend = () => l.classList.remove('drag');
-      l.ondragover = e => { e.preventDefault(); l.classList.add('over'); };
-      l.ondragleave = () => l.classList.remove('over');
-      l.ondrop = e => { e.preventDefault(); const to = +l.dataset.ci; if (from == null || from === to) return; const [x] = W.chain.splice(from, 1); W.chain.splice(to, 0, x); from = null; wzRender(true); }; });
+    sortable(row, '.ch-link', (f, t) => { const [x] = W.chain.splice(f, 1); W.chain.splice(t, 0, x); wzRender(true); }, { skip:'.ch-tools' });
     if (W._chainAdded) { const last = row.querySelector('.ch-link:last-of-type'); if (last) { last.classList.add('fresh'); last.scrollIntoView({ inline:'end', block:'nearest', behavior:'smooth' }); } W._chainAdded = false; } }
   if (side) wzPrev();
   wzWire(card, k);
@@ -2854,7 +2957,7 @@ function wzWire(card, k){
     if (d.w === 'tpl') { W = null; shut(document.getElementById('wiz'), () => goTab('tpl')); return; }
     if (d.w === 'back') { W.step--; if (wzSteps()[W.step] === 'kind') W.kind = null, W.step = 0; return wzRender(); }
     if (d.w === 'next') { W.step++; return wzRender(); }
-    if (d.w === 'alllooks') { W.allLooks = true; return wzRender(true); }
+    if (d.w === 'alllooks') { W.allLooks = true; W._lookReveal = true; return wzRender(true); }
     if (d.lib) { W.lib = d.lib; return wzRender(true); }
     if (d.w === 'morepic') return openPic({ value:W.emoji, onPick:v => { W.emoji = v; wzRender(true); } });
     if (d.pic) { const r = W.rows[d.pic][+d.i]; return openPic({ value:r.e, onPick:v => { r.e = v; wzRender(true); } }); }
@@ -3704,11 +3807,33 @@ function choiceBox(o){
 
 /* a small "?" that explains, on hover, focus or tap */
 function qm(t){ return '<span class="qm" tabindex="0" role="note" aria-label="' + esc(t) + '" data-tip="' + esc(t) + '">?</span>'; }
+/* the help bubble floats above everything, so a scrolling side panel or a window edge never cuts it */
+const qtip = document.createElement('div'); qtip.className = 'qtip'; qtip.setAttribute('aria-hidden', 'true');
+let qOn = null;
+function qShow(q){
+  if (!qtip.isConnected) document.body.appendChild(qtip);
+  qOn = q; qtip.textContent = q.dataset.tip; qtip.classList.remove('on', 'up');
+  const r = q.getBoundingClientRect(), W = Math.min(260, innerWidth - 16); qtip.style.width = W + 'px';
+  let x = r.right - W + 14; x = Math.max(8, Math.min(innerWidth - W - 8, x));
+  qtip.style.left = x + 'px'; qtip.style.top = '0px';
+  const h = qtip.offsetHeight, below = r.bottom + 8 + h < innerHeight - 8;
+  qtip.style.top = (below ? r.bottom + 8 : Math.max(8, r.top - 8 - h)) + 'px'; qtip.classList.toggle('up', !below);
+  qtip.style.setProperty('--ax', Math.max(12, Math.min(W - 12, r.left + r.width / 2 - x)) + 'px');
+  requestAnimationFrame(() => qtip.classList.add('on'));
+}
+function qHide(){ qOn = null; qtip.classList.remove('on'); document.querySelectorAll('.qm.show').forEach(n => n.classList.remove('show')); }
 document.addEventListener('click', e => {
   const q = e.target.closest('.qm');
   document.querySelectorAll('.qm.show').forEach(n => { if (n !== q) n.classList.remove('show'); });
-  if (q) { e.stopPropagation(); q.classList.toggle('show'); }
+  if (q) { e.stopPropagation(); e.preventDefault(); const was = q.classList.contains('show'); q.classList.toggle('show', !was); if (was) qHide(); else qShow(q); }
+  else if (qOn) qHide();
 }, true);
+document.addEventListener('mouseover', e => { const q = e.target.closest && e.target.closest('.qm'); if (q && q !== qOn) qShow(q); });
+document.addEventListener('mouseout', e => { const q = e.target.closest && e.target.closest('.qm'); if (q && q === qOn && !q.classList.contains('show')) qHide(); });
+document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('qm')) qShow(e.target); });
+document.addEventListener('focusout', e => { if (e.target === qOn && !e.target.classList.contains('show')) qHide(); });
+document.addEventListener('scroll', () => { if (qOn) qHide(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && qOn) qHide(); });
 
 /* ============================= top bar, like the game editor ============================= */
 function topBar(){
@@ -3753,6 +3878,76 @@ function railEl(){
 }
 
 /* ============================= slide strip: drag to reorder, and a ⋯ menu ============================= */
+/* drag to reorder, with the others sliding aside live (mouse, pen and touch).
+   A click stays a click: the drag starts only after the pointer moves, or after a short hold on touch. */
+function sortable(list, sel, onMove, o){
+  o = o || {};
+  list.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const it = e.target.closest(sel); if (!it || !list.contains(it)) return;
+    if (o.skip && e.target.closest(o.skip)) return;
+    const touch = e.pointerType === 'touch', x0 = e.clientX, y0 = e.clientY;
+    let on = false, timer = null, ghost, items, rects, from, to, sc = o.scroller ? o.scroller() : list, sl0, st0, px = x0, py = y0, raf = 0;
+    const start = () => {
+      on = true; items = [...list.querySelectorAll(sel)]; from = to = items.indexOf(it);
+      rects = items.map(n => n.getBoundingClientRect()); sl0 = sc.scrollLeft; st0 = sc.scrollTop;
+      const r = rects[from];
+      ghost = it.cloneNode(true); ghost.classList.add('sort-ghost'); ghost.removeAttribute('id');
+      Object.assign(ghost.style, { position:'fixed', left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', margin:0, zIndex:9999, pointerEvents:'none' });
+      document.body.appendChild(ghost);
+      requestAnimationFrame(() => ghost.classList.add('up'));
+      it.classList.add('sort-src'); list.classList.add('sorting');
+      items.forEach(n => { if (n !== it) n.classList.add('sort-mv'); });
+      if (navigator.vibrate && touch) try { navigator.vibrate(12); } catch (_) {}
+    };
+    const place = () => {
+      raf = 0; if (!on) return;
+      ghost.style.transform = 'translate(' + (px - x0) + 'px,' + (py - y0) + 'px) scale(1.05) rotate(' + (o.tilt === false ? 0 : -1.5) + 'deg)';
+      /* where the pointer is, in the list's own coordinates at the start */
+      const qx = px + (sc.scrollLeft - sl0), qy = py + (sc.scrollTop - st0);
+      let best = from, bd = Infinity;
+      rects.forEach((r, i) => { const dx = qx - (r.left + r.width / 2), dy = qy - (r.top + r.height / 2), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } });
+      if (best !== to) { to = best;
+        items.forEach((n, i) => { if (n === it) return; let k = i;
+          if (from < to && i > from && i <= to) k = i - 1; else if (from > to && i >= to && i < from) k = i + 1;
+          const dx = rects[k].left - rects[i].left, dy = rects[k].top - rects[i].top;
+          n.style.transform = k === i ? '' : 'translate(' + dx + 'px,' + dy + 'px)'; }); }
+      /* scroll the list when the pointer nears its edge */
+      const b = sc.getBoundingClientRect(), E = 44;
+      const vx = px < b.left + E ? -12 : px > b.right - E ? 12 : 0, vy = py < b.top + E ? -12 : py > b.bottom - E ? 12 : 0;
+      if ((vx && sc.scrollWidth > sc.clientWidth) || (vy && sc.scrollHeight > sc.clientHeight)) { sc.scrollBy(vx, vy); raf = requestAnimationFrame(place); }
+    };
+    const move = ev => {
+      px = ev.clientX; py = ev.clientY;
+      if (!on) { const far = Math.hypot(px - x0, py - y0);
+        if (touch) { if (far > 10) cancel(); return; }
+        if (far > 6) start(); else return; }
+      ev.preventDefault(); if (!raf) raf = requestAnimationFrame(place);
+    };
+    const tm = ev => { if (on) ev.preventDefault(); };
+    const end = () => {
+      clearTimeout(timer); cleanupListeners();
+      if (!on) return;
+      on = false; cancelAnimationFrame(raf);
+      const r = rects[to], dx = r.left - rects[from].left - (sc.scrollLeft - sl0), dy = r.top - rects[from].top - (sc.scrollTop - st0);
+      ghost.classList.remove('up'); ghost.classList.add('drop');
+      ghost.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      /* a click right after the drop belongs to the drop, not to the item under it */
+      const eat = ev => { ev.stopPropagation(); ev.preventDefault(); };
+      window.addEventListener('click', eat, { capture:true, once:true });
+      setTimeout(() => window.removeEventListener('click', eat, { capture:true }), 120);
+      const f = from, t = to;
+      setTimeout(() => { ghost.remove(); items.forEach(n => { n.classList.remove('sort-mv', 'sort-src'); n.style.transform = ''; }); list.classList.remove('sorting');
+        if (f !== t) onMove(f, t); }, 200);
+    };
+    const cancel = () => { clearTimeout(timer); cleanupListeners(); };
+    const cleanupListeners = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); document.removeEventListener('touchmove', tm); };
+    window.addEventListener('pointermove', move, { passive:false });
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+    document.addEventListener('touchmove', tm, { passive:false });
+    if (touch) timer = setTimeout(() => { start(); place(); }, 260);
+  });
+}
 function moveSlide(i, j){
   if (j < 0 || j >= D.slides.length || i === j) return;
   const a = D.slides.splice(i, 1)[0]; D.slides.splice(j, 0, a);
@@ -3798,11 +3993,10 @@ function drawThumbs(host){
   const hd = document.createElement('div'); hd.className = 'head';
   hd.innerHTML = ic('cards') + D.slides.length + ' שקופיות' + qm('גוררים שקופית כדי לשנות את הסדר. בשלוש הנקודות: שכפול, הזזה ומחיקה.');
   w.appendChild(hd);
-  let from = -1;
+  if (!w._sortable) { w._sortable = true; sortable(w, '.sthumb', (f, t) => moveSlide(f, t), { skip:'.more,.ins' }); }
   D.slides.forEach((s, i) => {
     const row = document.createElement('div');
     row.className = 'sthumb' + (i === cur ? ' on' : '');
-    row.draggable = true;
     const n = document.createElement('div'); n.className = 'n'; n.textContent = i + 1;
     const box = document.createElement('button'); box.className = 'box';
     box.style.cssText = 'border:0;padding:0;font:inherit;min-width:126px;aspect-ratio:16/9';
@@ -3820,11 +4014,6 @@ function drawThumbs(host){
     more.setAttribute('aria-label', 'אפשרויות לשקופית ' + (i + 1)); more.title = 'אפשרויות';
     more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg>';
     more.onclick = e => { e.stopPropagation(); slideMenu(more, i); };
-    row.ondragstart = e => { from = i; row.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); };
-    row.ondragend = () => { row.classList.remove('dragging'); w.querySelectorAll('.sthumb').forEach(x => x.classList.remove('db', 'da')); };
-    row.ondragover = e => { if (from < 0) return; e.preventDefault(); const r = row.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
-      w.querySelectorAll('.sthumb').forEach(x => x.classList.remove('db', 'da')); row.classList.add(after ? 'da' : 'db'); row._after = after; };
-    row.ondrop = e => { e.preventDefault(); if (from < 0) return; let to = i + (row._after ? 1 : 0); if (from < to) to--; const f = from; from = -1; moveSlide(f, to); };
     const ins = document.createElement('button'); ins.className = 'ins'; ins.innerHTML = '<span>＋</span>'; ins.title = 'שקופית חדשה כאן';
     ins.setAttribute('aria-label', 'שקופית חדשה אחרי שקופית ' + (i + 1)); ins.onclick = e => { e.stopPropagation(); cur = i; openCatalogue(); };
     row.appendChild(n); row.appendChild(box); row.appendChild(more); row.appendChild(ins);
@@ -3832,9 +4021,13 @@ function drawThumbs(host){
   });
   const add = document.createElement('button');
   add.className = 'b addslide';
-  add.innerHTML = '<span class="bigplus">＋</span><b>שקופית חדשה</b><i>בוחרים מה מראים</i>';
+  add.innerHTML = '<span class="bigplus">＋</span><b>שקופית חדשה</b>';
   add.onclick = openCatalogue;
   w.appendChild(add);
+  /* same size and place as a slide in the strip */
+  const fitAdd = () => { const bx = w.querySelector('.sthumb .box'); if (!bx || !add.isConnected) return; const r = bx.getBoundingClientRect(), wr = add.parentNode.getBoundingClientRect();
+    if (!r.width) return; Object.assign(add.style, { width:r.width + 'px', height:r.height + 'px', marginTop:'8px', marginBottom:'8px', marginRight:(wr.right - r.right - add.parentNode.clientLeft) + 'px', marginLeft:'0' }); };
+  requestAnimationFrame(fitAdd);
 }
 
 function selectSlide(i){
@@ -3919,7 +4112,33 @@ const PIC_EMO = {
   'חגים':'🍯 דבש|🍏 תפוח בדבש|🕎 חנוכייה|🍩 סופגנייה|🎭 מסכה|🍷 יין|🫓 מצה|🇮🇱 דגל|🌾 חיטה|🕯️ נר|🌴 לולב|🍋 אתרוג'
 };
 const PICS = []; for (const [c, v] of Object.entries(PIC_EMO)) for (const x of v.split('|')) { const i = x.indexOf(' '); PICS.push({ e:x.slice(0, i), n:x.slice(i + 1), c }); }
-const isPic = v => typeof v === 'string' && /^(https:\/\/static\.arasaac\.org\/pictograms\/\d+\/\d+_\d+\.png|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)$/.test(v);
+const isPic = v => typeof v === 'string' && /^(https:\/\/static\.arasaac\.org\/pictograms\/\d+\/\d+_\d+\.png|https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[A-Za-z0-9._\-]+\/o\/[A-Za-z0-9%._\-]+(\?[A-Za-z0-9=&%._\-]*)?|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)$/.test(v);
+/* the site's own storage ("האחסון שלי"): the same library the games use, kept in this browser and synced by the site */
+const MDB = location.pathname.indexOf('/staging/') === 0 ? 'mishakiya-stg' : 'mishakiya';
+function mdb(){
+  if (mdb.p) return mdb.p;
+  return mdb.p = new Promise(res => { try { const r = indexedDB.open(MDB);
+    r.onupgradeneeded = () => { const d = r.result; ['g','log','meta','media','studentFiles'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath:'id' }); }); };
+    r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); mdb.p = null; }; res(d); };
+    r.onerror = () => res(null); r.onblocked = () => res(null); } catch (e) { res(null); } });
+}
+async function mediaList(){
+  const d = await mdb(); if (!d || !d.objectStoreNames.contains('media')) return [];
+  return new Promise(res => { try { const q = d.transaction('media').objectStore('media').getAll();
+    q.onsuccess = () => res((q.result || []).filter(m => isPic(m.img)).sort((a, b) => (b.created || 0) - (a.created || 0))); q.onerror = () => res([]); } catch (e) { res([]); } });
+}
+async function mediaSave(m){
+  const d = await mdb(); if (!d) return false;
+  return new Promise(res => { try { const t = d.transaction('media', 'readwrite'); t.objectStore('media').put(m); t.oncomplete = () => res(true); t.onerror = () => res(false); } catch (e) { res(false); } });
+}
+function shrinkPic(f, max){
+  return new Promise(res => { const u = URL.createObjectURL(f), im = new Image();
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      let url = f.type === 'image/png' ? c.toDataURL('image/png') : ''; if (!url || url.length > 400000) url = c.toDataURL('image/jpeg', .82); res(url); };
+    im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u; });
+}
 function picHTML(v, fb){ return isPic(v) ? '<img class="pic" src="' + v + '" alt="">' : esc(v || fb || ''); }
 const symURL = id => 'https://static.arasaac.org/pictograms/' + id + '/' + id + '_300.png';
 const SYMSRC={'כאב ובריאות':'כאב בטן 28765 28766 10264|כאב ראש 28753 28754|כאב אוזניים 28777|כאב גרון 28761 28762|כאב שיניים 28757 28758 10263|כאב גב 28785 28786|כאב 2367|חום 5470 28729|חולה 3308 28741|להקיא 2777 28739|שיעול 35585|להשתעל 3406 26507|להתעטש 35965|נזלת 25249|סחרחורת 35569|בחילה 38403 38404|שלשול 7023|עצירות 7097 28737|דימום 39616|פלסטר 8331|אלרגיה 31662 31823|לנוח 31937 28649|תרופה 2855 30119|לקחת תרופה 30120|רופא 2467|אחות 35307|מדחום 32051|להזיע 8469|קר 35557 26865|חם 28655 26716|עייף 31925',
@@ -3945,7 +4164,8 @@ async function symSearch(q){
     symCache.set(q, out.slice(0, 60)); return symCache.get(q);
   } catch (e) { return null; }
 }
-let picTab = 'emo';
+let picTab = 'emo', stFolder = '';
+const PTABS = [['up','האחסון שלי'],['emo','אימוג׳ים'],['sym','סמלים']];
 function openPic(o){
   document.querySelectorAll('.menu').forEach(m => m.remove());
   if (o.tab) picTab = o.tab;
@@ -3955,28 +4175,63 @@ function openPic(o){
   wireDialog(scrim, m, 'בחירת תמונה');
   scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
   const done = v => { shut(scrim); o.onPick(v); };
+  body.prev = null;
   let q = '', seq = 0;
   function body(){
     const cur = o.value ? '<span class="piccur">' + picHTML(o.value) + '</span>' : '';
-    m.innerHTML = '<div class="mhead"><div><h2>' + esc(o.title || 'בוחרים תמונה') + '</h2><p>אימוג׳י, סמל תקשורת, או תמונה מהמחשב.</p></div><span style="flex-grow:1"></span>' + cur +
+    m.innerHTML = '<div class="mhead"><div><h2>' + esc(o.title || 'בוחרים תמונה') + '</h2><p>אימוג׳י, סמל תקשורת, או תמונה מהאחסון שלכם.</p></div><span style="flex-grow:1"></span>' + cur +
       '<button class="b iconbtn" id="px" aria-label="סגירה">' + ic('close') + '</button></div>' +
-      '<div class="pictabs" role="tablist">' + [['emo','אימוג׳י'],['sym','סמלים'],['up','מהמחשב']].map(([k, n]) =>
+      '<div class="pictabs" role="tablist">' + PTABS.map(([k, n]) =>
         '<button role="tab" data-pt="' + k + '" aria-selected="' + (picTab === k) + '" class="' + (picTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
       '<div class="mbody picbody"></div>' + (o.value && !o.required ? '<div class="mfoot"><button class="b" id="pclear">' + ic('trash') + 'בלי תמונה</button></div>' : '');
     m.querySelector('#px').onclick = () => shut(scrim);
-    m.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { picTab = b.dataset.pt; q = ''; body(); });
+    /* moving between tabs: the white pill slides to the new tab, and the content slides in from that side */
+    { const tabs = m.querySelector('.pictabs'), pill = document.createElement('span'); pill.className = 'pind'; pill.setAttribute('aria-hidden', 'true'); tabs.prepend(pill);
+      const at = k => tabs.querySelector('[data-pt="' + k + '"]');
+      const put = (b, anim) => { if (!b || !b.offsetWidth) return requestAnimationFrame(() => put(b, anim)); if (!anim) pill.style.transition = 'none';
+        pill.style.left = b.offsetLeft + 'px'; pill.style.width = b.offsetWidth + 'px'; if (!anim) { void pill.offsetWidth; pill.style.transition = ''; } };
+      put(at(body.prev || picTab), false); if (body.prev && body.prev !== picTab) requestAnimationFrame(() => put(at(picTab), true));
+      const pb = m.querySelector('.picbody'), dir = PTABS.findIndex(t => t[0] === picTab) - PTABS.findIndex(t => t[0] === (body.prev || picTab));
+      if (dir) pb.classList.add(dir > 0 ? 'pin-f' : 'pin-b');
+      body.prev = picTab; }
+    m.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { if (b.dataset.pt === picTab) return; picTab = b.dataset.pt; q = ''; body(); });
     const cl = m.querySelector('#pclear'); if (cl) cl.onclick = () => done('');
     const B = m.querySelector('.picbody');
     if (picTab === 'up') {
-      B.innerHTML = '<label class="picdrop"><input type="file" accept="image/*" hidden>' + ic('image') + '<b>לבחור תמונה מהמחשב</b><span>או לגרור לכאן. התמונה נשמרת רק במצגת שלכם, ולא עולה לשום מקום.</span></label>';
-      const inp = B.querySelector('input'), drop = B.querySelector('.picdrop');
-      const take = f => { if (!f || !/^image\//.test(f.type)) return; const fr = new FileReader(); fr.onload = () => { const img = new Image(); img.onload = () => {
-        const k = Math.min(1, 480 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        let url = c.toDataURL('image/png'); if (url.length > 260000) url = c.toDataURL('image/jpeg', .85); done(url); }; img.src = fr.result; }; fr.readAsDataURL(f); };
-      inp.onchange = () => take(inp.files[0]);
-      drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
-      drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files[0]); };
+      /* the storage: folders, search, and uploading straight into it */
+      B.innerHTML = '<div class="sttop"><label class="picq">' + ic('search') + '<input type="search" placeholder="חיפוש באחסון" aria-label="חיפוש באחסון"></label>' +
+        '<label class="b stup"><input type="file" accept="image/*" multiple hidden>' + ic('share') + 'העלאה לאחסון</label></div>' +
+        '<div class="stfold" role="list"></div><div class="stgrid picgrid" aria-live="polite"></div>' +
+        '<p class="stnote">התמונות כאן הן אותן תמונות של "האחסון שלי" באתר. מה שמעלים מכאן נשמר שם, ואפשר להשתמש בו גם במשחקים.</p>';
+      const I = B.querySelector('input[type=search]'), up = B.querySelector('input[type=file]'), F = B.querySelector('.stfold'), G = B.querySelector('.stgrid');
+      let items = [], fresh = new Set();
+      const paintS = () => {
+        const fs = [...new Set(items.map(m => m.folder || 'כללי'))].sort((a, b) => a === 'כללי' ? -1 : b === 'כללי' ? 1 : a.localeCompare(b, 'he'));
+        if (stFolder && !fs.includes(stFolder)) stFolder = '';
+        F.innerHTML = fs.length > 1 ? ['', ...fs].map(f => '<button type="button" role="listitem" data-f="' + esc(f) + '" class="' + (stFolder === f ? 'on' : '') + '" aria-pressed="' + (stFolder === f) + '">' + (f ? esc(f) : 'הכול') + '</button>').join('') : '';
+        const t = q.trim(), L = items.filter(m => (!stFolder || (m.folder || 'כללי') === stFolder) && (!t || (m.name || '').includes(t)));
+        if (!items.length) { G.innerHTML = '<label class="picdrop stempty"><input type="file" accept="image/*" multiple hidden>' + ic('image') + '<b>האחסון עוד ריק</b><span>מעלים לכאן תמונות מהמחשב, ואז בוחרים מהן. אפשר גם לגרור לכאן.</span></label>';
+          G.querySelector('input').onchange = e => take(e.target.files); return; }
+        G.innerHTML = L.length ? '<div class="pgr stg">' + L.map((m, i) => '<button class="pk st' + (fresh.has(m.id) ? ' rv' : '') + '" style="--i:' + i + '" data-v="' + m.img + '" title="' + esc(m.name || '') + '" aria-label="' + esc(m.name || 'תמונה') + '"><img src="' + m.img + '" alt="" loading="lazy"><small>' + esc(m.name || '') + '</small></button>').join('') + '</div>'
+          : '<p class="picnone">לא נמצאה תמונה בשם הזה.</p>';
+        fresh.clear(); };
+      const load = async () => { items = await mediaList(); paintS(); };
+      const take = async files => {
+        const L = [...(files || [])].filter(f => /^image\//.test(f.type)).slice(0, 20); if (!L.length) return;
+        G.insertAdjacentHTML('afterbegin', '<p class="picnone">מעלים לאחסון…</p>');
+        let n = 0; for (const f of L) { const url = await shrinkPic(f, 900); if (!url) continue;
+          const m = { id:Date.now().toString(36) + Math.random().toString(36).slice(2, 7), img:url, name:f.name.replace(/\.[^.]+$/, '').slice(0, 40), folder:stFolder || 'כללי', created:Date.now() + n };
+          if (await mediaSave(m)) { fresh.add(m.id); n++; } }
+        if (n) toast(n === 1 ? 'התמונה נוספה לאחסון. לוחצים עליה כדי לבחור' : n + ' תמונות נוספו לאחסון');
+        else toast('לא הצלחנו לשמור באחסון בדפדפן הזה');
+        await load(); };
+      I.oninput = () => { q = I.value; paintS(); };
+      up.onchange = () => { take(up.files); up.value = ''; };
+      F.onclick = e => { const b = e.target.closest('[data-f]'); if (b) { stFolder = b.dataset.f; paintS(); } };
+      G.onclick = e => { const b = e.target.closest('[data-v]'); if (b) done(b.dataset.v); };
+      B.ondragover = e => { e.preventDefault(); B.classList.add('over'); }; B.ondragleave = e => { if (!B.contains(e.relatedTarget)) B.classList.remove('over'); };
+      B.ondrop = e => { e.preventDefault(); B.classList.remove('over'); take(e.dataTransfer.files); };
+      G.innerHTML = '<p class="picnone">פותחים את האחסון…</p>'; load(); setTimeout(() => I.focus(), 60);
       return;
     }
     B.innerHTML = '<label class="picq">' + ic('search') + '<input type="search" placeholder="' + (picTab === 'emo' ? 'חיפוש, למשל: שמש' : 'חיפוש סמל, למשל: לאכול') + '" aria-label="חיפוש"></label><div class="picgrid" aria-live="polite"></div>' +
@@ -4120,7 +4375,17 @@ function renderMusic(C, s, th, live, wrap){
   C.innerHTML = '<div style="font-size:42px">' + esc(s.title || 'שיר בוקר') + '</div>';
   const vid = s.fmt !== 'button';
   const yid0 = songs.length === 1 && ytId(songs[0].url);
-  if (vid && yid0) {
+  if (vid && songs.length <= 1 && !yid0) {
+    /* a video song without a link yet still looks like a video, so it is clear how it will appear */
+    const so = songs[0] || { e:'🎵', t:'' };
+    const box = document.createElement('div'); box.className = 'card ytcard ytnone';
+    box.innerHTML = '<span class="ytem">' + picHTML(so.e || '🎵') + '</span><span class="ytplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>' +
+      '<b class="ytcap">' + esc(so.t || 'השיר שלנו') + '</b><span class="ytbar" aria-hidden="true"><i></i></span>';
+    C.appendChild(box);
+    if (live) { box.setAttribute('role', 'button'); box.tabIndex = 0; box.onclick = () => playSong(wrap, so, box);
+      box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.click(); } }; }
+  }
+  else if (vid && yid0) {
     /* like a video placed in PowerPoint: the clip's picture sits in the slide and plays right there */
     const box = document.createElement('div'); box.className = 'card ytcard';
     box.innerHTML = '<img src="https://i.ytimg.com/vi/' + yid0 + '/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">' +
@@ -4154,7 +4419,8 @@ function renderMusic(C, s, th, live, wrap){
     L.forEach((so, i) => { const c = document.createElement('div'); c.className = 'song sgt' + (n > 3 ? ' sm' : '');
       const yi = vid && ytId(so.url);
       c.innerHTML = '<span class="sgn" style="background:' + th.acc + '">' + (i + 1) + '</span>' +
-        (yi ? '<span class="sgv"><img src="https://i.ytimg.com/vi/' + yi + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="sgem">' + (so.e || '🎵') + '</span></span>'
+        (vid ? '<span class="sgv"><span class="sgem">' + (so.e || '🎵') + '</span>' + (yi ? '<img src="https://i.ytimg.com/vi/' + yi + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">' : '') +
+              '<span class="ytp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span></span>'
             : '<span class="sgem">' + (so.e || '🎵') + '</span>') +
         '<span class="sgt-t">' + esc(so.t || ('שיר ' + (i + 1))) + '</span>';
       if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'שיר ' + (i + 1) + ': ' + (so.t || ''));
@@ -4403,11 +4669,11 @@ renderSlide = function(s, mode, thKey, stArg){
 /* ============================= content panel: every part of the slide ============================= */
 /* choices a slide type offers: the same content, shown or played another way */
 const SOPTS = {
-  day:[{k:'mark', h:'מה מופיע ליד כל פעילות', q:'מספר מראה את הסדר. שעה מתאימה לכיתה שעובדת עם שעון. אפשר גם בלי כלום.', o:[['num','מספר'],['time','שעה'],['none','בלי']], d:'num'},
-       {k:'play', h:'מה עושים איתו בכיתה', q:'"מסמנים עכשיו": לוחצים על הפעילות שקורה עכשיו. "משחק סידור": הילדים גוררים כל פעילות למקום הנכון שלה ביום.', o:[['tap','מסמנים עכשיו'],['drag','משחק סידור']], d:'tap'}],
-  weather:[{k:'auto', h:'היום מסומן מראש?', q:'כשהיום לא מסומן, התלמידים מחפשים אותו בעצמם, ומקבלים "נכון!" כשהם מוצאים.', o:[['1','כן, מסומן'],['0','התלמידים בוחרים']], d:'1'},
-           {k:'dots', h:'נקודות מעל כל יום', q:'ראשון נקודה אחת, שני שתיים, שלישי שלוש. עוזר למי שעוד לא קורא.', o:[['1','עם נקודות'],['0','בלי']], d:'1'}],
-  staffin:[{k:'fmt', h:'איך זה נראה', q:'כרטיסים גדולים עם תמונות, או רשימה שמסמנים בה V ליד מי שהגיע.', o:[['cards','כרטיסים'],['list','רשימה עם V']], d:'cards'}]
+  day:[{k:'mark', vis:true, set:(s, v) => { s.mark = v; if (v === 'time') fillTimes(s); }, full:true, h:'מה מופיע ליד כל פעילות', q:'מספר מראה את הסדר. שעה מתאימה לכיתה שעובדת עם שעון. אפשר גם בלי כלום.', o:[['num','מספר'],['time','שעה'],['none','בלי']], d:'num'},
+       {k:'play', vis:true, h:'מה עושים איתו בכיתה', q:'"מסמנים עכשיו": לוחצים על הפעילות שקורה עכשיו. "משחק סידור": הילדים גוררים כל פעילות למקום הנכון שלה ביום.', o:[['tap','מסמנים עכשיו'],['drag','משחק סידור']], d:'tap'}],
+  weather:[{k:'auto', sw:true, h:'היום מסומן מראש', q:'כשהיום לא מסומן, התלמידים מחפשים אותו בעצמם, ומקבלים "נכון!" כשהם מוצאים.', o:[['1','כן'],['0','לא']], d:'1'},
+           {k:'dots', sw:true, h:'נקודות מעל כל יום', q:'ראשון נקודה אחת, שני שתיים, שלישי שלוש. עוזר למי שעוד לא קורא.', o:[['1','עם'],['0','בלי']], d:'1'}],
+  staffin:[{k:'fmt', vis:true, h:'איך זה נראה', q:'כרטיסים גדולים עם תמונות, או רשימה שמסמנים בה V ליד מי שהגיע.', o:[['cards','כרטיסים'],['list','רשימה עם V']], d:'cards'}]
 };
 const songsOf = s => s.songs || (s.songs = s.url ? [{ e:'🎵', t:'', url:s.url }] : [{ e:'🎵', t:'', url:'' }]);
 const SONG_E = ['🎵','🎶','🎤','🥁','🎹','🎸','🎺','🪇'];
@@ -4416,15 +4682,57 @@ SOPTS.music = [{k:'n', h:'כמה שירים', q:'שיר אחד מופיע גדו
     set:(s, v) => { const a = songsOf(s), n = +v; s._kept = s._kept || [];
       while (a.length > n) s._kept.unshift(a.pop());
       while (a.length < n) a.push(s._kept.shift() || { e:SONG_E[a.length % 8], t:'', url:'' }); }},
-  {k:'fmt', h:'איך השיר מופיע', q:'"תמונת הסרטון": כמו סרטון שמכניסים לפאוורפוינט, רואים את התמונה שלו ולוחצים כדי לנגן בתוך השקופית. עובד עם קישור מיוטיוב.', o:[['video','תמונת הסרטון'],['button','כפתור נגינה']], d:'video'}];
+  {k:'fmt', vis:true, h:'איך השיר מופיע', q:'"תמונת הסרטון": כמו סרטון שמכניסים לפאוורפוינט, רואים את התמונה שלו ולוחצים כדי לנגן בתוך השקופית. עובד עם קישור מיוטיוב.', o:[['video','תמונת הסרטון'],['button','כפתור נגינה']], d:'video'}];
 SOPTS.stars = [{k:'total', h:'כמה אוספים', q:'כשהלוח מתמלא יש חגיגה קטנה. לכיתה צעירה מתחילים ממעט.', o:[['3','3'],['5','5'],['8','8'],['10','10']], d:'5', get:s => String(s.total || 5), set:(s, v) => { s.total = +v; }},
   {k:'icon', h:'מה אוספים', o:[['⭐','כוכבים'],['💛','לבבות'],['🍎','תפוחים'],['🏆','גביעים'],['😀','חיוכים']], d:'⭐'}];
 SOPTS.timer = [{k:'secs', h:'כמה זמן', o:[['10','10 שניות'],['30','חצי דקה'],['60','דקה'],['120','2 דקות'],['300','5 דקות']], d:'20', get:s => String(s.secs || 20), set:(s, v) => { s.secs = +v; }},
-  {k:'look', h:'איך רואים את הזמן', q:'"עיגול" נסגר כמו שעון. "פס" מתקצר עד שהזמן נגמר, קל לראות מרחוק כמה נשאר.', o:[['ring','עיגול'],['bar','פס שמתקצר']], d:'ring'}];
+  {k:'look', vis:true, h:'איך רואים את הזמן', q:'"עיגול" נסגר כמו שעון. "פס" מתקצר עד שהזמן נגמר, קל לראות מרחוק כמה נשאר.', o:[['ring','עיגול'],['bar','פס שמתקצר']], d:'ring'}];
 SOPTS.kidsin = SOPTS.staffin; SOPTS.class = SOPTS.staffin;
-function optSegs(s, put, after){
+/* the day's times: start at a time, and every activity gets its own time after the one before */
+function fillTimes(s, start, step){
+  const its = s.items || []; if (!its.length) return;
+  if (!start && its.every(i => i.time)) return;
+  const [h0, m0] = String(start || s.t0 || '08:00').split(':').map(Number), st = +(step || s.tstep || 45);
+  its.forEach((it, i) => { const t = h0 * 60 + m0 + i * st; it.time = String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); });
+}
+function timeFill(s, after){
+  const r = document.createElement('div'); r.className = 'tfill';
+  r.innerHTML = '<span>מתחילים ב־</span><input type="time" class="inp tin" aria-label="שעת ההתחלה" value="' + esc(s.t0 || '08:00') + '">' +
+    '<span>וכל פעילות</span><select class="inp tstep" aria-label="כמה זמן כל פעילות">' + [[15,'רבע שעה'],[30,'חצי שעה'],[45,'45 דקות'],[60,'שעה']].map(([v, n]) =>
+      '<option value="' + v + '"' + (+(s.tstep || 45) === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
+    '<button type="button" class="b tgo">' + ic('check') + 'למלא את כל השעות</button>';
+  r.querySelector('.tgo').onclick = () => { s.t0 = r.querySelector('.tin').value || '08:00'; s.tstep = +r.querySelector('.tstep').value; fillTimes(s, s.t0, s.tstep); after(); toast('השעות מולאו. אפשר לשנות כל שעה בנפרד.'); };
+  return r;
+}
+function optSegs(s, put, after, theme){
   (SOPTS[s.type] || []).forEach(op => {
+    const val0 = op.get ? op.get(s) : (s[op.k] || op.d);
+    if (op.sw) {
+      /* a plain yes / no switch */
+      const r = document.createElement('div'); r.className = 'swrow';
+      const on = String(val0) === op.o[0][0];
+      r.innerHTML = '<span class="swl">' + op.h + (op.q ? qm(op.q) : '') + '</span><span class="swv">' + (on ? op.o[0][1] : op.o[1][1]) + '</span>' +
+        '<button type="button" class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(op.h) + '"><i></i></button>';
+      const b = r.querySelector('.sw');
+      b.onclick = e => { e.preventDefault(); const now = !b.classList.contains('on'), v = now ? op.o[0][0] : op.o[1][0];
+        if (op.set) op.set(s, v); else s[op.k] = v; b.classList.toggle('on', now); b.setAttribute('aria-checked', now);
+        r.querySelector('.swv').textContent = now ? op.o[0][1] : op.o[1][1]; after(op); };
+      put(r); return;
+    }
     const h = document.createElement('div'); h.className = 'fh'; h.innerHTML = op.h + (op.q ? qm(op.q) : ''); put(h);
+    if (op.vis) {
+      /* each choice shows a small picture of the slide made that way, so the difference is seen, not read */
+      const r = document.createElement('div'); r.className = 'vispick' + (op.o.length > 2 ? ' v3' : ''); r.setAttribute('role', 'group');
+      op.o.forEach(([v, n]) => { const b = document.createElement('button'); b.type = 'button'; const on = String(val0) === v;
+        b.className = 'vis' + (on ? ' on' : ''); b.setAttribute('aria-pressed', on);
+        b.innerHTML = '<span class="mini"></span><b>' + n + '</b>';
+        const c = JSON.parse(JSON.stringify(s)); if (op.set) op.set(c, v); else c[op.k] = v;
+        miniInto(b.querySelector('.mini'), c, theme || (typeof D !== 'undefined' && D && D.theme) || 'sky');
+        b.onclick = e => { e.preventDefault(); if (op.set) op.set(s, v); else s[op.k] = v;
+          r.querySelectorAll('.vis').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); after(op); };
+        r.appendChild(b); });
+      put(r); return;
+    }
     const r = document.createElement('div'); r.className = op.num ? 'numpick' : 'seg' + (op.o.length > 4 ? ' segn' : ''); if (op.num) r.setAttribute('role', 'group'); const val = op.get ? op.get(s) : (s[op.k] || op.d);
     op.o.forEach(([v, n]) => { const b = document.createElement('button'); b.type = 'button'; b.className = String(val) === v ? 'on' : ''; b.textContent = n;
       b.setAttribute('aria-pressed', String(val) === v);
@@ -4435,7 +4743,8 @@ function optSegs(s, put, after){
 function moreFields(s, out){
   const H = (t, q) => { const h = document.createElement('div'); h.className = 'fh'; h.innerHTML = t + (q ? qm(q) : ''); out.push(h); };
   const ch = () => { save(); drawThumbs(); redrawStage(); };
-  optSegs(s, n => out.push(n), () => { save(); draw(); });
+  optSegs(s, n => out.push(n), () => { save(); draw(); }, D.theme);
+  if (s.type === 'day' && s.mark === 'time') out.push(timeFill(s, () => { save(); draw(); }));
   const seg = (opts, val, on) => { const r = document.createElement('div'); r.className = 'seg';
     opts.forEach(([v, n]) => { const b = document.createElement('button'); b.className = (String(val) === String(v) ? 'on' : ''); b.textContent = n;
       b.setAttribute('aria-pressed', String(val) === String(v)); b.onclick = () => { on(v); save(); draw(); }; r.appendChild(b); }); out.push(r); };
@@ -4529,7 +4838,7 @@ function moreFields(s, out){
 }
 
 /* ============================= the day as a game: drag each activity to its place ============================= */
-function dayGame(C, s, th){
+function dayGame(C, s, th, live){
   const list = (s.items || []).slice(0, 6);
   C.innerHTML = '<div style="font-size:36px">' + esc(s.title || 'סדר היום') + '</div>';
   const slots = document.createElement('div'); slots.style.cssText = 'display:flex;gap:12px';
@@ -4542,7 +4851,7 @@ function dayGame(C, s, th){
   let left = list.length;
   order.forEach(n => { const c = document.createElement('div'); c.className = 'card dcardg';
     c.innerHTML = '<div style="font-size:46px;line-height:1">' + (list[n].e || '') + '</div><div style="font-size:19px;margin-top:4px">' + esc(list[n].t || '') + '</div>';
-    c.onpointerdown = e => {
+    if (live !== false) c.onpointerdown = e => {
       e.preventDefault(); const r = c.getBoundingClientRect(); const g = c.cloneNode(true); g.classList.add('ghost');
       const k = r.width / c.offsetWidth; g.style.cssText += ';position:fixed;z-index:200;pointer-events:none;margin:0;width:' + c.offsetWidth + 'px;height:' + c.offsetHeight + 'px;left:' + r.left + 'px;top:' + r.top + 'px;transform-origin:top left;transform:scale(' + k + ') rotate(-3deg)';
       document.body.appendChild(g); c.style.opacity = .3;
@@ -4723,6 +5032,89 @@ draw();
  .home .hero .art{display:flex!important;grid-area:a;width:100%;height:auto;max-height:110px}
  .home .hero .art svg{width:100%;height:auto;max-height:110px}
 }
+</style>
+<style id="walk2">
+/* help bubble: floats above everything */
+.qm:after{content:none!important;display:none!important}
+.qtip{position:fixed;z-index:10050;background:#22323c;color:#fff;font:600 13.5px/1.5 Rubik,system-ui,sans-serif;padding:9px 12px;border-radius:12px;box-shadow:0 10px 24px rgba(20,40,55,.25);text-align:right;direction:rtl;pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s}
+.qtip.up{transform:translateY(4px)}
+.qtip.on{opacity:1;transform:none}
+.qtip:before{content:"";position:absolute;top:-6px;left:calc(var(--ax,20px) - 6px);border:6px solid transparent;border-top:0;border-bottom-color:#22323c}
+.qtip.up:before{top:auto;bottom:-6px;border-bottom:0;border-top:6px solid #22323c}
+/* things added on a slide sit above the slide's own parts, so they can always be picked */
+.slide .el,#canvasWrap .el{z-index:6}
+/* new slide tile: one clear thing, the size of a slide */
+.addslide i{display:none!important}
+/* yes / no switch */
+.swrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--soft,#f2f7fa);margin:2px 0}
+.swrow .swl{flex:1;font-weight:800;font-size:14.5px;color:#22323c}
+.swrow .swv{font-weight:800;font-size:14px;color:#5b6b75;min-width:26px;text-align:center}
+.sw{position:relative;width:52px;height:30px;border-radius:15px;border:0;background:#c9d5dc;cursor:pointer;flex:none;transition:background .2s;padding:0}
+.sw i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:inset-inline-start .22s cubic-bezier(.3,1.4,.5,1)}
+.sw.on{background:#58cc02}
+.sw.on i{inset-inline-start:25px}
+.sw:focus-visible{outline:3px solid #1cb0f6;outline-offset:2px}
+/* choices shown as a picture of the slide */
+.vispick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:2px 0 6px}
+.vispick.v3{grid-template-columns:repeat(3,1fr)}
+.vis{border:0;background:#fff;border-radius:14px;padding:6px 6px 8px;box-shadow:0 0 0 2px var(--line,#e3ebf0),0 3px 0 var(--line,#e3ebf0);cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:6px;align-items:stretch;transition:transform .15s,box-shadow .15s}
+.vis .mini{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden;pointer-events:none}
+.vis b{font-size:14px;font-weight:800;color:#22323c;text-align:center}
+.vis:hover{transform:translateY(-2px)}
+.vis.on{box-shadow:0 0 0 3px #1cb0f6,0 3px 0 #1899d6}
+.vis.on b{color:#1673a8}
+.vis.on b:before{content:"✓ "}
+/* times for the day */
+.tfill{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#fff8e6;font-weight:700;font-size:14px}
+.tfill .inp{height:38px;width:auto;padding:0 10px}
+.tfill .tgo{height:38px;padding:0 12px;font-weight:800;display:flex;align-items:center;gap:6px}
+.walk .wkrow .tin{width:104px;flex:none}
+/* walk strip: a plus between slides */
+.walk .wkstrip{align-items:center;gap:4px}
+.walk .wkins{flex:none;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:transparent;color:#9fb0ba;font:900 15px/1 Rubik,sans-serif;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s,transform .15s}
+.walk .wkins span{display:block;line-height:1}
+.walk .wkins:hover,.walk .wkins:focus-visible,.walk .wkins.near{background:#1cb0f6;color:#fff;transform:scale(1.15)}
+.walk .wkins.near{animation:insPulse 2.4s ease-in-out 2}
+@keyframes insPulse{50%{box-shadow:0 0 0 6px rgba(28,176,246,.2)}}
+/* walk: the slide's look sits under the preview, in plain sight */
+.walk .wkpv{overflow:auto}
+.walk .wkpv .wklook{margin-top:0;padding:12px 14px;border:0;border-radius:16px;background:var(--soft,#f2f7fa)}
+.walk .wkpv .wklook .wkh{display:flex;align-items:center;gap:6px;font-size:15px;color:#22323c}
+.walk .wkpv .wklook .wkh svg{width:18px;height:18px}
+.walk .wkpv>*{flex:none}
+.walk .wkpv{gap:10px}
+.walk .wkpv .wkbig{width:100%;max-width:max(320px,calc((100vh - 440px) * 16 / 9));align-self:center}
+.walk .wkpv .wkacts{padding:0}
+.walk .wkpv .wklook{gap:6px;padding:10px 12px}
+.walk .wkpv .wklook .wkths{grid-template-columns:repeat(6,1fr);gap:8px}
+.walk .wkpv .wklook .th i{height:34px}
+.walk .wkpv .wklook .th b{font-size:12px}
+/* walk: slide kinds as clear cards */
+.walk .wktypes .wkcat{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:6px}
+.walk .wktypes .wkcat .ci{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff}
+.walk .wktypes .wkcat .ci svg{width:17px;height:17px}
+.walk .wktrow{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.walk .wkt{flex-direction:row;align-items:center;gap:10px;padding:8px;text-align:right;border-inline-start:5px solid var(--cc)}
+.walk .wkt .mini{width:128px;flex:none}
+.walk .wkt .wktx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.walk .wkt b{font-size:15px;font-weight:800;color:#22323c}
+.walk .wkt small{font-size:12.5px;color:#5b6b75;line-height:1.35}
+.walk .c0{--cc:#1cb0f6}.walk .c1{--cc:#58cc02}.walk .c2{--cc:#ff9600}.walk .c3{--cc:#ce82ff}.walk .c4{--cc:#ff4b4b}.walk .c5{--cc:#2bb5a6}.walk .c6{--cc:#ffc800}
+.walk .wkcat .ci{background:var(--cc)}
+.walk .wkt:hover,.walk .wkt:focus-visible{box-shadow:0 0 0 3px var(--cc);outline:0}
+/* songs as video: looks like a video player, even before a link is added */
+.slide .ytcard.ytnone{background:radial-gradient(120% 90% at 30% 20%,#33495a,#0e1b22)}
+.slide .ytcard .ytem{position:absolute;inset:0;display:grid;place-items:center;font-size:150px;opacity:.5;filter:saturate(.8)}
+.slide .ytcard .ytem img{width:46%;height:auto;position:static}
+.slide .ytcard .ytbar{position:absolute;inset-inline:20px;bottom:12px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.slide .ytcard .ytbar i{position:absolute;inset-block:0;inset-inline-start:0;width:22%;background:#ff2d2d}
+.slide .ytcard.ytnone .ytcap{bottom:16px}
+.slide .sgt .sgv{background:radial-gradient(120% 90% at 30% 20%,#33495a,#0e1b22)}
+.slide .sgt .sgv .sgem{opacity:.85}
+.slide .sgt .sgv .ytp{position:absolute;inset-inline-end:8px;bottom:8px;width:38px;height:27px;border-radius:9px;background:#ff2d2d;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:2}
+.slide .sgt .sgv .ytp svg{width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){.qtip,.sw,.sw i,.walk .wkins{transition:none}.walk .wkins.near{animation:none}}
+@media (max-width:760px){.walk .wkpv .wklook .wkths{grid-template-columns:repeat(3,1fr)}.vispick.v3{grid-template-columns:repeat(2,1fr)}.walk .wktrow{grid-template-columns:1fr}}
 </style>
 </body>
 </html>

@@ -1251,18 +1251,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         stuEdit = null;
         return settingsModal2();
       }
-      const em = e.target.closest("[data-semo]");
-      if (em) {
-        setStuInfo2(stuEdit, { emoji: em.dataset.semo, img: "" });
-        return settingsModal2();
-      }
       const co = e.target.closest("[data-scol]");
       if (co) {
         setStuInfo2(stuEdit, { color: co.dataset.scol });
-        return settingsModal2();
-      }
-      if (e.target.closest("[data-snoimg]")) {
-        setStuInfo2(stuEdit, { img: "", emoji: "" });
         return settingsModal2();
       }
       if (e.target.closest("[data-sphoto]")) return pickStudentPhoto2(stuEdit);
@@ -1376,7 +1367,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   }, studentWorkspaceHTML2 = function(name) {
     const inf = stuInfo(name), groups = studentGroups(), group = groups.find((g) => g.id === inf.groupId), target = { kind: "student", id: name };
-    const profile = `<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC ${esc(name)}">${avatar2(name, "sav xl")}<span>${ic("edit")}</span></button><label class="fld"><span>\u05E9\u05DD \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</button>${inf.img ? '<button class="flink" data-student-crop>\u05D7\u05D9\u05EA\u05D5\u05DA \u05D5\u05DE\u05D9\u05E7\u05D5\u05DD</button>' : ""}${inf.img || inf.emoji ? '<button class="flink" data-snoimg>\u05D4\u05E1\u05E8\u05D4</button>' : ""}</div><label class="fld"><span>\u05E7\u05D1\u05D5\u05E6\u05D4</span><select class="inp" id="student-group"><option value="">\u05DC\u05DC\u05D0 \u05E7\u05D1\u05D5\u05E6\u05D4</option>${groups.map((g) => `<option value="${esc(g.id)}" ${inf.groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}<option value="@new">\uFF0B \u05E7\u05D1\u05D5\u05E6\u05D4 \u05D7\u05D3\u05E9\u05D4</option></select></label><details class="setting-details"><summary>\u05D1\u05D7\u05D9\u05E8\u05EA \u05D3\u05DE\u05D5\u05EA \u05D5\u05E6\u05D1\u05E2</summary><div class="avpick">${AVE.map((e) => `<button class="${inf.emoji === e && !inf.img ? "on" : ""}" data-semo="${e}" aria-label="${e}">${e}</button>`).join("")}</div><div class="pal">${AVC.map((c) => `<button data-scol="${c}" class="${inf.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></details><div class="row"><button class="flink red" data-sdel>${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</button></div></div>`;
+    const profile = `<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC ${esc(name)}">${avatar2(name, "sav xl")}<span>${ic("edit")}</span></button><label class="fld"><span>\u05E9\u05DD \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img || inf.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</button>${inf.img ? '<button class="flink" data-student-crop>\u05D7\u05D9\u05EA\u05D5\u05DA \u05D5\u05DE\u05D9\u05E7\u05D5\u05DD</button>' : ""}</div><label class="fld"><span>\u05E7\u05D1\u05D5\u05E6\u05D4</span><select class="inp" id="student-group"><option value="">\u05DC\u05DC\u05D0 \u05E7\u05D1\u05D5\u05E6\u05D4</option>${groups.map((g) => `<option value="${esc(g.id)}" ${inf.groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}<option value="@new">\uFF0B \u05E7\u05D1\u05D5\u05E6\u05D4 \u05D7\u05D3\u05E9\u05D4</option></select></label><div class="fld"><span>\u05E6\u05D1\u05E2</span><div class="pal">${AVC.map((c) => `<button data-scol="${c}" class="${inf.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></div><div class="row"><button class="flink red" data-sdel>${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</button></div></div>`;
     const boardExists = Object.hasOwn(META.studentBoards || {}, name);
     return `<button class="settings-back" data-sback>${ic("back")}\u05DB\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</button><header class="student-workspace-heading">${avatar2(name, "sav lg")}<div><h3>${esc(name)}</h3><small>${esc((group == null ? void 0 : group.name) || "\u05D4\u05DE\u05E8\u05D7\u05D1 \u05D4\u05D0\u05D9\u05E9\u05D9")}</small></div><button class="student-quiet-edit" data-student-panel="profile" aria-label="\u05E2\u05E8\u05D9\u05DB\u05EA \u05E4\u05E8\u05D8\u05D9 \u05EA\u05DC\u05DE\u05D9\u05D3" title="\u05E2\u05E8\u05D9\u05DB\u05EA \u05E4\u05E8\u05D8\u05D9 \u05EA\u05DC\u05DE\u05D9\u05D3">${ic("edit")}</button></header><nav class="student-workspace-tabs" aria-label="\u05D4\u05DE\u05E8\u05D7\u05D1 \u05E9\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3">${[["overview", "\u05E1\u05E7\u05D9\u05E8\u05D4"], ["files", "\u05E7\u05D1\u05E6\u05D9\u05DD"], ["notes", "\u05D4\u05E2\u05E8\u05D5\u05EA"], ["profile", "\u05E4\u05E8\u05D8\u05D9\u05DD"]].map(([id, label]) => `<button data-student-panel="${id}" aria-current="${studentPanel === id ? "page" : "false"}" class="${studentPanel === id ? "on" : ""}">${label}</button>`).join("")}</nav><section class="student-workspace-content">${studentPanel === "profile" ? profile : studentPanel === "notes" ? workspaceNotesHTML2(target) : studentPanel === "files" ? workspaceResourcesHTML2(target) : `<button class="student-board-launch" data-student-board><span class="student-board-art" aria-hidden="true">\u{1F4AC}<i>\u{1F60A}</i></span><span><b>${boardExists ? "\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D4\u05D0\u05D9\u05E9\u05D9" : "\u05D9\u05E6\u05D9\u05E8\u05EA \u05DC\u05D5\u05D7 \u05D0\u05D9\u05E9\u05D9"}</b><small>\u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA \u05E9\u05DE\u05EA\u05D0\u05D9\u05DE\u05D5\u05EA \u05DC${esc(name)}</small></span><span class="workspace-chevron">${ic("back")}</span></button><div class="student-workspace-links"><button data-student-panel="files"><span><b>\u05E7\u05D1\u05E6\u05D9\u05DD \u05D5\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD</b><small>${(inf.resources || []).length ? "\u05DB\u05DC \u05D4\u05D7\u05D5\u05DE\u05E8\u05D9\u05DD \u05E9\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3" : "\u05DE\u05E6\u05D2\u05D5\u05EA, \u05DE\u05E1\u05DE\u05DB\u05D9\u05DD, \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD"}</small></span>${ic("back")}</button><button data-student-panel="notes"><span><b>\u05D4\u05E2\u05E8\u05D5\u05EA \u05E4\u05E8\u05D8\u05D9\u05D5\u05EA</b><small>${inf.notes ? "\u05D4\u05DE\u05E9\u05DA \u05E6\u05E4\u05D9\u05D9\u05D4 \u05D5\u05E2\u05E8\u05D9\u05DB\u05D4" : "\u05DE\u05D4 \u05D7\u05E9\u05D5\u05D1 \u05DC\u05D6\u05DB\u05D5\u05E8 \u05DC\u05E7\u05E8\u05D0\u05EA \u05D4\u05DE\u05E4\u05D2\u05E9 \u05D4\u05D1\u05D0?"}</small></span>${ic("back")}</button>${group ? `<button data-student-group-open="${esc(group.id)}"><span><b>${esc(group.name)}</b><small>\u05D4\u05D7\u05D5\u05DE\u05E8\u05D9\u05DD \u05D5\u05D4\u05D4\u05E2\u05E8\u05D5\u05EA \u05E9\u05DC \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4</small></span>${ic("back")}</button>` : ""}</div>`}</section><p class="snote student-privacy-note">\u05D4\u05DE\u05E8\u05D7\u05D1 \u05D4\u05D6\u05D4 \u05E4\u05E8\u05D8\u05D9 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DA.</p>`;
   }, workspaceNotesHTML2 = function(target) {
@@ -1653,23 +1644,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         toast2(failed ? `${files.length - failed} \u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5; ${failed} \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5. \u05EA\u05DE\u05D9\u05DB\u05D4 \u05D1\u05DE\u05E1\u05DE\u05DB\u05D9\u05DD, \u05DE\u05E6\u05D2\u05D5\u05EA, PDF \u05D5\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E2\u05D3 100MB.` : local ? "\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5. \u05D7\u05DC\u05E7\u05DD \u05E0\u05E9\u05DE\u05E8\u05D5 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D6\u05D4 \u05D1\u05DC\u05D1\u05D3." : "\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5 \u05DC\u05DE\u05E8\u05D7\u05D1");
       }
     });
+  }, studentPicture2 = function(cur, back, done) {
+    pickMedia2({ photo: true, tab: pickTabOf(cur), back, onClear: cur.img || cur.emoji ? () => done({ img: "", emoji: "" }) : null, onPick: (x) => x.mine ? cropStudentPhoto2(x.img, (img) => done({ img, emoji: "" }), back, () => done({ img: x.img, emoji: "" })) : done({ img: x.img || "", emoji: x.emoji || "" }) });
   }, pickStudentPhoto2 = function(name) {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.hidden = true;
-    document.body.append(input);
-    input.oncancel = () => input.remove();
-    input.onchange = () => {
-      const file = input.files[0];
-      input.remove();
-      if (file) cropStudentPhoto2(file, (img) => {
-        if ((META.students || []).includes(name)) setStuInfo2(name, { img, emoji: "" });
-        settingsModal2();
-      }, settingsModal2);
-    };
-    input.click();
-  }, cropStudentPhoto2 = function(source, save, back) {
+    studentPicture2(stuInfo(name), settingsModal2, (o) => {
+      if ((META.students || []).includes(name)) setStuInfo2(name, o);
+      settingsModal2();
+    });
+  }, cropStudentPhoto2 = function(source, save, back, uncropped = null) {
     const photoOwner = (AUTH == null ? void 0 : AUTH.uid) || "local";
     modal2(`<button class="settings-back" data-crop-back>${ic("back")}\u05D7\u05D6\u05E8\u05D4</button><h3>\u05D4\u05EA\u05D0\u05DE\u05EA \u05EA\u05DE\u05D5\u05E0\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</h3><p class="hint">\u05D2\u05D5\u05E8\u05E8\u05D9\u05DD \u05DC\u05DE\u05D9\u05E7\u05D5\u05DD \u05D4\u05E8\u05E6\u05D5\u05D9 \u05D5\u05DE\u05E9\u05E0\u05D9\u05DD \u05D0\u05EA \u05D4\u05D4\u05D2\u05D3\u05DC\u05D4.</p><div class="student-crop-stage"><canvas id="student-crop" width="400" height="400" tabindex="0" aria-label="\u05DE\u05D9\u05E7\u05D5\u05DD \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4: \u05D2\u05E8\u05E8\u05D5 \u05D0\u05D5 \u05D4\u05E9\u05EA\u05DE\u05E9\u05D5 \u05D1\u05D7\u05E6\u05D9\u05DD \u05D1\u05DE\u05E7\u05DC\u05D3\u05EA"></canvas></div><label class="student-crop-zoom"><span>\u05D4\u05D2\u05D3\u05DC\u05D4</span><input id="student-crop-zoom" type="range" min="1" max="3" value="1" step="0.05"><output id="student-crop-value">100%</output></label><div class="student-crop-tools"><button class="flink" data-crop-reset>\u05D0\u05D9\u05E4\u05D5\u05E1</button><button class="flink" data-crop-rotate>\u05E1\u05D9\u05D1\u05D5\u05D1</button></div><p class="snote" id="student-crop-status" role="status">\u05D8\u05D5\u05E2\u05DF \u05EA\u05DE\u05D5\u05E0\u05D4\u2026</p><div class="row"><button class="btn g" data-crop-save disabled>\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4</button><button class="btn w" data-crop-back>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
       if (e.target.closest("[data-crop-back]")) return back();
@@ -1769,22 +1751,23 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     image.onerror = () => {
       if (temporary) URL.revokeObjectURL(temporary);
-      if (owner.isConnected) $("#student-crop-status").textContent = "\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4. \u05E0\u05E1\u05D5 \u05E7\u05D5\u05D1\u05E5 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D7\u05E8.";
+      if (owner.isConnected) {
+        if (uncropped) return uncropped();
+        $("#student-crop-status").textContent = "\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4. \u05E0\u05E1\u05D5 \u05E7\u05D5\u05D1\u05E5 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D7\u05E8.";
+      }
     };
     image.src = temporary || source;
   }, studentCreateForm2 = function(draft = { name: "", emoji: "", color: "#1cb0f6", img: "" }) {
     if (needAccount2("\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD")) return;
     setTabK = "stu";
-    modal2(`<button class="settings-back" data-student-cancel>${ic("back")}\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9</button><h2>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3" title="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" style="--ac:${draft.color}">${draft.img ? `<img src="${esc(draft.img)}" alt="">` : draft.emoji || "\uFF0B"}</button><label class="fld"><span>\u05E9\u05DD \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off"></label><button class="flink" data-student-photo>\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4</button><input type="file" id="student-new-photo" accept="image/*" hidden><details class="setting-details" ${draft.emoji ? "open" : ""}><summary>\u05D1\u05D7\u05D9\u05E8\u05EA \u05D3\u05DE\u05D5\u05EA \u05D5\u05E6\u05D1\u05E2</summary><div class="avpick">${AVE.map((e) => `<button data-student-emoji="${e}" class="${draft.emoji === e ? "on" : ""}" aria-label="${e}">${e}</button>`).join("")}</div><div class="pal">${AVC.map((c) => `<button data-student-color="${c}" class="${draft.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></details><p class="snote">\u05D4\u05E4\u05E8\u05D8\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DA \u05D1\u05DC\u05D1\u05D3.</p><div class="row"><button class="btn g" data-student-save>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</button><button class="btn w" data-student-cancel>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div><p id="student-new-error" role="status"></p></div>`, (e) => {
+    modal2(`<button class="settings-back" data-student-cancel>${ic("back")}\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9</button><h2>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3" title="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" style="--ac:${draft.color}">${draft.img ? `<img src="${esc(draft.img)}" alt="">` : draft.emoji || "\uFF0B"}</button><label class="fld"><span>\u05E9\u05DD \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off"></label><button class="flink" data-student-photo>${draft.img || draft.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</button><div class="fld"><span>\u05E6\u05D1\u05E2</span><div class="pal">${AVC.map((c) => `<button data-student-color="${c}" class="${draft.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></div><p class="snote">\u05D4\u05E4\u05E8\u05D8\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DA \u05D1\u05DC\u05D1\u05D3.</p><div class="row"><button class="btn g" data-student-save>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</button><button class="btn w" data-student-cancel>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div><p id="student-new-error" role="status"></p></div>`, (e) => {
       draft.name = $("#student-new-name").value;
       if (e.target.closest("[data-student-cancel]")) return settingsModal2();
-      if (e.target.closest("[data-student-photo]")) return $("#student-new-photo").click();
-      const emoji = e.target.closest("[data-student-emoji]"), color = e.target.closest("[data-student-color]");
-      if (emoji) {
-        draft.emoji = emoji.dataset.studentEmoji;
-        draft.img = "";
-        return studentCreateForm2(draft);
-      }
+      if (e.target.closest("[data-student-photo]")) return studentPicture2(draft, () => studentCreateForm2(draft), (o) => {
+        Object.assign(draft, o);
+        studentCreateForm2(draft);
+      });
+      const color = e.target.closest("[data-student-color]");
       if (color) {
         draft.color = color.dataset.studentColor;
         return studentCreateForm2(draft);
@@ -1808,16 +1791,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     });
     $("#modal .sheet").classList.add("student-create-sheet");
-    $("#student-new-photo").onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      draft.name = $("#student-new-name").value;
-      cropStudentPhoto2(file, (img) => {
-        draft.img = img;
-        draft.emoji = "";
-        studentCreateForm2(draft);
-      }, () => studentCreateForm2(draft));
-    };
   }, avatar2 = function(n, cls = "sav") {
     const i = stuInfo(n), src = safeSrc(i.img), c = i.color || AVC[[...String(n)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVC.length];
     return src ? `<span class="${cls}" style="--ac:${c}"><img src="${esc(src)}" alt=""></span>` : `<span class="${cls}" style="--ac:${c}">${i.emoji ? `<span class="ae">${esc(i.emoji)}</span>` : esc(String(n).trim()[0] || "?")}</span>`;
@@ -1850,8 +1823,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  ${SEC("ctrl", "\u05E9\u05DC\u05D9\u05D8\u05D4", `<div class="wz-opts">${T_("bigTargets", "\u05DB\u05E4\u05EA\u05D5\u05E8\u05D9\u05DD \u05D2\u05D3\u05D5\u05DC\u05D9\u05DD \u05D9\u05D5\u05EA\u05E8", "\u05D0\u05D6\u05D5\u05E8\u05D9 \u05DC\u05D7\u05D9\u05E6\u05D4 \u05D2\u05D3\u05D5\u05DC\u05D9\u05DD, \u05E0\u05D5\u05D7 \u05DC\u05DE\u05D9 \u05E9\u05E7\u05E9\u05D4 \u05DC\u05D5 \u05DC\u05D3\u05D9\u05D9\u05E7")}${T_("scan", "\u05E1\u05E8\u05D9\u05E7\u05D4 \u05D1\u05DB\u05E4\u05EA\u05D5\u05E8 \u05D0\u05D7\u05D3", "\u05D4\u05D4\u05D3\u05D2\u05E9\u05D4 \u05E2\u05D5\u05D1\u05E8\u05EA \u05DC\u05D1\u05D3 \u05D1\u05D9\u05DF \u05D4\u05DB\u05E4\u05EA\u05D5\u05E8\u05D9\u05DD. \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05E8\u05D5\u05D5\u05D7, Enter \u05D0\u05D5 \u05E2\u05DC \u05DB\u05E4\u05EA\u05D5\u05E8 \u05D4\u05D1\u05D7\u05D9\u05E8\u05D4 \u05D4\u05D2\u05D3\u05D5\u05DC \u05DB\u05D3\u05D9 \u05DC\u05D1\u05D7\u05D5\u05E8")}${T_("scanSpeak", "\u05DC\u05D4\u05E7\u05E8\u05D9\u05D0 \u05DB\u05DC \u05D0\u05E4\u05E9\u05E8\u05D5\u05EA \u05D1\u05E1\u05E8\u05D9\u05E7\u05D4", "\u05DB\u05E9\u05D4\u05D4\u05D3\u05D2\u05E9\u05D4 \u05DE\u05D2\u05D9\u05E2\u05D4 \u05DC\u05DB\u05E4\u05EA\u05D5\u05E8, \u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05D0\u05EA \u05E9\u05DE\u05D5 \u05D1\u05E7\u05D5\u05DC")}</div><div class="az-seg az-seg3">${[[1500, "\u05E1\u05E8\u05D9\u05E7\u05D4 \u05DE\u05D4\u05D9\u05E8\u05D4"], [2500, "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9\u05EA"], [4e3, "\u05D0\u05D9\u05D8\u05D9\u05EA"]].map(([v, l]) => `<button class="${+A11Y.scanMs === v ? "on" : ""}" data-azms="${v}"><span>${l}</span></button>`).join("")}</div>`)}
  ${SEC("words", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA", `<p class="hint" style="margin:0 0 8px">\u05E9\u05D5\u05E8\u05D4 \u05E9\u05E0\u05E9\u05D0\u05E8\u05EA \u05EA\u05DE\u05D9\u05D3 \u05D1\u05D0\u05D5\u05EA\u05D5 \u05DE\u05E7\u05D5\u05DD \u05D1\u05E8\u05D0\u05E9 \u05D4\u05DC\u05D5\u05D7, \u05DB\u05D3\u05D9 \u05E9\u05D4\u05D9\u05DC\u05D3 \u05D9\u05D9\u05D3\u05E2 \u05D0\u05D9\u05E4\u05D4 \u05DC\u05DE\u05E6\u05D5\u05D0 "\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4" \u05D0\u05D5 "\u05E2\u05D6\u05E8\u05D4".</p>
  <div class="wz-opts">${T_("qw", "\u05DC\u05D4\u05E6\u05D9\u05D2 \u05D0\u05EA \u05D4\u05E9\u05D5\u05E8\u05D4 \u05D1\u05DC\u05D5\u05D7\u05D5\u05EA", "")}${T_("qwSound", "\u05E2\u05DD \u05E6\u05DC\u05D9\u05DC (\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D1\u05E7\u05D5\u05DC)", "\u05DB\u05D1\u05D5\u05D9: \u05D4\u05DE\u05D9\u05DC\u05D4 \u05DE\u05D5\u05E4\u05D9\u05E2\u05D4 \u05E2\u05DC \u05D4\u05DE\u05E1\u05DA \u05D1\u05DC\u05D9 \u05E7\u05D5\u05DC")}${T_("qwFab", "\u05DB\u05E4\u05EA\u05D5\u05E8 \u05DE\u05D9\u05DC\u05D9\u05DD \u05E6\u05E3 \u05D1\u05DB\u05DC \u05DE\u05E1\u05DA", "\u05DB\u05E4\u05EA\u05D5\u05E8 \u{1F4AC} \u05D1\u05E4\u05D9\u05E0\u05D4 \u05E9\u05E4\u05D5\u05EA\u05D7 \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA \u05D1\u05DB\u05DC \u05DE\u05E7\u05D5\u05DD \u05D1\u05D0\u05EA\u05E8 \u05D5\u05D1\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD")}</div>
- <div class="a11y-qw">${QW.map((q, i) => `<span class="a11y-chip"><span>${esc(q.e || "")}</span>${esc(q.t)}<button data-azdel="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(q.t)}">\u2715</button></span>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DC\u05DE\u05D8\u05D4.</small>'}</div>
- <div class="a11y-add"><input class="inp" id="az-e" maxlength="4" placeholder="\u{1F642}" aria-label="\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9" style="width:70px;text-align:center"><input class="inp" id="az-t" maxlength="30" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8 \u05E7\u05E6\u05E8" aria-label="\u05DE\u05D9\u05DC\u05D4 \u05DC\u05D4\u05D5\u05E1\u05E4\u05D4"><button class="btn g sm" data-azadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>`)}
+ <div class="a11y-qw">${QW.map((q, i) => `<span class="a11y-chip"><span>${qwFace(q)}</span>${esc(q.t)}<button data-azdel="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(q.t)}">\u2715</button></span>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DC\u05DE\u05D8\u05D4.</small>'}</div>
+ <div class="a11y-add"><button class="qw-eb" data-azface aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05DE\u05D9\u05DC\u05D4" title="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4">${qwFace({ e: QWD.emoji, img: QWD.img })}</button><input class="inp" id="az-t" maxlength="30" value="${esc(QWD.text || "")}" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8 \u05E7\u05E6\u05E8" aria-label="\u05DE\u05D9\u05DC\u05D4 \u05DC\u05D4\u05D5\u05E1\u05E4\u05D4"><button class="btn g sm" data-azadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>`)}
  <div class="row" style="margin-top:12px"><button class="btn w sm" data-azreset>\u05D0\u05D9\u05E4\u05D5\u05E1 \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</button><button class="btn w sm" data-azall>\u05D0\u05D9\u05E4\u05D5\u05E1 \u05DB\u05DC \u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA</button><button class="btn w sm" data-azstmt>\u05D4\u05E6\u05D4\u05E8\u05EA \u05E0\u05D2\u05D9\u05E9\u05D5\u05EA</button></div></div>`, (e) => {
       const ii = e.target.closest("[data-azi]");
       if (ii) {
@@ -1896,10 +1869,19 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         if (view === "aac") renderBoard2();
         return;
       }
+      if (e.target.closest("[data-azface]")) {
+        QWD.text = $("#az-t").value;
+        const typed = QWD.text;
+        return pickMedia2({ tab: pickTabOf(QWD), word: typed, back: a11yModal2, onPick: (x) => {
+          QWD = { emoji: x.emoji || "", img: x.img || "", text: typed || x.n || "" };
+          a11yModal2();
+        } });
+      }
       if (e.target.closest("[data-azadd]")) {
         const tx = ($("#az-t").value || "").trim();
         if (!tx) return toast2("\u05DB\u05EA\u05D1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05DC\u05D4\u05D5\u05E1\u05E4\u05D4");
-        QW.push({ e: ($("#az-e").value || "").trim(), t: tx });
+        QW.push({ e: QWD.img ? "" : QWD.emoji, img: QWD.img || "", t: tx });
+        QWD = { emoji: "\u{1F642}", img: "", text: "" };
         a11ySave2();
         a11yModal2();
         if (view === "aac") renderBoard2();
@@ -2471,7 +2453,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  <label class="fld"><span>\u05DC\u05D0\u05DF \u05DC\u05E2\u05D1\u05D5\u05E8?</span><select class="inp" id="shortcut-target">${groups.map(([group, items]) => `<optgroup label="${esc(group)}">${items.map(([value, label]) => `<option value="${esc(value)}" ${value === shortcutValue2(draft.target) ? "selected" : ""}>${esc(group + " \u203A " + label)}</option>`).join("")}</optgroup>`).join("")}</select></label>
  <label class="fld" id="shortcut-url-field" ${draft.target.kind === "url" ? "" : "hidden"}><span>\u05DB\u05EA\u05D5\u05D1\u05EA \u05D4\u05D0\u05EA\u05E8</span><input class="inp" id="shortcut-url" type="url" dir="ltr" placeholder="https://" value="${esc(draft.target.url || "")}"></label>
  <label class="fld"><span>\u05D4\u05E9\u05DD \u05E9\u05D9\u05D5\u05E4\u05D9\u05E2 \u05D1\u05DE\u05E1\u05DA \u05D4\u05DB\u05E0\u05D9\u05E1\u05D4</span><input class="inp" id="shortcut-name" maxlength="80" value="${esc(draft.text)}"></label>
- <button class="aac-media-pick" data-shortcut-media>${boardVisual2(draft)}<span>\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u2190</span></button>
+ <button class="aac-media-pick" data-shortcut-media>${boardVisual2(draft)}<span>\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u2190</span></button>
  <div class="row aac-form-footer"><button class="btn g" data-shortcut-save>\u05E9\u05DE\u05D9\u05E8\u05D4</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button>${existing ? '<button class="btn w" style="color:var(--r)" data-shortcut-remove>\u05D4\u05E1\u05E8\u05D4</button>' : ""}</div>`, (e) => {
       draft.text = $("#shortcut-name").value.trim();
       const url = $("#shortcut-url").value.trim();
@@ -2524,7 +2506,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         $("#shortcut-name").value = draft.text;
       }
       const preview = $("#modal .aac-media-pick");
-      if (preview) preview.innerHTML = boardVisual2(draft) + "<span>\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u2190</span>";
+      if (preview) preview.innerHTML = boardVisual2(draft) + "<span>\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u2190</span>";
       if (previous.kind === "url" && target.kind !== "url") $("#shortcut-url").value = "";
     });
     $("#modal .sheet").classList.add("shortcut-form");
@@ -3218,7 +3200,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const withTopic = isCategory && aacScope === "general", word = aacScope === "general" ? "\u05DC\u05D5\u05D7" : "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4", topicNow = draft.topic || READY_GROUP.get(draft.ready) || "mine";
     modal2(`<h3>${existing ? "\u05E2\u05E8\u05D9\u05DB\u05EA" : "\u05D4\u05D5\u05E1\u05E4\u05EA"} ${isCategory ? word : "\u05DB\u05E4\u05EA\u05D5\u05E8"}</h3>
  <label class="fld"><span>${isCategory ? withTopic ? "\u05E9\u05DD \u05D4\u05DC\u05D5\u05D7" : "\u05E9\u05DD \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4" : "\u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05E9\u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D5\u05D9\u05D5\u05E9\u05DE\u05E2\u05D5"}</span><input class="inp" id="aac-label" maxlength="100" value="${esc(draft.text)}"></label>
- <button class="aac-media-pick" data-aac-media>${boardVisual2(draft)}<span>${draft.img || draft.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05E1\u05DE\u05DC, \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9"} \u2190</span></button>
+ <button class="aac-media-pick" data-aac-media>${boardVisual2(draft)}<span>${draft.img || draft.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"} \u2190</span></button>
  ${withTopic ? `<label class="fld"><span>\u05E0\u05D5\u05E9\u05D0</span><select class="inp" id="aac-topic-pick">${[...AAC_TOPICS.map((t) => t.id), "mine"].map((t) => `<option value="${esc(t)}" ${t === topicNow ? "selected" : ""}>${t === "mine" ? "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9" : esc(t)}</option>`).join("")}</select></label>` : ""}${isCategory ? `<label class="fld"><span>${withTopic ? "\u05E0\u05DE\u05E6\u05D0 \u05D1\u05EA\u05D5\u05DA" : "\u05E0\u05DE\u05E6\u05D0\u05EA \u05D1\u05EA\u05D5\u05DA"}</span><select class="inp" id="aac-parent"><option value="">${withTopic ? "\u05D9\u05E9\u05E8 \u05D1\u05E0\u05D5\u05E9\u05D0" : "\u05D4\u05DE\u05E1\u05DA \u05D4\u05E8\u05D0\u05E9\u05D9 \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7"}</option>${categories.filter((c) => !excludedParents.has(c.id)).map((c) => `<option value="${esc(c.id)}" ${draft.parentId === c.id ? "selected" : ""}>${esc(c.text)}</option>`).join("")}</select></label>` : `<label class="fld"><span>\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4</span><select class="inp" id="aac-destination">${categories.map((c) => `<option value="${esc(c.id)}" ${c.id === categoryId ? "selected" : ""}>${esc(c.text)}</option>`).join("")}</select></label>`}
  <div class="row aac-form-footer"><button class="btn g" data-aac-save>\u05E9\u05DE\u05D9\u05E8\u05D4</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button>${existing ? '<button class="btn w" data-aac-remove style="color:var(--r)">' + (withTopic && draft.ready ? "\u05D4\u05E1\u05E8\u05D4" : "\u05DE\u05D7\u05D9\u05E7\u05D4") + "</button>" : ""}</div>`, (e) => {
       var _a2;
@@ -3783,8 +3765,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } else if (k === "content") {
       const TI = TINFO[E.type] || ["\u05E4\u05E8\u05D9\u05D8", "\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD", "", (x) => x];
       const its = E.items.filter(hasFace);
-      body = `<h2 class="wz-h">\u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD ${TI[1]}</h2><p class="wz-p">${esc(TI[2] || "")}<br>\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05E9\u05EA\u05D5\u05E1\u05D9\u05E4\u05D5 ${"= " + TI[0]} \u05D1\u05DE\u05E9\u05D7\u05E7. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DE\u05DB\u05DE\u05D4 \u05DE\u05E7\u05D5\u05E8\u05D5\u05EA.</p>
-  <div class="wz-src"><button class="wz-big" data-wz="lib"><span>${ic("dots")}</span><b>\u05D1\u05D7\u05D9\u05E8\u05D4 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4</b><small>\u05DE\u05D0\u05D5\u05EA \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD, \u05DB\u05DC \u05D0\u05D7\u05D3 \u05E2\u05DD \u05D4\u05E9\u05DD \u05E9\u05DC\u05D5 \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA</small></button><button class="wz-big" data-wz="up"><span>${ic("image")}</span><b>\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</b><small>\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF. \u05D0\u05D7\u05E8\u05D9 \u05D4\u05D4\u05E2\u05DC\u05D0\u05D4 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DD</small></button></div>
+      body = `<h2 class="wz-h">\u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD ${TI[1]}</h2><p class="wz-p">${esc(TI[2] || "")}<br>\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05E9\u05EA\u05D5\u05E1\u05D9\u05E4\u05D5 ${"= " + TI[0]} \u05D1\u05DE\u05E9\u05D7\u05E7.</p>
+  <div class="wz-src one"><button class="wz-big" data-wz="lib"><span>${ic("image")}</span><b>${its.length ? "\u05D4\u05D5\u05E1\u05E4\u05EA \u05E2\u05D5\u05D3 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA" : "\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA"}</b><small>\u05DE\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD, \u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF, \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05D0\u05D5 \u05E1\u05DE\u05DC\u05D9\u05DD</small></button></div>
   <div class="wz-have">${its.length ? `<b>\u05E0\u05D5\u05E1\u05E4\u05D5 ${its.length} ${TI[1]}</b><div class="wz-its">${its.slice(-30).map((it) => `<span class="wz-it">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<em>${esc(it.emoji || it.e || "")}</em>`}<small>${esc(it.text || "")}</small></span>`).join("")}</div>` : '<span class="wz-none">\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD</span>'}</div>`;
       const pr = its.length ? "" : "\u05D4\u05D5\u05E1\u05D9\u05E4\u05D5 \u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3";
       foot = `<button class="btn g wz-next" data-wz="next" ${pr ? "disabled" : ""}>\u05D4\u05D1\u05D0</button>${pr ? `<span class="wz-why">${pr}</span>` : ""}`;
@@ -4094,11 +4076,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return wizRender2();
     }
     if (v === "lib") return bulkLib2();
-    if (v === "up") {
-      pickTarget = null;
-      $("#fimg").multiple = true;
-      return $("#fimg").click();
-    }
     if (v === "back") {
       WZ.step--;
       if (WZ.step === 0) {
@@ -4934,7 +4911,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (g.type !== "snakes" && g.type !== "memory") h += n ? `<details class="content-how"><summary>${esc(TI[3](n))} \xB7 \u05D0\u05D9\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD?</summary><p>${esc(TI[2])}</p></details>` : infoStrip;
     if (g.type === "memory") h += pairSummary2(g);
     if (!n && g.type !== "snakes" && g.type !== "sort" && g.type !== "meal") {
-      h += `<div class="emptyc drop"><b>\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF ${TI[1]}</b><span>\u05D0\u05D9\u05DA \u05DC\u05D4\u05EA\u05D7\u05D9\u05DC?</span><div class="ewys"><button class="ew" data-a="pick">${ic("image")}<b>\u05DC\u05D4\u05E2\u05DC\u05D5\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</b><small>\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 = ${TI[0]}. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05DC\u05DB\u05D0\u05DF</small></button><button class="ew" data-a="bulklib">${ic("dots")}<b>\u05DC\u05D1\u05D7\u05D5\u05E8 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4</b><small>\u05DE\u05D0\u05D5\u05EA \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05E2\u05DD \u05E9\u05DE\u05D5\u05EA \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA</small></button></div></div>`;
+      h += `<div class="emptyc drop"><b>\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF ${TI[1]}</b><div class="ewys one"><button class="ew" data-a="bulklib">${ic("image")}<b>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</b><small>\u05DE\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF, \u05DE\u05D4\u05DE\u05D7\u05E9\u05D1, \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05D0\u05D5 \u05E1\u05DE\u05DC\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05DC\u05DB\u05D0\u05DF</small></button></div></div>`;
     }
     const rows = (f) => `<div class="its">${g.items.map((it, i) => f(it, i).replace(/^<div class="(it|qc)"/, `<div data-rid="${it.id}" class="$1"`)).join("")}</div><!--ADDROW-->`;
     const P_ = "items.";
@@ -5181,21 +5158,48 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return false;
     };
   }, mediaSwap2 = function(sheet, html, on) {
-    const box = (sheet == null ? void 0 : sheet.isConnected) && !$("#modal").classList.contains("closing") ? sheet.querySelector(".media-content") : null;
+    const box = (sheet == null ? void 0 : sheet.isConnected) && !$("#modal").classList.contains("closing") ? sheet.querySelector(".media-content:not(.mt-ghost)") : null;
     if (!box) return false;
-    const was = sheet.querySelector(".mtabs .on"), same = was && (was.dataset.mt || was.dataset.bt) === on;
-    sheet.querySelectorAll(".mtabs [role=tab]").forEach((b) => {
-      const active = (b.dataset.mt || b.dataset.bt) === on;
-      b.classList.toggle("on", active);
-      b.setAttribute("aria-selected", active);
+    const bar = sheet.querySelector(".mtabs"), tabs = bar ? [...bar.querySelectorAll("[role=tab]")] : [], key = (b) => b.dataset.mt || b.dataset.bt;
+    const from = tabs.findIndex((b) => b.classList.contains("on")), to = tabs.findIndex((b) => key(b) === on), moved = to >= 0 && from !== to;
+    tabs.forEach((b, i) => {
+      b.classList.toggle("on", i === to);
+      b.setAttribute("aria-selected", i === to);
     });
-    const focused = box.contains(document.activeElement);
+    if (moved) bar.style.setProperty("--i", to);
+    sheet.querySelectorAll(".mt-ghost").forEach((g) => g.remove());
+    const calm = document.documentElement.classList.contains("a11y-nomotion") || matchMedia("(prefers-reduced-motion:reduce)").matches;
+    let ghost = null;
+    if (moved && !calm) {
+      ghost = box.cloneNode(true);
+      ghost.removeAttribute("id");
+      ghost.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+      ghost.className = "media-content mt-ghost";
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.inert = true;
+      ghost.style.cssText = `top:${box.offsetTop}px;left:${box.offsetLeft}px;width:${box.offsetWidth}px;height:${box.offsetHeight}px`;
+    }
+    const at = box.scrollTop, focused = box.contains(document.activeElement);
     box.innerHTML = html;
     box.scrollTop = 0;
-    box.classList.remove("swap");
-    if (!same) {
+    if (moved) {
+      const dir = to > from ? -1 : 1;
+      sheet.style.setProperty("--dir", dir);
+      if (ghost) {
+        box.after(ghost);
+        ghost.scrollTop = at;
+      }
+      box.classList.remove("swap");
+      bar.classList.remove("mt-go");
       void box.offsetWidth;
       box.classList.add("swap");
+      bar.classList.add("mt-go");
+      clearTimeout(swapT);
+      swapT = setTimeout(() => {
+        ghost == null ? void 0 : ghost.remove();
+        box.classList.remove("swap");
+        bar.classList.remove("mt-go");
+      }, 720);
     }
     if (focused) sheet.focus({ preventScroll: true });
     return true;
@@ -5209,49 +5213,75 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     jumps.onscroll = fade;
     requestAnimationFrame(fade);
-  }, bulkLib2 = function() {
-    const sel = /* @__PURE__ */ new Map();
+  }, bulkLib2 = function(opts = {}) {
+    const sel = /* @__PURE__ */ new Map(), target = E;
     let tab = MEDIA.size ? "mine" : "lib", sheet = null, handler = null;
+    symQ = "";
+    symFor = "";
+    mQuery = "";
+    freshMedia.clear();
     const toItem = (x) => {
       const o = { emoji: x.e || "", img: x.img || "" };
       return QUIZLIKE(E.type) ? __spreadProps(__spreadValues({}, o), { text: "", opts: [x.n, "", ""], ans: 0 }) : E.type === "count" ? __spreadProps(__spreadValues({}, o), { n: 3, text: "" }) : E.type === "match" ? __spreadProps(__spreadValues({}, o), { b: { text: x.n } }) : E.type === "money" ? __spreadProps(__spreadValues({}, o), { text: x.n, price: 5 }) : __spreadProps(__spreadValues({}, o), { text: x.n });
     };
     const foot = () => {
       const n = sel.size, c = $("#lcount"), b = $("[data-ladd]");
-      if (c) c.textContent = n ? `\u05E0\u05D1\u05D7\u05E8\u05D5 ${n}` : "\u05D1\u05D7\u05E8\u05D5 \u05DB\u05DE\u05D4 \u05E9\u05E8\u05D5\u05E6\u05D9\u05DD";
+      if (c) c.textContent = n ? `\u05E0\u05D1\u05D7\u05E8\u05D5 ${n}` : opts.word ? "" : "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DB\u05DE\u05D4 \u05D9\u05D7\u05D3";
       if (b) {
         b.disabled = !n;
         b.textContent = n ? `\u05D4\u05D5\u05E1\u05E4\u05D4 (${n})` : "\u05D4\u05D5\u05E1\u05E4\u05D4";
       }
     };
+    const takeFresh = () => {
+      for (const id of freshMedia) {
+        const m = MEDIA.get(id);
+        if (m) sel.set(m.id, { img: m.img, n: m.name });
+      }
+      freshMedia.clear();
+    };
+    const toggle = (id, x, btn) => {
+      if (sel.has(id)) sel.delete(id);
+      else sel.set(id, x);
+      btn.classList.toggle("on", sel.has(id));
+      btn.setAttribute("aria-pressed", sel.has(id));
+      sfx2("tap");
+      foot();
+    };
+    const stored = () => {
+      takeFresh();
+      if (tab === "mine") draw();
+      else foot();
+    };
+    const markSyms = () => document.querySelectorAll("#symgrid [data-sym]").forEach((b) => {
+      const on = sel.has("sym:" + b.dataset.sym);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+    });
     const draw = () => {
-      const body = tab === "lib" ? libHTML2(false) : mineHTML2(/* @__PURE__ */ new Set([...sel.keys()]), "multi");
-      if (!mediaSwap2(sheet, body, tab)) modal2(`<h3>\u05D1\u05D7\u05D9\u05E8\u05D4 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4</h3><p class="hint">\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DB\u05DE\u05D4 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05D5\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05D0\u05D5\u05EA\u05DD \u05D9\u05D7\u05D3.</p><div class="mtabs" role="tablist" aria-label="\u05DE\u05E7\u05D5\u05E8 \u05D4\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD"><button class="${tab === "lib" ? "on" : ""}" role="tab" aria-selected="${tab === "lib"}" data-bt="lib">${ic("dots")}\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9</button><button class="${tab === "mine" ? "on" : ""}" role="tab" aria-selected="${tab === "mine"}" data-bt="mine">${ic("bmark")}\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button></div><div class="media-content">${body}</div><div class="lfoot media-footer"><span id="lcount"></span><button class="btn g" data-ladd disabled>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>`, (e) => {
+      const body = tab === "sym" ? symHTML2() : tab === "lib" ? libHTML2(false) : mineHTML2(/* @__PURE__ */ new Set([...sel.keys()]), "multi");
+      if (!mediaSwap2(sheet, body, tab)) modal2(`<h3>\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</h3>${pickTabs(["mine", "lib", "sym"], tab, "bt")}<div class="media-content">${body}</div><div class="lfoot media-footer">${opts.word ? '<button class="flink" data-addword>\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DE\u05D9\u05DC\u05D4 \u05D1\u05DC\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D4</button>' : ""}<span id="lcount" role="status"></span><button class="btn g" data-ladd disabled>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>`, (e) => {
         const bt = e.target.closest("[data-bt]");
         if (bt) {
+          if (bt.dataset.bt === tab) return;
           tab = bt.dataset.bt;
           return draw();
         }
-        if (tab === "lib" && handler && handler(e)) return;
+        if (e.target.closest("[data-addword]")) {
+          closeM2();
+          return opts.word();
+        }
+        if ((tab === "lib" || tab === "sym") && handler && handler(e)) return;
         if (tab === "mine") {
-          if (mineCommon2(e, draw)) return;
+          if (mineCommon2(e, stored)) return;
           const it = e.target.closest("[data-mi]");
           if (it) {
             const m = MEDIA.get(it.dataset.mi);
-            if (!m) return;
-            if (sel.has(m.id)) {
-              sel.delete(m.id);
-              it.classList.remove("on");
-            } else {
-              sel.set(m.id, { img: m.img, n: m.name });
-              it.classList.add("on");
-            }
-            it.setAttribute("aria-pressed", sel.has(m.id));
-            sfx2("tap");
-            return foot();
+            if (m) toggle(m.id, { img: m.img, n: m.name }, it);
+            return;
           }
         }
         if (e.target.closest("[data-ladd]")) {
+          if (E !== target) return closeM2();
           const list = [...sel.values()];
           addRecent(list.filter((x) => x.e));
           closeM2();
@@ -5265,19 +5295,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       });
       sheet = $("#modal .sheet");
       sheet.classList.add("wide", "media-sheet");
-      if (tab === "mine") bindMine2(draw);
-      handler = tab === "lib" ? bindLib2(sel, (x, btn) => {
-        if (sel.has(x.e)) {
-          sel.delete(x.e);
-          btn.classList.remove("on");
-        } else {
-          sel.set(x.e, x);
-          btn.classList.add("on");
-        }
-        btn.setAttribute("aria-pressed", sel.has(x.e));
-        sfx2("tap");
-        foot();
-      }) : null;
+      if (tab === "mine") bindMine2(stored);
+      handler = tab === "sym" ? bindSym2((x, btn) => toggle("sym:" + x.id, { img: symURL(x.id), n: x.n }, btn), markSyms) : tab === "lib" ? bindLib2(sel, (x, btn) => toggle(x.e, x, btn)) : null;
       foot();
     };
     draw();
@@ -5299,7 +5318,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return SYMS.map((s, i) => ({ s, i, v: score(s) })).filter((x) => x.v).sort((a, b) => b.v - a.v || a.i - b.i).map((x) => x.s).filter((s) => !seen.has(s.id) && seen.add(s.id));
   }, symHTML2 = function() {
     return `<div class="emoji-controls sym-controls"><div class="lhead"><input class="inp" id="sq" type="search" enterkeyhint="search" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E1\u05DE\u05DC, \u05DC\u05DE\u05E9\u05DC: \u05DB\u05D0\u05D1 \u05D1\u05D8\u05DF" value="${esc(symQ)}" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E1\u05DE\u05DC \u05EA\u05EA\u05F4\u05D7"></div><nav class="emoji-jumps sym-jumps" aria-label="\u05E7\u05E4\u05D9\u05E6\u05D4 \u05DC\u05E0\u05D5\u05E9\u05D0">${Object.keys(SYMSRC).map((cat) => `<button data-sym-jump="${esc(cat)}">${esc(cat)}</button>`).join("")}</nav></div><div class="lgrid emoji-sections sym-grid" id="symgrid" aria-live="polite"></div>`;
-  }, bindSym2 = function(onPick) {
+  }, bindSym2 = function(onPick, painted = null) {
+    symPainted = painted;
     symGrid();
     jumpsFade2();
     const input = $("#sq");
@@ -5329,27 +5349,76 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       const s = e.target.closest("[data-sym]");
       if (s) {
-        onPick({ id: symId(s.dataset.sym), n: s.dataset.sn });
+        onPick({ id: symId(s.dataset.sym), n: s.dataset.sn }, s);
         return true;
       }
       return false;
     };
-  }, mediaModal2 = function(p, context) {
-    const game = (context == null ? void 0 : context.game) || E;
-    const commit = () => {
-      if (context) {
-        closeM2();
-        context.onChange();
-      } else {
-        change2();
-        closeM2();
-      }
-    };
-    const o = getP(game, p), board3 = !!context && game.folder === "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA";
-    let tab = isSym(o.img) || board3 && !safeSrc(o.img) ? "sym" : MEDIA.size || safeSrc(o.img) ? "mine" : "lib";
+  }, pickMedia2 = function({ title = "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4", tabs = ["mine", "lib", "sym"], tab, photo = false, mx, word = "", back = null, onClear = null, onPick }) {
     symQ = "";
-    symFor = (o.text || "").trim();
+    symFor = word.trim();
+    mQuery = "";
+    freshMedia.clear();
+    if (!tabs.includes(tab)) tab = tabs[0];
     let sheet = null, h = null;
+    const leave = () => {
+      mDismiss = null;
+      closeM2();
+    }, give = (x) => {
+      leave();
+      onPick(x);
+    }, pickMine = (m) => give({ img: m.img, n: m.name, mine: true }), stored = () => {
+      if (tab === "mine") draw();
+    };
+    const draw = () => {
+      const body = tab === "sym" ? symHTML2() : tab === "lib" ? libHTML2(false) : mineHTML2(null, photo ? "photo" : "pick");
+      if (!mediaSwap2(sheet, body, tab)) modal2(`<h3>${esc(title)}</h3>${pickTabs(tabs, tab)}<div class="media-content">${body}</div><div class="row media-footer">${onClear ? '<button class="btn w" data-rm>\u05D4\u05E1\u05E8\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4</button>' : ""}<span style="flex:1"></span><button class="btn w" data-close>${back ? "\u05D7\u05D6\u05E8\u05D4" : "\u05E1\u05D2\u05D9\u05E8\u05D4"}</button></div>`, (e) => {
+        const mt = e.target.closest("[data-mt]");
+        if (mt) {
+          if (mt.dataset.mt === tab) return;
+          tab = mt.dataset.mt;
+          return draw();
+        }
+        if ((tab === "lib" || tab === "sym") && h && h(e)) return;
+        if (tab === "mine") {
+          if (mineCommon2(e, stored)) return;
+          const it = e.target.closest("[data-mi]");
+          if (it) {
+            clearTimeout(window._pk);
+            window._pk = setTimeout(() => {
+              const m = MEDIA.get(it.dataset.mi);
+              if (m && it.isConnected) pickMine(m);
+            }, 230);
+            return;
+          }
+        }
+        if (onClear && e.target.closest("[data-rm]")) {
+          leave();
+          onClear();
+        }
+      });
+      sheet = $("#modal .sheet");
+      sheet.classList.add("wide", "media-sheet");
+      if (back) mDismiss = () => {
+        leave();
+        back();
+      };
+      if (tab === "mine") bindMine2(stored, { photo, mx });
+      mDbl = tab === "mine" ? ((e) => {
+        const it = e.target.closest("[data-mi]");
+        if (it) {
+          clearTimeout(window._pk);
+          mediaPreview2(it.dataset.mi, draw, pickMine);
+        }
+      }) : null;
+      h = tab === "sym" ? bindSym2((x) => give({ img: symURL(x.id), n: x.n, sym: true })) : tab === "lib" ? bindLib2(null, (x) => {
+        addRecent([x]);
+        give({ emoji: x.e, n: x.n });
+      }) : null;
+    };
+    draw();
+  }, mediaModal2 = function(p, context) {
+    const game = (context == null ? void 0 : context.game) || E, o = getP(game, p), board3 = !!context && game.folder === "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", done = () => context ? context.onChange() : change2();
     const pn = (LIB.find((l) => l.e === o.emoji) || {}).n, emp = (v) => !v || v === pn;
     const auto = (x) => {
       if (p.startsWith("cols.")) {
@@ -5360,70 +5429,25 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         if (emp(o.b.text)) o.b.text = x.n;
       } else if (!["quiz", "count", "snakes"].includes(game.type) && emp(o.text)) o.text = x.n;
     };
-    const pickMine = (m) => {
-      o.img = m.img;
-      o.emoji = "";
-      auto({ n: m.name });
-      commit();
-    };
-    const draw = () => {
-      const body = tab === "sym" ? symHTML2() : tab === "lib" ? libHTML2(false) : mineHTML2(null, "pick");
-      if (!mediaSwap2(sheet, body, tab)) modal2(`<h3>${board3 ? "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05DB\u05E8\u05D8\u05D9\u05E1" : "\u05E1\u05DE\u05DC, \u05EA\u05DE\u05D5\u05E0\u05D4, \u05E1\u05E8\u05D8\u05D5\u05DF \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9"}</h3><div class="mtabs" role="tablist"><button class="${tab === "sym" ? "on" : ""}" data-mt="sym" role="tab" aria-selected="${tab === "sym"}">${ic("chat")}\u05E1\u05DE\u05DC\u05D9 \u05EA\u05EA\u05F4\u05D7</button><button class="${tab === "lib" ? "on" : ""}" data-mt="lib" role="tab" aria-selected="${tab === "lib"}">${ic("dots")}\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9</button><button class="${tab === "mine" ? "on" : ""}" data-mt="mine" role="tab" aria-selected="${tab === "mine"}">${ic("bmark")}\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button></div><div class="media-content">${body}</div><div class="row media-footer">${context ? `<button class="btn w" data-media-return>${ic("back")}\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DB\u05E4\u05EA\u05D5\u05E8</button>` : ""}${o.img || o.emoji ? '<button class="btn w" data-rm>\u05D4\u05E1\u05E8\u05D4</button>' : ""}<span style="flex:1"></span><button class="btn" data-close>\u05E1\u05D9\u05D5\u05DD</button></div>`, (e) => {
-        if (e.target.closest("[data-media-return]")) {
-          closeM2();
-          return context.onChange();
-        }
-        const mt = e.target.closest("[data-mt]");
-        if (mt) {
-          tab = mt.dataset.mt;
-          return draw();
-        }
-        if ((tab === "lib" || tab === "sym") && h && h(e)) return;
-        if (tab === "mine") {
-          if (mineCommon2(e, draw)) return;
-          const it = e.target.closest("[data-mi]");
-          if (it) {
-            clearTimeout(window._pk);
-            window._pk = setTimeout(() => {
-              const m = MEDIA.get(it.dataset.mi);
-              if (m) pickMine(m);
-            }, 230);
-            return;
-          }
-        }
-        if (e.target.closest("[data-rm]")) {
-          o.img = "";
-          o.emoji = "";
-          commit();
-        }
-      });
-      sheet = $("#modal .sheet");
-      sheet.classList.add("wide", "media-sheet");
-      if (tab === "mine") bindMine2(draw);
-      mDbl = tab === "mine" ? ((e) => {
-        const it = e.target.closest("[data-mi]");
-        if (it) {
-          clearTimeout(window._pk);
-          mediaPreview2(it.dataset.mi, draw, pickMine);
-        }
-      }) : null;
-      h = tab === "sym" ? bindSym2((x) => {
-        o.img = symURL(x.id);
+    pickMedia2({
+      tab: board3 && !safeSrc(o.img) && !o.emoji ? "sym" : pickTabOf(o),
+      word: o.text || "",
+      back: context ? context.onChange : null,
+      onClear: o.img || o.emoji ? () => {
+        o.img = "";
         o.emoji = "";
-        if (board3) {
+        done();
+      } : null,
+      onPick: (x) => {
+        o.img = x.img || "";
+        o.emoji = x.emoji || "";
+        if (board3 && x.sym) {
           o.plain = false;
           if (!o.text) o.text = x.n;
         } else auto(x);
-        commit();
-      }) : tab === "lib" ? bindLib2(null, (x) => {
-        o.emoji = x.e;
-        o.img = "";
-        auto(x);
-        addRecent([x]);
-        commit();
-      }) : null;
-    };
-    draw();
+        done();
+      }
+    });
   }, mediaPut2 = function(m) {
     MEDIA.set(m.id, m);
     L.put("media", m);
@@ -5444,19 +5468,27 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }, addToLib2 = function(img, name, folder) {
     const targetFolder = folder || "\u05DB\u05DC\u05DC\u05D9";
-    if (!img || [...MEDIA.values()].some((m) => m.img === img && (m.folder || "\u05DB\u05DC\u05DC\u05D9") === targetFolder)) return;
-    mediaPut2({ id: uid(), img, name: (name || "\u05EA\u05DE\u05D5\u05E0\u05D4").slice(0, 40), folder: targetFolder, created: Date.now() });
+    if (!img) return "";
+    const same = [...MEDIA.values()].find((m) => m.img === img && (m.folder || "\u05DB\u05DC\u05DC\u05D9") === targetFolder);
+    if (same) return same.id;
+    const id = uid();
+    mediaPut2({ id, img, name: (name || "\u05EA\u05DE\u05D5\u05E0\u05D4").slice(0, 40), folder: targetFolder, created: Date.now() });
+    return id;
   }, mineHTML2 = function(sel, mode) {
-    const fs = mFolders(), items = [...MEDIA.values()];
+    const fs = mFolders(), items = [...MEDIA.values()].filter((m) => mode !== "photo" || !videoOf(m.img));
     if (mFolder && !fs.includes(mFolder)) mFolder = "";
     const list = items.filter((m) => (mQuery ? !mFolder || (m.folder || "\u05DB\u05DC\u05DC\u05D9") === mFolder : mFolder ? (m.folder || "\u05DB\u05DC\u05DC\u05D9") === mFolder : !(m.folder && m.folder !== "\u05DB\u05DC\u05DC\u05D9" && fs.includes(m.folder))) && (!mQuery || String(m.name || "").toLocaleLowerCase().includes(mQuery.toLocaleLowerCase()))).sort((a, b) => (b.created || 0) - (a.created || 0));
     const dirs = !mFolder ? fs.filter((f) => f !== "\u05DB\u05DC\u05DC\u05D9" && (!mQuery || f.includes(mQuery))) : [];
-    return `<div class="storage-browser"><div class="storage-toolbar"><button class="btn g ic sm" data-storage-add-menu aria-label="\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF" title="\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF" aria-haspopup="menu" aria-expanded="false">${ic("plus")}</button><nav class="storage-path" aria-label="\u05DE\u05D9\u05E7\u05D5\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF">${mFolder ? `<button data-mf="" aria-label="\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF \u05D4\u05E8\u05D0\u05E9\u05D9">${ic("back")}</button><button data-mf="">\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b>` : "<b>\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</b>"}</nav></div>
+    return `<div class="storage-browser"><div class="storage-toolbar">${mQuery || list.length || dirs.length ? `<button class="btn g sm" data-library-upload>${ic("upload")}<span>\u05D4\u05E2\u05DC\u05D0\u05D4</span></button>` : ""}<nav class="storage-path" aria-label="\u05DE\u05D9\u05E7\u05D5\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF">${mFolder ? `<button data-mf="" aria-label="\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF \u05D4\u05E8\u05D0\u05E9\u05D9">${ic("back")}</button><button data-mf="">\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b>` : mode === "manage" ? "<b>\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</b>" : ""}</nav><button class="btn w sm" data-storage-add-menu aria-label="\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8" title="\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8" aria-haspopup="menu" aria-expanded="false">${ic("more")}</button></div>
  ${items.length || fs.some((f) => f !== "\u05DB\u05DC\u05DC\u05D9") ? `<label class="storage-search-field"><span aria-hidden="true">${ic("search")}</span><input class="inp storage-search" id="storage-search" type="search" value="${esc(mQuery)}" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E7\u05D1\u05E6\u05D9\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF"></label>` : ""}
- <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map((f) => `<button class="mi storage-directory" data-dir="${esc(f)}" title="\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join("")}${list.map((m) => `<button class="mi ${sel && sel.has(m.id) ? "on" : ""}" ${sel ? `aria-pressed="${sel.has(m.id)}"` : ""} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img) ? '<i class="vbad">\u25B6</i>' : ""}</span><small>${esc(m.name)}</small></button>`).join("")}${!list.length && !dirs.length ? `<div class="mempty">${ic("image")}<b>${mQuery ? "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E7\u05D1\u05E6\u05D9\u05DD" : mFolder || items.length ? "\u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05E8\u05D9\u05E7\u05D4" : "\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD \u05DE\u05EA\u05D7\u05D9\u05DC \u05DB\u05D0\u05DF"}</b><span>${mQuery ? "\u05E0\u05E1\u05D5 \u05DC\u05D7\u05E4\u05E9 \u05D1\u05E9\u05DD \u05D0\u05D7\u05E8." : "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05E4\u05DC\u05D5\u05E1 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05E7\u05D1\u05E6\u05D9\u05DD \u05D0\u05D5 \u05EA\u05D9\u05E7\u05D9\u05D5\u05EA."}</span></div>` : ""}</div></div>`;
-  }, bindMine2 = function(redraw) {
-    libraryDrop = { owner: $("#modal .sheet"), redraw, folder: mFolder || "\u05DB\u05DC\u05DC\u05D9" };
+ <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map((f) => `<button class="mi storage-directory" data-dir="${esc(f)}" title="\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join("")}${list.map((m) => `<button class="mi ${sel && sel.has(m.id) ? "on" : ""} ${freshMedia.has(m.id) ? "fresh" : ""}" ${sel ? `aria-pressed="${sel.has(m.id)}"` : ""} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img) ? '<i class="vbad">\u25B6</i>' : ""}</span><small>${esc(m.name)}</small></button>`).join("")}${!list.length && !dirs.length ? mQuery ? `<div class="mempty">${ic("search")}<b>\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E7\u05D1\u05E6\u05D9\u05DD</b><span>\u05E0\u05E1\u05D5 \u05DC\u05D7\u05E4\u05E9 \u05D1\u05E9\u05DD \u05D0\u05D7\u05E8.</span></div>` : `<button class="mempty mdrop" data-library-upload>${ic("upload")}<b>${mode === "photo" ? "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA" : "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD"}</b><span>\u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05DC\u05DB\u05D0\u05DF.</span></button>` : ""}</div></div>`;
+  }, bindMine2 = function(redraw, options = {}) {
+    libraryDrop = __spreadProps(__spreadValues({}, options), { owner: $("#modal .sheet"), redraw, folder: mFolder || "\u05DB\u05DC\u05DC\u05D9" });
     syncTransferUI2();
+    if (freshMedia.size) setTimeout(() => {
+      freshMedia.clear();
+      document.querySelectorAll(".mi.fresh").forEach((x) => x.classList.remove("fresh"));
+    }, 5e3);
     for (const image of document.querySelectorAll(".storage-browser .mimg img")) {
       const fallback = () => {
         if (!image.isConnected) return;
@@ -5519,9 +5551,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           }
           return;
         }
-        addToLib2(image, name || (id ? "\u05E1\u05E8\u05D8\u05D5\u05DF \u05DE\u05D9\u05D5\u05D8\u05D9\u05D5\u05D1" : videoOf(image) ? "\u05E1\u05E8\u05D8\u05D5\u05DF" : "\u05EA\u05DE\u05D5\u05E0\u05D4"), folder);
-        if (owner.isConnected) back();
-        else toast2("\u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05E0\u05E9\u05DE\u05E8 \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF");
+        const saved = addToLib2(image, name || (id ? "\u05E1\u05E8\u05D8\u05D5\u05DF \u05DE\u05D9\u05D5\u05D8\u05D9\u05D5\u05D1" : videoOf(image) ? "\u05E1\u05E8\u05D8\u05D5\u05DF" : "\u05EA\u05DE\u05D5\u05E0\u05D4"), folder);
+        if (owner.isConnected) {
+          freshMedia.add(saved);
+          back();
+        } else toast2("\u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05E0\u05E9\u05DE\u05E8 \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF");
       } catch (error) {
         if (owner.isConnected) {
           $("#storage-link-status").textContent = "\u05DC\u05D0 \u05E0\u05D9\u05EA\u05DF \u05DC\u05D8\u05E2\u05D5\u05DF \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8. \u05D1\u05D3\u05E7\u05D5 \u05E9\u05D4\u05D5\u05D0 \u05E0\u05D2\u05D9\u05E9, \u05D0\u05D5 \u05D4\u05E2\u05DC\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D5\u05D1\u05E5 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8.";
@@ -5531,14 +5565,20 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }));
     $("#storage-link").focus();
   }, chooseLibraryUpload2 = function(redraw) {
-    const owner = $("#modal .sheet"), folder = mFolder || "\u05DB\u05DC\u05DC\u05D9", input = document.createElement("input");
+    const owner = $("#modal .sheet"), folder = mFolder || "\u05DB\u05DC\u05DC\u05D9", input = document.createElement("input"), { photo, mx } = (libraryDrop == null ? void 0 : libraryDrop.owner) === owner ? libraryDrop : {};
     input.type = "file";
-    input.accept = "image/*,video/*";
+    input.accept = photo ? "image/*" : "image/*,video/*";
     input.multiple = true;
+    input.hidden = true;
+    document.body.append(input);
+    input.oncancel = () => input.remove();
     input.onchange = () => {
-      if (input.files.length) uploadToLib(input.files, { folder, onDone: () => {
+      const files = [...input.files];
+      input.remove();
+      if (files.length) uploadToLib(files, { folder, photo, mx, onDone: (ids) => {
         if (owner == null ? void 0 : owner.isConnected) {
           mQuery = "";
+          ids.forEach((id) => freshMedia.add(id));
           redraw();
         }
       } });
@@ -5562,7 +5602,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const add = e.target.closest("[data-storage-add-menu]");
     if (add) {
       const rect = add.getBoundingClientRect();
-      openStorageMenu2(rect.left, rect.bottom + 6);
+      openStorageMenu2(rect.left, rect.bottom + 6, true);
       return true;
     }
     if (e.target.closest("[data-library-link]")) {
@@ -5704,14 +5744,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     var _a2, _b2;
     (_a2 = mdz.querySelector(".storage-context")) == null ? void 0 : _a2.remove();
     (_b2 = mdz.querySelector("[data-storage-add-menu]")) == null ? void 0 : _b2.setAttribute("aria-expanded", "false");
-  }, openStorageMenu2 = function(x, y) {
+  }, openStorageMenu2 = function(x, y, more) {
     var _a2;
     if (!(libraryDrop == null ? void 0 : libraryDrop.owner.isConnected)) return;
     closeStorageMenu2();
     const menu = document.createElement("div");
     menu.className = "storage-context";
     menu.setAttribute("role", "menu");
-    menu.innerHTML = `<button role="menuitem" data-library-upload>${ic("upload")}\u05D4\u05E2\u05DC\u05D0\u05EA \u05E7\u05D1\u05E6\u05D9\u05DD</button><button role="menuitem" data-mnew>${storageFolderIcon}\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4</button><button role="menuitem" data-library-link>${ic("link")}\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D9\u05E9\u05D5\u05E8</button>`;
+    menu.innerHTML = `${more ? "" : `<button role="menuitem" data-library-upload>${ic("upload")}\u05D4\u05E2\u05DC\u05D0\u05EA \u05E7\u05D1\u05E6\u05D9\u05DD</button>`}<button role="menuitem" data-mnew>${storageFolderIcon}\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4</button><button role="menuitem" data-library-link>${ic("link")}\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D9\u05E9\u05D5\u05E8</button>`;
     menu.style.left = Math.max(8, Math.min(x, innerWidth - 201)) + "px";
     menu.style.top = Math.max(8, Math.min(y, innerHeight - 156)) + "px";
     libraryDrop.owner.append(menu);
@@ -7183,7 +7223,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, 6e3);
     }
   };
-  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, slidesSoon = slidesSoon2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, qwBar = qwBar2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, exportGeneral = exportGeneral2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, bindSym = bindSym2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, fitTray = fitTray2, board = board2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, sortWorld = sortWorld2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
+  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, slidesSoon = slidesSoon2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, qwBar = qwBar2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, exportGeneral = exportGeneral2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, bindSym = bindSym2, pickMedia = pickMedia2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, fitTray = fitTray2, board = board2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, sortWorld = sortWorld2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
   const SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -7223,7 +7263,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const hasFace = (o) => !!(o && (safeSrc(o.img) || o.emoji || o.text && String(o.text).trim()));
   const hasVis = (o) => !!(o && (safeSrc(o.img) || o.emoji));
   const race = (p) => Promise.race([Promise.resolve(p), new Promise((_, r) => setTimeout(() => r("timeout"), 1e4))]);
-  const IC = { home: "M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7", chat: "M4 3h16v13H9l-5 5V3M8 7h8M8 11h5", people: "M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", gamepad: "M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01", search: "M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0", upload: "M12 16V3M7 8l5-5 5 5M4 16v5h16v-5", link: "M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2", back: "M9 5l7 7-7 7", x: "M6 6l12 12M18 6L6 18", play: "M8 5v14l11-7z", edit: "M4 20h4L19 9l-4-4L4 16v4z", more: "M5 12h.01M12 12h.01M19 12h.01", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", snd: "M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12", rst: "M3 12a9 9 0 103-6.7L3 8M3 3v5h5", shrink: "M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5", full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", del: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", up: "M6 15l6-6 6 6", dn: "M6 9l6 6 6-6", plus: "M12 5v14M5 12h14", chk: "M5 12l5 5 9-10", copy: "M8 8h12v12H8zM4 16V4h12", palette: "M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01", image: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01", shape: "M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", flag: "M5 21V4h11l-1.5 4L16 12H5", bmark: "M6 3h12v18l-6-4-6 4z", help: "M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01", level: "M4 20v-6M10 20V9M16 20V4", hand: "M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12", lines: "M4 6h16M4 12h10M4 18h7", dots: "M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01", desk: "M3 4h18v12H3zM8 20h8M12 16v4", tab: "M5 3h14v18H5zM11 18h2", phone: "M8 3h8v18H8zM11.5 18h1" };
+  const IC = { folder: "M3 5h6l2.5 3H21v12H3z", smile: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01", home: "M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7", chat: "M4 3h16v13H9l-5 5V3M8 7h8M8 11h5", people: "M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", gamepad: "M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01", search: "M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0", upload: "M12 16V3M7 8l5-5 5 5M4 16v5h16v-5", link: "M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2", back: "M9 5l7 7-7 7", x: "M6 6l12 12M18 6L6 18", play: "M8 5v14l11-7z", edit: "M4 20h4L19 9l-4-4L4 16v4z", more: "M5 12h.01M12 12h.01M19 12h.01", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", snd: "M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12", rst: "M3 12a9 9 0 103-6.7L3 8M3 3v5h5", shrink: "M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5", full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", del: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", up: "M6 15l6-6 6 6", dn: "M6 9l6 6 6-6", plus: "M12 5v14M5 12h14", chk: "M5 12l5 5 9-10", copy: "M8 8h12v12H8zM4 16V4h12", palette: "M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01", image: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01", shape: "M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", flag: "M5 21V4h11l-1.5 4L16 12H5", bmark: "M6 3h12v18l-6-4-6 4z", help: "M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01", level: "M4 20v-6M10 20V9M16 20V4", hand: "M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12", lines: "M4 6h16M4 12h10M4 18h7", dots: "M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01", desk: "M3 4h18v12H3zM8 20h8M12 16v4", tab: "M5 3h14v18H5zM11 18h2", phone: "M8 3h8v18H8zM11.5 18h1" };
   const ic = (k, ex = "") => `<svg class="i" viewBox="0 0 24 24" ${k === "play" ? 'style="fill:currentColor"' : ""} ${k === "more" ? 'style="stroke-width:4.5"' : ""}><path d="${IC[k]}"/></svg>${ex}`;
   IC.mute = "M4 10v4h4l5 4V6L8 10zM17 9l5 6M22 9l-5 6";
   const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
@@ -8526,7 +8566,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   window.addEventListener("resize", bindSettingsNavFade2);
   let studentPanel = "overview", studentGroupFilter = "";
   const studentGroups = () => Array.isArray(META.studentGroups) ? META.studentGroups : [];
-  const AVE = ["\u{1F981}", "\u{1F42F}", "\u{1F43B}", "\u{1F43C}", "\u{1F428}", "\u{1F98A}", "\u{1F430}", "\u{1F438}", "\u{1F435}", "\u{1F984}", "\u{1F419}", "\u{1F422}", "\u{1F98B}", "\u{1F41D}", "\u{1F42C}", "\u{1F989}", "\u{1F431}", "\u{1F436}", "\u2B50", "\u{1F308}", "\u{1F680}", "\u26BD", "\u{1F3A8}", "\u{1F33B}"];
   const AVC = ["#1cb0f6", "#ff9600", "#58cc02", "#ff4b4b", "#ce82ff", "#ffc800", "#ff86d0", "#2bb3a3"];
   const stuInfo = (n) => (META.sinfo || {})[n] || {};
   let lastSettingsSection = "", setTabK = "defaults", stuEdit = null, setBgMode = "", fbType = "bug";
@@ -11163,6 +11202,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } catch (e) {
     }
   };
+  const PICK_TABS = [["mine", "folder", "\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9"], ["lib", "smile", "\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9"], ["sym", "chat", "\u05E1\u05DE\u05DC\u05D9\u05DD"]];
+  const pickTabs = (ids, on, key = "mt") => {
+    const list = PICK_TABS.filter((t) => ids.includes(t[0]));
+    return list.length < 2 ? "" : `<div class="mtabs mt-slide" role="tablist" aria-label="\u05DE\u05D0\u05D9\u05E4\u05D4 \u05DC\u05E7\u05D7\u05EA \u05D0\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" style="--n:${list.length};--i:${list.findIndex((t) => t[0] === on)}"><i class="mt-pill" aria-hidden="true"></i>${list.map(([id, icon, name]) => `<button class="${id === on ? "on" : ""}" data-${key}="${id}" role="tab" aria-selected="${id === on}">${ic(icon)}${name}</button>`).join("")}</div>`;
+  };
+  let swapT = 0;
   const SYMSRC = {
     "\u05DB\u05D0\u05D1 \u05D5\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA": "\u05DB\u05D0\u05D1 \u05D1\u05D8\u05DF 28765 28766 10264|\u05DB\u05D0\u05D1 \u05E8\u05D0\u05E9 28753 28754|\u05DB\u05D0\u05D1 \u05D0\u05D5\u05D6\u05E0\u05D9\u05D9\u05DD 28777|\u05DB\u05D0\u05D1 \u05D2\u05E8\u05D5\u05DF 28761 28762|\u05DB\u05D0\u05D1 \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD 28757 28758 10263|\u05DB\u05D0\u05D1 \u05D2\u05D1 28785 28786|\u05DB\u05D0\u05D1 2367|\u05D7\u05D5\u05DD 5470 28729|\u05D7\u05D5\u05DC\u05D4 3308 28741|\u05DC\u05D4\u05E7\u05D9\u05D0 2777 28739|\u05E9\u05D9\u05E2\u05D5\u05DC 35585|\u05DC\u05D4\u05E9\u05EA\u05E2\u05DC 3406 26507|\u05DC\u05D4\u05EA\u05E2\u05D8\u05E9 35965|\u05E0\u05D6\u05DC\u05EA 26384|\u05E1\u05D7\u05E8\u05D7\u05D5\u05E8\u05EA 35569|\u05D1\u05D7\u05D9\u05DC\u05D4 38403 38404|\u05E9\u05DC\u05E9\u05D5\u05DC 7023|\u05E2\u05E6\u05D9\u05E8\u05D5\u05EA 7097 28737|\u05D3\u05D9\u05DE\u05D5\u05DD 39616|\u05E4\u05DC\u05E1\u05D8\u05E8 8331|\u05D0\u05DC\u05E8\u05D2\u05D9\u05D4 31662 31823|\u05DC\u05E0\u05D5\u05D7 31937 28649|\u05EA\u05E8\u05D5\u05E4\u05D4 2855 30119|\u05DC\u05E7\u05D7\u05EA \u05EA\u05E8\u05D5\u05E4\u05D4 30120|\u05E8\u05D5\u05E4\u05D0 2467|\u05D0\u05D7\u05D5\u05EA 35307|\u05DE\u05D3\u05D7\u05D5\u05DD 32051|\u05DC\u05D4\u05D6\u05D9\u05E2 8469|\u05E7\u05E8 35557 26865|\u05D7\u05DD 28655 26716|\u05E2\u05D9\u05D9\u05E3 31925",
     "\u05E8\u05D2\u05E9\u05D5\u05EA": "\u05E9\u05DE\u05D7 3250 3245|\u05E2\u05E6\u05D5\u05D1 31939 2606|\u05DB\u05D5\u05E2\u05E1 31884 21820|\u05DE\u05E4\u05D7\u05D3 31896 2261|\u05DE\u05D5\u05E4\u05EA\u05E2 32170|\u05DE\u05E9\u05D5\u05E2\u05DE\u05DD 31744|\u05E2\u05E6\u05D1\u05E0\u05D9 38930 37176|\u05E8\u05D2\u05D5\u05E2 38932 37828|\u05DE\u05EA\u05D1\u05D9\u05D9\u05E9 31750|\u05D1\u05D9\u05D9\u05E9\u05DF 8707|\u05D2\u05D0\u05D4 31408|\u05DE\u05D0\u05D5\u05D4\u05D1 31995|\u05DE\u05D1\u05D5\u05DC\u05D1\u05DC 31855|\u05DE\u05D5\u05D3\u05D0\u05D2 26985|\u05D1\u05D5\u05D3\u05D3 39247|\u05E7\u05E0\u05D0\u05D9 30630|\u05E0\u05E8\u05D2\u05E9 39090|\u05DC\u05D1\u05DB\u05D5\u05EA 32298 28645|\u05DC\u05E6\u05D7\u05D5\u05E7 35555|\u05DC\u05E6\u05E2\u05D5\u05E7 4686 31125",
@@ -11237,6 +11282,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }
   const symCard = (s) => `<button class="li sym" data-sym="${s.id}" data-sn="${esc(s.n)}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${symURL(s.id)}" alt="" loading="lazy" onerror="this.closest('button').hidden=true"><small>${esc(s.n)}</small></button>`;
+  let symPainted = null;
   function symGrid() {
     return __async(this, null, function* () {
       const grid = $("#symgrid"), q = symQ.trim(), seq = ++symSeq;
@@ -11245,6 +11291,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (!q) {
         const near = symLocal2(symFor), fits = (list) => list.length ? section("\u05DE\u05EA\u05D0\u05D9\u05DD \u05DC\u05F4" + symFor + "\u05F4", list) : "";
         grid.innerHTML = `<div id="symfits">${fits(near.slice(0, 12))}</div>` + Object.keys(SYMSRC).map((cat) => section(cat, SYMS.filter((s) => s.c === cat))).join("");
+        symPainted == null ? void 0 : symPainted();
         if (symFor && near.length < 4) {
           const found2 = yield symSearch(symFor), box = $("#symfits");
           if (seq === symSeq && box && (found2 == null ? void 0 : found2.length)) box.innerHTML = fits([...near, ...found2.filter((s) => !near.some((n) => n.id === s.id))].slice(0, 12));
@@ -11255,6 +11302,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const paint = (list, note) => {
         const ids = new Set(local.map((s) => s.id)), items = [...local, ...list.filter((s) => !ids.has(s.id))];
         grid.innerHTML = (items.length ? section("\u05EA\u05D5\u05E6\u05D0\u05D5\u05EA \u05D7\u05D9\u05E4\u05D5\u05E9", items) : "") + (note ? `<p class="hint sym-note">${note}</p>` : "");
+        symPainted == null ? void 0 : symPainted();
       };
       if (ready) return paint(ready, ready.length || local.length ? "" : "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05E1\u05DE\u05DC. \u05E0\u05E1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05E7\u05E6\u05E8\u05D4 \u05D0\u05D5 \u05D0\u05D7\u05E8\u05EA.");
       paint([], "\u05DE\u05D7\u05E4\u05E9\u05D9\u05DD \u05E1\u05DE\u05DC\u05D9\u05DD\u2026");
@@ -11265,7 +11313,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       paint(found || [], !found ? "\u05D4\u05D7\u05D9\u05E4\u05D5\u05E9 \u05DC\u05D0 \u05D6\u05DE\u05D9\u05DF \u05DB\u05E8\u05D2\u05E2. \u05D1\u05D3\u05E7\u05D5 \u05E9\u05D9\u05E9 \u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8." : found.length || local.length ? "" : "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05E1\u05DE\u05DC. \u05E0\u05E1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05E7\u05E6\u05E8\u05D4 \u05D0\u05D5 \u05D0\u05D7\u05E8\u05EA.");
     });
   }
-  const MEDIA = /* @__PURE__ */ new Map();
+  const pickTabOf = (o) => isSym(o.img) ? "sym" : safeSrc(o.img) ? "mine" : o.emoji ? "lib" : MEDIA.size ? "mine" : "lib";
+  const MEDIA = /* @__PURE__ */ new Map(), freshMedia = /* @__PURE__ */ new Set();
   let mDbl = null;
   $("#modal").addEventListener("dblclick", (e) => {
     mDbl && mDbl(e);
@@ -11339,9 +11388,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const target = libraryDrop;
     if (!(target == null ? void 0 : target.owner.isConnected) || !e.target.closest(".storage-browser")) return;
     e.preventDefault();
-    uploadToLib(e.dataTransfer.files, { folder: target.folder, onDone: () => {
+    uploadToLib(e.dataTransfer.files, { folder: target.folder, photo: target.photo, mx: target.mx, onDone: (ids) => {
       if (target.owner.isConnected) {
         mQuery = "";
+        ids.forEach((id) => freshMedia.add(id));
         target.redraw();
       }
     } });
@@ -11349,18 +11399,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let transferBusy = false, transferCloseTimer;
   function uploadToLib(_0) {
     return __async(this, arguments, function* (files, options = {}) {
-      const fl = [...files].filter((f) => /^(image|video)\//.test(f.type));
-      if (!fl.length) return toast2("\u05D1\u05D7\u05E8\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05D5 \u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD \u05DC\u05D4\u05E2\u05DC\u05D0\u05D4.");
-      if (fl.length < files.length) toast2("\u05E7\u05D1\u05E6\u05D9\u05DD \u05E9\u05D0\u05D9\u05E0\u05DD \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E1\u05E8\u05D8\u05D5\u05DF \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5.");
+      const fl = [...files].filter((f) => (options.photo ? /^image\// : /^(image|video)\//).test(f.type));
+      if (!fl.length) return toast2(options.photo ? "\u05D1\u05D7\u05E8\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DC\u05D4\u05E2\u05DC\u05D0\u05D4." : "\u05D1\u05D7\u05E8\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05D5 \u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD \u05DC\u05D4\u05E2\u05DC\u05D0\u05D4.");
+      if (fl.length < files.length) toast2(options.photo ? "\u05DB\u05D0\u05DF \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E2\u05DC\u05D5\u05EA \u05E8\u05E7 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA." : "\u05E7\u05D1\u05E6\u05D9\u05DD \u05E9\u05D0\u05D9\u05E0\u05DD \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E1\u05E8\u05D8\u05D5\u05DF \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5.");
       const job = beginTransfer2(fl.length, "\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D1\u05E6\u05D9\u05DD \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF");
       if (!job) return;
-      const folder = options.folder || mFolder || "\u05DB\u05DC\u05DC\u05D9";
+      const folder = options.folder || mFolder || "\u05DB\u05DC\u05DC\u05D9", added = [];
       try {
         for (const f of fl) {
           job.progress(0, "\u05DE\u05DB\u05D9\u05DF \u05D0\u05EA " + f.name);
           try {
-            const img = yield procImg(f, void 0, (p) => job.progress(p, f.name));
-            addToLib2(img, nameOf(f) || "\u05EA\u05DE\u05D5\u05E0\u05D4", folder);
+            const img = yield procImg(f, options.mx, (p) => job.progress(p, f.name));
+            added.push(addToLib2(img, nameOf(f) || "\u05EA\u05DE\u05D5\u05E0\u05D4", folder));
             job.step();
           } catch (e) {
             job.step(false);
@@ -11368,7 +11418,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         }
       } finally {
         job.finish();
-        if (options.onDone) options.onDone();
+        if (options.onDone) options.onDone(added);
         else libRedraw && $(".mgrid") && libRedraw();
         typeof HTAB !== "undefined" && HTAB === "files" && view === "home" && renderFiles2();
       }
@@ -11697,40 +11747,9 @@ ${printCSS}</style>
     const fs = [...e.target.files];
     e.target.value = "";
     $("#fimg").multiple = true;
-    if (typeof pickTarget === "string" && pickTarget.startsWith("@stu:")) {
-      const n = pickTarget.slice(5);
-      pickTarget = null;
-      $("#fimg").accept = $("#fimg").dataset.oacc || $("#fimg").accept;
-      if (!fs[0]) return;
-      toast2("\u05DE\u05E2\u05DC\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D4\u2026");
-      try {
-        const img = yield procImg(fs[0], 400);
-        setStuInfo2(n, { img, emoji: "" });
-        toast2("\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E0\u05E9\u05DE\u05E8\u05D4");
-        if (!$("#modal").hidden && stuEdit === n) settingsModal2();
-      } catch (er) {
-        toast2("\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4");
-      }
-      return;
-    }
     if (pickTarget === "@lib") {
       pickTarget = null;
       return uploadToLib(fs);
-    }
-    if (pickTarget === "@bg") {
-      const target = E;
-      pickTarget = null;
-      if (!fs[0]) return;
-      toast2("\u05DE\u05E2\u05DC\u05D4 \u05EA\u05DE\u05D5\u05E0\u05EA \u05E8\u05E7\u05E2\u2026");
-      try {
-        const img = yield procImg(fs[0], ASSETS ? 1400 : 900);
-        if (E !== target) return;
-        E.bgImg = img;
-        change2();
-      } catch (er) {
-        toast2("\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4");
-      }
-      return;
     }
     if (pickTarget) {
       const p = pickTarget;
@@ -11983,15 +12002,13 @@ ${printCSS}</style>
     if (a === "undo") return undo2();
     if (a === "redo") return redo2();
     if (a === "sayi") return say2(E.instr || T[E.type].ins, true);
-    if (a === "pick") {
-      pickTarget = null;
-      $("#fimg").multiple = true;
-      return $("#fimg").click();
-    }
     if (a === "bgimg") {
-      pickTarget = "@bg";
-      $("#fimg").multiple = false;
-      return $("#fimg").click();
+      const target = E;
+      return pickMedia2({ title: "\u05EA\u05DE\u05D5\u05E0\u05EA \u05E8\u05E7\u05E2", tabs: ["mine"], photo: true, mx: 1400, onPick: (x) => {
+        if (E !== target) return;
+        E.bgImg = x.img;
+        change2();
+      } });
     }
     if (a === "bgrm") {
       E.bgImg = "";
@@ -12038,32 +12055,15 @@ ${printCSS}</style>
       });
       return toast2("\u05D4\u05D2\u05DC\u05D2\u05DC \u05DE\u05D5\u05DC\u05D0 \u05D1\u05BE" + st.length + " \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD");
     }
-    if (a === "add" && !b.dataset.raw && !["quiz", "spell", "tf", "money"].includes(E.type)) {
-      const TI = TINFO[E.type] || ["\u05E4\u05E8\u05D9\u05D8", "\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD"];
-      modal2(`<div class="addpick"><h3>\u05D4\u05D5\u05E1\u05E4\u05EA ${TI[0]}</h3><p class="hint">\u05DE\u05D0\u05D9\u05E4\u05D4 \u05DC\u05D4\u05D1\u05D9\u05D0 \u05D0\u05EA \u05D4${TI[0]} \u05D4\u05D7\u05D3\u05E9?</p><div class="ewys"><button class="ew" data-ap="lib">${ic("dots")}<b>\u05D1\u05D7\u05D9\u05E8\u05D4 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4</b><small>\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD, \u05E2\u05DD \u05D4\u05E9\u05DD \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05DB\u05DE\u05D4</small></button><button class="ew" data-ap="up">${ic("image")}<b>\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4</b><small>\u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF</small></button></div><button class="addpick-txt" data-ap="txt">\u05D0\u05D5 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05E9\u05D5\u05E8\u05D4 \u05E2\u05DD \u05DE\u05D9\u05DC\u05D4 \u05D1\u05DC\u05D1\u05D3</button></div>`, (e2) => {
-        const p2 = e2.target.closest("[data-ap]");
-        if (!p2) return;
-        const k = p2.dataset.ap;
-        closeM2();
-        setTimeout(() => {
-          if (k === "lib") bulkLib2();
-          else if (k === "up") {
-            pickTarget = null;
-            $("#fimg").multiple = true;
-            $("#fimg").click();
-          } else {
-            const r = document.createElement("button");
-            r.dataset.a = "add";
-            r.dataset.raw = "1";
-            r.hidden = true;
-            ed.append(r);
-            r.click();
-            r.remove();
-          }
-        }, k === "up" ? 0 : 60);
-      });
-      return;
-    }
+    if (a === "add" && !b.dataset.raw && !["quiz", "spell", "tf", "money"].includes(E.type)) return bulkLib2({ word: () => setTimeout(() => {
+      const r = document.createElement("button");
+      r.dataset.a = "add";
+      r.dataset.raw = "1";
+      r.hidden = true;
+      ed.append(r);
+      r.click();
+      r.remove();
+    }, 60) });
     if (a === "add") {
       if (E.type === "memory" && E.memPair === "custom") {
         flip2(() => {
