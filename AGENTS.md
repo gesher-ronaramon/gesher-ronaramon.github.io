@@ -35,7 +35,7 @@
   - `BUILT`: 66 תבניות. `T`: 23 סוגי משחקים. `TOPICS`, `THEMES`.
   - `BGART`: טפטים מאוירים. `artURL(k)` מחזיר את כתובת הרקע של טפט.
 - תפריט עליון (בית / תפריט / עדכונים): `site-menu.js`, משותף לאתר ולאזור המצגות. **אזור חדש באתר = שורה אחת ב-`AREAS`** בקובץ הזה, ואם הוא נפתח בתוך `index.html` גם ב-`navigateSite`, `siteArea` ו-`route`. עובדים על `staging/site-menu.js`; `promote.sh` מעתיק אותו לאתר החי. ES5 בלבד (אייפדים ישנים).
-- טיימר לכיתה: `staging/timer/index.html`, דף עצמאי ב-ES5 (`promote.sh` מעתיק אותו ל-`timer/`). המצב ב-`body[data-s]`: set, run, pause, done. הצלילים נוצרים בקוד (`tock`, `bell`), בלי קבצים. הכרטיס בדף הבית: `TIMER_ART` ב-`renderPortal`.
+- טיימר לכיתה: `staging/timer/index.html`, דף עצמאי ב-ES5 (`promote.sh` מעתיק אותו ל-`timer/`). המצב ב-`body[data-s]`: set, run, pause, done. הספרות על השעון הן שדות הקלדה, והשולחן ממוקם מתחת לרגליים (`place`). הצלילים נוצרים בקוד (`tock`, `bell`), בלי קבצים. הכרטיס בדף הבית: `TIMER_ART` ב-`renderPortal`.
 - ניווט: `setTab(t)` עם הלשוניות home, mine, tpl, new, files, comm, prog.
 - דף הבית: `renderHome`, `renderDash`, `hrow`, `card(g)`, `miniViz(g)`.
 - עורך המשחק: `renderEd`, `design()`.
