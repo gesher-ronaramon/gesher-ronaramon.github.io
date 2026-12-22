@@ -1811,7 +1811,7 @@ body[data-surface=portal] header.top #htabs,body[data-surface=aac] header.top #h
 @media(max-width:600px){.setsheet .snav.nav-fade-left{mask-image:linear-gradient(to right,transparent,#000 22px);-webkit-mask-image:linear-gradient(to right,transparent,#000 22px)}.setsheet .snav.nav-fade-right{mask-image:linear-gradient(to left,transparent,#000 22px);-webkit-mask-image:linear-gradient(to left,transparent,#000 22px)}.setsheet .snav.nav-fade-left.nav-fade-right{mask-image:linear-gradient(to right,transparent,#000 22px,#000 calc(100% - 22px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 22px,#000 calc(100% - 22px),transparent)}}
 </style>
 <style>
-.storage-toolbar{flex-wrap:nowrap}.storage-toolbar>[data-storage-add-menu]{width:44px;min-height:44px;padding:0;flex:none}.storage-path{order:0;flex:1 1 auto;flex-basis:auto;width:auto;min-width:0}.storage-context button{display:flex;align-items:center;gap:10px;min-height:44px}.storage-context button svg{width:20px;height:20px;flex:none}.storage-search-field{display:block;position:relative;margin-bottom:14px}.storage-search-field>span{position:absolute;inset-inline-start:12px;top:12px;color:#7793a3;pointer-events:none}.storage-search-field svg{width:19px;height:19px}.storage-search-field .storage-search{padding-inline-start:39px;margin:0}@media(max-width:600px){.storage-toolbar{flex-wrap:nowrap}.storage-path{order:0;flex:1 1 auto;width:auto;flex-basis:auto}}
+.storage-toolbar{flex-wrap:nowrap}.storage-toolbar>[data-library-link]{width:44px;min-height:44px;padding:0;flex:none}.storage-path{order:0;flex:1 1 auto;flex-basis:auto;width:auto;min-width:0}.storage-context button{display:flex;align-items:center;gap:10px;min-height:44px}.storage-context button svg{width:20px;height:20px;flex:none}.storage-search-field{display:block;position:relative;margin-bottom:14px}.storage-search-field>span{position:absolute;inset-inline-start:12px;top:12px;color:#7793a3;pointer-events:none}.storage-search-field svg{width:19px;height:19px}.storage-search-field .storage-search{padding-inline-start:39px;margin:0}@media(max-width:600px){.storage-toolbar{flex-wrap:nowrap}.storage-path{order:0;flex:1 1 auto;width:auto;flex-basis:auto}}
 </style>
 <style>.aac-child-categories:empty{display:none}.aac-child-categories{margin-bottom:20px}.aac-add-subcategory{margin-inline-start:10px}.aac-empty-cell{min-height:64px}</style>
 <style>
@@ -3658,6 +3658,7 @@ const communityPage=document.createElement('main');communityPage.id='community';
 const updatesPage=document.createElement('main');updatesPage.id='updates';updatesPage.hidden=true;document.body.append(updatesPage);
 /* what is new, newest first. Every release to the live site adds its lines here: d date, c colour, i picture (UPD_IC), t title, b one or two short sentences, go where the button leads */
 const UPDATES=[
+ {d:'2026-12-22',c:'#1899d6',i:'image',tag:'תמונות',t:'בוחרים תמונה, ואז מייבאים',b:'לחיצה על תמונה רק מסמנת אותה, והכפתור ״ייבוא״ מכניס. כשמוסיפים שורות למשחק אפשר לסמן כמה תמונות יחד. ליד ההעלאה יש עכשיו גם ״תיקייה חדשה״.'},
  {d:'2026-12-22',c:'#1899d6',i:'strip',tag:'לוחות תקשורת',t:'בונים משפט שלם בלוח',b:'כל כרטיס שלוחצים עליו נאסף לשורה למעלה. לחיצה על הרמקול משמיעה את כל המשפט, ואפשר להסיר מילה אחת או לנקות הכול.',go:'boards'},
  {d:'2026-12-22',c:'#58a700',i:'print',tag:'לוחות תקשורת',t:'מדפיסים לוח לשולחן או לקיר',b:'לוח שלם בדף אחד, או כרטיסים לגזירה בשלושה גדלים. נמצא בתוך הלוח, תחת ״אפשרויות״.',go:'boards'},
  {d:'2026-12-22',c:'#0f9d8a',i:'off',tag:'לוחות תקשורת',t:'הלוחות עובדים גם בלי אינטרנט',b:'לוח שכבר פתחתם ממשיך לעבוד ולדבר. לפני טיול אפשר לשמור את כולם יחד, תחת ״אפשרויות״.',go:'boards'},
@@ -5406,7 +5407,7 @@ function contentBody(){
  if(g.type==='plate'){h+=`<p class="hint">כל מאכל: "בריא" נשאר בצלחת, "לא בריא" הילד מוציא. אפשר להוסיף כמה מאכלים שרוצים: בכל סיבוב המשחק בוחר אחרים ומחליף צלחת.</p>`+rows((it,i)=>`<div class="it">${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,'שם המאכל')}${seg(`items.${i}.ok`,it.ok,[[1,'בריא'],[0,'לא בריא',1]])}${tools(P_+i,i,n)}</div>`)}
  if(g.type==='balloon'){h+=rows((it,i)=>`<div class="it">${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,'שם (לא חובה)')}${seg(`items.${i}.ok`,it.ok,[[1,'לפוצץ'],[0,'לא',1]])}${tools(P_+i,i,n)}</div>`);h+=`${H4('מהירות הבלונים','bspeed')}${chipSet('bspeed',[['slow','לאט'],['mid','בינוני'],['fast','מהר']])}`}
  const addL={quiz:'שאלה',snakes:'שאלה',shadow:'תמונה',listen:'מילה',pattern:'סמל',vanish:'תמונה',money:'מוצר',clock:'שעה',puzzle:'תמונה',count:'סיבוב',memory:'זוג',tf:'משפט',spell:'מילה',flash:'כרטיס',wheel:'אפשרות'}[g.type]||'פריט';
- {const AB=(n||g.type==='snakes'||g.type==='sort'||g.type==='meal')?`<button class="addrow" data-a="add">${ic('plus')}הוספת ${addL}</button>`:'';h=h.includes('<!--ADDROW-->')?h.replace('<!--ADDROW-->',AB):h+AB}
+ {const AB=(n||g.type==='snakes'||g.type==='sort'||g.type==='meal')?`<button class="addrow" data-a="add">${ic('plus')}הוספת ${addL}</button>${n&&['quiz','spell','tf','money'].includes(g.type)?`<button class="addrow" data-a="bulklib">${ic('image')}הוספת כמה תמונות יחד</button>`:''}`:'';h=h.includes('<!--ADDROW-->')?h.replace('<!--ADDROW-->',AB):h+AB}
 
  return h;
 }
@@ -5689,7 +5690,7 @@ function bindLib(sel,onPick){
  input?.addEventListener('input',()=>{libQ=input.value;$('#library-search-scope').hidden=!libQ.trim();libGrid(sel)});
  return e=>{
   const jump=e.target.closest('[data-lib-jump]');if(jump){libCat=jump.dataset.libJump;if(libQ){libQ='';input.value='';$('#library-search-scope').hidden=true;libGrid(sel)}const target=libCat==='all'?$('#lgrid'):$('#lgrid [data-emoji-section="'+CSS.escape(libCat)+'"]');const container=jump.closest('.media-content')||$('#lgrid');if(target&&container){const top=target.getBoundingClientRect().top-container.getBoundingClientRect().top+container.scrollTop-($('.emoji-controls')?.offsetHeight||0)-8;container.scrollTo({top:Math.max(0,top),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}document.querySelectorAll('[data-lib-jump]').forEach(button=>button.setAttribute('aria-current',button===jump?'true':'false'));return true}
-  const item=e.target.closest('[data-le]');if(item){onPick({e:item.dataset.le,n:item.dataset.ln},item);if(sel)document.querySelectorAll('[data-le]').forEach(button=>{button.classList.toggle('on',sel.has(button.dataset.le));button.setAttribute('aria-pressed',sel.has(button.dataset.le))});return true}
+  const item=e.target.closest('[data-le]');if(item){onPick({e:item.dataset.le,n:item.dataset.ln},item,e);if(sel)document.querySelectorAll('[data-le]').forEach(button=>{button.classList.toggle('on',sel.has(button.dataset.le));button.setAttribute('aria-pressed',sel.has(button.dataset.le))});return true}
   return false;
  };
 }
@@ -5708,7 +5709,7 @@ function jumpsFade(){const jumps=$('#modal .emoji-jumps');if(!jumps)return;const
 function bulkLib(opts={}){
  const sel=new Map(),target=E;let tab=MEDIA.size?'mine':'lib',sheet=null,handler=null;symQ='';symFor='';mQuery='';freshMedia.clear();
  const toItem=x=>{const o={emoji:x.e||'',img:x.img||''};return QUIZLIKE(E.type)?{...o,text:'',opts:[x.n,'',''],ans:0}:E.type==='count'?{...o,n:3,text:''}:E.type==='match'?{...o,b:{text:x.n}}:E.type==='money'?{...o,text:x.n,price:5}:{...o,text:x.n}};
- const foot=()=>{const n=sel.size,c=$('#lcount'),b=$('[data-ladd]');if(c)c.textContent=n?`נבחרו ${n}`:opts.word?'':'אפשר לבחור כמה יחד';if(b){b.disabled=!n;b.textContent=n?`הוספה (${n})`:'הוספה'}};
+ const foot=()=>{const n=sel.size,c=$('#lcount'),b=$('[data-ladd]');if(c)c.textContent=n?`נבחרו ${n}`:opts.word?'':'אפשר לבחור כמה יחד, וכל אחת תהיה שורה';if(b){b.disabled=!n;b.textContent=n?`ייבוא (${n})`:'ייבוא'}};
  /* what was just uploaded from here is already chosen */
  const takeFresh=()=>{for(const id of freshMedia){const m=MEDIA.get(id);if(m)sel.set(m.id,{img:m.img,n:m.name})}freshMedia.clear()};
  const toggle=(id,x,btn)=>{if(sel.has(id))sel.delete(id);else sel.set(id,x);btn.classList.toggle('on',sel.has(id));btn.setAttribute('aria-pressed',sel.has(id));sfx('tap');foot()};
@@ -5716,7 +5717,7 @@ function bulkLib(opts={}){
  const markSyms=()=>document.querySelectorAll('#symgrid [data-sym]').forEach(b=>{const on=sel.has('sym:'+b.dataset.sym);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  const draw=()=>{
   const body=tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(new Set([...sel.keys()]),'multi');
-  if(!mediaSwap(sheet,body,tab))modal(`<h3>תמונות, סמלים או אימוג׳י</h3>${pickTabs(['mine','lib','sym'],tab,'bt')}<div class="media-content">${body}</div><div class="lfoot media-footer">${opts.word?'<button class="flink" data-addword>להוסיף מילה בלי תמונה</button>':''}<span id="lcount" role="status"></span><button class="btn g" data-ladd disabled>הוספה</button></div>`,e=>{
+  if(!mediaSwap(sheet,body,tab))modal(`<h3>תמונות, סמלים או אימוג׳י</h3>${pickTabs(['mine','lib','sym'],tab,'bt')}<div class="media-content">${body}</div><div class="lfoot media-footer">${opts.word?'<button class="flink" data-addword>להוסיף מילה בלי תמונה</button>':''}<span id="lcount" role="status"></span><button class="btn g" data-ladd disabled>ייבוא</button></div>`,e=>{
    const bt=e.target.closest('[data-bt]');if(bt){if(bt.dataset.bt===tab)return;tab=bt.dataset.bt;return draw()}
    if(e.target.closest('[data-addword]')){closeM();return opts.word()}
    if((tab==='lib'||tab==='sym')&&handler&&handler(e))return;
@@ -5774,7 +5775,7 @@ async function symGrid(){
  if(!q){
   const near=symLocal(symFor),fits=list=>list.length?section('מתאים ל״'+symFor+'״',list):'';
   grid.innerHTML=`<div id="symfits">${fits(near.slice(0,12))}</div>`+Object.keys(SYMSRC).map(cat=>section(cat,SYMS.filter(s=>s.c===cat))).join('');symPainted?.();
-  if(symFor&&near.length<4){const found=await symSearch(symFor),box=$('#symfits');if(seq===symSeq&&box&&found?.length)box.innerHTML=fits([...near,...found.filter(s=>!near.some(n=>n.id===s.id))].slice(0,12))}
+  if(symFor&&near.length<4){const found=await symSearch(symFor),box=$('#symfits');if(seq===symSeq&&box&&found?.length){box.innerHTML=fits([...near,...found.filter(s=>!near.some(n=>n.id===s.id))].slice(0,12));symPainted?.()}}
   return}
  const local=symLocal(q),ready=symCache.get(q);
  const paint=(list,note)=>{const ids=new Set(local.map(s=>s.id)),items=[...local,...list.filter(s=>!ids.has(s.id))];grid.innerHTML=(items.length?section('תוצאות חיפוש',items):'')+(note?`<p class="hint sym-note">${note}</p>`:'');symPainted?.()};
@@ -5787,25 +5788,35 @@ function bindSym(onPick,painted=null){
  symPainted=painted;symGrid();jumpsFade();const input=$('#sq');input?.addEventListener('input',()=>{symQ=input.value;symGrid()});input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}});
  return e=>{
   const jump=e.target.closest('[data-sym-jump]');if(jump){if(symQ){symQ='';input.value='';symGrid()}const box=jump.closest('.media-content'),target=$('#symgrid [data-sym-section="'+CSS.escape(jump.dataset.symJump)+'"]');if(box&&target)box.scrollTo({top:Math.max(0,target.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-($('.sym-controls')?.offsetHeight||0)-8),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});document.querySelectorAll('[data-sym-jump]').forEach(b=>b.setAttribute('aria-current',b===jump?'true':'false'));return true}
-  const s=e.target.closest('[data-sym]');if(s){onPick({id:symId(s.dataset.sym),n:s.dataset.sn},s);return true}
+  const s=e.target.closest('[data-sym]');if(s){onPick({id:symId(s.dataset.sym),n:s.dataset.sn},s,e);return true}
   return false;
  };
 }
-/* pick one picture. onPick gets {emoji} or {img}, with its name. photo: pictures only, no videos. back: where closing the window returns to. */
+/* pick one picture: pressing marks it (one at most), and only the button below brings it in. onPick gets {emoji} or {img}, with its name. photo: pictures only, no videos. back: where closing the window returns to. */
 function pickMedia({title='בחירת תמונה, סמל או אימוג׳י',tabs=['mine','lib','sym'],tab,photo=false,mx,word='',back=null,onClear=null,onPick}){
  symQ='';symFor=word.trim();mQuery='';freshMedia.clear();if(!tabs.includes(tab))tab=tabs[0];let sheet=null,h=null;
- const leave=()=>{mDismiss=null;closeM()},give=x=>{leave();onPick(x)},pickMine=m=>give({img:m.img,n:m.name,mine:true}),stored=()=>{if(tab==='mine')draw()};
+ const sel=new Map(); /* never more than one entry */
+ const leave=()=>{mDismiss=null;closeM()},give=x=>{leave();if(x.emoji)addRecent([{e:x.emoji,n:x.n}]);onPick(x)},ofMine=m=>({img:m.img,n:m.name,mine:true});
+ const mark=()=>{
+  document.querySelectorAll('#modal .media-content :is([data-mi],[data-sym],[data-le])').forEach(b=>{const on=sel.has(b.dataset.mi||b.dataset.le||'sym:'+b.dataset.sym);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const x=[...sel.values()][0],b=$('#modal [data-pickok]'),n=$('#modal .pick-now');if(b)b.disabled=!x;if(n)n.textContent=x?'נבחר: '+(x.n||'תמונה'):'בחרו אחת'};
+ const choose=(key,x,e)=>{const had=sel.has(key);if(had&&e.detail>1)return;sel.clear();if(!had)sel.set(key,x);sfx('tap');mark()};
+ /* what was just uploaded from here is already chosen */
+ const stored=()=>{if(tab!=='mine')return;for(const id of freshMedia){const m=MEDIA.get(id);if(m){sel.clear();sel.set(m.id,ofMine(m));break}}draw()};
  const draw=()=>{
-  const body=tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(null,photo?'photo':'pick');
-  if(!mediaSwap(sheet,body,tab))modal(`<h3>${esc(title)}</h3>${pickTabs(tabs,tab)}<div class="media-content">${body}</div><div class="row media-footer">${onClear?'<button class="btn w" data-rm>הסרה</button>':''}<span style="flex:1"></span><button class="btn w" data-close>${back?'חזרה':'סגירה'}</button></div>`,e=>{
+  for(const [key,x] of sel)if(x.mine&&!MEDIA.has(key))sel.clear();
+  const body=tab==='sym'?symHTML():tab==='lib'?libHTML(false):mineHTML(sel,photo?'photo':'pick');
+  if(!mediaSwap(sheet,body,tab))modal(`<h3>${esc(title)}</h3>${pickTabs(tabs,tab)}<div class="media-content">${body}</div><div class="row media-footer">${onClear?'<button class="btn w" data-rm>הסרה</button>':''}<span class="pick-now" role="status"></span><button class="btn w" data-close>${back?'חזרה':'סגירה'}</button><button class="btn g" data-pickok disabled>ייבוא</button></div>`,e=>{
    const mt=e.target.closest('[data-mt]');if(mt){if(mt.dataset.mt===tab)return;tab=mt.dataset.mt;return draw()}
+   if(e.target.closest('[data-pickok]')){const x=[...sel.values()][0];return x&&give(x)}
    if((tab==='lib'||tab==='sym')&&h&&h(e))return;
-   if(tab==='mine'){if(mineCommon(e,stored))return;const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);window._pk=setTimeout(()=>{const m=MEDIA.get(it.dataset.mi);if(m&&it.isConnected)pickMine(m)},230);return}}
+   if(tab==='mine'){if(mineCommon(e,stored))return;const it=e.target.closest('[data-mi]');if(it){const m=MEDIA.get(it.dataset.mi);if(m)choose(m.id,ofMine(m),e);return}}
    if(onClear&&e.target.closest('[data-rm]')){leave();onClear()}
   });
   sheet=$('#modal .sheet');sheet.classList.add('wide','media-sheet');if(back)mDismiss=()=>{leave();back()};if(tab==='mine')bindMine(stored,{photo,mx});
-  mDbl=tab==='mine'?(e=>{const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);mediaPreview(it.dataset.mi,draw,pickMine)}}):null;
-  h=tab==='sym'?bindSym(x=>give({img:symURL(x.id),n:x.n,sym:true})):tab==='lib'?bindLib(null,x=>{addRecent([x]);give({emoji:x.e,n:x.n})}):null;
+  mDbl=tab==='mine'?(e=>{const it=e.target.closest('[data-mi]');if(it)mediaPreview(it.dataset.mi,draw,m=>give(ofMine(m)))}):null;
+  h=tab==='sym'?bindSym((x,b,e)=>choose('sym:'+x.id,{img:symURL(x.id),n:x.n,sym:true},e),mark):tab==='lib'?bindLib(sel,(x,b,e)=>choose(x.e,{emoji:x.e,n:x.n},e)):null;
+  mark();
  };
  draw();
 }
@@ -5838,7 +5849,7 @@ function mineHTML(sel,mode){
  if(mFolder&&!fs.includes(mFolder))mFolder='';
  const list=items.filter(m=>(mQuery?!mFolder||(m.folder||'כללי')===mFolder:mFolder?(m.folder||'כללי')===mFolder:!(m.folder&&m.folder!=='כללי'&&fs.includes(m.folder)))&&(!mQuery||String(m.name||'').toLocaleLowerCase().includes(mQuery.toLocaleLowerCase()))).sort((a,b)=>(b.created||0)-(a.created||0));
  const dirs=!mFolder?fs.filter(f=>f!=='כללי'&&(!mQuery||f.includes(mQuery))):[];
- return `<div class="storage-browser"><div class="storage-toolbar">${mQuery||list.length||dirs.length?`<button class="btn g sm" data-library-upload>${ic('upload')}<span>העלאה</span></button>`:''}<nav class="storage-path" aria-label="מיקום באחסון">${mFolder?`<button data-mf="" aria-label="חזרה לאחסון הראשי">${ic('back')}</button><button data-mf="">האחסון שלי</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b>`:mode==='manage'?'<b>האחסון שלי</b>':''}</nav><button class="btn w sm" data-storage-add-menu aria-label="תיקייה חדשה או קישור" title="תיקייה חדשה או קישור" aria-haspopup="menu" aria-expanded="false">${ic('more')}</button></div>
+ return `<div class="storage-browser"><div class="storage-toolbar">${mQuery||list.length||dirs.length?`<button class="btn g sm" data-library-upload>${ic('upload')}<span>העלאה</span></button>`:''}${mFolder?'':`<button class="btn w sm" data-mnew>${ic('folder')}<span>תיקייה חדשה</span></button>`}<nav class="storage-path" aria-label="מיקום באחסון">${mFolder?`<button data-mf="" aria-label="חזרה לאחסון הראשי">${ic('back')}</button><button data-mf="">האחסון שלי</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b>`:''}</nav><button class="btn w sm" data-library-link aria-label="הוספת קישור" title="הוספת קישור">${ic('link')}</button></div>
  ${items.length||fs.some(f=>f!=='כללי')?`<label class="storage-search-field"><span aria-hidden="true">${ic('search')}</span><input class="inp storage-search" id="storage-search" type="search" value="${esc(mQuery)}" placeholder="חיפוש באחסון" aria-label="חיפוש קבצים באחסון"></label>`:''}
  <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map(f=>`<button class="mi storage-directory" data-dir="${esc(f)}" title="פתיחת התיקייה ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join('')}${list.map(m=>`<button class="mi ${sel&&sel.has(m.id)?'on':''} ${freshMedia.has(m.id)?'fresh':''}" ${sel?`aria-pressed="${sel.has(m.id)}"`:''} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img)?'<i class="vbad">▶</i>':''}</span><small>${esc(m.name)}</small></button>`).join('')}${!list.length&&!dirs.length?(mQuery?`<div class="mempty">${ic('search')}<b>לא נמצאו קבצים</b><span>נסו לחפש בשם אחר.</span></div>`:`<button class="mempty mdrop" data-library-upload>${ic('upload')}<b>${mode==='photo'?'העלאת תמונות':'העלאת תמונות וסרטונים'}</b><span>מהמחשב או מהטלפון. אפשר גם לגרור לכאן.</span></button>`):''}</div></div>`;
 }
@@ -5872,7 +5883,6 @@ function chooseLibraryUpload(redraw){
 }
 function askName(title,val,cb,back=null){modal(`<h3>${esc(title)}</h3><input class="inp" id="nmi" aria-label="${esc(title)}" value="${esc(val||'')}" placeholder="למשל: חיות, הכיתה שלנו, אוכל"><div class="row"><button class="btn g" data-ok>שמירה</button><button class="btn w" ${back?'data-name-back':'data-close'}>ביטול</button></div>`,e=>{if(e.target.closest('[data-name-back]'))return back();if(e.target.closest('[data-ok]'))go()});if(back)mDismiss=back;const go=()=>{const v=$('#nmi').value.trim().slice(0,30);if(v)cb(v)};$('#nmi').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#nmi')&&$('#nmi').focus(),40)}
 function mineCommon(e,redraw){
- const add=e.target.closest('[data-storage-add-menu]');if(add){const rect=add.getBoundingClientRect();openStorageMenu(rect.left,rect.bottom+6,true);return true}
  if(e.target.closest('[data-library-link]')){libraryLink(redraw);return true}
  if(e.target.closest('[data-library-upload]')){chooseLibraryUpload(redraw);return true}
  const dir=e.target.closest('[data-dir]');if(dir){if(e.detail===0||e.detail>=2||e.pointerType==='touch'||matchMedia('(pointer:coarse)').matches){mFolder=dir.dataset.dir;mQuery='';redraw()}return true}
@@ -5882,7 +5892,7 @@ function mineCommon(e,redraw){
 }
 function mediaPreview(id,back,pick){
  const m=MEDIA.get(id);if(!m)return back();
- modal(`<h3>${videoOf(m.img)?'סרטון':'תמונה'}</h3><div class="mbig">${mediaBig(m.img)}</div><label class="fld"><span>שם הקובץ</span><input class="inp" id="mpn" value="${esc(m.name)}"></label><label class="fld"><span>תיקייה</span><select class="inp" id="mpf">${mFolders().concat(mFolders().includes('כללי')?[]:['כללי']).map(f=>`<option ${f===(m.folder||'כללי')?'selected':''}>${esc(f)}</option>`).join('')}</select></label><div class="row">${pick?'<button class="btn g" data-mpick>בחירה לפריט</button>':''}<button class="btn w" data-mback>${ic('back')}חזרה</button><span style="flex:1"></span><button class="btn w" data-mdel style="color:var(--r)">${ic('del')}מחיקה</button></div>`,e=>{
+ modal(`<h3>${videoOf(m.img)?'סרטון':'תמונה'}</h3><div class="mbig">${mediaBig(m.img)}</div><label class="fld"><span>שם הקובץ</span><input class="inp" id="mpn" value="${esc(m.name)}"></label><label class="fld"><span>תיקייה</span><select class="inp" id="mpf">${mFolders().concat(mFolders().includes('כללי')?[]:['כללי']).map(f=>`<option ${f===(m.folder||'כללי')?'selected':''}>${esc(f)}</option>`).join('')}</select></label><div class="row">${pick?'<button class="btn g" data-mpick>ייבוא</button>':''}<button class="btn w" data-mback>${ic('back')}חזרה</button><span style="flex:1"></span><button class="btn w" data-mdel style="color:var(--r)">${ic('del')}מחיקה</button></div>`,e=>{
   if(e.target.closest('[data-mpick]')){save();pick(m)}
   if(e.target.closest('[data-mback]')){save();back()}
   if(e.target.closest('[data-mdel]'))ask('למחוק את הקובץ מהאחסון? משחקים שכבר משתמשים בו לא ישתנו.','מחיקה',()=>{mediaDel(id);back()},true);
@@ -5913,12 +5923,12 @@ function mediaManager(){setTabK='files';stuEdit=null;settingsModal()}
 
 let libRedraw=null,libraryDrop=null;
 const mdz=$('#modal');
-function closeStorageMenu(){mdz.querySelector('.storage-context')?.remove();mdz.querySelector('[data-storage-add-menu]')?.setAttribute('aria-expanded','false')}
-function openStorageMenu(x,y,more){if(!libraryDrop?.owner.isConnected)return;closeStorageMenu();const menu=document.createElement('div');menu.className='storage-context';menu.setAttribute('role','menu');menu.innerHTML=`${more?'':`<button role="menuitem" data-library-upload>${ic('upload')}העלאת קבצים</button>`}<button role="menuitem" data-mnew>${storageFolderIcon}תיקייה חדשה</button><button role="menuitem" data-library-link>${ic('link')}הוספת קישור</button>`;menu.style.left=Math.max(8,Math.min(x,innerWidth-201))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-156))+'px';libraryDrop.owner.append(menu);mdz.querySelector('[data-storage-add-menu]')?.setAttribute('aria-expanded','true');syncTransferUI();menu.querySelector('button').focus()}
+function closeStorageMenu(){mdz.querySelector('.storage-context')?.remove()}
+function openStorageMenu(x,y){if(!libraryDrop?.owner.isConnected)return;closeStorageMenu();const menu=document.createElement('div');menu.className='storage-context';menu.setAttribute('role','menu');menu.innerHTML=`<button role="menuitem" data-library-upload>${ic('upload')}העלאת קבצים</button><button role="menuitem" data-mnew>${storageFolderIcon}תיקייה חדשה</button><button role="menuitem" data-library-link>${ic('link')}הוספת קישור</button>`;menu.style.left=Math.max(8,Math.min(x,innerWidth-201))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-156))+'px';libraryDrop.owner.append(menu);syncTransferUI();menu.querySelector('button').focus()}
 mdz.addEventListener('contextmenu',e=>{if(!libraryDrop?.owner.isConnected||!e.target.closest('.storage-browser'))return;e.preventDefault();openStorageMenu(e.clientX,e.clientY)});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.storage-context,[data-storage-add-menu]'))closeStorageMenu()},true);
-document.addEventListener('keydown',e=>{const menu=mdz.querySelector('.storage-context');if(e.key==='Escape'&&menu){e.preventDefault();e.stopImmediatePropagation();closeStorageMenu();mdz.querySelector('[data-storage-add-menu]')?.focus()}else if(menu&&['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();const buttons=[...menu.querySelectorAll('button')],index=buttons.indexOf(document.activeElement);buttons[(index+(e.key==='ArrowDown'?1:buttons.length-1))%buttons.length].focus()}},true);
-mdz.addEventListener('click',e=>{if(!e.target.closest('[data-storage-add-menu]'))closeStorageMenu()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.storage-context'))closeStorageMenu()},true);
+document.addEventListener('keydown',e=>{const menu=mdz.querySelector('.storage-context');if(e.key==='Escape'&&menu){e.preventDefault();e.stopImmediatePropagation();closeStorageMenu();libraryDrop?.owner.focus({preventScroll:true})}else if(menu&&['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();const buttons=[...menu.querySelectorAll('button')],index=buttons.indexOf(document.activeElement);buttons[(index+(e.key==='ArrowDown'?1:buttons.length-1))%buttons.length].focus()}},true);
+mdz.addEventListener('click',closeStorageMenu);
 mdz.addEventListener('dragover',e=>{if(libraryDrop?.owner.isConnected&&e.target.closest('.storage-browser'))e.preventDefault()});
 mdz.addEventListener('drop',e=>{const target=libraryDrop;if(!target?.owner.isConnected||!e.target.closest('.storage-browser'))return;e.preventDefault();uploadToLib(e.dataTransfer.files,{folder:target.folder,photo:target.photo,mx:target.mx,onDone:ids=>{if(target.owner.isConnected){mQuery='';ids.forEach(id=>freshMedia.add(id));target.redraw()}}})});
 let transferBusy=false,transferCloseTimer;
@@ -8090,10 +8100,13 @@ html body .media-sheet>.mtabs.mt-slide button{position:relative;z-index:1;flex:1
 }
 @keyframes pick-fresh{50%{box-shadow:0 0 0 5px #58cc0244}}
 .storage-browser .mi.fresh{border-color:#58cc02}
-html body #modal .storage-toolbar>[data-library-upload]{width:auto;min-height:44px;padding:0 16px!important;display:inline-flex;align-items:center;gap:8px;font-size:15px}
-html body #modal .storage-toolbar>[data-library-upload] svg{width:20px;height:20px}
+html body #modal .storage-toolbar>:is([data-library-upload],[data-mnew]){width:auto;min-height:44px;padding:0 16px!important;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+html body #modal .storage-toolbar>:is([data-library-upload],[data-mnew]) svg{width:20px;height:20px}
+.media-footer .pick-now{flex:1;align-self:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;text-align:end;color:var(--mut)}
 html.mopen:has(#modal .media-sheet) #transfer-progress{display:none}
-.storage-path:empty{visibility:hidden}
+.storage-path:empty{display:none!important}.storage-toolbar>[data-library-link]{margin-inline-start:auto}
+@media(max-width:400px){html body #modal .storage-toolbar>:is([data-library-upload],[data-mnew]){padding:0 11px!important;gap:6px}}
+@media(max-width:359px){html body #modal .storage-toolbar>:is([data-library-upload],[data-mnew]) svg{display:none}}
 @media(max-width:600px){html body .media-sheet>.mtabs.mt-slide button{white-space:nowrap;padding:8px 2px;gap:5px;font-size:14px}}
 .storage-browser button.mempty span{max-width:none}.storage-browser button.mempty{font:inherit;color:var(--mut);background:#f7fbfe;border:3px dashed #c9dfec;border-radius:20px;cursor:pointer;min-height:240px}
 .storage-browser button.mempty:hover{border-color:#1cb0f6;background:#eef8ff}
