@@ -6560,6 +6560,66 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 .fitmini{font-size:56px;line-height:1;display:inline-flex}
 @media (prefers-reduced-motion:reduce){.fitf{transition:none}}
 </style>
+<script id="feedbackjs">
+/* the site's floating "?" for bugs, requests and ideas, with its bubble. The owner wants it everywhere on the site, and hidden only while a deck is being presented */
+(function(){
+  const b = document.createElement('button'), tip = document.createElement('div'), MSG = ['משהו לא עובד? ספרו לנו!','יש לכם רעיון לשיפור?','חסר משהו? נשמח לשמוע!']; let mi = 0, fbType = 'bug';
+  b.type = 'button'; b.className = 'site-feedback'; b.title = 'משוב, תקלה או רעיון'; b.setAttribute('aria-label', b.title); tip.className = 'fb-tip'; tip.setAttribute('aria-hidden', 'true');
+  document.body.append(b, tip);
+  const busy = () => document.hidden || !b.offsetWidth || document.querySelector('.present,.scrim,.gover');
+  const flash = () => { if (busy()) return; tip.textContent = MSG[mi++ % MSG.length]; tip.classList.add('on'); setTimeout(() => tip.classList.remove('on'), 5000); };
+  setTimeout(() => { flash(); setInterval(flash, 45000); }, 9000);
+  function mailAdmin(p){ fetch('https://api.emailjs.com/api/v1.0/email/send', { method:'POST', headers:{ 'Content-Type':'application/json' },
+    body:JSON.stringify({ service_id:'service_6okjoih', template_id:'template_barzqac', user_id:'KNbe0MnyJapu7akXI', template_params:Object.assign({ link:location.origin + '/#admin' }, p) }) }).catch(() => {}); }
+  b.onclick = () => { tip.classList.remove('on');
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    const m = document.createElement('div'); m.className = 'ask fbask'; scrim.appendChild(m); document.body.appendChild(scrim);
+    const ph = { bug:'מה קרה? איפה במצגות? מה ציפיתם שיקרה?', idea:'מה הייתם רוצים שיהיה?', other:'כתבו לנו…' };
+    m.innerHTML = '<h3>באג או בקשה</h3><p>משהו לא עובד, או רעיון שיעזור? כותבים כאן, וזה מגיע ישר אלינו.</p>' +
+      '<div class="fbseg" role="radiogroup" aria-label="סוג הפנייה">' + [['bug','דיווח על תקלה'],['idea','הצעה לשיפור'],['other','נושא אחר']].map(([k, n]) => '<button type="button" role="radio" data-t="' + k + '">' + n + '</button>').join('') + '</div>' +
+      '<textarea rows="6" maxlength="3000" aria-label="מה תרצו לספר לנו"></textarea>' +
+      '<div class="row2"><button class="no">ביטול</button><button class="yes">שליחה</button></div>';
+    wireDialog(scrim, m, 'באג או בקשה');
+    const ta = m.querySelector('textarea');
+    const seg = () => m.querySelectorAll('.fbseg button').forEach(x => { const on = x.dataset.t === fbType; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); ta.placeholder = ph[fbType]; });
+    m.querySelectorAll('.fbseg button').forEach(x => x.onclick = () => { fbType = x.dataset.t; seg(); ta.focus(); }); seg();
+    scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
+    m.querySelector('.no').onclick = () => shut(scrim);
+    m.querySelector('.yes').onclick = async () => { const tx = ta.value.trim(); if (tx.length < 3) { toast('כתבו כמה מילים'); return ta.focus(); }
+      const F = window.FBX, A = typeof CU !== 'undefined' ? CU : null;
+      if (!F || !F.db) return toast('השליחה זמינה רק כשמחוברים לאינטרנט');
+      if (!A) return toast('כדי לשלוח צריך להתחבר. מתחברים בעמוד הראשי של האתר');
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), btn = m.querySelector('.yes'); btn.disabled = true;
+      try { await F.db.doc('feedback/' + id).set({ id, type:fbType, text:tx.slice(0, 3000), date:Date.now(), page:location.href.slice(0, 200), ua:navigator.userAgent.slice(0, 200), uid:A.uid, name:A.displayName || '' });
+        mailAdmin({ subject:({ bug:'🐞 באג', idea:'💡 בקשה', other:'💬 פנייה' }[fbType]) + ' מ' + (A.displayName || A.email || '') + ' (מצגות)', message:tx, from_name:A.displayName || '', from_email:A.email || '', reply_to:A.email || '' });
+        shut(scrim); toast('נשלח, תודה! 🙏'); }
+      catch (e) { btn.disabled = false; toast('השליחה לא הצליחה. נסו שוב'); } };
+    setTimeout(() => ta.focus(), 60); };
+})();
+</script>
+<style id="feedback-button">
+/* same button as the rest of the site. Hidden while presenting, inside a game, and under any window */
+.site-feedback{position:fixed;right:16px;bottom:18px;z-index:70;width:64px;height:64px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;color:#fff;background:linear-gradient(135deg,#1cb0f6,#3d6cf0);box-shadow:0 5px 0 #2a52b8,0 10px 22px #3d6cf055;font-weight:900;font-size:34px;line-height:1;cursor:pointer;transition:transform .15s;font-family:inherit}
+.site-feedback:before{content:"?"}
+.site-feedback:hover{transform:scale(1.08)}.site-feedback:active{transform:translateY(3px);box-shadow:0 2px 0 #2a52b8}
+.site-feedback:focus-visible{outline:3px solid #1686b5;outline-offset:3px}
+@media(max-width:1000px){.site-feedback{width:58px;height:58px;font-size:30px}}
+.fb-tip{position:fixed;right:16px;bottom:92px;z-index:71;max-width:min(260px,72vw);background:#fff;border:2px solid #cfe3f3;border-radius:18px 18px 4px 18px;padding:10px 14px;font-weight:800;color:#2b4a60;box-shadow:0 8px 22px #26455633;font-size:15px;line-height:1.35;opacity:0;transform:translateY(10px) scale(.9);pointer-events:none;transition:opacity .3s,transform .3s}
+.fb-tip.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){
+@keyframes fbwob{0%,60%,100%{transform:rotate(0) scale(1)}66%{transform:rotate(-14deg) scale(1.14)}72%{transform:rotate(12deg) scale(1.14)}78%{transform:rotate(-8deg) scale(1.08)}84%{transform:rotate(5deg)}90%{transform:rotate(0)}}
+@keyframes fbring{0%{box-shadow:0 5px 0 #2a52b8,0 0 0 0 #3d6cf066}70%,100%{box-shadow:0 5px 0 #2a52b8,0 0 0 18px #3d6cf000}}
+.site-feedback{animation:fbwob 7s ease-in-out infinite,fbring 3.5s ease-out infinite}}
+body:has(.present) :is(.site-feedback,.fb-tip),body:has(.gover) :is(.site-feedback,.fb-tip),body:has(.scrim) .fb-tip{display:none!important}
+body:has(.scrim) .site-feedback{visibility:hidden}
+.ask.fbask{width:min(500px,calc(100vw - 24px))}
+.fbseg{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.fbseg button{padding:8px 14px;border-radius:14px;border:2px solid #dbe6ec;background:#fff;font:inherit;font-weight:700;color:#3c5260;cursor:pointer;box-shadow:0 3px 0 #dbe6ec}
+.fbseg button.on{border-color:#1cb0f6;background:#eaf7ff;color:#0e6f9c;box-shadow:0 3px 0 #9fd8f5}
+.fbask textarea{width:100%;box-sizing:border-box;border:2px solid #dbe6ec;border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;resize:vertical;min-height:120px;margin-bottom:14px}
+.fbask textarea:focus{outline:none;border-color:#1cb0f6}
+.ask.fbask .yes{background:var(--green);box-shadow:0 5px 0 var(--green-d)}
+</style>
 </body>
 
 </html>
