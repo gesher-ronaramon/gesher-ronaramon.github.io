@@ -5270,7 +5270,7 @@ function morphHTML(root,html){const t=document.createElement('div');t.innerHTML=
  };
  sync(root.firstElementChild,t.firstElementChild)}
 function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizSteps(),k=steps[WZ.step];
- const bar=`<div class="wz-top"><button class="wz-x" data-wz="close" aria-label="סגירה">✕</button><div class="wz-prog"><div class="wz-pt"><b>שלב ${WZ.step+1} מתוך ${steps.length}</b><span>${WZ_LBL[k]}</span></div><div class="wz-pbar" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${WZ.step+1}"><i style="width:${(WZ.step+1)/steps.length*100}%"></i></div><ol class="wz-steps">${steps.map((s,i)=>`<li class="${i<WZ.step?'done':i===WZ.step?'on':''}"><i>${i<WZ.step?'✓':i+1}</i><span>${WZ_LBL[s]}</span></li>`).join('')}</ol></div></div><div class="wz-note">💡 אל דאגה, כל מה שבוחרים כאן אפשר לשנות תמיד, גם אחרי שהמשחק מוכן.</div>`;
+ const bar=`<div class="wz-top"><button class="wz-x" data-wz="close" aria-label="סגירה">✕</button><div class="wz-prog"><div class="wz-pt"><b>שלב ${WZ.step+1} מתוך ${steps.length}</b><span>${WZ_LBL[k]}</span></div><div class="wz-pbar" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${WZ.step+1}"><i style="width:${(WZ.step+1)/steps.length*100}%"></i></div><ol class="wz-steps">${steps.map((s,i)=>`<li class="${i<WZ.step?'done':i===WZ.step?'on':''}"><i>${i<WZ.step?'✓':i+1}</i><span>${WZ_LBL[s]}</span></li>`).join('')}</ol></div></div>${(WZ._n==null&&(WZ._n=WZ.step),WZ._n===WZ.step)?'<div class="wz-note">💡 אל דאגה, כל מה שבוחרים כאן אפשר לשנות תמיד, גם אחרי שהמשחק מוכן.</div>':''}`;
  let body='',foot='';
  if(k==='type'){
   body=`<h2 class="wz-h">איזה משחק ניצור?</h2><p class="wz-p">עברו עם העכבר על משחק כדי לראות איך הוא עובד, ולחצו כדי לבחור.</p>${TGROUPS.map((g,gi)=>`<section class="wz-grp" style="--gc:${WZ_GC[gi%6]}"><h3><span>${g.e}</span>${g.n}</h3><div class="wz-tys">${g.k.filter(x=>T[x]).map(x=>`<button class="wz-ty" data-wzt="${x}" style="--c:${T[x].c}"><span class="art">${ART[x]}</span><b>${T[x].n}</b><small>${T[x].d}</small></button>`).join('')}</div></section>`).join('')}`;
@@ -9591,6 +9591,19 @@ html body .tb{min-height:44px!important}
 
 /* puzzle on a phone: all the pieces fit in the tray without scrolling inside it */
 @media (max-width:480px){.pzq .tray{gap:8px!important;padding:8px!important;align-content:flex-start}.pzq .tray .pzp{--pz:calc((100vw - 64px) / 3)}}
+
+/* wizard, measured against the book */
+.wz-spk-in{position:relative}
+.wz-spk-in::after{content:"";position:absolute;inset:-7px}
+@media (max-width:700px){html body:has(#wiz) .site-feedback{top:8px;bottom:auto;left:10px;right:auto;width:44px;height:44px;font-size:23px;animation:none;box-shadow:0 3px 0 #2a52b8}html body:has(#wiz) .fb-tip{display:none}html body:has(#wiz) .wz-pbar{margin-inline-end:52px}}
+
+/* editor for every game type, measured against the book */
+html body .stepnav .btn.g[data-tab="share"]{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.pal.sm button{position:relative}
+.pal.sm button::after{content:"";position:absolute;inset:-6px}
+.bgseg button{min-height:44px}
+#editor .chip,#wiz .chip{min-width:44px}
+html body .btn.ic{min-width:44px}
 </style>
 </body>
 </html>
