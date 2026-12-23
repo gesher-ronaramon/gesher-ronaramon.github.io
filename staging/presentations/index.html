@@ -5414,6 +5414,32 @@ async function symSearch(q){
     symCache.set(q, out.slice(0, 60)); return symCache.get(q);
   } catch (e) { return null; }
 }
+/* the whole ARASAAC library, by topic: loaded once when asked for, kept small on this computer */
+const SYMGRP = [['רגשות','feeling|expression|human response'],['פעולות','verb|usual verbs'],['שגרה ובית הספר','routine|educational material|educational task|special education'],
+  ['אנשים ומשפחה','family|professional|health personnel|sanitary professional'],['אוכל ושתייה','food|fruit|vegetable|beverage|gastronomy|cookery|baking|processed food|ultra-processed food|dried fruit'],
+  ['היגיינה','hygiene product|corporal hygiene'],['בגדים','clothes|accessories'],['גוף ובריאות','human anatomy|human body|symptom|disease|body sensation|senses|medical procedure'],
+  ['בעלי חיים','terrestrial animal|wild animal|mammal|oviparous|bird|insect|sea and oceans|carnivorous'],['תחבורה','land transport|vehicle component'],
+  ['ספורט ומשחקים','sport modality|physical exercise|sport material|toy|game|traditional game|board game'],['מוזיקה ואמנות','musical art|percussion instrument|wind instrument|string instrument|musical instrument|visual art|art|scenic art'],
+  ['בית וחפצים','furniture|building room|electrical appliance|utensil|residential building|work tool'],['מקומות','commercial building|building facility|place|core vocabulary-place|city|workplace'],
+  ['זמן ועונות','day hours|day time|unit of time|month|season|calendar|core vocabulary-time'],['מספרים, צבעים וצורות','number|color|shape|numeral adjective'],
+  ['תיאורים','qualifying adjective'],['מילות יסוד','core vocabulary-communication|core vocabulary-object|core vocabulary-knowledge|core vocabulary-living being|core vocabulary-leisure'],
+  ['התנהגות','disruptive behavior'],['שלטים וסימנים','signaling system']].map(([n, c]) => ({ n, c:new Set(c.split('|')) }));
+let SYMALL = null, symAllP = null;
+const SYMK = 'gesher-arasaac-he-v1';
+function symAll(){
+  if (SYMALL) return Promise.resolve(SYMALL);
+  try { const c = JSON.parse(localStorage.getItem(SYMK) || 'null'); if (c && c.length > 1000) return Promise.resolve(SYMALL = c); } catch (_) {}
+  if (symAllP) return symAllP;
+  symAllP = fetch('https://api.arasaac.org/v1/pictograms/all/he').then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) return null;
+    const out = []; j.forEach(p => { if (!p || p.violence || p.sex) return; const n = ((p.keywords || [])[0] || {}).keyword; if (!n) return;
+      const g = SYMGRP.map((G, k) => (p.categories || []).some(c => G.c.has(c)) ? k : -1).filter(k => k >= 0); out.push([p._id, n, g]); });
+    out.sort((a, b) => a[0] - b[0]); SYMALL = out;
+    try { localStorage.setItem(SYMK, JSON.stringify(out)); } catch (_) {}
+    return out; }).catch(() => null).finally(() => { symAllP = null; });
+  return symAllP;
+}
+let symView = 'ready';
 let picTab = 'emo', stFolder = '';
 const PTABS = [['up','האחסון שלי'],['emo','אימוג׳ים'],['sym','סמלים']];
 function openPic(o){
@@ -5528,7 +5554,25 @@ function openPic(o){
         else { const L = PICS.filter(x => x.n.includes(t)); G.innerHTML = L.length ? sec('תוצאות', L.map(emoBtn).join('')) : '<p class="picnone">לא נמצא. נסו מילה אחרת, או לשונית "סמלים".</p>'; }
         return;
       }
-      if (!t) { G.innerHTML = ['בית הספר','אנשים','אוכל ושתייה','מקומות','גוף','כאב ובריאות'].filter(c => SYMSRC[c]).map(c => sec(c, SYMS.filter(x => x.c === c).map(symBtn).join(''))).join(''); return; }
+      if (!t) {
+        /* topics to pick: the ready ones, every topic of the whole library, and all of it, scrolled endlessly */
+        const chips = '<div class="symchips" role="tablist" aria-label="נושאים">' + [['ready','מוכנים'], ...SYMGRP.map((g, k) => [String(k), g.n]), ['all','הכול']].map(([k, n]) =>
+          '<button type="button" role="tab" class="b' + (symView === k ? ' on' : '') + '" aria-selected="' + (symView === k) + '" data-sv="' + k + '">' + esc(n) + '</button>').join('') + '</div>';
+        if (symView === 'ready') { G.innerHTML = chips + Object.keys(SYMSRC).map(c => sec(c, SYMS.filter(x => x.c === c).map(symBtn).join(''))).join(''); }
+        else {
+          G.innerHTML = chips + '<p class="picnone">טוענים את כל הסמלים…</p>';
+          const L0 = await symAll(); if (my !== seq || !G.isConnected) return;
+          if (!L0) { G.querySelector('.picnone').textContent = 'כל המאגר צריך אינטרנט. בינתיים אפשר לבחור מהסמלים המוכנים.'; }
+          else {
+            const L = symView === 'all' ? L0 : L0.filter(x => x[2].includes(+symView)), nm = symView === 'all' ? 'כל הסמלים' : SYMGRP[+symView].n;
+            G.innerHTML = chips + '<section><h4>' + esc(nm) + ' <small class="symn">' + L.length.toLocaleString('he') + '</small></h4><div class="pgr"></div><div class="symmore" aria-hidden="true"></div></section>';
+            const pg = G.querySelector('.pgr'), more = G.querySelector('.symmore'); let k = 0;
+            const add = () => { if (k >= L.length) { more.remove(); return; } pg.insertAdjacentHTML('beforeend', L.slice(k, k + 90).map(x => symBtn({ id:x[0], n:x[1] })).join('')); k += 90; };
+            add(); const io = new IntersectionObserver(es => { if (!G.isConnected) return io.disconnect(); if (es.some(e => e.isIntersecting)) add(); }, { root:G.closest('.picbody') || null, rootMargin:'400px' }); io.observe(more);
+          }
+        }
+        G.querySelectorAll('[data-sv]').forEach(b => b.onclick = e => { e.stopPropagation(); symView = b.dataset.sv; paint(); });
+        return; }
       const local = SYMS.filter((x, i, a) => x.n.includes(t) && a.findIndex(y => y.id === x.id) === i);
       G.innerHTML = (local.length ? sec('תוצאות', local.map(symBtn).join('')) : '') + '<p class="picnone">מחפשים עוד סמלים…</p>';
       await new Promise(r => setTimeout(r, 300)); if (my !== seq || !G.isConnected) return;
@@ -8181,6 +8225,11 @@ body.pwide .panel{width:480px}
 .ilist .igrip svg{width:18px;height:18px;fill:currentColor}
 .ilist .igrip:hover,.ilist .igrip:focus-visible{color:var(--blue);background:#eef8ff}
 .ilist.sorting .igrip{cursor:grabbing}
+.symchips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 10px;margin-bottom:4px}
+.symchips .b{flex:none;height:32px;padding:0 11px;border-radius:99px;font-size:14px;font-weight:800;white-space:nowrap}
+.symchips .b.on{background:var(--blue);color:#fff;border-color:#1899d6;box-shadow:0 3px 0 #1899d6}
+.symn{font-size:12px;font-weight:700;color:var(--mute);margin-inline-start:6px}
+.symmore{height:40px}
 </style>
 </body>
 
