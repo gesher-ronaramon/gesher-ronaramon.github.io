@@ -2856,7 +2856,7 @@ function walkSlides(slides, o){
       arr.forEach((it, i) => { const r = document.createElement('div'); r.className = 'wkrow';
         r.appendChild(emo(it.e, v => it.e = v)); r.appendChild(inp(it.t || it.n, v => { if ('n' in it) it.n = v; else it.t = v; }, ''));
         if ('url' in it) { const u = inp(it.url, v => it.url = v, 'קישור לשיר (לא חובה)', 'wkurl'); u.dir = 'ltr'; r.appendChild(u); }
-        if (arr === s.items && s.type === 'day' && s.mark === 'time') { const tm = inp(it.time, v => it.time = v, '', 'tin'); tm.type = 'time'; tm.setAttribute('aria-label', 'שעה'); r.insertBefore(tm, r.firstChild); }
+        if (arr === s.items && s.type === 'day' && s.mark === 'time') { const tm = tPick(it.time || '', v => { it.time = v; }, 'שעה'); tm.classList.add('tin'); r.insertBefore(tm, r.firstChild); }
         if (ok) { const b = document.createElement('button'); b.className = 'b wkok' + (it.ok ? ' on' : ''); b.textContent = 'נכון'; b.title = 'זאת התשובה הנכונה';
           b.onclick = () => { arr.forEach(x => delete x.ok); it.ok = true; draw2(); }; r.appendChild(b); }
         const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרה'); x.disabled = arr.length <= 1;
@@ -3548,10 +3548,21 @@ function panelEl(){
     sec.innerHTML = '<h3 class="dh">סידור השקופית</h3>'; const lay = lp.querySelector('.lay'); if (lay) sec.appendChild(lay);
     const h = p.querySelector('h2'); if (h && h.nextSibling) p.insertBefore(sec, h.nextSibling.nextSibling || null); else p.prepend(sec);
   }
+  if (innerWidth > 1000) { const ex = document.createElement('button'); ex.className = 'b pexp'; const wide = document.body.classList.contains('pwide');
+    ex.title = wide ? 'להצר את הצד' : 'להרחיב את הצד'; ex.setAttribute('aria-label', ex.title); ex.setAttribute('aria-pressed', wide);
+    const EXI = on => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + (on ? '<path d="M3 12h6M15 12h6M6 9l3 3-3 3M18 9l-3 3 3 3"/><path d="M12 5v14"/>' : '<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>') + '</svg>';
+    ex.innerHTML = EXI(wide);
+    ex.onclick = () => { const on = document.body.classList.toggle('pwide'); try { localStorage.setItem('gesher-slides-pwide', on ? '1' : ''); } catch (_) {}
+      ex.title = on ? 'להצר את הצד' : 'להרחיב את הצד'; ex.setAttribute('aria-label', ex.title); ex.setAttribute('aria-pressed', on);
+      ex.innerHTML = EXI(on);
+      const pn = document.querySelector('.panel'); if (pn) { pn.classList.add('pwanim'); setTimeout(() => pn.classList.remove('pwanim'), 400); }
+      let k = 0; const step = () => { fitStage(); if (++k < 24) requestAnimationFrame(step); }; step(); };
+    p.prepend(ex); }
   if (panel === 'action') { const bk = document.createElement('button'); bk.className = 'b pback'; bk.innerHTML = ic('back') + 'חזרה לתוכן השקופית';
     bk.onclick = () => { panel = 'type'; panelAnim = true; draw(); }; p.prepend(bk); }
   return p;
 }
+try { if (localStorage.getItem('gesher-slides-pwide') === '1') document.body.classList.add('pwide'); } catch (_) {}
 function panelElRaw(){
   const p = document.createElement('div'); p.className = 'panel' + (panelAnim ? ' anim' : '');
   p.setAttribute('role', 'region');
@@ -6290,13 +6301,59 @@ function fillTimes(s, start, step){
   const [h0, m0] = String(start || s.t0 || '08:00').split(':').map(Number), st = +(step || s.tstep || 45);
   its.forEach((it, i) => { const t = h0 * 60 + m0 + i * st; it.time = String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); });
 }
+/* a time in the site's own look: one chunky button, and a window of hours and minutes to press (no browser clock) */
+function tPick(val, onset, label){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'b tpk'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', (label || 'שעה') + (val ? ', ' + val : ''));
+  const show = v => { b.value = v || ''; b.innerHTML = ic('clock') + '<b>' + (v || '--:--') + '</b>'; b.classList.toggle('empty', !v); };
+  show(val);
+  b.onclick = e => { e.stopPropagation(); const open = document.querySelector('.tpop'); if (open) { open.remove(); if (open._for === b) return; }
+    const [h0, m0] = String(b.value || '08:00').split(':').map(Number); let h = isNaN(h0) ? 8 : h0, m = isNaN(m0) ? 0 : m0;
+    const w = document.createElement('div'); w.className = 'tpop'; w._for = b; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', label || 'שעה');
+    const draw2 = () => { const two = n => String(n).padStart(2, '0');
+      w.innerHTML = '<div class="tph"><b>' + two(h) + ':' + two(m) + '</b></div><div class="tplab">שעה</div><div class="tpg h">' +
+        Array.from({ length:24 }, (_, i) => (i + 6) % 24).map(i => '<button type="button" class="b' + (i === h ? ' on' : '') + '" data-h="' + i + '">' + two(i) + '</button>').join('') +
+        '</div><div class="tplab">דקות</div><div class="tpg m">' + Array.from({ length:12 }, (_, i) => i * 5).map(i => '<button type="button" class="b' + (i === m ? ' on' : '') + '" data-m="' + i + '">' + two(i) + '</button>').join('') + '</div>';
+      w.querySelectorAll('[data-h]').forEach(x => x.onclick = ev => { ev.stopPropagation(); h = +x.dataset.h; set(false); });
+      w.querySelectorAll('[data-m]').forEach(x => x.onclick = ev => { ev.stopPropagation(); m = +x.dataset.m; set(true); });
+      const f = w.querySelector('.on'); if (f) setTimeout(() => f.focus(), 0); };
+    const set = close => { const v = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); show(v); onset(v); if (close) { w.remove(); b.focus(); } else draw2(); };
+    draw2(); document.body.appendChild(w);
+    const rc = b.getBoundingClientRect(), H = w.offsetHeight;
+    w.style.top = (rc.bottom + 6 + H > innerHeight - 8 ? Math.max(8, rc.top - H - 6) : rc.bottom + 6) + 'px';
+    w.style.left = Math.max(8, Math.min(innerWidth - w.offsetWidth - 8, rc.right - w.offsetWidth)) + 'px';
+    w.onkeydown = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); w.remove(); b.focus(); } }; };
+  return b;
+}
+/* a choice list in the site's own look, in place of the browser's dropdown */
+function ddPick(opts, val, onset, label){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'b ddp'; b.setAttribute('aria-haspopup', 'menu');
+  const show = v => { b.value = v; const o = opts.find(x => String(x[0]) === String(v)) || opts[0]; b.innerHTML = '<b>' + esc(o[1]) + '</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; b.setAttribute('aria-label', (label || '') + ': ' + o[1]); };
+  show(val);
+  b.onclick = e => { e.stopPropagation(); const open = document.querySelector('.menu'); if (open) { open.remove(); if (open._for === b) return; }
+    const m = document.createElement('div'); m.className = 'menu ddm'; m.setAttribute('role', 'menu'); m._for = b;
+    opts.forEach(([v, n]) => { const x = document.createElement('button'); x.setAttribute('role', 'menuitemradio'); x.setAttribute('aria-checked', String(v) === String(b.value));
+      x.innerHTML = (String(v) === String(b.value) ? ic('check') : '<i class="ddsp"></i>') + esc(n);
+      x.onclick = ev => { ev.stopPropagation(); m.remove(); show(v); onset(v); b.focus(); }; m.appendChild(x); });
+    document.body.appendChild(m); const rc = b.getBoundingClientRect();
+    m.style.minWidth = rc.width + 'px'; m.style.top = Math.min(innerHeight - m.offsetHeight - 10, rc.bottom + 6) + 'px'; m.style.left = Math.max(10, rc.right - m.offsetWidth) + 'px';
+    const items = [...m.querySelectorAll('button')]; (items.find(x => x.getAttribute('aria-checked') === 'true') || items[0]).focus();
+    m.onkeydown = ev => { const k = items.indexOf(document.activeElement);
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); items[(k + 1) % items.length].focus(); }
+      if (ev.key === 'ArrowUp') { ev.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+      if (ev.key === 'Escape') { ev.stopPropagation(); m.remove(); b.focus(); } }; };
+  return b;
+}
+document.addEventListener('pointerdown', e => { const w = document.querySelector('.tpop'); if (w && !w.contains(e.target) && !w._for.contains(e.target)) w.remove(); });
 function timeFill(s, after){
   const r = document.createElement('div'); r.className = 'tfill';
-  r.innerHTML = '<span>מתחילים ב־</span><input type="time" class="inp tin" aria-label="שעת ההתחלה" value="' + esc(s.t0 || '08:00') + '">' +
-    '<span>וכל פעילות</span><select class="inp tstep" aria-label="כמה זמן כל פעילות">' + [[15,'רבע שעה'],[30,'חצי שעה'],[45,'45 דקות'],[60,'שעה']].map(([v, n]) =>
-      '<option value="' + v + '"' + (+(s.tstep || 45) === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
-    '<button type="button" class="b tgo">' + ic('check') + 'למלא את כל השעות</button>';
-  r.querySelector('.tgo').onclick = () => { s.t0 = r.querySelector('.tin').value || '08:00'; s.tstep = +r.querySelector('.tstep').value; fillTimes(s, s.t0, s.tstep); after(); toast('השעות מולאו. אפשר לשנות כל שעה בנפרד.'); };
+  let t0 = s.t0 || '08:00', stp = +(s.tstep || 45);
+  const a = document.createElement('span'); a.textContent = 'מתחילים ב־';
+  const tp = tPick(t0, v => { t0 = v; }, 'שעת ההתחלה');
+  const c = document.createElement('span'); c.textContent = 'וכל פעילות';
+  const dd = ddPick([[15,'רבע שעה'],[30,'חצי שעה'],[45,'45 דקות'],[60,'שעה']], stp, v => { stp = +v; }, 'כמה זמן כל פעילות');
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'b tgo'; go.innerHTML = ic('check') + 'למלא את כל השעות';
+  [a, tp, c, dd, go].forEach(n => r.appendChild(n));
+  go.onclick = () => { s.t0 = t0; s.tstep = stp; fillTimes(s, s.t0, s.tstep); after(); toast('השעות מולאו. אפשר לשנות כל שעה בנפרד.'); };
   return r;
 }
 function optSegs(s, put, after, theme){
@@ -6353,23 +6410,34 @@ function moreFields(s, out){
   if (['day','three','learned','flow'].includes(s.type)) {
     H(s.type === 'day' ? 'הפעילויות, לפי הסדר' : s.type === 'flow' ? 'הצעדים, לפי הסדר' : 'הכרטיסים', 'לוחצים על התמונה הקטנה כדי להחליף אותה. הסדר כאן הוא הסדר בשקופית.');
     s.items = s.items || [];
+    /* the rows can be dragged by their handle to change the order; with times, each time stays in its place in the day */
+    const IL = document.createElement('div'); IL.className = 'ilist';
+    const mvIt = (f, t) => { if (f === t || t < 0 || t >= s.items.length) return; const keep = s.type === 'day' && s.mark === 'time' ? s.items.map(z => z.time) : null;
+      const a = s.items.splice(f, 1)[0]; s.items.splice(t, 0, a); if (keep) s.items.forEach((z, k) => { z.time = keep[k]; }); save(); draw();
+      setTimeout(() => { const g = document.querySelectorAll('.ilist .igrip')[t]; if (g) g.focus(); }, 40); };
+    if (s.items.length > 1) sortable(IL, '.irow', mvIt, { skip:'input,button,.inp', tilt:false });
     s.items.forEach((it, i) => {
       const r = document.createElement('div'); r.className = 'row irow';
+      if (s.items.length > 1) { const g = document.createElement('span'); g.className = 'igrip'; g.tabIndex = 0; g.setAttribute('role', 'button');
+        g.setAttribute('aria-label', 'גוררים כדי להזיז את ' + (it.t || 'השורה') + '. אפשר גם בחצים למעלה ולמטה'); g.title = 'גוררים כדי לשנות את הסדר';
+        g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
+        g.onkeydown = ev => { if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); mvIt(i, i + (ev.key === 'ArrowUp' ? -1 : 1)); } };
+        r.appendChild(g); }
       const e = document.createElement('button'); e.className = 'b ebtn'; e.innerHTML = picHTML(it.e, '🙂'); e.setAttribute('aria-label', 'החלפת התמונה, הסמל או האימוג׳י');
       e.onclick = () => emojiPop(e, s, 'items.' + i + '.e');
       const t = document.createElement('input'); t.className = 'inp'; t.maxLength = s.type === 'day' ? 24 : 30; t.value = it.t || ''; t.setAttribute('aria-label', 'כיתוב ' + (i + 1));
       t.oninput = () => { it.t = t.value; ch(); };
       r.appendChild(e); r.appendChild(t);
-      if (s.type === 'day' && s.mark === 'time') { const tm = document.createElement('input'); tm.type = 'time'; tm.className = 'inp tin'; tm.value = it.time || '';
-        tm.setAttribute('aria-label', 'שעה'); tm.oninput = () => { it.time = tm.value; ch(); }; r.insertBefore(tm, e); }
+      if (s.type === 'day' && s.mark === 'time') { const tm = tPick(it.time || '', v => { it.time = v; save(); draw(); }, 'שעה של ' + (it.t || 'הפעילות')); tm.classList.add('tin'); r.insertBefore(tm, e); }
       const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרה'); x.disabled = s.items.length <= 1;
       x.onclick = () => { s.items.splice(i, 1); save(); draw(); };
-      r.appendChild(x); out.push(r);
+      r.appendChild(x); IL.appendChild(r);
     });
+    out.push(IL);
     const max = s.type === 'day' ? 8 : s.type === 'flow' ? FLOWMAX : 4;
     const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד ' + (s.type === 'day' ? 'פעילות' : s.type === 'flow' ? 'צעד' : 'כרטיס');
     if (s.items.length >= max) { a.disabled = true; a.title = 'יותר מ-' + max + ' לא ייכנסו יפה בשקופית אחת'; }
-    a.onclick = () => { s.items.push({ e:'🙂', t:'' }); save(); draw(); setTimeout(() => { const l = [...document.querySelectorAll('.irow .inp:not(.tin)')].pop(); if (l) l.focus(); }, 40); };
+    a.onclick = () => { s.items.push({ e:'🙂', t:'' }); save(); draw(); setTimeout(() => { const l = [...document.querySelectorAll('.irow input.inp')].pop(); if (l) l.focus(); }, 40); };
     out.push(a);
     if (s.items.length >= max) { const n = document.createElement('div'); n.className = 'note'; n.textContent = 'זה המקסימום לשקופית אחת, כדי שהכול ייראה גדול וברור. אפשר לשכפל את השקופית ולהמשיך שם.'; out.push(n); }
   }
@@ -8080,6 +8148,39 @@ html:is([data-az="130"],[data-az="150"]) .shead .acct{padding:4px}
 .menu .mnow,.menu .mcnt{font-style:normal;font-size:11px;font-weight:700;color:var(--mute);margin-inline-start:auto}
 .menu [aria-checked="true"]{background:#eef8ff}
 .menu .mlab{font-size:12px;font-weight:800;color:var(--mute);padding:4px 12px}
+</style>
+<style id="tpkcss">
+body.pwide .panel{width:480px}
+.panel{transition:none}.panel.pwanim{transition:width .3s cubic-bezier(.3,.8,.3,1)}
+.panel .pexp{position:sticky;top:-6px;float:left;z-index:5;width:34px;height:34px;padding:0;border-radius:12px;display:grid;place-items:center;margin:-4px -4px 0 6px;color:var(--mute)}
+.panel .pexp svg{width:18px;height:18px}
+.panel .pexp[aria-pressed="true"]{color:var(--blue);border-color:#bfe6fb;background:#eef8ff}
+@media (max-width:1000px){.panel .pexp{display:none}body.pwide .panel{width:auto}}
+.tpk{flex:none!important;height:42px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:14px;font-weight:800;font-size:16px;direction:ltr;width:auto!important;color:var(--ink)}
+.tpk svg{width:17px;height:17px;color:var(--blue)}
+.tpk.empty b{color:var(--mute);font-weight:700}
+.tpk b{font-variant-numeric:tabular-nums}
+.tpop{position:fixed;z-index:3000;width:280px;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;box-shadow:0 14px 34px rgba(20,40,55,.18);padding:12px;animation:tpin .18s cubic-bezier(.3,.9,.3,1.3)}
+@keyframes tpin{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.tpop .tph{text-align:center;font-size:28px;font-weight:900;direction:ltr;color:var(--blue);padding:0 0 6px;font-variant-numeric:tabular-nums}
+.tpop .tplab{font-size:12px;font-weight:800;color:var(--mute);margin:6px 2px 6px}
+.tpop .tpg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;direction:ltr}
+.tpop .tpg .b{height:34px;padding:0;border-radius:10px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.tpop .tpg .b.on{background:var(--blue);color:#fff;border-color:var(--blue-d,#1899d6);box-shadow:0 3px 0 var(--blue-d,#1899d6)}
+.ddp{height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 12px 0 10px;border-radius:14px;font-weight:800;font-size:15px;color:var(--ink)}
+.ddp svg{width:16px;height:16px;color:var(--mute)}
+.menu.ddm button{gap:8px}.menu.ddm .ddsp{width:18px;display:inline-block}
+.tfill .tpk,.tfill .ddp{height:38px}
+.ilist{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.ilist .irow{margin:0}
+.irow .tpk.tin{width:auto!important;padding:0 8px;font-size:14px;gap:0}
+.irow .tpk.tin svg{display:none}
+.irow .ebtn{flex:none}
+.irow input.inp{min-width:0;flex:1}
+.ilist .igrip{flex:none;width:20px;align-self:stretch;display:grid;place-items:center;cursor:grab;color:#a9b8c3;border-radius:8px;touch-action:none}
+.ilist .igrip svg{width:18px;height:18px;fill:currentColor}
+.ilist .igrip:hover,.ilist .igrip:focus-visible{color:var(--blue);background:#eef8ff}
+.ilist.sorting .igrip{cursor:grabbing}
 </style>
 </body>
 
