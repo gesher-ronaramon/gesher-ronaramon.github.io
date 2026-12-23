@@ -40,20 +40,21 @@ button:focus{outline:none}button:focus-visible{outline:3px solid #1686b5;outline
 @media(max-width:700px){.shead .swrap{padding:0 16px;gap:8px}.shead .slogo{font-size:0;gap:0}.shead .slogo small{display:none}}
 
 /* the page: clock on top, what you can press under it */
-main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;padding:18px 16px 26px;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+main{overflow:hidden;flex:1;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;padding:18px 16px 26px;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
 .corner{position:absolute;top:16px;left:20px;display:flex;z-index:2}
 .corner button{width:48px;height:48px;margin-left:10px;display:grid;place-items:center;border:2px solid #dfe8ee;border-bottom-width:4px;border-radius:15px;background:#fff;color:#526674}
 .corner button:last-child{margin-left:0}
 .corner button:active{border-bottom-width:2px;transform:translateY(2px)}
 .corner svg{width:24px;height:24px}
 .stage{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;direction:ltr;z-index:1}
-.clock{flex:0 1 560px;min-width:0;height:100%;overflow:visible}
+.clock{position:relative;flex:0 1 560px;min-width:0;height:100%}
+.face{display:block;width:100%;height:100%;overflow:visible}
 .clock text{font-family:Rubik,"Segoe UI",Arial,sans-serif;font-weight:800;fill:#22313b}
 #arc{transition:stroke-dashoffset .3s linear,stroke .6s}
 body.last #arc{stroke:#ff9600}body[data-s=done] #arc{stroke:#58cc02}
 .bell{transition:transform .2s}
-/* while choosing, the digits on the clock are two fields: press and type. place() puts them on the clock */
-.type{position:absolute;display:flex;align-items:center;justify-content:center;direction:ltr;font-weight:800;color:#22313b}
+/* while choosing, the digits on the clock are two fields: press and type. they are fastened to the clock, so they cannot drift from it */
+.type{position:absolute;left:50%;bottom:0;margin:0 0 calc(74px*var(--u,1)) calc(-100px*var(--u,1));width:calc(200px*var(--u,1));height:calc(200px*var(--u,1));font-size:calc(54px*var(--u,1));display:flex;align-items:center;justify-content:center;direction:ltr;font-weight:800;color:#22313b}
 .type b{width:.26em;margin-top:-.12em;text-align:center}
 .type input{width:1.46em;height:1.3em;padding:0;border:0;border-radius:.24em;background:#eef4f8;color:inherit;font:inherit;line-height:1.3;text-align:center;cursor:text;-webkit-appearance:none;appearance:none;transition:background .15s,box-shadow .15s}
 .type input:focus{outline:none;background:#e4f5ff;box-shadow:0 0 0 3px #1cb0f6}
@@ -63,11 +64,11 @@ body:not([data-s=set]) .type{display:none}body[data-s=set] #num{display:none}
 main,.snav{visibility:hidden}.ready main,.ready .snav{visibility:visible}
 
 .acts{position:relative;z-index:1}
-/* the table the clock stands on. place() puts its top edge under the clock's feet */
-.desk{position:absolute;left:0;right:0;bottom:0;top:70%;background:#f8e6cc;border-top:20px solid #f0cf9d;box-shadow:inset 0 5px 0 #d9ae74}
-.desk i{position:absolute;top:-13px;left:50%;width:250px;height:15px;margin-left:-125px;border-radius:50%;background:#c99a5c;opacity:.45}
+/* the table is fastened under the clock's feet, three screens wide so it always reaches both sides */
+.desk{position:absolute;z-index:-1;left:50%;width:300vw;margin-left:-150vw;top:calc(100% - 14px);height:200vh;background:#f8e6cc;border-top:20px solid #f0cf9d;box-shadow:inset 0 5px 0 #d9ae74}
+.desk i{position:absolute;top:-13px;left:50%;width:calc(292px*var(--u,1));height:15px;margin-left:calc(-146px*var(--u,1));border-radius:50%;background:#c99a5c;opacity:.45}
 .prop{position:absolute;bottom:100%;margin-bottom:8px;height:150px}
-.prop.a{left:5%}.prop.b{right:5%}
+.prop.a{left:105vw}.prop.b{right:105vw}
 @media(max-width:1080px),(max-height:620px){.prop{display:none}}
 body.ringing .prop{animation:hop 1.35s ease-in-out infinite}
 @keyframes hop{0%,55%,100%{transform:none}30%{transform:translateY(-9px)}}
@@ -171,13 +172,14 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
     <button id="snd" type="button"></button>
     <button id="full" type="button"></button>
   </div>
+  <div class="stage">
+    <div class="step" role="group" aria-label="דקות"><button class="more" data-add="60" aria-label="עוד דקה"></button><span>דקות</span><button class="less" data-add="-60" aria-label="פחות דקה"></button></div>
+    <div class="clock">
   <div class="desk" id="desk" aria-hidden="true"><i></i>
     <svg class="prop a" viewBox="0 0 190 150"><path d="M20 112h142a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8H20Z" fill="#8443c4"/><path d="M26 119h140v24H26Z" fill="#fff"/><path d="M20 112h12v38H20a8 8 0 0 1-8-8v-22a8 8 0 0 1 8-8Z" fill="#a560e8"/><path d="M36 76h118a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H36Z" fill="#46a302"/><path d="M42 83h116v22H42Z" fill="#fff"/><path d="M36 76h12v36H36a8 8 0 0 1-8-8V84a8 8 0 0 1 8-8Z" fill="#58cc02"/><path d="M98 24c-19-13-34 6-26 27 6 16 17 25 26 20 10 5 21-4 27-20 8-21-8-40-27-27Z" fill="#ff746f"/><path d="M98 24q-1-12 7-18" stroke="#6d7052" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M102 16q14-14 22-6-4 12-22 6" fill="#79bd60"/><path d="M83 36q-5 6-2 14" stroke="#fff" stroke-opacity=".6" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
     <svg class="prop b" viewBox="0 0 130 150"><path d="M44 74 30 14l8-10 9 8 14 60Z" fill="#ffc83d"/><path d="M30 14 38 4l9 8Z" fill="#22313b"/><path d="M62 74V10l8-10 8 10v64Z" fill="#58cc02"/><path d="M62 10 70 0l8 10Z" fill="#fff"/><path d="m82 74 15-54 11-6 6 11-16 52Z" fill="#a560e8"/><path d="m97 20 11-6 6 11Z" fill="#fff"/><path d="M22 66h92l-8 76a9 9 0 0 1-9 8H39a9 9 0 0 1-9-8Z" fill="#1cb0f6"/><path d="M22 66h92l-2 16H24Z" fill="#1289c3"/><path d="M42 98l3 32" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/></svg>
   </div>
-  <div class="stage">
-    <div class="step" role="group" aria-label="דקות"><button class="more" data-add="60" aria-label="עוד דקה"></button><span>דקות</span><button class="less" data-add="-60" aria-label="פחות דקה"></button></div>
-    <svg class="clock" viewBox="0 0 400 406" preserveAspectRatio="xMidYMax meet" role="timer" aria-labelledby="left">
+    <svg class="face" viewBox="0 0 400 406" preserveAspectRatio="xMidYMax meet" role="timer" aria-labelledby="left">
       <title id="left">5:00</title>
       <g class="c-jump"><g class="c-all">
         <g id="waves" fill="none" stroke="#ffc83d" stroke-width="9" stroke-linecap="round"><path d="M22 96Q26 60 52 34M-4 88Q2 42 34 10M378 96Q374 60 348 34M404 88Q398 42 366 10"/></g>
@@ -188,11 +190,12 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
         <path d="M54 196A150 150 0 0 1 112 110" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round" transform="translate(-10 -7)"/><circle cx="200" cy="237" r="152" fill="#d64a51"/><circle cx="200" cy="232" r="152" fill="#fff"/>
         <path d="M200.0 90.5L200.0 85.5M270.8 109.5L273.2 105.1M322.5 161.2L326.9 158.8M341.5 232.0L346.5 232.0M322.5 302.8L326.9 305.2M270.8 354.5L273.2 358.9M200.0 373.5L200.0 378.5M129.3 354.5L126.8 358.9M77.5 302.8L73.1 305.3M58.5 232.0L53.5 232.0M77.5 161.2L73.1 158.8M129.2 109.5L126.7 105.1" stroke="#b9c9d3" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="232" r="100" fill="#fff"/><circle cx="200" cy="232" r="118" fill="none" stroke="#e8f0f4" stroke-width="36"/>
         <circle id="arc" cx="200" cy="232" r="118" fill="none" stroke="#1cb0f6" stroke-width="36" transform="matrix(0 -1 -1 0 432 432)"/>
-        <g id="num" font-size="58" text-anchor="middle"><text x="150.1" y="252">05</text><text x="200" y="248">:</text><text x="249.9" y="252">00</text></g>
+        <g id="num" font-size="54" text-anchor="middle"><text x="153.6" y="250.7">05</text><text x="200" y="247">:</text><text x="246.4" y="250.7">00</text></g>
         <g id="face"><circle cx="168" cy="212" r="10" fill="#22313b"/><circle cx="232" cy="212" r="10" fill="#22313b"/><path d="M158 244a44 40 0 0 0 84 0Z" fill="#22313b"/><path d="M178 270a24 17 0 0 1 44 0q-22 16-44 0Z" fill="#f2636a"/><circle cx="140" cy="240" r="11" fill="#ffd3d3"/><circle cx="260" cy="240" r="11" fill="#ffd3d3"/></g>
       </g></g>
     </svg>
     <div class="type" id="type" role="group" aria-label="הקלדת זמן"><input id="mm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="דקות"><b aria-hidden="true">:</b><input id="ss" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="שניות"></div>
+    </div>
     <div class="step" role="group" aria-label="שניות"><button class="more" data-add="10" aria-label="עוד 10 שניות"></button><span>שניות</span><button class="less" data-add="-10" aria-label="פחות 10 שניות"></button></div>
   </div>
   <div class="mid"><div class="quick" role="group" aria-label="זמנים מוכנים">
@@ -294,23 +297,25 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
     if (root.clientWidth === wide && wait > 0) { later = setTimeout(resized, wait); return; }
     measure();
   }
+  /* sizes only. Where things sit comes from the page itself, so a late change (an iPhone's safe area) moves all together */
+  var putH = 0, putW = 0;
   function place() {
-    var M = document.querySelector('main'), k = document.querySelector('.clock'), t = $('type').style, i = $('desk').firstChild.style, R = 406 / 400;
+    var M = document.querySelector('main'), k = document.querySelector('.clock'), S = k.parentNode, R = 406 / 400;
     M.style.paddingBottom = '';
     /* as wide as it is tall, so the steppers stay next to it (upright phones: the full row) */
-    k.style.flexBasis = getComputedStyle(k.parentNode).flexWrap === 'wrap' ? '' : k.parentNode.clientHeight / R + 'px';
+    k.style.flexBasis = getComputedStyle(S).flexWrap === 'wrap' ? '' : S.clientHeight / R + 'px';
     var c = k.getBoundingClientRect(), H = Math.min(c.height, c.width * R), spare = c.height - H;
+    k.style.setProperty('--u', H / 406);
     /* room to spare: bring the middle of the dial to the middle of the screen */
     var up = Math.max(0, Math.min(spare, c.bottom - H * 174 / 406 - tall / 2));
-    if (up) { M.style.paddingBottom = parseFloat(getComputedStyle(M).paddingBottom) + up + 'px'; c = k.getBoundingClientRect(); }
-    var o = M.getBoundingClientRect(), w = H * 0.72;
-    $('desk').style.top = c.bottom - o.top - 14 + 'px';
-    i.width = w + 'px'; i.marginLeft = -w / 2 + 'px';
-    /* the same digits, in the same place, as fields and as part of the clock: 58 units of 400 */
-    var u = H / 406, d = 200 * u;  /* reckoned, not measured: the clock may be swinging right now */
-    t.left = c.left + c.width / 2 - d / 2 - o.left + 'px'; t.top = c.bottom - 274 * u - o.top + 'px'; t.width = t.height = d + 'px';
-    t.fontSize = 58 * u + 'px';
+    /* always in fixed px: an iPhone changes its safe area when the keyboard or toolbar moves, and that must not move the clock */
+    M.style.paddingBottom = parseFloat(getComputedStyle(M).paddingBottom) + up + 'px';
+    putH = S.clientHeight; putW = S.clientWidth;
   }
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    var S = document.querySelector('.stage');
+    if (wide && (S.clientHeight !== putH || S.clientWidth !== putW)) resized();
+  }).observe(document.querySelector('.stage'));
   ['mm', 'ss'].forEach(function (id) {
     var i = $(id);
     /* entering a field marks all of it, so the first digit replaces what was there */
