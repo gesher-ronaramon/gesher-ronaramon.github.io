@@ -5071,6 +5071,75 @@ function dayJoin(a, ws, i){ dayLeave(a); ws.dayGo = ws.dayGo || {};
 function dayNorm(){ D.slides.forEach(ws => { if (!ws.dayGo) return; DAYN.forEach((_, i) => { const L = daySeq(ws, i); if (!L.length) return;
   L.sort((x, y) => D.slides.indexOf(x) - D.slides.indexOf(y)); ws.dayGo[i] = L[0].id; L[0]._dayOf = ws.id; delete L[0]._dayN;
   L.slice(1).forEach(z => { z._dayOf = ws.id; z._dayN = i; }); }); }); }
+/* which day each "which day" box shows in the list */
+const DAYVIEW = {};
+function dayShown(ws){ const has = DAYN.map((_, n) => daySeq(ws, n).length > 0);
+  const c = D.slides[cur], q = c && seqOf(c), mine = q && q.ws === ws, key = ws.id + '@' + D.id;
+  /* opening the editor shows today's day (Sunday to Friday) */
+  const today = new Date().getDay();
+  if (DAYVIEW[key] == null) DAYVIEW[key] = today < 6 && has[today] ? today : mine ? q.i : Math.max(0, has.indexOf(true));
+  /* a slide of another day became the current one (made, added, picked): show its day */
+  if (mine && c.id !== DAYVIEW[key + '#c'] && q.i !== DAYVIEW[key]) DAYVIEW[key] = q.i;
+  if (c) DAYVIEW[key + '#c'] = c.id;
+  if (!has[DAYVIEW[key]]) DAYVIEW[key] = Math.max(0, has.indexOf(true));
+  return DAYVIEW[key]; }
+function dayBox(w, ws){
+  const i = dayShown(ws), L = daySeq(ws, i), days = DAYN.map((_, n) => n).filter(n => daySeq(ws, n).length);
+  const g = document.createElement('div'); g.className = 'dgrp'; g._ws = ws; g._day = i; g.style.setProperty('--dc', DCOL[i % DCOL.length]);
+  g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'יום ' + DAYN[i]);
+  const h = document.createElement('div'); h.className = 'dghd';
+  const k = days.indexOf(i), pv = days[k - 1], nx = days[k + 1];
+  h.innerHTML = '<button class="dgar" data-d="' + (pv ?? '') + '" ' + (pv == null ? 'disabled' : '') + ' aria-label="היום הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<button class="dgday" aria-haspopup="menu" title="לראות יום אחר">יום ' + DAYN[i] + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<button class="dgar" data-d="' + (nx ?? '') + '" ' + (nx == null ? 'disabled' : '') + ' aria-label="היום הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  g.title = L.length + (L.length > 1 ? ' שקופיות ביום ' : ' שקופית ביום ') + DAYN[i];
+  h.querySelectorAll('.dgar').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.d !== '') dayView(g, ws, +b.dataset.d); });
+  const hb = h.querySelector('.dgday'); hb.onclick = e => { e.stopPropagation(); dayViewMenu(hb, g, ws); };
+  const rows = document.createElement('div'); rows.className = 'dgrows';
+  const ad = document.createElement('button'); ad.className = 'b dgadd'; ad.innerHTML = '<span class="bigplus">＋</span>עוד ליום ' + DAYN[i];
+  ad.onclick = e => { e.stopPropagation(); dayAddMore(ws, i); };
+  rows.appendChild(ad); g.appendChild(h); g.appendChild(rows); g._rows = rows; g._add = ad; w.appendChild(g); return g;
+}
+/* another day in the box: the box grows or shrinks smoothly to that day's length, and the slides under it move with it */
+function dayView(g, ws, n){
+  const h0 = g.offsetHeight; DAYVIEW[ws.id + '@' + D.id] = n; const dir = n > g._day ? 1 : -1;
+  drawThumbs(); const g2 = [...document.querySelectorAll('#strip .dgrp')].find(x => x._ws === ws); if (!g2) return;
+  const h1 = g2.offsetHeight; g2.style.height = h0 + 'px'; g2.style.overflow = 'hidden'; g2.classList.add('dgsw', dir > 0 ? 'dgfw' : 'dgbk');
+  requestAnimationFrame(() => { g2.style.transition = 'height .34s cubic-bezier(.3,.8,.3,1), background-color .3s, border-color .3s'; g2.style.height = h1 + 'px'; });
+  setTimeout(() => { g2.style.height = ''; g2.style.overflow = ''; g2.style.transition = ''; g2.classList.remove('dgsw', 'dgfw', 'dgbk'); }, 380);
+  const hb = g2.querySelector('.dgday'); if (hb) hb.focus({ preventScroll:true });
+}
+function dayViewMenu(btn, g, ws){
+  const open = document.querySelector('.menu'); if (open) { open.remove(); if (open._for === btn) return; }
+  const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu'); m._for = btn;
+  const l = document.createElement('div'); l.className = 'mlab'; l.textContent = 'איזה יום לראות'; m.appendChild(l);
+  DAYN.forEach((dn, n) => { const c = daySeq(ws, n).length, b = document.createElement('button'); b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', n === g._day);
+    b.innerHTML = '<i class="mdot" style="background:' + DCOL[n % DCOL.length] + '"></i>יום ' + dn + '<em class="mcnt">' + (c ? c + (c > 1 ? ' שקופיות' : ' שקופית') : 'ריק, ליצור') + '</em>';
+    b.onclick = e => { e.stopPropagation(); m.remove(); if (!c) { dayOpen(ws, n); return; } if (n !== g._day) dayView(g, ws, n); }; m.appendChild(b); });
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect();
+  m.style.top = Math.min(window.innerHeight - m.offsetHeight - 10, r.bottom + 6) + 'px';
+  m.style.left = Math.max(10, r.right - m.offsetWidth) + 'px';
+  const items = [...m.querySelectorAll('button')]; (items[g._day] || items[0]).focus();
+  m.onkeydown = e => { const k = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+    if (e.key === 'Escape') { e.stopPropagation(); m.remove(); btn.focus(); } };
+}
+function daySwap(ws, a, b){
+  const A = daySeq(ws, a), B = daySeq(ws, b), ga = ws.dayGo[a], gb = ws.dayGo[b];
+  A.forEach(z => { z._dayN = b; }); B.forEach(z => { z._dayN = a; });
+  if (gb) ws.dayGo[a] = gb; else delete ws.dayGo[a];
+  if (ga) ws.dayGo[b] = ga; else delete ws.dayGo[b];
+  /* a day's own schedule keeps its name in step */
+  const ren = (L, from, to) => L.forEach(z => { if (z.type === 'day' && z.title === 'סדר היום של יום ' + DAYN[from]) z.title = 'סדר היום של יום ' + DAYN[to]; });
+  ren(A, a, b); ren(B, b, a);
+  /* the list follows the week: each day's slides after the days before it */
+  const all = []; DAYN.forEach((_, n) => daySeq(ws, n).forEach(z => all.push(z)));
+  if (all.length) { const at = Math.min(...all.map(z => D.slides.indexOf(z))); const curS = D.slides[cur];
+    D.slides = D.slides.filter(z => !all.includes(z)); D.slides.splice(Math.min(at, D.slides.length), 0, ...all); cur = Math.max(0, D.slides.indexOf(curS)); }
+  dayNorm(); save(); draw(); toast(B.length ? 'יום ' + DAYN[a] + ' ויום ' + DAYN[b] + ' התחלפו' : 'הכול עבר ליום ' + DAYN[b]);
+}
 /* from the menu: join day n and sit at the end of that day, or after the days before it */
 function dayPut(s, ws, n){ dayLeave(s); D.slides.splice(D.slides.indexOf(s), 1);
   let at = D.slides.indexOf(ws) + 1;
@@ -5147,7 +5216,7 @@ function drawThumbs(host){
   hd.innerHTML = ic('cards') + D.slides.length + ' שקופיות' + qm('גוררים שקופית כדי לשנות את הסדר. בשלוש הנקודות: שכפול, הזזה ומחיקה.');
   w.appendChild(hd);
   let grp = null;
-  if (!w._sortable) { w._sortable = true; sortable(w, '.sthumb', (f, t) => moveThumb(f, t), { skip:'.more,.ins,.dgadd' }); }
+  if (!w._sortable) { w._sortable = true; sortable(w, '.sthumb', (f, t) => { const R = [...w.querySelectorAll('.sthumb')]; moveThumb(+R[f].dataset.i, +R[t].dataset.i); }, { skip:'.more,.ins,.dgadd,.dghd' }); }
   D.slides.forEach((s, i) => {
     const row = document.createElement('div');
     row.className = 'sthumb' + (i === cur ? ' on' : '');
@@ -5171,17 +5240,12 @@ function drawThumbs(host){
     const ins = document.createElement('button'); ins.className = 'ins'; ins.innerHTML = '<span>＋</span>'; ins.title = 'שקופית חדשה כאן';
     ins.setAttribute('aria-label', 'שקופית חדשה אחרי שקופית ' + (i + 1)); ins.onclick = e => { e.stopPropagation(); cur = i; openCatalogue(); };
     row.appendChild(n); row.appendChild(box); row.appendChild(more); row.appendChild(ins);
-    const q = seqOf(s), k = q ? q.ws.id + ':' + q.i : '';
-    if (k && (!grp || grp._k !== k)) { grp = document.createElement('div'); grp._k = k; grp.className = 'dgrp'; grp.style.setProperty('--dc', DCOL[q.i % DCOL.length]);
-      grp.setAttribute('role', 'group'); grp.setAttribute('aria-label', 'יום ' + DAYN[q.i]);
-      const h = document.createElement('div'); h.className = 'dghd'; h.innerHTML = '<b>יום ' + DAYN[q.i] + '</b><span>' + q.list.length + (q.list.length > 1 ? ' שקופיות' : ' שקופית') + '</span>';
-      grp.appendChild(h);
-      const ad = document.createElement('button'); ad.className = 'b dgadd'; ad.innerHTML = '<span class="bigplus">＋</span>עוד ליום ' + DAYN[q.i];
-      const ws = q.ws, di = q.i; ad.onclick = e => { e.stopPropagation(); dayAddMore(ws, di); };
-      grp._add = ad; w.appendChild(grp); }
-    if (!k) grp = null;
-    if (grp) { grp.insertBefore(row, null); } else w.appendChild(row);
-    if (grp && (i === D.slides.length - 1 || dayKey(D.slides[i + 1]) !== k)) grp.appendChild(grp._add);
+    row.dataset.i = i;
+    const q = seqOf(s);
+    if (!q) { grp = null; w.appendChild(row); return; }
+    /* all the days of one "which day" sit in one box: its title is the day shown, and pressing it shows another day */
+    if (!grp || grp._ws !== q.ws) { grp = dayBox(w, q.ws); }
+    if (q.i === grp._day) grp._rows.insertBefore(row, grp._add);
   });
   const add = document.createElement('button');
   add.className = 'b addslide';
@@ -7998,8 +8062,23 @@ html:is([data-az="130"],[data-az="150"]) .shead .acct{padding:4px}
 .dgrp .dghd b{font-size:13px;font-weight:900;color:#fff;background:var(--dc);border-radius:99px;padding:3px 12px}
 .dgrp .dghd span{font-size:11px;font-weight:700;color:color-mix(in srgb,var(--dc) 70%,#223)}
 .dgrp .sthumb{margin-bottom:6px}
-.dgrp .dgadd{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 20px);margin-inline-start:20px;height:34px;font-size:13px;font-weight:800;color:color-mix(in srgb,var(--dc) 75%,#223);background:#fff;border:2px dashed color-mix(in srgb,var(--dc) 50%,#fff);border-radius:12px;cursor:pointer}
+.dgrp .dgadd{transition:none;display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 20px);margin-inline-start:20px;height:34px;font-size:13px;font-weight:800;color:color-mix(in srgb,var(--dc) 75%,#223);background:#fff;border:2px dashed color-mix(in srgb,var(--dc) 50%,#fff);border-radius:12px;cursor:pointer}
 .dgrp .dgadd .bigplus::before{width:14px;height:14px}
+.dgrp .dgday{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:900;color:#fff;background:var(--dc);border:0;border-radius:99px;padding:4px 10px 4px 12px;cursor:pointer;box-shadow:0 2px 0 color-mix(in srgb,var(--dc) 70%,#000)}
+.dgrp .dgday svg{width:13px;height:13px;flex:none}
+.dgrp .dgar svg{width:14px;height:14px}
+.dgrp .dghd{justify-content:center;flex-wrap:nowrap;padding:2px 2px 8px}
+.dgrp .dgday{white-space:nowrap;flex:1;justify-content:center;min-width:0}
+.dgrp .dgar{width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--dc) 45%,#fff);background:#fff;color:var(--dc);font:900 17px/1 inherit;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+.dgrp .dgar:disabled{opacity:.35;cursor:default}
+.dgrp.dgfw .dgrows{animation:dgin .34s ease both}.dgrp.dgbk .dgrows{animation:dgin2 .34s ease both}
+@keyframes dgin{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes dgin2{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dgrp.dgsw .dgrows{animation:none}}
+.dgrp .dgday:hover{filter:brightness(1.06)}
+.menu .mdot{width:12px;height:12px;border-radius:50%;flex:none}
+.menu .mnow,.menu .mcnt{font-style:normal;font-size:11px;font-weight:700;color:var(--mute);margin-inline-start:auto}
+.menu [aria-checked="true"]{background:#eef8ff}
 .menu .mlab{font-size:12px;font-weight:800;color:var(--mute);padding:4px 12px}
 </style>
 </body>
