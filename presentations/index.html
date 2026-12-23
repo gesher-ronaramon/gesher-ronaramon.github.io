@@ -1441,7 +1441,25 @@ function loadLib(){
   return [fix(load() || demo())];            // carries over a deck from the earlier version
 }
 function fix(d){ d = d || {}; if (!d.id) d.id = uid(); if (!d.slides || !d.slides.length) d.slides = [mk('title', {title:'\u05e9\u05dd \u05d4\u05de\u05e6\u05d2\u05ea', emoji:'\u2728'})];
-  if (!d.theme) d.theme = 'sky'; if (!d.name) d.name = 'מצגת'; if (!d.updated) d.updated = Date.now(); return d; }
+  if (!d.theme) d.theme = 'sky'; if (!d.name) d.name = 'מצגת'; if (!d.updated) d.updated = Date.now(); dayRepair(d); return d; }
+/* new ids for copied slides, and every link between them (days, "go to" buttons) follows */
+function reIdSlides(list){ const map = {};
+  list.forEach(x => { if (x.id) map[x.id] = uid(); (x.els || []).forEach(e => { if (e.id) map[e.id] = uid(); }); });
+  const sw = v => { if (typeof v === 'string') return map[v] || v; if (Array.isArray(v)) return v.map(sw);
+    if (v && typeof v === 'object') { const r = {}; for (const k in v) r[k] = sw(v[k]); return r; } return v; };
+  return list.map(sw); }
+/* a deck copied from the community before this fix lost the links of its days: tie them back */
+function dayRepair(d){ const S = d.slides || [], ids = new Set(S.map(x => x.id));
+  const bad = S.filter(w => w.dayGo && Object.values(w.dayGo).some(v => v && !ids.has(v)));
+  const orph = S.filter(x => x._dayOf && !ids.has(x._dayOf));
+  if (bad.length !== 1 || !orph.length || new Set(orph.map(x => x._dayOf)).size !== 1) return;
+  const ws = bad[0], keys = Object.keys(ws.dayGo).filter(k => !ids.has(ws.dayGo[k])).map(Number).sort((a, b) => a - b), used = new Set();
+  Object.keys(ws.dayGo).forEach(k => { if (ids.has(ws.dayGo[k])) used.add(+k); });
+  orph.forEach((x, n) => { x._dayOf = ws.id; if (x._dayN != null) return;
+    let i = null; for (let m = n + 1; m < orph.length && orph[m]._dayN != null; m++) { i = +orph[m]._dayN; break; }
+    if (i == null || used.has(i)) i = keys.find(k => !used.has(k)); if (i == null) return;
+    used.add(i); ws.dayGo[i] = x.id; });
+  keys.forEach(k => { if (!ids.has(ws.dayGo[k])) delete ws.dayGo[k]; }); }
 function openDeck(d){ D = d; cur = 0; sel = null; panel = 'type'; view = 'studio'; U = []; R = []; snap = deckJSON(); dirty = false; lastPush = 0; draw(); }
 function addDeck(name, slides, theme, kind){
   const d = fix({ name:name, slides:slides, theme:theme }); d._new = true; if (kind) d.kind = kind;
@@ -3887,7 +3905,7 @@ function commAsTpl(c){
   let d = {}; try { d = JSON.parse(c.deck); } catch (e) {}
   const by = c.author && c.author.name ? 'שיתפו: ' + c.author.name : 'מקהילת המורים';
   return { n:c.title || d.name || 'מצגת', d:(c.cdesc ? c.cdesc + ' · ' : '') + by, th:d.theme || 'sky', g:'', _c:c,
-    mk:() => JSON.parse(JSON.stringify(d.slides || [])).map(x => { x.id = uid(); (x.els || []).forEach(e => e.id = uid()); return x; }) };
+    mk:() => reIdSlides(JSON.parse(JSON.stringify(d.slides || []))) };
 }
 function commCardEl(c, i){
   const t = commAsTpl(c), mine = window.CU && c.uid === window.CU.uid;
