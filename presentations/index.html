@@ -1809,9 +1809,162 @@ function renderSlide(s, mode, thKey, stArg){
     });
   }
 
+  C.classList.add('sc'); layApply(C, s);
   /* free elements on top */
   (s.els || []).forEach(el => wrap.appendChild(renderEl(s, el, mode)));
   return wrap;
+}
+
+
+/* ============================= moving and resizing anything on a slide =============================
+   Every block the slide type draws (title, cards, player, rows) can be moved and resized in the editor.
+   Kept per slide as s.lay = { index of the block: { x, y, z } }; free objects keep their x, y and size.
+   While dragging, the block snaps to the middle of the slide and a guide line shows it. */
+function layApply(C, s){
+  const L = s.lay; if (!L) return;
+  [...C.children].forEach((n, i) => { const t = L[i]; if (!t) return;
+    n.style.translate = (t.x || 0) + 'px ' + (t.y || 0) + 'px'; if (t.z && t.z !== 1) n.style.scale = String(t.z); n.classList.add('laid'); });
+}
+let lsel = null; /* { sid, i } the block picked in the editor */
+const SNAP = 10;
+function slideScale(node){ return node.getBoundingClientRect().width / SW || 1; }
+function slideBox(node, n){ const R = node.getBoundingClientRect(), r = n.getBoundingClientRect(), k = R.width / SW || 1;
+  return { x:(r.left - R.left) / k, y:(r.top - R.top) / k, w:r.width / k, h:r.height / k }; }
+function guides(node, v, h){
+  node.querySelectorAll('.lguide').forEach(g => g.remove());
+  if (v) { const g = document.createElement('i'); g.className = 'lguide v'; node.appendChild(g); }
+  if (h) { const g = document.createElement('i'); g.className = 'lguide h'; node.appendChild(g); }
+}
+/* snaps a box's centre to the middle of the slide; returns the shift to add */
+function snapMid(b){ const cx = b.x + b.w / 2, cy = b.y + b.h / 2; let sx = 0, sy = 0, v = false, h = false;
+  if (Math.abs(cx - SW / 2) < SNAP) { sx = SW / 2 - cx; v = true; }
+  if (Math.abs(cy - SH / 2) < SNAP) { sy = SH / 2 - cy; h = true; }
+  return { sx, sy, v, h }; }
+
+function wireLay(node, s){
+  const C = node.querySelector(':scope > .sc'); if (!C) return;
+  [...C.children].forEach((ch, i) => {
+    ch.classList.add('lblk');
+    if (lsel && lsel.sid === s.id && lsel.i === i) ch.classList.add('lsel');
+    ch.addEventListener('pointerdown', e => layDown(e, s, node, ch, i), true);
+  });
+  if (lsel && sel) lsel = null;
+  if (lsel && lsel.sid === s.id) { const ch = C.children[lsel.i]; if (ch) requestAnimationFrame(() => layFrame(node, s, ch, lsel.i)); else lsel = null; }
+}
+let layDrag = null, layEat = false;
+let layPicked = 0;
+function layDown(e, s, node, ch, i){
+  if (e.button !== 0 || e.target.closest('[contenteditable="true"],[contenteditable="plaintext-only"],.lfr')) return;
+  /* on a touch screen a block moves only once it is picked, so the page still scrolls */
+  const still = e.pointerType === 'touch' && !ch.classList.contains('lsel');
+  const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]);
+  layDrag = { s, node, ch, i, sx:e.clientX, sy:e.clientY, t, k:slideScale(node), b0:slideBox(node, ch), moved:false, still, id:e.pointerId };
+}
+window.addEventListener('pointermove', e => {
+  const d = layDrag; if (!d) return;
+  const dx = (e.clientX - d.sx) / d.k, dy = (e.clientY - d.sy) / d.k;
+  if (!d.moved && Math.hypot(dx, dy) * d.k < 6) return;
+  if (d.still) { layDrag = null; return; }
+  if (!d.moved) { d.moved = true; d.ch.classList.add('ldrag'); if (sel) { sel = null; placeBar(); } document.querySelectorAll('.lfr').forEach(n => n.remove()); }
+  e.preventDefault();
+  const b = { x:d.b0.x + dx, y:d.b0.y + dy, w:d.b0.w, h:d.b0.h }, sn = snapMid(b);
+  /* never all the way out of the slide */
+  let nx = d.t.x + dx + sn.sx, ny = d.t.y + dy + sn.sy;
+  const ox = nx - d.t.x, oy = ny - d.t.y;
+  if (d.b0.x + ox + d.b0.w < 40) nx = d.t.x + 40 - d.b0.x - d.b0.w; if (d.b0.x + ox > SW - 40) nx = d.t.x + SW - 40 - d.b0.x;
+  if (d.b0.y + oy + d.b0.h < 30) ny = d.t.y + 30 - d.b0.y - d.b0.h; if (d.b0.y + oy > SH - 30) ny = d.t.y + SH - 30 - d.b0.y;
+  d.nx = Math.round(nx); d.ny = Math.round(ny);
+  d.ch.style.translate = d.nx + 'px ' + d.ny + 'px';
+  guides(d.node, sn.v, sn.h);
+}, { passive:false });
+window.addEventListener('pointerup', () => {
+  const d = layDrag; if (!d) return; layDrag = null;
+  guides(d.node, false, false); d.ch.classList.remove('ldrag');
+  if (d.moved) { layEat = true; setTimeout(() => { layEat = false; }, 60);
+    d.s.lay = d.s.lay || {}; d.s.lay[d.i] = { x:d.nx, y:d.ny, z:d.t.z || 1 }; lsel = { sid:d.s.id, i:d.i }; save(); draw(); return; }
+  /* a plain press picks the block; the press still does what it did before (edit the text, change the picture) */
+  lsel = { sid:d.s.id, i:d.i }; layPicked = Date.now();
+  d.node.querySelectorAll('.lblk.lsel').forEach(n => n.classList.remove('lsel')); d.ch.classList.add('lsel');
+  layFrame(d.node, d.s, d.ch, d.i);
+});
+document.addEventListener('click', e => { if (layEat) { e.stopPropagation(); e.preventDefault(); layEat = false; } }, true);
+
+/* the frame around a picked block: corner handles to resize, and a small bar */
+function layFrame(node, s, ch, i){
+  document.querySelectorAll('.lfr').forEach(n => n.remove());
+  if (!ch.isConnected || !node.isConnected) return;
+  const f = document.createElement('div'); f.className = 'lfr'; f.style.setProperty('--ik', String(Math.min(2, 1 / slideScale(node))));
+  const put = () => { const b = slideBox(node, ch); f.style.left = b.x + 'px'; f.style.top = b.y + 'px'; f.style.width = b.w + 'px'; f.style.height = b.h + 'px';
+    f.classList.toggle('low', b.y < 66 && b.y + b.h < SH - 66); f.classList.toggle('in', b.y < 66 && b.y + b.h >= SH - 66); };
+  put();
+  f.innerHTML = ['tl','tr','bl','br'].map(k => '<i class="lh ' + k + '" data-h="' + k + '"></i>').join('') +
+    '<div class="lbar"><button type="button" data-a="mid" title="לאמצע השקופית">' + ic('layout') + '<span>לאמצע</span></button>' +
+    '<button type="button" data-a="lt" title="קטן יותר">−</button><button type="button" data-a="gt" title="גדול יותר">+</button>' +
+    ((s.lay || {})[i] ? '<button type="button" data-a="back" title="המקום והגודל המקוריים">' + ic('undo') + '<span>כמו בהתחלה</span></button>' : '') + '</div>';
+  node.appendChild(f);
+  const setT = (t, redraw) => { s.lay = s.lay || {}; s.lay[i] = t; ch.style.translate = t.x + 'px ' + t.y + 'px'; ch.style.scale = String(t.z); if (redraw) { save(); draw(); } else put(); };
+  f.querySelector('.lbar').onclick = e => { e.stopPropagation(); const a = e.target.closest('[data-a]'); if (!a) return;
+    const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]);
+    if (a.dataset.a === 'back') { delete s.lay[i]; if (!Object.keys(s.lay).length) delete s.lay; save(); draw(); return; }
+    if (a.dataset.a === 'mid') { const b = slideBox(node, ch); t.x += Math.round(SW / 2 - (b.x + b.w / 2)); t.y += Math.round(SH / 2 - (b.y + b.h / 2)); return setT(t, true); }
+    t.z = Math.max(.3, Math.min(3, Math.round((t.z * (a.dataset.a === 'gt' ? 1.1 : 1 / 1.1)) * 100) / 100)); setT(t, true); };
+  f.querySelector('.lbar').onpointerdown = e => e.stopPropagation();
+  f.querySelectorAll('.lh').forEach(h => h.addEventListener('pointerdown', e => {
+    e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
+    const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]), b = slideBox(node, ch), k = slideScale(node), R = node.getBoundingClientRect();
+    const cx = R.left + (b.x + b.w / 2) * k, cy = R.top + (b.y + b.h / 2) * k, d0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1;
+    const mv = ev => { const z = Math.max(.3, Math.min(3, t.z * Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0)); ch.style.scale = String(z); t.zz = Math.round(z * 100) / 100; put(); };
+    const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf);
+      if (t.zz) { t.z = t.zz; delete t.zz; setT(t, true); } };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf);
+  }));
+}
+
+/* free objects: a corner handle to resize, and the same snapping to the middle */
+function elFrame(){
+  document.querySelectorAll('.efr').forEach(n => n.remove());
+  if (!sel || present) return;
+  const wrap = document.getElementById('canvasWrap'), node = wrap && wrap.querySelector('.slide'), n = wrap && wrap.querySelector('.el[data-id="' + sel + '"]');
+  const el = node && (slide().els || []).find(x => x.id === sel); if (!n || !el) return;
+  const f = document.createElement('div'); f.className = 'efr'; f.style.setProperty('--ik', String(Math.min(2, 1 / slideScale(node))));
+  const put = () => { f.style.left = n.offsetLeft + 'px'; f.style.top = n.offsetTop + 'px'; f.style.width = n.offsetWidth + 'px'; f.style.height = n.offsetHeight + 'px'; };
+  put(); f.innerHTML = '<i class="lh br" data-h="br"></i><i class="lh bl" data-h="bl"></i>'; node.appendChild(f);
+  f.querySelectorAll('.lh').forEach(h => h.addEventListener('pointerdown', e => {
+    e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
+    const k = slideScale(node), w0 = n.offsetWidth, sx = e.clientX, key = el.kind === 'video' ? 'w' : 'size', v0 = el[key] || (key === 'w' ? 420 : 34), lefty = h.dataset.h === 'bl';
+    const mv = ev => { const dw = (ev.clientX - sx) / k * (lefty ? -1 : 1), r = Math.max(.25, (w0 + dw) / w0);
+      el[key] = Math.round(Math.max(key === 'w' ? 160 : 10, Math.min(key === 'w' ? 900 : 140, v0 * r)));
+      const nn = renderEl(slide(), el, 'edit'); n.innerHTML = nn.innerHTML; put(); document.querySelectorAll('.fbar').forEach(x => x.remove()); };
+    const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); save(); draw(); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf);
+  }));
+}
+
+/* a video that can sit anywhere on any slide */
+function vidHTML(el){ const y = ytId(el.url), w = el.w || 420;
+  return '<div class="evid" style="width:' + w + 'px">' + (y ? '<img src="https://i.ytimg.com/vi/' + y + '/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">' : '') +
+    '<span class="evp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>' + (el.text ? '<b class="evt">' + esc(el.text) + '</b>' : '') + '</div>'; }
+function vidPlay(d, el){
+  if (isOff()) return toast('כדי לנגן סרטון צריך אינטרנט');
+  const y = ytId(el.url), box = d.querySelector('.evid'); if (!box) return;
+  if (y) box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="' + esc(el.text || 'סרטון') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  else if (/^https:\/\/\S+\.(mp4|webm)(\?\S*)?$/i.test(el.url || '')) box.innerHTML = '<video src="' + el.url.replace(/"/g, '%22') + '" controls autoplay playsinline></video>';
+  else toast('הקישור לסרטון לא תקין');
+  box.classList.add('on');
+}
+function askVideo(old, done){
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; const m = document.createElement('div'); m.className = 'ask vidask'; scrim.appendChild(m); document.body.appendChild(scrim);
+  m.innerHTML = '<h3>' + (old ? 'הקישור לסרטון' : 'הוספת סרטון') + '</h3><p>מדביקים קישור מיוטיוב. הסרטון מתנגן בתוך השקופית בזמן ההצגה.</p>' +
+    '<input class="inp" id="vurl" dir="ltr" placeholder="https://youtu.be/…" value="' + esc(old && old.url || '').replace(/"/g, '&quot;') + '">' +
+    '<input class="inp" id="vtt" maxlength="40" placeholder="שם הסרטון (לא חובה)" value="' + esc(old && old.text || '').replace(/"/g, '&quot;') + '">' +
+    '<div class="row2"><button type="button" class="no" data-x>ביטול</button><button type="button" class="pri" data-ok>' + (old ? 'שמירה' : 'הוספה') + '</button></div>';
+  wireDialog(scrim, m, 'סרטון');
+  const off = () => shut(scrim);
+  scrim.onclick = e => { if (e.target === scrim || e.target.closest('[data-x]')) off(); };
+  m.querySelector('[data-ok]').onclick = () => { const u = m.querySelector('#vurl').value.trim();
+    if (!ytId(u) && !/^https:\/\/\S+\.(mp4|webm)(\?\S*)?$/i.test(u)) { toast('צריך קישור מיוטיוב'); return m.querySelector('#vurl').focus(); }
+    off(); done({ url:u, text:m.querySelector('#vtt').value.trim() }); };
+  m.querySelector('#vurl').onkeydown = e => { if (e.key === 'Enter') m.querySelector('[data-ok]').click(); };
 }
 
 let justAdded = null;
@@ -1828,6 +1981,9 @@ function renderEl(s, el, mode){
   } else if (el.kind === 'button') {
     d.innerHTML = '<div style="height:'+(el.size*2.1)+'px;padding:0 '+(el.size*1.3)+'px;border-radius:18px;background:'+el.color+';color:#fff;font-size:'+el.size+'px;font-weight:800;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.22)">'+esc(el.text)+'</div>';
     if (live) d.onclick = e => { e.stopPropagation(); runAction(el, d.closest('.slide')); };
+  } else if (el.kind === 'video') {
+    d.innerHTML = vidHTML(el);
+    if (live) d.onclick = e => { e.stopPropagation(); vidPlay(d, el); };
   } else if (el.kind === 'sticker') {
     d.innerHTML = '<div style="font-size:'+el.size*2+'px;line-height:1">'+el.text+'</div>';
   } else if (el.kind === 'shape') {
@@ -1842,6 +1998,7 @@ function renderEl(s, el, mode){
   if (mode === 'edit') {
     d.onpointerdown = e => { if (d.querySelector('[contenteditable]')) return; startDrag(e, s, el, d); };
     d.onclick = e => { e.stopPropagation(); if (d.querySelector('[contenteditable]')) return; sel = el.id; draw(); };
+    if (el.kind === 'video') { d.ondblclick = e => { e.stopPropagation(); askVideo(el, v => { el.url = v.url; el.text = v.text; save(); draw(); }); }; d.title = 'לחיצה כפולה משנה את הקישור'; }
     if (el.kind === 'text' || el.kind === 'button') { d.ondblclick = e => { e.stopPropagation(); editElText(el, d); }; d.title = d.title || 'לחיצה כפולה משנה את מה שכתוב'; }
     if (el.hidden) { d.classList.add('ehid'); d.title = 'מוסתר עד שלוחצים על מה שמגלה אותו'; }
   }
@@ -1933,7 +2090,7 @@ function startDrag(e, s, el, node){
   if (e.button !== 0) return;
   e.preventDefault(); e.stopPropagation();
   const changed = sel !== el.id;
-  sel = el.id;
+  sel = el.id; if (lsel) { lsel = null; document.querySelectorAll('.lfr').forEach(n => n.remove()); document.querySelectorAll('#canvasWrap .lblk.lsel').forEach(n => n.classList.remove('lsel')); }
   document.querySelectorAll('#canvasWrap .el.sel').forEach(n => n.classList.remove('sel'));
   node.classList.add('sel');
   const stage = document.getElementById('canvasWrap');
@@ -1947,8 +2104,11 @@ window.addEventListener('pointermove', e => {
   if (!dragging) return;
   const dx = (e.clientX - dragging.sx) / dragging.sc, dy = (e.clientY - dragging.sy) / dragging.sc;
   const w = dragging.node.offsetWidth, h = dragging.node.offsetHeight;
-  dragging.el.x = Math.max(0, Math.min(SW - w, Math.round(dragging.ox + dx)));
-  dragging.el.y = Math.max(0, Math.min(SH - h, Math.round(dragging.oy + dy)));
+  const sn = snapMid({ x:dragging.ox + dx, y:dragging.oy + dy, w, h });
+  dragging.el.x = Math.max(0, Math.min(SW - w, Math.round(dragging.ox + dx + sn.sx)));
+  dragging.el.y = Math.max(0, Math.min(SH - h, Math.round(dragging.oy + dy + sn.sy)));
+  { const sl = dragging.node.closest('.slide'); if (sl) guides(sl, sn.v, sn.h); }
+  document.querySelectorAll('.efr').forEach(n => n.remove());
   dragging.moved = true;
   dragging.node.style.left = dragging.el.x + 'px';
   dragging.node.style.top  = dragging.el.y + 'px';
@@ -1957,7 +2117,8 @@ window.addEventListener('pointermove', e => {
 window.addEventListener('pointerup', () => {
   if (!dragging) return;
   const was = dragging; dragging = null;
-  was.node.classList.remove('drag'); save(); drawThumbs();
+  { const sl = was.node.closest('.slide'); if (sl) guides(sl, false, false); }
+  was.node.classList.remove('drag'); save(); drawThumbs(); if (was.moved) elFrame();
   if (!was.moved && panel === 'action') draw();
 });
 
@@ -3278,7 +3439,7 @@ function stageEl(){
   const s = slide();
   if (lastSlideId !== s.id) { wrap.classList.add('in'); lastSlideId = s.id; }
   const node = renderSlide(s, 'edit');
-  wireInline(node, s);
+  wireInline(node, s); wireLay(node, s);
   wrap.appendChild(node);
   st.appendChild(wrap);
   const hint = document.createElement('div');
@@ -3291,7 +3452,7 @@ function stageEl(){
   { const c = clipGet(); if (c) { const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'b pastebtn';
       pb.innerHTML = ic('copy') + (c.kind === 'el' ? 'הדבקה לשקופית הזאת' : 'הדבקת השקופית אחרי הזאת') + '<small>Ctrl+V</small>';
       pb.onclick = e => { e.stopPropagation(); pasteClip(); }; hint.appendChild(pb); } }
-  st.onclick = () => { if (sel) { sel = null; draw(); } };
+  st.onclick = e => { if (e.target.closest('.lblk,.lfr')) return; if (lsel) { lsel = null; document.querySelectorAll('.lfr').forEach(n => n.remove()); document.querySelectorAll('#canvasWrap .lblk.lsel').forEach(n => n.classList.remove('lsel')); } if (sel) { sel = null; draw(); } };
   requestAnimationFrame(fitStage);
   return st;
 }
@@ -3324,8 +3485,12 @@ function placeBar(){
   const B = (html, fn, title) => { const b = document.createElement('button');
     b.innerHTML = html; b.title = title || ''; b.onclick = e => { e.stopPropagation(); fn(); }; bar.appendChild(b); return b; };
   if (el.kind === 'text' || el.kind === 'button') B(ic('pencil') + '<span class="fbl">לשנות מה כתוב</span>', () => editElText(el, node), 'לשנות את מה שכתוב (או לחיצה כפולה)');
+  if (el.kind === 'video') { B(ic('link') + '<span class="fbl">הקישור</span>', () => askVideo(el, v => { el.url = v.url; el.text = v.text; up(); }), 'שינוי הקישור לסרטון');
+    B('+', () => { el.w = Math.min((el.w || 420) + 60, 900); up(); }, 'גדול יותר'); B('−', () => { el.w = Math.max((el.w || 420) - 60, 160); up(); }, 'קטן יותר'); }
+  else {
   B('A<sup style="font-size:10px">+</sup>', () => { el.size = Math.min(el.size + 6, 120); up(); }, 'גדול יותר');
-  B('A<sup style="font-size:9px">−</sup>',  () => { el.size = Math.max(el.size - 6, 12); up(); }, 'קטן יותר');
+  B('A<sup style="font-size:9px">−</sup>',  () => { el.size = Math.max(el.size - 6, 12); up(); }, 'קטן יותר'); }
+  B(ic('layout') + '<span class="fbl">לאמצע</span>', () => { el.x = Math.round((SW - node.offsetWidth) / 2); el.y = Math.round((SH - node.offsetHeight) / 2); up(); }, 'לאמצע השקופית');
   if (el.kind === 'text') B('<b style="font-family:Georgia,serif">B</b>', () => { el.bold = !el.bold; up(); }, 'מודגש');
   if (el.kind === 'shape' || el.kind === 'sticker') {
     /* turning: each press turns 45°, so an arrow can point to any of the eight directions */
@@ -3339,7 +3504,7 @@ function placeBar(){
     d.className = 'sw'; d.style.background = c;
     if (el.color === c) d.style.boxShadow = '0 0 0 2px #fff';
     d.onclick = e => { e.stopPropagation(); el.color = c; up(); }; sw.appendChild(d); });
-  if (el.kind !== 'sticker') { bar.appendChild(sw); B(ic('sound'), () => say(el.text), 'להשמיע'); }
+  if (el.kind !== 'sticker' && el.kind !== 'video') { bar.appendChild(sw); B(ic('sound'), () => say(el.text), 'להשמיע'); }
   { const a = B(ic('cursor') + '<span class="fbl">מה קורה בלחיצה</span>', () => { panel = 'action'; panelAnim = true; draw(); }, 'מה קורה כשלוחצים על זה בהצגה'); a.classList.add('fba'); }
   B(ic('copy'), () => { const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 26; c.y += 26;
     slide().els.push(c); sel = c.id; up(); }, 'שכפול (Ctrl+D)');
@@ -3352,7 +3517,7 @@ function placeBar(){
   const place = () => { if (!bar.isConnected || !node.isConnected) return; const r = node.getBoundingClientRect(); if (!r.width) return;
     bar.style.left = Math.max(10, Math.min(window.innerWidth - bar.offsetWidth - 10, r.left + r.width / 2 - bar.offsetWidth / 2)) + 'px';
     bar.style.top = Math.max(10, r.top - bar.offsetHeight - 10) + 'px'; };
-  place(); requestAnimationFrame(place); setTimeout(place, 450);
+  place(); requestAnimationFrame(place); setTimeout(place, 450); elFrame();
   function up(){ save(); draw(); }
 }
 
@@ -3473,6 +3638,7 @@ function panelElRaw(){
      ['כפתור','cursor',() => add('button',{text:'לחצו כאן', color:'#7b4fd6', size:22, action:'say'})],
      ['תמונות, סמלים או אימוג׳י','image',() => openPic({ title:'הוספת תמונות, סמלים או אימוג׳י', value:'', onPick:v => { if (v) add('sticker',{ text:v, size:isPic(v) ? 60 : 30 }); } })],
      ['מדבקה','smile',() => openPic({ title:'איזו מדבקה?', value:'⭐', tab:'emo', onPick:v => { if (v) add('sticker',{ text:v, size:30 }); } })],
+     ['סרטון','play',() => askVideo(null, v => add('video',{ url:v.url, text:v.text, w:420, x:270, y:150 }))],
      ['חץ','goto',() => add('shape',{shape:'arrow', color:'#e2574c', size:26})],
      ['עיגול','palette',() => add('shape',{shape:'circle', color:'#1c89c4', size:26})],
      ['פס','note',() => add('shape',{shape:'bar', color:'#d98324', size:26})]
@@ -5258,6 +5424,7 @@ function openPic(o){
 
 /* a part that is not edited on the slide itself: say where it is changed, and open that place */
 function nudgeSide(s){
+  if (Date.now() - layPicked < 600) return; /* the press picked the block to move it */
   const fixed = { staffin:'את האנשים ואת התמונות מוסיפים בצד, בלשונית "תוכן".', kidsin:'את האנשים ואת התמונות מוסיפים בצד, בלשונית "תוכן".', class:'את האנשים ואת התמונות מוסיפים בצד, בלשונית "תוכן".', weather:'היום של היום מסומן לבד. בזמן ההצגה לוחצים על יום והוא נאמר בקול.', outside:'בזמן ההצגה לוחצים על מזג האוויר והוא נאמר בקול.',
     timer:'את מספר השניות משנים בצד, בלשונית "תוכן".', stars:'את מספר הכוכבים משנים בצד, בלשונית "תוכן".',
     wheel:'את השמות בגלגל משנים בצד, בלשונית "תוכן".', dice:'הקובייה עובדת לבד בזמן ההצגה.',
@@ -7749,6 +7916,33 @@ html:is([data-az="130"],[data-az="150"]) .shead .acct{padding:4px}
 .dnew .bigplus::before{width:26px;height:26px}
 .wz-add .bigplus::before{width:15px;height:15px}
 .strip .addslide .bigplus::before{width:20px;height:20px}
+</style>
+<style id="laycss">
+/* moving and resizing anything on a slide (editor), and the free video */
+#canvasWrap .lblk{cursor:grab}
+#canvasWrap .lblk.ldrag{cursor:grabbing;opacity:.92;z-index:5}
+#canvasWrap .lblk.lsel{touch-action:none}
+.slide .lguide{position:absolute;z-index:30;pointer-events:none;background:#ff4fa3;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.slide .lguide.v{left:calc(50% - 1px);top:0;bottom:0;width:2px}.slide .lguide.h{top:calc(50% - 1px);left:0;right:0;height:2px}
+.slide .lfr,.slide .efr{position:absolute;z-index:25;border:calc(3px * var(--ik,1)) dashed #1cb0f6;border-radius:14px;pointer-events:none;box-sizing:border-box}
+.slide .efr{border-style:solid;border-width:2px}
+.slide .lh{position:absolute;width:26px;height:26px;scale:var(--ik,1);pointer-events:auto;touch-action:none;z-index:2}
+.slide .lh::after{content:'';position:absolute;inset:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #1cb0f6,0 2px 6px rgba(0,0,0,.3)}
+.slide .lh.tl{top:-14px;left:-14px;cursor:nwse-resize}.slide .lh.br{bottom:-14px;right:-14px;cursor:nwse-resize}.slide .lh.tr{top:-14px;right:-14px;cursor:nesw-resize}.slide .lh.bl{bottom:-14px;left:-14px;cursor:nesw-resize}
+.slide .lbar{position:absolute;top:calc(-58px * var(--ik,1));left:50%;transform:translateX(-50%) scale(var(--ik,1));transform-origin:50% 0;display:flex;gap:5px;pointer-events:auto;background:#22323c;border-radius:14px;padding:6px 7px;box-shadow:0 8px 20px rgba(20,40,55,.26);white-space:nowrap}
+.slide .lfr.low .lbar{top:auto;bottom:calc(-58px * var(--ik,1));transform-origin:50% 100%}.slide .lfr.in .lbar{top:8px}
+.slide .lbar button{display:flex;align-items:center;gap:5px;height:36px;min-width:36px;padding:0 10px;border:0;border-radius:10px;background:#354855;color:#fff;font:800 17px Rubik,Arial,sans-serif;cursor:pointer}
+.slide .lbar button span{font-size:14px}.slide .lbar button .ic{width:18px;height:18px}
+.slide .lbar button:hover{background:#46606f}
+.slide .evid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#33495a,#0e1b22);box-shadow:0 0 0 4px #fff,0 10px 26px rgba(20,40,55,.3);display:grid;place-items:center}
+.slide .evid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide .evid .evp{position:relative;z-index:1;width:22%;max-width:86px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.slide .evid .evp svg{width:44%;height:44%;fill:#22323c;margin-left:6%}
+.slide .evid .evt{position:absolute;z-index:1;inset-inline:0;bottom:0;padding:22px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:20px;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide .evid iframe,.slide .evid video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.slide.live .el .evid:not(.on){cursor:pointer}
+.ask.vidask{text-align:start}.ask.vidask .inp{width:100%;box-sizing:border-box;margin-bottom:10px;height:48px}
+.ask.vidask .row2 .pri{height:52px;border-radius:15px;font-size:16px}
 </style>
 </body>
 
