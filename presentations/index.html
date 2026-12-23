@@ -86,7 +86,7 @@ button{font:inherit;color:inherit}
 .shint{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
 
 /* slide strip */
-.strip{width:186px;flex:none;background:#fff;border-right:2px solid var(--line);padding:12px 10px 16px;overflow:auto}
+.strip{width:214px;flex:none;background:#fff;border-right:2px solid var(--line);padding:12px 10px 16px;overflow:auto}
 .strip .head{font-size:12.5px;font-weight:800;color:var(--mute);margin:0 4px 9px;display:flex;align-items:center;gap:6px}
 .sthumb{display:flex;align-items:center;gap:6px;margin-bottom:10px}
 .sthumb .n{font-size:12px;font-weight:800;color:var(--mute);width:14px;text-align:center}
@@ -293,7 +293,7 @@ button{font:inherit;color:inherit}
 .tpl .gb .ti{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
 .tpl b{display:block;font-size:16.5px;font-weight:800}
 .tpl i{font-style:normal;display:block;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.45}
-@media (max-width:1100px){.panel{width:260px}.strip{width:156px}}
+@media (max-width:1100px){.panel{width:260px}.strip{width:184px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* ===== presentations area: tab bar like the games area ===== */
 .gnav{background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:20}
@@ -1828,7 +1828,28 @@ function renderSlide(s, mode, thKey, stArg){
 function layApply(C, s){
   const L = s.lay; if (!L) return;
   [...C.children].forEach((n, i) => { const t = L[i]; if (!t) return;
-    n.style.translate = (t.x || 0) + 'px ' + (t.y || 0) + 'px'; if (t.z && t.z !== 1) n.style.scale = String(t.z); laySize(n, t); n.classList.add('laid'); });
+    n.style.translate = (t.x || 0) + 'px ' + (t.y || 0) + 'px'; if (t.z && t.z !== 1) n.style.scale = String(t.z); laySize(n, t); n.classList.add('laid');
+    if (n.querySelector(':scope > .dayrow')) { n._fit = t2 => dayFit(n, t2); if (t.w || t.h) { if (n.isConnected) dayFit(n, t); else requestAnimationFrame(() => { if (n.isConnected) dayFit(n, t); }); } } });
+}
+/* a stretched day list: the rows grow or shrink, and split into one to three columns, to fill the box */
+function dayFit(n, t){
+  const rows = [...n.querySelectorAll(':scope > .dayrow')], k = rows.length; if (!k) return;
+  rows.forEach(r => { r.style.zoom = ''; }); n.style.gridTemplateRows = ''; n.style.gridTemplateColumns = '';
+  if (!t || (!t.w && !t.h)) { n.style.display = ''; n.style.gridAutoFlow = ''; n.style.gap = ''; n.style.alignContent = ''; return; }
+  Object.assign(n.style, { display:'flex', flexDirection:'column', alignContent:'start', justifyContent:'flex-start', alignItems:'stretch' });
+  const h0 = rows.reduce((m, r) => Math.max(m, r.offsetHeight), 0) || 70; Object.assign(n.style, { flexDirection:'', justifyContent:'', alignItems:'' });
+  const W = t.w || n.offsetWidth, H = t.h || 0, MINW = 270;
+  let best = null;
+  for (let c = 1; c <= Math.min(3, k); c++) { const rn = Math.ceil(k / c), cw = (W - (c - 1) * 14) / c;
+    const z = H ? Math.min((H - (rn - 1) * 10) / (rn * h0), cw / MINW, 2.2) : Math.min(1, cw / MINW);
+    if (!H && c > 1 && W / c < 330) break;
+    const sc = H ? z : (k > 6 ? c : -c);   /* with a height, the biggest rows win; with a width only, a long day takes the columns it has room for */
+    if (!best || sc > best.sc) best = { c, rn, z, sc }; }
+  const z = Math.max(.45, best.z);
+  Object.assign(n.style, { display:'grid', gridAutoFlow:'column', gridTemplateRows:'repeat(' + best.rn + ',auto)', gridTemplateColumns:'repeat(' + best.c + ',minmax(0,1fr))', gap:'10px 14px', alignContent:H ? 'space-evenly' : '' });
+  rows.forEach(r => { r.style.zoom = z.toFixed(3); });
+  /* a name that wraps can still spill: then a little smaller, until it fits */
+  for (let zz = z, k2 = 0; k2 < 20 && zz > .45 && (n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1); k2++) { zz = Math.max(.45, zz - .05); rows.forEach(r => { r.style.zoom = zz.toFixed(3); }); }
 }
 /* a width or a height of its own, pulled from a side of the block */
 function laySize(n, t){
@@ -1861,7 +1882,7 @@ function snapMid(b){ const cx = b.x + b.w / 2, cy = b.y + b.h / 2; let sx = 0, s
 function wireLay(node, s){
   const C = node.querySelector(':scope > .sc'); if (!C) return;
   [...C.children].forEach((ch, i) => {
-    ch.classList.add('lblk');
+    ch.classList.add('lblk'); if (!ch._fit && ch.querySelector(':scope > .dayrow')) ch._fit = t2 => dayFit(ch, t2);
     if (lsel && lsel.sid === s.id && lsel.i === i) ch.classList.add('lsel');
     ch.addEventListener('pointerdown', e => layDown(e, s, node, ch, i), true);
   });
@@ -1887,17 +1908,17 @@ function peopleMove(s, f, t){ if (f === t) return; const ix = peopleShown(s), a 
   const P = s.people.splice(a, 1)[0]; s.people.splice(b, 0, P); save(); draw(); }
 function layDown(e, s, node, ch, i){
   if (e.button !== 0 || e.target.closest('[contenteditable="true"],[contenteditable="plaintext-only"],.lfr')) return;
-  if (s.people && e.target.closest('.pers,.prow2')) return;
   /* on a touch screen a block moves only once it is picked, so the page still scrolls */
   const still = e.pointerType === 'touch' && !ch.classList.contains('lsel');
   const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]);
-  layDrag = { s, node, ch, i, sx:e.clientX, sy:e.clientY, t, k:slideScale(node), b0:slideBox(node, ch), moved:false, still, id:e.pointerId };
+  layDrag = { s, node, ch, i, sx:e.clientX, sy:e.clientY, t, k:slideScale(node), b0:slideBox(node, ch), moved:false, still, id:e.pointerId,
+    ppl:!!(s.people && e.target.closest('.pers,.prow2')) }; /* a press on a person picks the block; dragging a person reorders */
 }
 window.addEventListener('pointermove', e => {
   const d = layDrag; if (!d) return;
   const dx = (e.clientX - d.sx) / d.k, dy = (e.clientY - d.sy) / d.k;
   if (!d.moved && Math.hypot(dx, dy) * d.k < 6) return;
-  if (d.still) { layDrag = null; return; }
+  if (d.still || d.ppl) { layDrag = null; return; }
   if (!d.moved) { d.moved = true; d.ch.classList.add('ldrag'); if (sel) { sel = null; placeBar(); } document.querySelectorAll('.lfr').forEach(n => n.remove()); }
   e.preventDefault();
   const b = { x:d.b0.x + dx, y:d.b0.y + dy, w:d.b0.w, h:d.b0.h }, sn = snapMid(b);
@@ -1942,7 +1963,7 @@ function layFrame(node, s, ch, i){
     const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]), k = slideScale(node) * (t.z || 1), sd = h.dataset.s, hor = sd === 'l' || sd === 'r';
     const v0 = hor ? ch.offsetWidth : ch.offsetHeight, x0 = e.clientX, y0 = e.clientY, base = layCut(ch), MAX = hor ? SW - 16 : SH - 16;
     let good = v0, hit = false;
-    const tryV = v => { if (hor) t.w = v; else t.h = v; laySize(ch, t); return layCut(ch) <= base; };
+    const tryV = v => { if (hor) t.w = v; else t.h = v; laySize(ch, t); if (ch._fit) ch._fit(t); return layCut(ch) <= base; };
     const mv = ev => { const dd = hor ? (ev.clientX - x0) * (sd === 'r' ? 1 : -1) : (ev.clientY - y0) * (sd === 'b' ? 1 : -1);
       let v = Math.round(Math.max(40, Math.min(MAX / (t.z || 1), v0 + 2 * dd / k)));
       if (v >= good) { if (!tryV(v)) { tryV(good); } else good = v; }
@@ -5479,7 +5500,21 @@ const emoFix = v => typeof v === 'string' && v.indexOf('\u{1F9D1}\u200D\u{1F3EB}
 function avPic(v, size){ v = emoFix(v); if (!isPic(v) || /arasaac\.org/.test(v)) return '';
   const c = picCut(v); if (!c) return '<span class="avpic"><img src="' + v + '" alt=""></span>';
   const fs = c.F >= 1 ? size : size / c.F;
-  return '<span class="avpic" style="font-size:' + fs.toFixed(1) + 'px">' + picHTML(v) + '</span>'; }
+  return '<span class="avpic" data-k="' + (c.F >= 1 ? 1 : 1 / c.F).toFixed(3) + '" style="font-size:' + fs.toFixed(1) + 'px">' + picHTML(v) + '</span>'; }
+/* a group of people whose box was stretched: the pictures grow or shrink and the rows rearrange to fill it */
+function pplFit(g, t){
+  const cards = [...g.querySelectorAll('.pers')], n = cards.length; if (!n) return;
+  const W = t && t.w ? t.w : 880, H = t && t.h ? t.h : 0, lab = g.querySelector('.plab') ? 44 : 0;
+  const hOf = a => { const cols = Math.max(1, Math.floor((W + 14) / (a + 14))), rows = Math.ceil(n / cols), fs = Math.max(14, Math.min(26, Math.round(a * .2)));
+    return lab + rows * (a + 6 + fs + 14) + (rows - 1) * 14; };
+  let a = 40;
+  for (let x = H ? 180 : +(g.dataset.big || 104); x >= 40; x -= 2) { if (x + 4 <= W && (!H || hOf(x) <= H - 4)) { a = x; break; } }
+  const fs = Math.max(14, Math.min(26, Math.round(a * .2))), row = g.querySelector('.prow'); if (row) row.style.maxWidth = W + 'px';
+  cards.forEach(c => { const v = c.querySelector('.avw'); if (v) { v.style.width = v.style.height = a + 'px';
+      const e = v.querySelector(':scope > span:not(.avpic)'); if (e) e.style.fontSize = Math.round(a * .56) + 'px';
+      const ph = v.querySelector('.avpic[data-k]'); if (ph) ph.style.fontSize = ((a - 10) * +ph.dataset.k).toFixed(1) + 'px'; }
+    const nm = c.querySelector('.pn'); if (nm) nm.style.fontSize = fs + 'px'; });
+}
 function picHTML(v, fb){ v = emoFix(v); if (!isPic(v)) return esc(v || fb || ''); const c = picCut(v);
   if (!c) return '<img class="pic" src="' + v + '" alt="">';
   const b = cutBox(c), q = n => (n * 100).toFixed(2) + '%';
@@ -5896,7 +5931,8 @@ function renderClass(C, s, th, live, wrap){
           if (here) { say(p.n || ''); const q = inSlide(wrap, c); if (s.fx !== '0') sprinkle(wrap, q.x + q.w / 2, q.y, ['💛','✨','⭐'], 6, 'a-here'); } cnt(); };
         c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
       g.querySelector('.prow').appendChild(c); });
-    C.appendChild(g); };
+    const lt = (s.lay || {})[C.children.length]; g.dataset.big = big; g._fit = t => pplFit(g, t);
+    C.appendChild(g); if (lt && (lt.w || lt.h)) pplFit(g, lt); };
   if (s.fmt === 'list') {
     const cols = ppl.length <= 4 ? 1 : ppl.length <= 10 ? 2 : 3, rows = Math.ceil(ppl.length / cols) || 1;
     const rh = Math.min(70, Math.floor((360 - (rows - 1) * 10) / rows)), av2 = rh - 14, fs = Math.min(28, Math.round(rh * .42));
