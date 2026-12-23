@@ -5910,6 +5910,11 @@ const VB_TWO = {k:'vb', vis:true, h:'המראה', o:[['card','כרטיסים'],[
 SOPTS.title = [VB_TEXT]; SOPTS.word = [VB_TEXT]; SOPTS.sentence = [VB_TEXT];
 SOPTS.question = [VB_OPTS]; SOPTS.truefalse = [VB_OPTS]; SOPTS.feel = [VB_OPTS];
 SOPTS.nownext = [VB_TWO]; SOPTS.compare = [VB_TWO];
+['steps','done','guest','quiet','reveal','wheel','dice'].forEach(k => SOPTS[k] = (SOPTS[k] || []).concat([VB_TEXT]));
+const VB_MANY = {k:'vb', vis:true, h:'המראה', o:[['card','כרטיסים'],['circle','עיגולים'],['candy','צבעוניים'],['note','פתקים']], d:'card'};
+SOPTS.remind = (SOPTS.remind || []).concat([VB_MANY]); SOPTS.outside = (SOPTS.outside || []).concat([VB_MANY]);
+const VB_YESNO = {k:'vb', vis:true, h:'המראה', o:[['card','כרטיסים'],['color','צבעוניים'],['note','פתקים']], d:'card'};
+SOPTS.rules = (SOPTS.rules || []).concat([VB_YESNO]); SOPTS.change = (SOPTS.change || []).concat([VB_YESNO]);
 SOPTS.three = [{k:'look', vis:true, h:'איך הכרטיסים נראים', o:[['cards','כרטיסים'],['circle','עיגולים'],['plain','רק תמונה ומילה']], d:'cards'},
   {k:'mk', sw:true, h:'מקום לסימון בטוש', q:'עיגול ריק מתחת לכל כרטיס. כשמציגים על לוח, הילדים מסמנים בו בטוש.', o:[['1','עם'],['0','בלי']], d:'0'}];
 SOPTS.learned = SOPTS.three;
@@ -7130,6 +7135,34 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .slide.vb-color.ty-nownext .card>div:first-child{background:rgba(255,255,255,.28)!important}
 .slide.vb-circle.ty-nownext .card,.slide.vb-circle.ty-compare .card{width:270px;height:270px;min-width:0!important;padding:0!important;border-radius:50%!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .slide.vb-note.ty-nownext .card:last-child,.slide.vb-note.ty-compare .card:last-child{transform:rotate(2.5deg);background:linear-gradient(#e3f5ff,#cdeafc)!important}
+
+/* more types: steps, done, guest, quiet, reveal, wheel, dice take the text looks */
+.slide.ty-steps.vb-ribbon .card>span:first-child{background:#fff!important;color:var(--acc)!important}
+.slide.vb-giant:is(.ty-steps,.ty-guest,.ty-done,.ty-reveal,.ty-quiet,.ty-wheel,.ty-dice) .card{text-shadow:0 3px 0 #fff,0 -2px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff}
+.slide.ty-guest.vb-giant .card>div:first-child{font-size:110px!important;line-height:1;text-shadow:none;background:#fff!important}
+.slide.ty-steps.vb-giant .card>span:last-child{font-size:64px!important}
+.slide.ty-done.vb-giant .card{font-size:84px!important}
+.slide.ty-quiet.vb-giant .card,.slide.ty-reveal.vb-giant .card:first-child{font-size:64px!important}
+.slide:is(.ty-wheel,.ty-dice).vb-giant .card{font-size:150px!important}
+/* remind and outside: cards, circles, colours, notes */
+.slide.vb-circle :is(.rmd,.wpick){border-radius:50%!important;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0!important;border-width:5px!important}
+.slide.vb-circle .rmd{width:176px;min-width:0!important}.slide.vb-circle .wpick{width:136px!important}
+.slide.vb-circle .rmd .tick{top:-6px;inset-inline-start:50%;margin-inline-start:-15px}
+.slide.vb-candy :is(.rmd,.wpick){border:0!important;box-shadow:0 9px 0 rgba(0,0,0,.14)!important}
+.slide.vb-candy :is(.rmd,.wpick):nth-child(4n+1){background:#ffd6e4!important}.slide.vb-candy :is(.rmd,.wpick):nth-child(4n+2){background:#cdeeff!important}
+.slide.vb-candy :is(.rmd,.wpick):nth-child(4n+3){background:#d9f7c4!important}.slide.vb-candy :is(.rmd,.wpick):nth-child(4n+4){background:#fff0b8!important}
+.slide.vb-note :is(.rmd,.wpick):nth-child(3n+2){transform:rotate(2.5deg)}.slide.vb-note :is(.rmd,.wpick):nth-child(3n){transform:rotate(-1deg);background:linear-gradient(#e3f5ff,#cdeafc)!important}
+.slide.vb-note :is(.rmd,.wpick)::before{width:60px!important;margin-left:-30px!important;height:20px!important;top:-10px!important}
+/* rules and change: filled colours */
+.slide.ty-rules.vb-color .card{border:0!important;color:#fff!important}
+.slide.ty-rules.vb-color .card:first-child{background:#46a302!important;box-shadow:0 10px 0 #2f7300!important}
+.slide.ty-rules.vb-color .card:last-child{background:#e2574c!important;box-shadow:0 10px 0 #a83a31!important}
+.slide.ty-rules.vb-color .card>div:first-child{color:#fff!important}.slide.ty-rules.vb-color .card svg{stroke:#fff}
+.slide.ty-rules.vb-note .card{border-top:0!important}.slide.ty-rules.vb-note .card:last-child{background:linear-gradient(#ffe3e0,#ffd0cb)!important}
+.slide.ty-change.vb-color .card{border:0!important}
+.slide.ty-change.vb-color .card~div>.card:first-child{background:#ffe3e0!important;box-shadow:0 10px 0 #f0b6b0!important}
+.slide.ty-change.vb-color .card~div>.card:last-child:not(:first-child){background:var(--acc)!important;color:#fff!important;box-shadow:0 10px 0 color-mix(in srgb,var(--acc) 55%,#000)!important}
+.slide.ty-change.vb-color .card~div>.card:last-child:not(:first-child)>div:first-child{background:#fff!important;color:var(--acc)!important}
 </style>
 <style id="handsoff">
 .present .pautobar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.85);transform-origin:right;animation:pautoBar linear both;z-index:5;pointer-events:none;box-shadow:0 0 8px rgba(0,0,0,.25)}
