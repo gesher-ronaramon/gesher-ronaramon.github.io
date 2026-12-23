@@ -54,11 +54,13 @@ body.last #arc{stroke:#ff9600}body[data-s=done] #arc{stroke:#58cc02}
 .bell{transition:transform .2s}
 /* while choosing, the digits on the clock are two fields: press and type. place() puts them on the clock */
 .type{position:absolute;display:flex;align-items:center;justify-content:center;direction:ltr;font-weight:800;color:#22313b}
-.type b{margin:-.12em .03em 0}
-.type input{width:1.42em;height:1.3em;padding:0;border:0;border-radius:.24em;background:#eef4f8;color:inherit;font:inherit;line-height:1.3;text-align:center;cursor:text;-webkit-appearance:none;appearance:none;transition:background .15s,box-shadow .15s}
+.type b{width:.26em;margin-top:-.12em;text-align:center}
+.type input{width:1.46em;height:1.3em;padding:0;border:0;border-radius:.24em;background:#eef4f8;color:inherit;font:inherit;line-height:1.3;text-align:center;cursor:text;-webkit-appearance:none;appearance:none;transition:background .15s,box-shadow .15s}
 .type input:focus{outline:none;background:#e4f5ff;box-shadow:0 0 0 3px #1cb0f6}
 @media(hover:hover){.type input:hover{background:#e4f5ff}}
 body:not([data-s=set]) .type{display:none}body[data-s=set] #num{display:none}
+/* nothing shows until the clock is measured and the font is in, so it never jumps on opening */
+main,.snav{visibility:hidden}.ready main,.ready .snav{visibility:visible}
 
 .acts{position:relative;z-index:1}
 /* the table the clock stands on. place() puts its top edge under the clock's feet */
@@ -100,30 +102,26 @@ body:not([data-s=done]) .over{display:none}
 @media(hover:hover){.step button:hover,.quick button:hover,.sec:hover,.corner button:hover{border-color:#9fc7dc}#go:not(:disabled):hover{transform:translateY(-2px)}}
 
 /* phones held upright: the two steppers sit side by side under the clock */
-@media(max-width:700px) and (orientation:portrait){
-  main{padding-top:70px}.quick{margin-top:8px}
-  .corner{top:12px;left:16px}
+@media(max-width:600px){
+  .corner{top:12px;left:14px;right:14px;justify-content:space-between}.corner button{margin:0}
   .stage{flex-wrap:wrap;align-content:flex-end}
   .clock{flex:0 0 100%;height:calc(100% - 92px);order:-1}
-  body:not([data-s=set]) .clock{height:100%}
-  body:not([data-s=set]) .step,body:not([data-s=set]) .quick{display:none}
-  .mid{min-height:34px}body[data-s=done] .mid{min-height:66px}
   .step{width:auto;flex-direction:row-reverse;margin:24px 6px 0}
   .step span{margin:0 9px;font-size:16px}
   .step button{width:50px;height:54px;border-radius:17px}
   .step svg{width:25px;height:25px}
-  .quick button{padding:0 13px;margin:4px;font-size:16px}
+  .quick{flex-wrap:nowrap;margin-top:8px}.quick button{flex:1 1 auto;padding:0;margin:4px 3px;font-size:15px;white-space:nowrap}.quick button:last-child{display:none}
   .acts{width:100%}.acts button{margin:0 5px}
   #go{min-width:0;flex:1;max-width:260px;padding:0 12px;font-size:22px}
   body:not([data-s=set]) #go{font-size:20px}
   .sec{padding:0 13px;font-size:16px}
 }
-@media(max-width:379px) and (orientation:portrait){
+@media(max-width:379px){
   .step{margin:22px 3px 0}.step span{margin:0 5px;font-size:15px}.step button{width:44px;height:48px}
-  .quick button{padding:0 10px;min-height:44px;font-size:15px}.acts{margin-top:10px}.acts button{height:58px}.sec{padding:0 9px;font-size:15px}
+  .quick button{min-height:44px;font-size:14px}.acts{margin-top:10px}.acts button{height:58px}.sec{padding:0 9px;font-size:15px}
 }
 /* short screens (a phone on its side) */
-@media(max-height:520px) and (orientation:landscape){
+@media(min-width:601px) and (max-height:520px){
   main{padding:8px 16px 12px}.clock{flex-basis:240px}.over{font-size:24px}
   .step span{margin:6px 0;font-size:15px}.step button{height:44px;border-radius:15px}
   .quick{margin-top:14px}.quick button{min-height:38px;margin:0 4px;font-size:15px;padding:0 14px}
@@ -188,9 +186,9 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
         <g class="bell"><path d="M56 128a56 56 0 0 1 92-62Z" fill="#ffc83d" stroke="#e5a91a" stroke-width="7" stroke-linejoin="round"/><path d="M344 128a56 56 0 0 0-92-62Z" fill="#ffc83d" stroke="#e5a91a" stroke-width="7" stroke-linejoin="round"/><path d="M68 98a43 43 0 0 1 26-31M291 60a43 43 0 0 1 26 11" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/></g>
         <circle cx="200" cy="240" r="168" fill="#c23a41"/><circle cx="200" cy="232" r="168" fill="#f2636a"/>
         <path d="M54 196A150 150 0 0 1 112 110" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round" transform="translate(-10 -7)"/><circle cx="200" cy="237" r="152" fill="#d64a51"/><circle cx="200" cy="232" r="152" fill="#fff"/>
-        <path d="M200.0 90.5L200.0 85.5M270.8 109.5L273.2 105.1M322.5 161.2L326.9 158.8M341.5 232.0L346.5 232.0M322.5 302.8L326.9 305.2M270.8 354.5L273.2 358.9M200.0 373.5L200.0 378.5M129.3 354.5L126.8 358.9M77.5 302.8L73.1 305.3M58.5 232.0L53.5 232.0M77.5 161.2L73.1 158.8M129.2 109.5L126.7 105.1" stroke="#b9c9d3" stroke-width="4" stroke-linecap="round"/><circle id="hub" cx="200" cy="232" r="100" fill="#fff"/><circle cx="200" cy="232" r="118" fill="none" stroke="#e8f0f4" stroke-width="36"/>
+        <path d="M200.0 90.5L200.0 85.5M270.8 109.5L273.2 105.1M322.5 161.2L326.9 158.8M341.5 232.0L346.5 232.0M322.5 302.8L326.9 305.2M270.8 354.5L273.2 358.9M200.0 373.5L200.0 378.5M129.3 354.5L126.8 358.9M77.5 302.8L73.1 305.3M58.5 232.0L53.5 232.0M77.5 161.2L73.1 158.8M129.2 109.5L126.7 105.1" stroke="#b9c9d3" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="232" r="100" fill="#fff"/><circle cx="200" cy="232" r="118" fill="none" stroke="#e8f0f4" stroke-width="36"/>
         <circle id="arc" cx="200" cy="232" r="118" fill="none" stroke="#1cb0f6" stroke-width="36" transform="matrix(0 -1 -1 0 432 432)"/>
-        <text id="num" x="200" y="256" font-size="70" text-anchor="middle" direction="ltr">5:00</text>
+        <g id="num" font-size="58" text-anchor="middle"><text x="150.1" y="252">05</text><text x="200" y="248">:</text><text x="249.9" y="252">00</text></g>
         <g id="face"><circle cx="168" cy="212" r="10" fill="#22313b"/><circle cx="232" cy="212" r="10" fill="#22313b"/><path d="M158 244a44 40 0 0 0 84 0Z" fill="#22313b"/><path d="M178 270a24 17 0 0 1 44 0q-22 16-44 0Z" fill="#f2636a"/><circle cx="140" cy="240" r="11" fill="#ffd3d3"/><circle cx="260" cy="240" r="11" fill="#ffd3d3"/></g>
       </g></g>
     </svg>
@@ -242,6 +240,7 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
   var sound = get('mk_timer_sound') !== '0';
   var state = 'set', full = time, left = time, end = 0, shown = -1;         /* full: what a whole ring means */
 
+  function two(n) { return ('0' + n).slice(-2); }
   function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function words(s) {
     var m = Math.floor(s / 60), r = s % 60, o = [];
@@ -256,9 +255,8 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
     $('arc').style.strokeDashoffset = state === 'done' ? 0 : LEN * (1 - (full ? Math.max(0, left / full) : 0));
     if (s === shown) return;
     shown = s;
-    $('num').textContent = $('left').textContent = fmt(s);
-    $('num').setAttribute('font-size', s >= 600 ? 62 : 72);
-    $('num').setAttribute('y', s >= 600 ? 254 : 257);
+    var n = $('num').childNodes;
+    n[0].textContent = two(Math.floor(s / 60)); n[2].textContent = two(s % 60); $('left').textContent = fmt(s);
     document.title = (state === 'run' ? fmt(s) + ' · ' : '') + 'טיימר · גשר רונה רמון';
   }
   function to(s) {
@@ -271,14 +269,30 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
     $('other').hidden = s !== 'pause' && s !== 'done';
     var q = document.querySelectorAll('.quick button');
     for (var i = 0; i < q.length; i++) { var on = +q[i].getAttribute('data-t') === time; q[i].className = on ? 'on' : ''; q[i].setAttribute('aria-pressed', on); }
-    fields(); place(); draw(); awake(s === 'run');
+    fields(); draw(); awake(s === 'run');
   }
 
   /* ---- the time as two fields on the clock ---- */
   var typing = false;
   function fields() {
     if (typing) return;
-    $('mm').value = Math.floor(time / 60); $('ss').value = ('0' + time % 60).slice(-2);
+    $('mm').value = two(Math.floor(time / 60)); $('ss').value = two(time % 60);
+  }
+  /* measured on opening and when the window itself changes. Not when a state changes, and not while a
+     keyboard is open or closing: that only covers the bottom of the page, and the clock stays put */
+  var tall = 0, wide = 0, later = 0, leftAt = 0;
+  function measure() {
+    B.style.height = '';
+    tall = root.clientHeight; wide = root.clientWidth;
+    B.style.height = tall + 'px';
+    place();
+  }
+  function resized() {
+    var now = document.activeElement, field = now === $('mm') || now === $('ss'), wait = leftAt + 700 - Date.now();
+    clearTimeout(later);
+    if (root.clientWidth === wide && field) return;
+    if (root.clientWidth === wide && wait > 0) { later = setTimeout(resized, wait); return; }
+    measure();
   }
   function place() {
     var M = document.querySelector('main'), k = document.querySelector('.clock'), t = $('type').style, i = $('desk').firstChild.style, R = 406 / 400;
@@ -287,15 +301,15 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
     k.style.flexBasis = getComputedStyle(k.parentNode).flexWrap === 'wrap' ? '' : k.parentNode.clientHeight / R + 'px';
     var c = k.getBoundingClientRect(), H = Math.min(c.height, c.width * R), spare = c.height - H;
     /* room to spare: bring the middle of the dial to the middle of the screen */
-    var up = Math.max(0, Math.min(spare, c.bottom - H * 174 / 406 - window.innerHeight / 2));
+    var up = Math.max(0, Math.min(spare, c.bottom - H * 174 / 406 - tall / 2));
     if (up) { M.style.paddingBottom = parseFloat(getComputedStyle(M).paddingBottom) + up + 'px'; c = k.getBoundingClientRect(); }
     var o = M.getBoundingClientRect(), w = H * 0.72;
     $('desk').style.top = c.bottom - o.top - 14 + 'px';
     i.width = w + 'px'; i.marginLeft = -w / 2 + 'px';
-    if (state !== 'set') return;
-    var h = $('hub').getBoundingClientRect();
-    t.left = h.left - o.left + 'px'; t.top = h.top - o.top + 'px'; t.width = h.width + 'px'; t.height = h.height + 'px';
-    t.fontSize = h.width * 0.285 + 'px';
+    /* the same digits, in the same place, as fields and as part of the clock: 58 units of 400 */
+    var u = H / 406, d = 200 * u;  /* reckoned, not measured: the clock may be swinging right now */
+    t.left = c.left + c.width / 2 - d / 2 - o.left + 'px'; t.top = c.bottom - 274 * u - o.top + 'px'; t.width = t.height = d + 'px';
+    t.fontSize = 58 * u + 'px';
   }
   ['mm', 'ss'].forEach(function (id) {
     var i = $(id);
@@ -310,13 +324,13 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
       choose((+$('mm').value || 0) * 60 + (+$('ss').value || 0)); typing = false;
     });
     /* leaving a field tidies it: 90 seconds become 1:30 */
-    i.addEventListener('blur', function () { if (state === 'set') fields(); });
+    i.addEventListener('blur', function () { leftAt = Date.now(); clearTimeout(later); later = setTimeout(resized, 700); if (state === 'set') fields(); });
     i.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); i.blur(); }
       if (e.key === ':' && id === 'mm') { e.preventDefault(); $('ss').focus(); }
     });
   });
-  window.addEventListener('resize', place); window.addEventListener('load', place);
+  window.addEventListener('resize', resized);
 
   /* ---- running. The clock is read from the real time, so it never drifts ---- */
   function choose(t) { quiet(); time = Math.max(0, Math.min(MAX, t)); if (time) put('mk_timer', time); full = left = time; to('set'); }
@@ -452,7 +466,7 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
 
   var canFull = root.requestFullscreen || root.webkitRequestFullscreen;
   function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-  function fullIcon() { setTimeout(place, 0); root.classList.toggle('full', isFull()); $('full').innerHTML = isFull() ? I.small : I.big; $('full').title = isFull() ? 'יציאה ממסך מלא' : 'מסך מלא'; $('full').setAttribute('aria-label', $('full').title); }
+  function fullIcon() { root.classList.toggle('full', isFull()); $('full').innerHTML = isFull() ? I.small : I.big; $('full').title = isFull() ? 'יציאה ממסך מלא' : 'מסך מלא'; $('full').setAttribute('aria-label', $('full').title); if (wide) measure(); }
   $('full').hidden = !canFull;
   $('full').onclick = function () { if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else canFull.call(root); };
   document.addEventListener('fullscreenchange', fullIcon); document.addEventListener('webkitfullscreenchange', fullIcon);
@@ -464,6 +478,9 @@ html.a11y-nomotion *{animation:none!important;transition:none!important}
   });
 
   $('arc').style.strokeDasharray = LEN; to('set');
+  function ready() { if (root.classList.contains('ready')) return; measure(); root.classList.add('ready'); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (wide) measure(); else ready(); });
+  setTimeout(ready, document.fonts ? 700 : 0);
 })();
 </script>
 </body>
