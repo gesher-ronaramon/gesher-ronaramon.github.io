@@ -9560,6 +9560,30 @@ main select,#modal select{min-height:var(--hit)}
 .upd-card{box-shadow:none}
 /* the testing ribbon must not hide the header on a phone */
 @media(max-width:700px){#stg-ribbon{font-size:11px;padding:2px 10px 3px;gap:6px;white-space:nowrap}#stg-ribbon .stg-long{display:none}}
+
+/* editor, measured against the book (Dec 2026) */
+body:has(#editor:not([hidden]) .edplay) .edtop .btn.g[data-a="play"]{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.dv{width:46px;height:44px}
+.pvre{height:44px}
+.pvt,.row-trigger{min-height:44px}
+.content-how summary{min-height:44px;display:flex;align-items:center;gap:6px}
+#editor .dot{position:relative}
+#editor .dot::after{content:"";position:absolute;inset:-10px}
+@media (min-width:1000px){body:has(#editor:not([hidden])) .site-feedback{right:auto;left:16px}}
+@media (min-width:1000px){body:has(#editor:not([hidden])) .fb-tip{right:auto;left:16px;border-radius:18px 18px 18px 4px}}
+html body .bact[data-a="shortcut"]{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+html body .bact[data-a="shortcut"] span{color:var(--mut)}
+button[data-a="rowcolor"]{min-width:44px;min-height:44px}
+/* the end-screen sample loses its class when the look is applied; style it by id */
+#ending-example{background-color:var(--pbg);color:var(--pink);border:1px solid var(--pl);border-radius:18px;padding:18px;display:grid;justify-items:center;gap:8px;margin-bottom:18px}
+#ending-example>span{font-size:38px;color:var(--good);line-height:1.4}
+#ending-example>b{font-size:23px;text-align:center;overflow-wrap:anywhere}
+#ending-example>small{font-size:13px}
+.hb{position:relative}
+.hb::after{content:"";position:absolute;inset:-8px}
+#editor .chip{min-height:44px}
+#editor .tip{font-size:14px}
+html body .tb{min-height:44px!important}
 </style>
 </body>
 </html>
