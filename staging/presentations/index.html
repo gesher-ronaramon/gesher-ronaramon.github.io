@@ -1915,7 +1915,7 @@ function runAction(el, wrap, test){
   }
   else if (a === 'star') toast('⭐ כוכב נוסף');
   else if (a === 'party') { burst(); chime(); }
-  else if (a === 'link') { if (el.url) window.open(/^https?:/.test(el.url) ? el.url : 'https://' + el.url, '_blank', 'noopener'); else if (test) toast('עוד לא הדבקתם קישור'); }
+  else if (a === 'link') { if (el.url && isOff()) toast('הקישור צריך אינטרנט'); else if (el.url) window.open(/^https?:/.test(el.url) ? el.url : 'https://' + el.url, '_blank', 'noopener'); else if (test) toast('עוד לא הדבקתם קישור'); }
 }
 
 /* ============================= drag ============================= */
@@ -2042,6 +2042,7 @@ function say(t){
   if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); });
   else sayWeb(spoken);
 }
+const isOff = () => navigator.onLine === false;
 function toast(t){ /* announced to a screen reader too */
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
   d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
@@ -3682,6 +3683,7 @@ function pickToShare(list){
   m.querySelector('#x').onclick = () => shut(scrim);
 }
 function shareDeck(d){
+  if (isOff()) return toast('שיתוף בקהילה צריך אינטרנט. המצגת שמורה, ואפשר לשתף כשיש חיבור');
   if (!window.CU) { confirmBox({ title:'צריך להתחבר כדי לשתף', text:'מתחברים בעמוד הבית של האתר, וחוזרים לכאן. המצגות שלכם לא ייעלמו.', yes:'לעמוד הבית', no:'לא עכשיו', ok:() => { location.href = '../'; } }); return; }
   const hasPhotos = /data:image\//.test(JSON.stringify(d.slides));
   const scrim = document.createElement('div'); scrim.className = 'scrim';
@@ -4465,6 +4467,7 @@ function loadQR(cb){ if (window.QRCode) return cb();
   const add = (src, next) => { const sc = document.createElement('script'); sc.src = src; sc.onload = cb; sc.onerror = next; document.head.appendChild(sc); };
   add('/vendor/qrcode.min.js', () => add('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', cb)); }
 function remoteOpen(){
+  if (isOff()) return toast('השלט בטלפון צריך אינטרנט. בינתיים אפשר "לבד" או קליקר');
   if (window.FBX && !CU) return needSign(remoteOpen, { title:'כדי להעביר שקופיות מהטלפון צריך להתחבר' });
   if (!remoteStart()) return toast('השלט עוד נטען. נסו שוב בעוד רגע');
   const scrim = document.createElement('div'); scrim.className = 'scrim pscrim';
@@ -5357,6 +5360,7 @@ function playSong(wrap, song, from){
   if (!song || !song.url) return toast('אפשר להוסיף קישור לשיר במסך העריכה, בלשונית "תוכן"');
   const id = ytId(song.url);
   if (from) { const p = inSlide(wrap, from); sprinkle(wrap, p.x + p.w / 2, p.y + 20, ACTFX.music, 9, 'a-music'); }
+  if (isOff()) { toast('השיר מיוטיוב צריך אינטרנט'); return; }
   if (!id) { window.open(song.url, '_blank', 'noopener'); return; }
   wrap.querySelectorAll('.ytbox').forEach(n => n.remove());
   const box = document.createElement('div'); box.className = 'ytbox';
@@ -5389,7 +5393,7 @@ function renderMusic(C, s, th, live, wrap){
       (songs[0].t ? '<b class="ytcap">' + esc(songs[0].t) + '</b>' : '');
     C.appendChild(box);
     if (live) { box.setAttribute('role', 'button'); box.tabIndex = 0; box.setAttribute('aria-label', 'הפעלת ' + (songs[0].t || 'השיר'));
-      box.onclick = () => { if (box.classList.contains('on')) return; box.classList.add('on'); box.removeAttribute('role'); box.removeAttribute('tabindex');
+      box.onclick = () => { if (box.classList.contains('on')) return; if (isOff()) { toast('השיר מיוטיוב צריך אינטרנט'); return; } box.classList.add('on'); box.removeAttribute('role'); box.removeAttribute('tabindex');
         const q = inSlide(wrap, box); sprinkle(wrap, q.x + q.w / 2, q.y + 10, ACTFX.music, 9, 'a-music');
         box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yid0 + '?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="' + esc(songs[0].t || 'שיר') +
           '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; };
@@ -6722,7 +6726,7 @@ var AUTHOK = false, signWait = null;
 function needSign(go, o){
   o = o || {};
   if (!window.FBX || CU) return go();
-  if (!AUTHOK) { let done = false; const t = setTimeout(() => { if (!done) { done = true; signWait = null; needSign(go, o); } }, 2500);
+  if (!AUTHOK) { let done = false; const t = setTimeout(() => { if (!done) { done = true; signWait = null; if (isOff()) go(); else { AUTHOK = true; needSign(go, o); } } }, 2500);
     signWait = () => { if (done) return; done = true; clearTimeout(t); needSign(go, o); }; return; }
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const m = document.createElement('div'); m.className = 'ask signask'; scrim.appendChild(m); document.body.appendChild(scrim);
@@ -7396,6 +7400,36 @@ body.rmtpage>*:not(.rmt):not(style):not(script):not(.toast){display:none!importa
 .slide .flowrow.lk-chev .flown{position:static;background:#fff;color:var(--acc);margin-bottom:-2px}
 .slide .flowrow.lk-chev .flowst.on{transform:translateY(-8px) scale(1.04);box-shadow:none;filter:drop-shadow(0 10px 8px rgba(0,0,0,.22)) brightness(1.05)}
 @keyframes flowIn{from{opacity:0;transform:translateY(14px) scale(.92)}}
+</style>
+<script id="offline">
+/* without internet: the page, saved decks, presenting, editing, printing and auto-advance all keep working.
+   The site's service worker (../sw.js) keeps a copy of this page; decks live on this device and go up to the account when the internet is back. */
+(function(){
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function () {
+    navigator.serviceWorker.register('../sw.js', { scope:'../' }).then(function () { return navigator.serviceWorker.ready; }).then(function () {
+      /* once the worker is in charge, ask for the files again through it so a copy is kept even on the first visit */
+      setTimeout(function () { [location.pathname, '../vendor/qrcode.min.js', '../site-menu.js', '../logo.svg'].forEach(function (u) { fetch(u, { cache:'no-cache' }).catch(function () {}); }); }, 1500);
+    }).catch(function () {});
+  });
+  var pill = null;
+  function show(off){
+    document.body.classList.toggle('isoff', off);
+    if (off && !pill) { pill = document.createElement('div'); pill.className = 'offpill'; pill.setAttribute('role', 'status');
+      pill.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5.5 12.4a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>אין אינטרנט כרגע. אפשר להמשיך להציג ולערוך, הכול נשמר במחשב</span>';
+      document.body.appendChild(pill); }
+    if (!off && pill) { pill.remove(); pill = null; }
+  }
+  addEventListener('offline', function () { show(true); });
+  addEventListener('online', function () { show(false); if (typeof toast === 'function') toast('האינטרנט חזר. המצגות עולות לחשבון'); try { if (typeof cloudPull === 'function') cloudPull(); } catch (e) {} });
+  if (navigator.onLine === false) addEventListener('DOMContentLoaded', function () { show(true); });
+})();
+</script>
+<style id="offcss">
+.offpill{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;max-width:min(420px,calc(100vw - 110px));padding:10px 14px;border-radius:14px;background:#fff7d6;color:#7a5a00;border:2px solid #f2d675;border-bottom-width:4px;font:inherit;font-size:14px;font-weight:800;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.08);animation:offin .3s ease-out}
+.offpill svg{width:22px;height:22px;flex:none}
+@keyframes offin{from{opacity:0;transform:translateY(10px)}}
+body.presenting .offpill,body:has(.present) .offpill{display:none}
+@media (prefers-reduced-motion:reduce){.offpill{animation:none}}
 </style>
 </body>
 

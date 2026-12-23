@@ -1,4 +1,4 @@
-/* Keeps the site working without internet: the pages, the Firebase code, the fonts and the AAC symbols that were already seen.
+/* Keeps the site working without internet: the pages, the Firebase code, the fonts, and the AAC symbols and storage pictures that were already seen.
    One file for both copies: /staging/sw.js looks after /staging/ only, /sw.js after everything else.
    Pages always come from the network first, so an update is seen at once; the saved copy is used only when there is no answer.
    Spoken words are not here: the app keeps them itself, in the cache called mk-voice.
@@ -57,6 +57,21 @@ function once(e, name, url) {
   }).catch(function () { return fetch(e.request); });
 }
 
+/* pictures from the teacher's storage: each address holds one picture for good, so a copy that was seen once shows without internet too.
+   Asked with cors first (real size); if the storage does not allow that, the picture is kept as the browser loaded it. */
+function upic(e, url) {
+  return caches.open(PICS).then(function (c) {
+    return c.match(url).then(function (hit) {
+      if (hit) return hit;
+      return fetch(url, { mode: 'cors', credentials: 'omit' }).then(function (res) {
+        if (res.ok) e.waitUntil(keep(PICS, url, res)); return res;
+      }, function () {
+        return fetch(e.request).then(function (res) { if (res.ok || res.type === 'opaque') e.waitUntil(keep(PICS, url, res)); return res; });
+      });
+    });
+  }).catch(function () { return fetch(e.request); });
+}
+
 self.addEventListener('fetch', function (e) {
   var r = e.request; if (r.method !== 'GET' || r.headers.get('range')) return;
   var u = new URL(r.url);
@@ -65,6 +80,7 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(fresh(e, u.origin + u.pathname)); return;
   }
   if (u.hostname === 'static.arasaac.org') { e.respondWith(once(e, PICS, r.url)); return; }
+  if (u.hostname === 'firebasestorage.googleapis.com' && r.destination === 'image') { e.respondWith(upic(e, r.url)); return; }
   if (u.hostname === 'fonts.gstatic.com' || u.href.indexOf(FB) === 0) { e.respondWith(once(e, PAGES, r.url)); return; }
   if (u.hostname === 'fonts.googleapis.com') { e.respondWith(once(e, PAGES, r.url)); return; }
 });
