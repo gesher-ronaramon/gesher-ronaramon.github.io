@@ -1530,24 +1530,36 @@ function renderSlide(s, mode, thKey, stArg){
   else if (s.type === 'flow') {
     /* every step in one row, right to left, with an arrow between them. More steps = smaller steps, up to FLOWMAX */
     const list = (s.items && s.items.length ? s.items : [{e:'🚰',t:'פותחים את הברז'},{e:'🧼',t:'שמים סבון'},{e:'💧',t:'שוטפים'}]).slice(0, FLOWMAX), n = list.length;
-    const lk = s.look || 'cards', chev = lk === 'chev', AW = chev ? -14 : n > 6 ? 26 : 36, W = Math.min(chev ? 240 : 220, (880 - (n - 1) * (AW + 8)) / n), pic = Math.round(Math.min(96, W * .52)), fs = Math.round(Math.max(15, Math.min(26, W / 7.2)));
+    const lk = s.look || 'cards', fx = s.fx || 'tap', chev = lk === 'chev', AW = chev ? -14 : n > 6 ? 26 : 36, W = Math.min(chev ? 240 : 220, (880 - (n - 1) * (AW + 8)) / n), pic = Math.round(Math.min(96, W * .52)), fs = Math.round(Math.max(15, Math.min(26, W / 7.2)));
     const showT = s.tt !== '0' && T;
-    C.innerHTML = (showT ? '<div class="flowt" style="font-size:40px">' + esc(T) + '</div>' : '') + '<div class="flowrow lk-' + lk + (s.num === '0' ? ' nonum' : '') + '" style="--fw:' + W + 'px;--fp:' + pic + 'px;--ff:' + fs + 'px;--aw:' + AW + 'px"></div>';
+    C.innerHTML = (showT ? '<div class="flowt" style="font-size:40px">' + esc(T) + '</div>' : '') + '<div class="flowrow lk-' + lk + ' fx-' + fx + (s.num === '0' ? ' nonum' : '') + '" style="--fw:' + W + 'px;--fp:' + pic + 'px;--ff:' + fs + 'px;--aw:' + AW + 'px"></div>';
     const row = C.querySelector('.flowrow');
     list.forEach((it, i) => {
       if (i && !chev) row.insertAdjacentHTML('beforeend', '<svg class="flowar" viewBox="0 0 40 30" aria-hidden="true"><path d="M36 15H6M16 4L5 15l11 11" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
       const c = document.createElement('div'); c.className = (chev ? '' : 'card ') + 'flowst' + (chev && !i ? ' first' : ''); c.style.setProperty('--i', i); if (chev) c.style.setProperty('--k', Math.round(14 + 40 * i / Math.max(1, n - 1)) + '%');
       c.innerHTML = '<span class="flown">' + (i + 1) + '</span><span class="flowp">' + (it.e || '🙂') + '</span><span class="flowx">' + esc(it.t || '') + '</span>';
+      if (s.mk === '1') c.insertAdjacentHTML('beforeend', '<span class="flowmk" aria-hidden="true"></span>');
       if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'צעד ' + (i + 1) + ': ' + (it.t || ''));
-        c.onclick = e => { e.stopPropagation(); row.querySelectorAll('.flowst').forEach((x, j) => { x.classList.toggle('on', j === i); x.classList.toggle('done', j < i); });
-          row.querySelectorAll('.flowar').forEach((a, j) => a.classList.toggle('done', j < i)); if (it.t) say(it.t); if (i === n - 1) { chime(); } };
+        c.onclick = e => { e.stopPropagation(); if (fx === 'none') { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (it.t && s.rd !== '0') say(it.t); return; }
+          focusStep(i, true); if (fx === 'auto') autoGo(i); };
         c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
       row.appendChild(c); });
+    /* focus: on a press (as before), none at all (everything stays equal, good for a board), or moving by itself every few seconds */
+    function focusStep(i, speak){ row.querySelectorAll('.flowst').forEach((x, j) => { x.classList.toggle('on', j === i); x.classList.toggle('done', fx !== 'auto' && j < i); x.classList.toggle('auto', fx === 'auto' && j === i); });
+      row.querySelectorAll('.flowar').forEach((a, j) => a.classList.toggle('done', fx !== 'auto' && j < i)); const it = list[i]; if (speak && it && it.t && s.rd !== '0') say(it.t); if (i === n - 1 && fx !== 'auto') chime(); }
+    let tm = null; const secs = Math.max(2, +s.sec || 6);
+    row.style.setProperty('--sec', secs + 's');
+    function autoGo(from){ clearTimeout(tm); let i = from;
+      const tick = () => { if (!row.isConnected) return; i = (i + 1) % (n + 1);
+        if (i === n) { row.querySelectorAll('.flowst').forEach(x => x.classList.remove('on', 'auto')); chime(); tm = setTimeout(() => { i = -1; tick(); }, 2400); return; }
+        focusStep(i, true); tm = setTimeout(tick, secs * 1000); };
+      tm = setTimeout(tick, secs * 1000); }
+    if (live && fx === 'auto') setTimeout(() => { if (row.isConnected) { focusStep(0, true); autoGo(0); } }, 900);
   }
   else if (s.type === 'three' || s.type === 'learned') {
     const list = s.items || [{e:'🍎',t:'תפוח'},{e:'🍌',t:'בננה'},{e:'🍇',t:'ענבים'}], lk = s.look || 'cards';
     C.innerHTML = '<div style="font-size:40px">'+esc(T)+'</div><div class="thr lk-' + lk + '" style="display:flex;gap:' + (lk === 'cards' ? 20 : 34) + 'px">' +
-      list.map((i, k) => '<div class="' + (lk === 'cards' ? 'card ' : '') + 'thrc" style="--i:' + k + ';padding:22px 26px;min-width:180px"><div class="thrp" style="font-size:66px">'+(i.e||'•')+'</div><div class="thrx" style="font-size:26px;margin-top:6px">'+esc(i.t||'')+'</div></div>').join('') +
+      list.map((i, k) => '<div class="' + (lk === 'cards' ? 'card ' : '') + 'thrc" style="--i:' + k + ';padding:22px 26px;min-width:180px"><div class="thrp" style="font-size:66px">'+(i.e||'•')+'</div><div class="thrx" style="font-size:26px;margin-top:6px">'+esc(i.t||'')+'</div>' + (s.mk === '1' ? '<span class="flowmk" aria-hidden="true"></span>' : '') + '</div>').join('') +
       '</div>';
   }
   else if (s.type === 'compare' || s.type === 'nownext') {
@@ -5751,9 +5763,14 @@ const SOPTS = {
 };
 const songsOf = s => s.songs || (s.songs = s.url ? [{ e:'🎵', t:'', url:s.url }] : [{ e:'🎵', t:'', url:'' }]);
 const SONG_E = ['🎵','🎶','🎤','🥁','🎹','🎸','🎺','🪇'];
-SOPTS.three = [{k:'look', vis:true, h:'איך הכרטיסים נראים', o:[['cards','כרטיסים'],['circle','עיגולים'],['plain','רק תמונה ומילה']], d:'cards'}];
+SOPTS.three = [{k:'look', vis:true, h:'איך הכרטיסים נראים', o:[['cards','כרטיסים'],['circle','עיגולים'],['plain','רק תמונה ומילה']], d:'cards'},
+  {k:'mk', sw:true, h:'מקום לסימון בטוש', q:'עיגול ריק מתחת לכל כרטיס. כשמציגים על לוח, הילדים מסמנים בו בטוש.', o:[['1','עם'],['0','בלי']], d:'0'}];
 SOPTS.learned = SOPTS.three;
 SOPTS.flow = [{k:'look', vis:true, h:'איך הצעדים נראים', q:'"כרטיסים" עם חצים ביניהם, "עיגולים" עם חצים, או "חצים": כל צעד הוא בעצמו חץ שמצביע לצעד הבא.', o:[['cards','כרטיסים'],['circle','עיגולים'],['chev','חצים']], d:'cards'},
+                {k:'fx', full:true, h:'הדגשה בזמן ההצגה', q:'"בלחיצה": לוחצים על צעד והוא בולט, והצעדים שעברו מתעמעמים. "בלי": כל הצעדים נשארים שווים, נוח כשמסמנים על הלוח בטוש. "לבד": ההדגשה עוברת לצעד הבא כל כמה שניות, בלי לגעת במחשב.', o:[['tap','בלחיצה'],['none','בלי'],['auto','לבד']], d:'tap'},
+                {k:'sec', show:s => s.fx === 'auto', h:'כמה זמן על כל צעד', o:[['4','4 שניות'],['6','6 שניות'],['10','10 שניות'],['15','15 שניות'],['30','חצי דקה']], d:'6'},
+                {k:'rd', sw:true, h:'להקריא כל צעד', q:'כשצעד מודגש, או כשלוחצים עליו, שומעים אותו בקול.', o:[['1','עם'],['0','בלי']], d:'1'},
+                {k:'mk', sw:true, h:'מקום לסימון בטוש', q:'עיגול ריק מתחת לכל צעד. כשמציגים על לוח, הילדים מסמנים בו ✓ בטוש כשסיימו את הצעד.', o:[['1','עם'],['0','בלי']], d:'0'},
                 {k:'tt', sw:true, h:'כותרת מעל הצעדים', q:'אפשר להשאיר רק את הצעדים, בלי כותרת.', o:[['1','עם'],['0','בלי']], d:'1'},
                 {k:'num', sw:true, h:'מספר על כל צעד', q:'מספר קטן בפינה של כל צעד, כדי שיהיה קל להגיד "צעד שלוש".', o:[['1','עם'],['0','בלי']], d:'1'}];
 SOPTS.album = [{k:'n', h:'כמה תמונות', q:'אפשר לשנות בכל רגע. הפריסה מסתדרת לבד, ותמונות שכבר שמתם נשמרות גם אם מורידים ואז מוסיפים שוב.',
@@ -5790,6 +5807,7 @@ function timeFill(s, after){
 }
 function optSegs(s, put, after, theme){
   (SOPTS[s.type] || []).forEach(op => {
+    if (op.show && !op.show(s)) return;
     const val0 = op.get ? op.get(s) : (s[op.k] || op.d);
     if (op.sw) {
       /* a plain yes / no switch */
@@ -6964,6 +6982,17 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .slide .thr.lk-plain .thrp .pic{max-height:150px}
 .slide .thr.lk-plain .thrx{font-size:34px!important;margin-top:10px!important}
 @media (prefers-reduced-motion:no-preference){.slide.live .thrc{animation:flowIn .45s cubic-bezier(.2,.85,.25,1.2) both;animation-delay:calc(var(--i) * 110ms)}}
+/* the title's line keeps clear of the steps */
+.slide .flowt{margin-bottom:26px}
+/* an empty spot under each step, for a marker on the board */
+.slide .flowmk{display:block;width:44px;height:44px;flex:none;margin:10px auto 0;border-radius:50%;border:4px dashed color-mix(in srgb,var(--acc) 55%,#fff);background:rgba(255,255,255,.75);box-sizing:border-box}
+.slide .flowst .flowmk{margin-top:auto}
+.slide .flowrow.lk-chev .flowmk{width:36px;height:36px;margin-top:6px}
+.slide .flowrow.fx-none .flowst.pop{animation:flowPop .5s ease}
+@keyframes flowPop{40%{transform:translateY(-6px) scale(1.04)}}
+/* moving by itself: a soft bar fills under the step until the next one */
+.slide .flowst.auto::after{content:'';position:absolute;left:14%;right:14%;bottom:7px;height:6px;border-radius:9px;background:var(--acc);transform-origin:right;animation:flowBar var(--sec) linear both}
+@keyframes flowBar{from{transform:scaleX(0)}}
 /* round steps */
 .slide .flowrow.lk-circle .flowst{background:none;box-shadow:none;border:0;padding:12px 0 0}
 .slide .flowrow.lk-circle .flowp{width:min(150px,calc(var(--fw) * .84));aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 5px var(--acc),0 7px 0 5px rgba(0,0,0,.08);font-size:calc(var(--fp) * .9)}
