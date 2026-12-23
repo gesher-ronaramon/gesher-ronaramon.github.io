@@ -4795,7 +4795,7 @@ const PIC_EMO = {
   'חגים':'🍯 דבש|🍏 תפוח בדבש|🕎 חנוכייה|🍩 סופגנייה|🎭 מסכה|🍷 יין|🫓 מצה|🇮🇱 דגל|🌾 חיטה|🕯️ נר|🌴 לולב|🍋 אתרוג'
 };
 const PICS = []; for (const [c, v] of Object.entries(PIC_EMO)) for (const x of v.split('|')) { const i = x.indexOf(' '); PICS.push({ e:x.slice(0, i), n:x.slice(i + 1), c }); }
-const isPic = v => typeof v === 'string' && /^(https:\/\/static\.arasaac\.org\/pictograms\/\d+\/\d+_\d+\.png|https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[A-Za-z0-9._\-]+\/o\/[A-Za-z0-9%._\-]+(\?[A-Za-z0-9=&%._\-]*)?|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)$/.test(v);
+const isPic = v => typeof v === 'string' && /^(https:\/\/static\.arasaac\.org\/pictograms\/\d+\/\d+_\d+\.png|https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[A-Za-z0-9._\-]+\/o\/[A-Za-z0-9%._\-]+(\?[A-Za-z0-9=&%._\-]*)?|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)(#c=[0-9.,]+)?$/.test(v);
 /* the site's own storage ("האחסון שלי"): the same library the games use, kept in this browser and synced by the site */
 const MDB = location.pathname.indexOf('/staging/') === 0 ? 'mishakiya-stg' : 'mishakiya';
 function mdb(){
@@ -4822,7 +4822,17 @@ function shrinkPic(f, max){
       let url = f.type === 'image/png' ? c.toDataURL('image/png') : ''; if (!url || url.length > 400000) url = c.toDataURL('image/jpeg', .82); res(url); };
     im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u; });
 }
-function picHTML(v, fb){ return isPic(v) ? '<img class="pic" src="' + v + '" alt="">' : esc(v || fb || ''); }
+/* a photo can carry how it sits in its frame: address#c=cx,cy,zoom,photo shape,frame shape. The photo itself is never changed */
+const isPhotoV = v => isPic(v) && !/^https:\/\/static\.arasaac\.org\//.test(v);
+const picBase = v => String(v || '').replace(/#c=[0-9.,]*$/, '');
+function picCut(v){ const m = /#c=([0-9.,]+)$/.exec(v || ''); if (!m) return null; const [cx, cy, cz, ca, F] = m[1].split(',').map(Number);
+  return F > 0 && ca > 0 ? { cx:isFinite(cx) ? cx : .5, cy:isFinite(cy) ? cy : .5, cz:Math.max(1, Math.min(4, cz || 1)), ca, F } : null; }
+function cutBox(c){ const a = c.ca, F = c.F, z = c.cz, w = (a > F ? a / F : 1) * z, h = (a > F ? 1 : F / a) * z, at = (p, l) => Math.min(0, Math.max(1 - l, .5 - p * l));
+  return { w, h, x:at(c.cx, w), y:at(c.cy, h) }; }
+function picHTML(v, fb){ if (!isPic(v)) return esc(v || fb || ''); const c = picCut(v);
+  if (!c) return '<img class="pic" src="' + v + '" alt="">';
+  const b = cutBox(c), q = n => (n * 100).toFixed(2) + '%';
+  return '<span class="pic pcut" style="width:' + c.F.toFixed(3) + 'em"><img src="' + picBase(v) + '" alt="" draggable="false" style="width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '"></span>'; }
 const symURL = id => 'https://static.arasaac.org/pictograms/' + id + '/' + id + '_300.png';
 const SYMSRC={'כאב ובריאות':'כאב בטן 28765 28766 10264|כאב ראש 28753 28754|כאב אוזניים 28777|כאב גרון 28761 28762|כאב שיניים 28757 28758 10263|כאב גב 28785 28786|כאב 2367|חום 5470 28729|חולה 3308 28741|להקיא 2777 28739|שיעול 35585|להשתעל 3406 26507|להתעטש 35965|נזלת 25249|סחרחורת 35569|בחילה 38403 38404|שלשול 7023|עצירות 7097 28737|דימום 39616|פלסטר 8331|אלרגיה 31662 31823|לנוח 31937 28649|תרופה 2855 30119|לקחת תרופה 30120|רופא 2467|אחות 35307|מדחום 32051|להזיע 8469|קר 35557 26865|חם 28655 26716|עייף 31925',
 'רגשות':'שמח 3250 3245|עצוב 31939 2606|כועס 31884 21820|מפחד 31896 2261|מופתע 32170|משועמם 31744|עצבני 38930 37176|רגוע 37828|מתבייש 31750|ביישן 8707|גאה 31408|מאוהב 31995|מבולבל 31855|מודאג 26985|בודד 39247|קנאי 30630|נרגש 39090|לבכות 32298 28645|לצחוק 13354|לצעוק 4686 31125',
@@ -4857,7 +4867,9 @@ function openPic(o){
   scrim.appendChild(m); document.body.appendChild(scrim);
   wireDialog(scrim, m, 'בחירת תמונה, סמל או אימוג׳י');
   scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
-  const done = v => { shut(scrim); o.onPick(v); };
+  const done = v => { shut(scrim); if (!isPhotoV(v) || o.fit === false) return o.onPick(v);
+    const was = o.value && picBase(o.value) === picBase(v) ? o.value : v;
+    setTimeout(() => fitPic(was, out => { if (out) o.onPick(out); }), 280); };
   body.prev = null;
   let q = '', seq = 0, chosen = null, extraF = [];
   /* pressing only marks a picture; "ייבוא" brings it in. Choosing again replaces the mark */
@@ -4879,8 +4891,10 @@ function openPic(o){
       '<div class="pictabs" role="tablist">' + PTABS.map(([k, n]) =>
         '<button role="tab" data-pt="' + k + '" aria-selected="' + (picTab === k) + '" class="' + (picTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
       '<div class="mbody picbody"></div><div class="mfoot picfoot">' + (o.value && !o.required ? '<button class="b" id="pclear">' + ic('trash') + 'הסרה</button>' : '') +
+      (isPhotoV(o.value) && o.fit !== false ? '<button class="b" id="pfit">' + ic('image') + 'איך התמונה יושבת</button>' : '') +
       '<span class="picsel" aria-live="polite"></span><button class="pri" id="pimp" disabled>ייבוא</button></div>';
     m.querySelector('#px').onclick = () => shut(scrim);
+    { const f = m.querySelector('#pfit'); if (f) f.onclick = () => done(o.value); }
     /* moving between tabs: the white pill slides to the new tab, and the content slides in from that side */
     { const tabs = m.querySelector('.pictabs'), pill = document.createElement('span'); pill.className = 'pind'; pill.setAttribute('aria-hidden', 'true'); tabs.prepend(pill);
       const at = k => tabs.querySelector('[data-pt="' + k + '"]');
@@ -5231,6 +5245,50 @@ function cropPhoto(img, cb){
   m.querySelector('.yes').onclick = () => done(true);
   m.querySelector('.yes').focus();
 }
+/* how a photo sits in its place on the slide: a frame shape, then drag and zoom. "כל התמונה" keeps it whole */
+const FITS = [['all','כל התמונה',0],['sq','ריבוע',1],['wide','רחב',1.5],['tall','גבוה',.75]];
+function fitPic(v, cb){
+  const base = picBase(v), old = picCut(v), im0 = new Image();
+  im0.onerror = () => cb(base);
+  im0.onload = () => {
+    const ca = +((im0.naturalWidth || 1) / (im0.naturalHeight || 1)).toFixed(4);
+    let F = old ? old.F : 1, p = old ? { cx:old.cx, cy:old.cy, cz:old.cz } : { cx:.5, cy:.5, cz:1 };
+    let shape = old ? (FITS.find(f => f[2] && Math.abs(f[2] - F) < .01) || FITS[1])[0] : 'sq';
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    const m = document.createElement('div'); m.className = 'ask crop fitpic'; scrim.appendChild(m); document.body.appendChild(scrim);
+    m.innerHTML = '<h3>איך התמונה תיראה בשקופית</h3><p>בוחרים צורה, גוררים כדי להזיז ומגדילים עם הפס. מה שבתוך המסגרת יופיע בשקופית.</p>' +
+      '<div class="fitseg" role="radiogroup" aria-label="צורת התמונה">' + FITS.map(([k, n, f]) => '<button type="button" role="radio" data-f="' + k + '"><i style="' + (f ? 'aspect-ratio:' + f : 'aspect-ratio:' + Math.max(.6, Math.min(1.7, ca)) + ';border-style:dashed') + '"></i>' + n + '</button>').join('') + '</div>' +
+      '<div class="fitv" tabindex="0" aria-label="התמונה במסגרת. החצים מזיזים, פלוס ומינוס משנים את הגודל"><div class="fitf"><img alt="" draggable="false" src="' + base + '"></div></div>' +
+      '<div class="cropz"><span aria-hidden="true">' + ic('image') + '</span><input type="range" min="1" max="4" step="0.01" aria-label="הגדלה"><span class="big" aria-hidden="true">' + ic('image') + '</span></div>' +
+      '<div class="fitlook" aria-hidden="true"><span>כך זה ייראה בשקופית:</span><b class="fitmini"></b></div>' +
+      '<div class="row2"><button class="no">ביטול</button><button class="yes">לשים את התמונה</button></div>';
+    wireDialog(scrim, m, 'איך התמונה תיראה בשקופית');
+    const V = m.querySelector('.fitv'), fr = m.querySelector('.fitf'), img = fr.querySelector('img'), rg = m.querySelector('input'), mini = m.querySelector('.fitmini');
+    const val = () => shape === 'all' ? base : base + '#c=' + [p.cx, p.cy, p.cz].map(n => +n.toFixed(4)).join(',') + ',' + ca + ',' + F;
+    const paint = () => { const all = shape === 'all', MAXW = 300, MAXH = 220, f = all ? ca : F;
+      const w = Math.min(MAXW, MAXH * f), h = w / f; fr.style.width = w + 'px'; fr.style.height = h + 'px'; V.classList.toggle('whole', all); rg.disabled = all;
+      m.querySelector('.cropz').classList.toggle('off', all);
+      if (all) Object.assign(img.style, { width:'100%', height:'100%', left:'0', top:'0' });
+      else { p.cz = Math.max(1, Math.min(4, p.cz)); const b = cutBox({ cx:p.cx, cy:p.cy, cz:p.cz, ca, F }); p.cx = (.5 - b.x) / b.w; p.cy = (.5 - b.y) / b.h;
+        Object.assign(img.style, { width:b.w * 100 + '%', height:b.h * 100 + '%', left:b.x * 100 + '%', top:b.y * 100 + '%' }); rg.value = p.cz; }
+      m.querySelectorAll('.fitseg button').forEach(b => { const on = b.dataset.f === shape; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+      mini.innerHTML = picHTML(val()); };
+    m.querySelectorAll('.fitseg button').forEach(b => b.onclick = () => { shape = b.dataset.f; const f = FITS.find(x => x[0] === shape)[2]; if (f) F = f; paint(); });
+    rg.oninput = () => { p.cz = +rg.value; paint(); };
+    const by = (dx, dy) => { if (shape === 'all') return; const b = cutBox({ cx:p.cx, cy:p.cy, cz:p.cz, ca, F }), r = fr.getBoundingClientRect(); p.cx -= dx / r.width / b.w; p.cy -= dy / r.height / b.h; paint(); };
+    const on = new Map(); let pinch = 0; const gap = () => { const [a, b] = [...on.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    V.addEventListener('pointerdown', e => { on.set(e.pointerId, { x:e.clientX, y:e.clientY }); try { V.setPointerCapture(e.pointerId); } catch (_) {} V.classList.add('on'); if (on.size === 2) pinch = gap() / p.cz; });
+    V.addEventListener('pointermove', e => { const o = on.get(e.pointerId); if (!o) return; const dx = e.clientX - o.x, dy = e.clientY - o.y; o.x = e.clientX; o.y = e.clientY; by(dx / on.size, dy / on.size); if (on.size === 2 && pinch) { p.cz = gap() / pinch; paint(); } });
+    const up = e => { on.delete(e.pointerId); pinch = 0; if (!on.size) V.classList.remove('on'); }; ['pointerup','pointercancel','lostpointercapture'].forEach(k => V.addEventListener(k, up));
+    V.addEventListener('wheel', e => { e.preventDefault(); if (shape === 'all') return; p.cz *= e.deltaY < 0 ? 1.08 : 1 / 1.08; paint(); }, { passive:false });
+    V.addEventListener('keydown', e => { const d = { ArrowLeft:[-10,0], ArrowRight:[10,0], ArrowUp:[0,-10], ArrowDown:[0,10] }[e.key], z = { '+':.1, '=':.1, '-':-.1 }[e.key];
+      if (!d && !z) return; e.preventDefault(); if (d) by(d[0], d[1]); else { p.cz += z; paint(); } });
+    const fin = ok => shut(scrim, () => cb(ok ? val() : null));
+    scrim.onclick = e => { if (e.target === scrim) fin(false); };
+    m.querySelector('.no').onclick = () => fin(false); m.querySelector('.yes').onclick = () => fin(true);
+    paint(); m.querySelector('.yes').focus(); };
+  im0.src = base;
+}
 function pickPhoto(cb){
   const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
   f.onchange = () => { const file = f.files && f.files[0]; if (!file) return;
@@ -5364,7 +5422,7 @@ renderSlide = function(s, mode, thKey, stArg){
   /* a picture value (symbol or photo) arrives as text where an emoji would be: turn it into the picture */
   { const tw = document.createTreeWalker(wrap, NodeFilter.SHOW_TEXT), hits = []; let n;
     while ((n = tw.nextNode())) { const t = n.nodeValue.trim(); if (t.length > 30 && isPic(t)) hits.push([n, t]); }
-    hits.forEach(([n, t]) => { const im = document.createElement('img'); im.className = 'pic'; im.src = t; im.alt = ''; im.draggable = false; n.parentNode.replaceChild(im, n); }); }
+    hits.forEach(([n, t]) => { const k = document.createElement('span'); k.innerHTML = picHTML(t); const im = k.firstChild; if (im.tagName === 'IMG') im.draggable = false; n.parentNode.replaceChild(im, n); }); }
   const ST = stArg || (thKey ? {} : dstyle());
   const tk = (THEMES[s.th] && s.th) || (THEMES[thKey] && thKey) || (D && THEMES[D.theme] && D.theme) || 'sky';
   const deco = ST.deco || 'scene';
@@ -6469,6 +6527,24 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 .el.typing{cursor:text;z-index:30}
 .el .etyping{outline:3px dashed var(--acc,#1cb0f6);outline-offset:4px;cursor:text;user-select:text;-webkit-user-select:text;caret-color:currentColor;min-width:1ch}
 .el .btxt{white-space:pre}
+</style>
+<style id="fitpic">
+.pic.pcut{position:relative;display:inline-block;height:1em;max-width:1.6em;overflow:hidden;vertical-align:middle;border-radius:.1em;flex:none}
+.pic.pcut img{position:absolute;max-width:none;max-height:none;object-fit:fill;display:block;pointer-events:none}
+.ask.fitpic{width:min(540px,calc(100vw - 24px))}
+.fitseg{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+.fitseg button{display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:14px;border:2px solid #dbe6ec;background:#fff;font:inherit;font-weight:700;color:#3c5260;cursor:pointer;box-shadow:0 3px 0 #dbe6ec;transition:border-color .15s,background .15s,transform .12s}
+.fitseg button:hover{transform:translateY(-1px)}
+.fitseg button i{display:block;height:20px;border:2px solid currentColor;border-radius:4px;opacity:.75}
+.fitseg button.on{border-color:#1cb0f6;background:#eaf7ff;color:#0e6f9c;box-shadow:0 3px 0 #9fd8f5}
+.fitv{display:grid;place-items:center;height:250px;margin:12px 0 8px;border-radius:18px;background:repeating-conic-gradient(#eef3f6 0 25%,#f8fbfc 0 50%) 0 0/20px 20px;touch-action:none;cursor:grab;outline-offset:4px}
+.fitv.on{cursor:grabbing}.fitv.whole{cursor:default}
+.fitf{position:relative;overflow:hidden;border-radius:10px;box-shadow:0 0 0 4px #fff,0 8px 20px rgba(20,40,55,.28);transition:width .25s cubic-bezier(.2,.85,.25,1),height .25s cubic-bezier(.2,.85,.25,1)}
+.fitf img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+.cropz.off{opacity:.35}
+.fitlook{display:flex;align-items:center;justify-content:center;gap:10px;color:#5b7180;font-size:14px;font-weight:600;margin-bottom:6px}
+.fitmini{font-size:56px;line-height:1;display:inline-flex}
+@media (prefers-reduced-motion:reduce){.fitf{transition:none}}
 </style>
 </body>
 
