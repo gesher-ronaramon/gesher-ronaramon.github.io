@@ -2756,7 +2756,7 @@ function walkSlides(slides, o){
       miniInto(body.querySelector('.wkdonepv'), slides[0], o.theme);
       const ni = body.querySelector('#wkname'); ni.oninput = () => { name = ni.value; };
       ni.onkeydown = e => { if (e.key === 'Enter') finish(true); };
-      foot.innerHTML = '<button class="b" id="wb">' + ic('back') + 'חזרה</button><span style="flex-grow:1"></span><button class="b" id="wgo">' + ic('pen') + 'שמירה ופתיחה לשינויים</button><button class="pri" id="wshow">' + ic('play') + 'שמירה והצגה</button>';
+      foot.innerHTML = '<button class="b" id="wb">' + ic('back') + 'חזרה</button><span style="flex-grow:1"></span><button class="b" id="wgo">' + ic('pen') + '<span><span class="lgw">שמירה ו</span>פתיחה לשינויים</span></button><button class="pri" id="wshow">' + ic('play') + 'שמירה והצגה</button>';
       foot.querySelector('#wb').onclick = () => { at = slides.length - 1; draw2(); };
       foot.querySelector('#wshow').onclick = () => finish(true); foot.querySelector('#wgo').onclick = () => finish(false);
       setTimeout(() => { ni.focus(); ni.select(); }, 60);
@@ -7168,6 +7168,30 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .ch-none{display:flex;gap:10px;align-items:center;justify-content:center;padding:34px 16px;color:var(--mute);font-weight:700}
 .ch-none svg{width:22px;height:22px;flex:none}
 .tcard .tsetn{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--blue,#1cb0f6);border-radius:99px;padding:2px 8px;margin-inline-start:auto}
+</style>
+<style id="walkphone">
+/* the slide-by-slide walk on a phone: the whole screen, nothing wider than it, and the buttons in two tidy rows */
+@media (max-width:760px){
+  .scrim:has(>.walk){padding:0}
+  .walk{width:100vw!important;max-width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;overflow:hidden}
+  .walk>*,.walk .mhead>div,.walk .wkbody,.walk .wkbody>*,.walk .wkdone,.walk .wkdonetx,.walk .wkname,.walk .wkname .inp{min-width:0;max-width:100%;box-sizing:border-box}
+  .walk .mhead{padding:14px 16px 8px}
+  .walk .mhead h2{font-size:24px;line-height:1.15}
+  .walk .mhead p{font-size:15px}
+  .walk .wkbody{padding:10px 16px 16px}
+  .walk .wkdone{width:100%;margin:0;gap:14px;align-items:stretch}
+  .walk .wkdonepv{width:100%;max-width:100%}
+  .walk .wkdonetx{width:100%;min-width:0;gap:10px;align-items:stretch}
+  .walk .wkdonetx .wz-ready{width:52px;height:52px;align-self:center}
+  .walk .wkdonetx .wz-ready .ic{width:28px;height:28px}
+  .walk .wkname{font-size:18px}
+  .walk .wkname .inp{width:100%}
+  .walk .wkfoot{flex-wrap:wrap;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .walk .wkfoot>span{display:none}
+  .walk .wkfoot .pri{order:-1;flex:1 1 100%;justify-content:center}
+  .walk .wkfoot>.b{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;font-size:14px;padding:0 10px}
+}
+@media (max-width:420px){.walk .wkfoot .lgw{display:none}}
 </style>
 <style id="vibes">
 /* text slides: ribbon, speech bubble, note on a board, giant words */
