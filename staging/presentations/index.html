@@ -4742,7 +4742,9 @@ function remoteLink(){ return location.origin + location.pathname.replace(/index
 function remoteStart(){
   if (RMT.on) return true;
   if (!window.FBX || !FBX.listen || !CU) return false;
-  RMT.code = RMT.code || Math.random().toString(36).slice(2, 8); RMT.on = true; RMT.lastN = 0; let first = true;
+  if (!RMT.code) { try { RMT.code = localStorage.getItem('gesher-slides-rmt') || ''; } catch (e) {} }
+  if (!RMT.code) { RMT.code = Math.random().toString(36).slice(2, 8); try { localStorage.setItem('gesher-slides-rmt', RMT.code); } catch (e) {} }
+  RMT.on = true; RMT.lastN = 0; let first = true;
   /* the first answer is whatever was left there from before, so it only sets the starting point */
   RMT.stop = FBX.listen(remoteDoc('cmd'), d => { if (first) { first = false; RMT.lastN = d ? d.n : 0; return; } if (!d || d.code !== RMT.code || d.n === RMT.lastN) return; RMT.lastN = d.n;
     if (!present) return;
@@ -4784,16 +4786,18 @@ function remoteOpen(){
 function remotePage(code){
   document.body.classList.add('rmtpage');
   const root = document.createElement('div'); root.className = 'rmt'; document.body.appendChild(root);   /* the styles live in the body, so the rest is only hidden */
-  let st = null, n = Date.now() % 100000;
+  let st = null, n = Date.now() % 100000, err = null;
   const send = (cmd, to) => { if (!CU) return; n++; if (navigator.vibrate) navigator.vibrate(18);
-    FBX.db.doc(remoteDoc('cmd')).set({ code, cmd, to:to == null ? null : to, n, t:Date.now() }).catch(() => toastR('לא הצלחנו לשלוח. בודקים שיש אינטרנט')); };
+    FBX.db.doc(remoteDoc('cmd')).set({ code:st && st.code || code, cmd, to:to == null ? null : to, n, t:Date.now() }).catch(() => toastR('לא הצלחנו לשלוח. בודקים שיש אינטרנט')); };
   const toastR = t => { const x = root.querySelector('.rmtmsg'); if (x) { x.textContent = t; x.classList.add('on'); setTimeout(() => x.classList.remove('on'), 2400); } };
   const paint = () => {
     if (!window.FBX) { root.innerHTML = '<div class="rmtbox"><h2>טוען…</h2></div>'; return; }
     if (!CU) { root.innerHTML = '<div class="rmtbox"><span class="rmtic">' + ic('phone') + '</span><h2>השלט למצגת</h2><p>מתחברים עם אותו חשבון Google שפתוח במחשב של הכיתה.</p><button class="rmtgo" data-li>התחברות עם Google</button></div>';
       root.querySelector('[data-li]').onclick = async () => { try { await FBX.login(); } catch (e) { if (/popup/.test(String(e && e.code)) && FBX.loginRedirect) FBX.loginRedirect(); else toastR('ההתחברות לא הצליחה'); } }; return; }
-    const live = st && st.code === code && st.live && Date.now() - st.t < 6 * 3600e3;
-    root.innerHTML = '<div class="rmthead"><b>' + esc(live ? st.name : 'מחכים למצגת') + '</b><span>' + (live ? 'שקופית ' + (st.at + 1) + ' מתוך ' + st.of : 'פותחים את המצגת במחשב ולוחצים "טלפון"') + '</span>' + (live && st.title ? '<i>' + esc(st.title) + '</i>' : '') + '</div>' +
+    /* any deck this account is presenting now: a new code after the computer reloaded still works */
+    const live = st && st.live && Math.abs(Date.now() - st.t) < 6 * 3600e3;
+    const who = esc(CU.displayName || CU.email || '');
+    root.innerHTML = '<div class="rmthead"><b>' + esc(live ? st.name : err ? 'השלט לא מצליח להתחבר' : 'מחכים למצגת') + '</b><span>' + (live ? 'שקופית ' + (st.at + 1) + ' מתוך ' + st.of : err ? 'בודקים שיש אינטרנט, ונכנסים שוב מהקוד שבמחשב' : 'פותחים את המצגת במחשב ולוחצים "טלפון", עם אותו חשבון') + '</span>' + (live && st.title ? '<i>' + esc(st.title) + '</i>' : '') + (!live && who ? '<small class="rmtwho">מחוברים בתור ' + who + '</small>' : '') + '</div>' +
       '<button class="rmtnext" data-c="next"' + (live ? '' : ' disabled') + '>' + ic('goto') + '<span>הבאה</span></button>' +
       '<div class="rmtrow"><button class="rmtprev" data-c="prev"' + (live ? '' : ' disabled') + '><span>הקודמת</span></button>' + (live && st.auto ? '<button class="rmtprev" data-c="pause">' + ic(st.paused ? 'play' : 'pause') + '<span>' + (st.paused ? 'להמשיך לבד' : 'לעצור') + '</span></button>' : '') + '</div>' +
       (live && st.list && st.list.length ? '<div class="rmtlist">' + st.list.map((t, i) => '<button data-go="' + i + '" class="' + (i === st.at ? 'on' : '') + '"><em>' + (i + 1) + '</em>' + esc(t || 'שקופית') + '</button>').join('') + '</div>' : '') +
@@ -4803,7 +4807,7 @@ function remotePage(code){
   };
   let stop = null;
   const boot = () => { FBX.onUser(u => { CU = u || null; if (stop) { try { stop(); } catch (e) {} stop = null; }
-    if (CU && FBX.listen) stop = FBX.listen(remoteDoc('state'), d => { st = d; paint(); }); paint(); }); };
+    if (CU && FBX.listen) stop = FBX.listen(remoteDoc('state'), (d, e) => { st = d; err = e || null; paint(); }); paint(); }); };
   if (window.FBX) boot(); else { paint(); window.addEventListener('fbready', boot, { once:true }); }
 }
 /* ---- printing the whole deck ---- */
@@ -4968,7 +4972,36 @@ window.addEventListener('resize', () => { if (present) { const d = pDir; pDir = 
 /* ============================= saving only when asked, and undo ============================= */
 let dirty = false, U = [], R = [], snap = '', lastPush = 0;
 function deckJSON(){ return D ? JSON.stringify({ name:D.name, theme:D.theme, style:D.style || null, slides:D.slides }) : ''; }
-function persist(){ try{ localStorage.setItem(LKEY, JSON.stringify(LIB)); }catch(e){} }
+/* the decks are kept in this browser's database, which has room for photos. localStorage keeps a quick copy too:
+   when it is full (photos are big), that copy goes without the photos, and the database still has them */
+const LDB = 'gesher-slides' + (KEY.indexOf('stg:') === 0 ? '-stg' : '');
+function ldb(){ if (ldb.p) return ldb.p;
+  return ldb.p = new Promise(res => { try { const q = indexedDB.open(LDB, 1); q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('kv')) q.result.createObjectStore('kv'); };
+    q.onsuccess = () => res(q.result); q.onerror = () => res(null); q.onblocked = () => res(null); } catch (e) { res(null); } }); }
+async function ldbPut(v){ const d = await ldb(); if (!d) return false;
+  return new Promise(res => { try { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, LKEY); t.oncomplete = () => res(true); t.onerror = () => res(false); t.onabort = () => res(false); } catch (e) { res(false); } }); }
+async function ldbGet(){ const d = await ldb(); if (!d) return null;
+  return new Promise(res => { try { const q = d.transaction('kv').objectStore('kv').get(LKEY); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } }); }
+function noPhotos(o){ if (typeof o === 'string') return /^data:image\//.test(o) ? CPH : o;
+  if (Array.isArray(o)) return o.map(noPhotos);
+  if (o && typeof o === 'object') { const r = {}; for (const k in o) r[k] = noPhotos(o[k]); return r; } return o; }
+function persist(){ const js = JSON.stringify(LIB); let ok = false;
+  try { localStorage.setItem(LKEY, js); ok = true; } catch (e) {}
+  if (!ok) { try { localStorage.setItem(LKEY, JSON.stringify(noPhotos(LIB))); } catch (e) {} }
+  ldbPut(js).then(done => { if (!done && !ok && !persist.warned) { persist.warned = true; toast('אין מספיק מקום בדפדפן הזה לשמור את כל התמונות'); } });
+}
+/* on opening: the database copy brings back photos that the quick copy had to leave out */
+ldbGet().then(js => { let L; try { L = js ? JSON.parse(js) : null; } catch (e) { L = null; } if (!Array.isArray(L)) { persist(); return; }
+  let changed = false;
+  L.forEach(x => { if (!x || !x.id) return; const i = LIB.findIndex(d => d.id === x.id), old = i >= 0 ? LIB[i] : null;
+    if (!old) { LIB.push(fix(x)); changed = true; return; }
+    if (old === D && dirty) return;
+    const nw = (x.updated || 0) >= (old.updated || 0) ? fix(x) : fix(cloudKeepPhotos(old, x));
+    if (JSON.stringify(nw) === JSON.stringify(old)) return;
+    LIB[i] = nw; changed = true; if (D === old) { D = nw; snap = deckJSON(); } });
+  if (!changed) return;
+  try { if (present) drawPresent(); else draw(); } catch (e) {}
+});
 /* every edit calls save(): it marks the deck as changed and keeps a step for undo. Nothing is written until "שמירה" */
 function save(){
   if (!D) return;
@@ -5918,7 +5951,8 @@ function renderMusic(C, s, th, live, wrap){
     fl.innerHTML = ['🎵','🎶','♪','♫','🎵','🎶'].map((n, i) => '<span style="left:' + (8 + i * 16) + '%;animation-delay:' + (i * .9) + 's">' + n + '</span>').join(''); wrap.appendChild(fl); }
 }
 /* who is in class today: staff and children, tap whoever arrived */
-function renderClass(C, s, th, live, wrap){
+function renderClass(C, s, th, live0, wrap){
+  const live = live0 && s.tap !== '0'; /* with marking off, everyone shows bright and nothing is pressed */
   const only = s.type === 'staffin' ? 'staff' : s.type === 'kidsin' ? 'kid' : '';
   const ppl = (s.people || []).filter(p => !only || (only === 'staff') === (p.r === 'staff'));
   const staff = ppl.filter(p => p.r === 'staff'), kids = ppl.filter(p => p.r !== 'staff');
@@ -6439,6 +6473,7 @@ const SOPTS = {
   weather:[{k:'auto', sw:true, h:'היום מסומן מראש', q:'כשהיום לא מסומן, התלמידים מחפשים אותו בעצמם, ומקבלים "נכון!" כשהם מוצאים.', o:[['1','כן'],['0','לא']], d:'1'},
            {k:'dots', sw:true, h:'נקודות מעל כל יום', q:'ראשון נקודה אחת, שני שתיים, שלישי שלוש. עוזר למי שעוד לא קורא.', o:[['1','עם'],['0','בלי']], d:'1'}],
   staffin:[{k:'fmt', vis:true, h:'איך זה נראה', q:'כרטיסים גדולים עם תמונות, או רשימה שמסמנים בה V ליד מי שהגיע.', o:[['cards','כרטיסים'],['list','רשימה עם V']], d:'cards'},
+           {k:'tap', sw:true, h:'מסמנים מי הגיע', q:'דולק: בהצגה לוחצים על כל מי שהגיע. כבוי: כולם מופיעים בהירים מההתחלה ואי אפשר ללחוץ, כמו תמונה של הצוות.', o:[['1','כן'],['0','לא']], d:'1'},
            {k:'cnt', sw:true, h:'המונה "הגיעו היום"', q:'שורה מתחת לאנשים שסופרת כמה כבר הגיעו, למשל "הגיעו היום: 2 מתוך 6".', o:[['1','עם'],['0','בלי']], d:'1'},
            {k:'fx', sw:true, h:'חגיגה כשמסמנים', q:'לבבות וכוכבים קטנים שקופצים כשמסמנים מישהו, וזיקוקים כשכולם הגיעו.', o:[['1','עם'],['0','בלי']], d:'1'}]
 };
@@ -7491,7 +7526,7 @@ if (cfg && cfg.apiKey) { try {
     collection:p => ({ get:async () => { const s = await getDocs(collection(db, p)); return { docs:s.docs.map(d => ({ id:d.id, data:() => d.data() })) }; } }) };
   const prov = () => { const pr = new GoogleAuthProvider(); pr.setCustomParameters({ prompt:'select_account' }); return pr; };
   window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb), login:() => signInWithPopup(auth, prov()), loginRedirect:() => signInWithRedirect(auth, prov()), logout:() => signOut(auth),
-    listen:(p, cb) => onSnapshot(doc(db, p), sn => cb(sn.exists() ? sn.data() : null), () => cb(null)) };
+    listen:(p, cb) => onSnapshot(doc(db, p), sn => cb(sn.exists() ? sn.data() : null), e => cb(null, e || true)) };
   window.dispatchEvent(new Event('fbready'));
 } catch (e) { console.warn('firebase', e); } }
 </script>
@@ -8438,6 +8473,7 @@ body.pwide .panel{width:480px}
 .slide .prow2 .pav{position:relative}
 .slide .psort{cursor:grab}
 .sort-ghost.pers,.sort-ghost.prow2{display:flex}.slide .sort-ghost.pers{background:none!important;box-shadow:none!important;border:0!important}
+.rmthead .rmtwho{display:block;margin-top:8px;font-size:12px;font-weight:700;opacity:.65;font-style:normal}
 </style>
 </body>
 
