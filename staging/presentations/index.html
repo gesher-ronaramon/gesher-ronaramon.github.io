@@ -2296,7 +2296,7 @@ const TGRP = [['all','הכול'],['morning','בוקר וסוף יום'],['routin
 const TPL = [
   {n:'מפגש בוקר', g:'morning', d:'בוקר טוב, מוזיקה, איזה יום היום וסדר היום', i:'calendar', th:'sky', mk:() => [
      mk('title', {title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️'}),
-     mk('staffin', {title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}]}),
+     mk('staffin', {title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'👱‍♀️'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}]}),
      mk('kidsin', {title:'מי מהתלמידים כאן היום?', people:[{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'},{n:'נועה',r:'kid',e:'👧'},{n:'איתי',r:'kid',e:'👦'}]}),
      mk('music', {title:'מוזיקת בוקר', emoji:'🎵', songs:[{e:'☀️',t:'בוקר טוב',url:''},{e:'🎶',t:'שיר הימים',url:''}]}),
      mk('weather', {title:'איזה יום היום?'}),
@@ -3075,7 +3075,7 @@ function buildDeck(pv){
   if (k === 'morning') {
     S.push(mk('title', { title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️' }));
     const day = rowsOf('day', pv);
-    if (W.parts.class) { S.push(mk('staffin', { title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}] })); S.push(mk('kidsin', { title:'מי מהתלמידים כאן היום?', people:[{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'},{n:'נועה',r:'kid',e:'👧'},{n:'איתי',r:'kid',e:'👦'}] })); }
+    if (W.parts.class) { S.push(mk('staffin', { title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'👱‍♀️'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}] })); S.push(mk('kidsin', { title:'מי מהתלמידים כאן היום?', people:[{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'},{n:'נועה',r:'kid',e:'👧'},{n:'איתי',r:'kid',e:'👦'}] })); }
     if (W.parts.music) S.push(mk('music', { title:W.music.title.trim() || 'מוזיקת בוקר', url:W.music.url.trim(), emoji:'🎵' }));
     if (W.parts.weather) S.push(mk('weather', { title:'איזה יום היום?' }));
     if (W.parts.outside) S.push(mk('outside', { title:'מה מזג האוויר בחוץ?' }));
@@ -4345,9 +4345,9 @@ function sample(k){
     change:{title:'היום לא יהיה', a:{e:'⚽',t:'שיעור ספורט'}, b:{e:'🎨',t:'יצירה'}},
     remind:{title:'לא לשכוח!', items:[{e:'🧢',t:'כובע'},{e:'💧',t:'בקבוק מים'},{e:'🎒',t:'תיק'}]},
     rules:{title:'מה עושים ומה לא', items:[{e:'🙋',t:'מצביעים',ok:true},{e:'👂',t:'מקשיבים',ok:true},{e:'📢',t:'צועקים'},{e:'🏃',t:'רצים בכיתה'}]},
-    staffin:{title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}]},
+    staffin:{title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'👱‍♀️'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}]},
     kidsin:{title:'מי מהתלמידים כאן היום?', people:[{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'},{n:'נועה',r:'kid',e:'👧'},{n:'איתי',r:'kid',e:'👦'}]},
-    class:{title:'מי בכיתה היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'🧑‍🏫'},{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'}]},
+    class:{title:'מי בכיתה היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'👱‍♀️'},{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'}]},
     guest:{title:'מי מגיע היום?', emoji:'👩‍🏫', sub:'רונית', answer:'מורה מחליפה'},
     quiet:{title:'רגע של שקט', emoji:'🤫', sub:'נושמים יחד עם העיגול'}
   };
@@ -5221,7 +5221,7 @@ function emojiPopOld(n, s, p){
 }
 /* ============================= one picture picker: emoji, AAC symbols, or a picture from the computer ============================= */
 const PIC_EMO = {
-  'רגשות ואנשים':'😀 שמח|😢 עצוב|😠 כועס|😨 מפחד|😴 עייף|🤩 נלהב|🙂 רגוע|😕 מבולבל|🤒 חולה|🥰 אוהב|👍 כן|👎 לא|✋ עצור|👏 כל הכבוד|🙋 מצביע|👐 ידיים|👩‍🏫 מורה|🧑‍🏫 סייעת|👩‍⚕️ מטפלת|👧 ילדה|👦 ילד|🧒 ילד|👨‍👩‍👧 משפחה|🤗 חיבוק|🤫 שקט',
+  'רגשות ואנשים':'😀 שמח|😢 עצוב|😠 כועס|😨 מפחד|😴 עייף|🤩 נלהב|🙂 רגוע|😕 מבולבל|🤒 חולה|🥰 אוהב|👍 כן|👎 לא|✋ עצור|👏 כל הכבוד|🙋 מצביע|👐 ידיים|👩‍🏫 מורה|👩‍🏫 סייעת|👩‍⚕️ מטפלת|👧 ילדה|👦 ילד|🧒 ילד|👨‍👩‍👧 משפחה|🤗 חיבוק|🤫 שקט',
   'בית הספר':'📚 ספרים|✏️ עיפרון|🖍️ צבעים|🎒 תיק|📏 סרגל|✂️ מספריים|🧮 חשבון|🔤 אותיות|🔢 מספרים|🎨 יצירה|🖌️ מכחול|🧩 פאזל|🏫 בית ספר|🚌 הסעה|🔔 צלצול|📖 קריאה|💻 מחשב|🧺 מפגש',
   'אוכל':'🍎 תפוח|🍌 בננה|🍇 ענבים|🍊 תפוז|🍓 תות|🍉 אבטיח|🥕 גזר|🥒 מלפפון|🍅 עגבנייה|🥪 כריך|🍞 לחם|🥛 חלב|💧 מים|🧃 מיץ|🍝 פסטה|🍲 מרק|🍕 פיצה|🧀 גבינה|🥚 ביצה|🍪 עוגייה|🎂 עוגה|🍦 גלידה',
   'רחצה והרגלים':'🧼 סבון|🚰 ברז|🪥 מברשת שיניים|🦷 שיניים|🛁 אמבטיה|🚽 שירותים|🧻 נייר|🧴 קרם|👕 חולצה|👖 מכנסיים|🧥 מעיל|👟 נעליים|🧢 כובע|🛏️ מיטה|🧹 לנקות',
@@ -5265,7 +5265,9 @@ function picCut(v){ const m = /#c=([0-9.,]+)$/.exec(v || ''); if (!m) return nul
   return F > 0 && ca > 0 ? { cx:isFinite(cx) ? cx : .5, cy:isFinite(cy) ? cy : .5, cz:Math.max(1, Math.min(4, cz || 1)), ca, F } : null; }
 function cutBox(c){ const a = c.ca, F = c.F, z = c.cz, w = (a > F ? a / F : 1) * z, h = (a > F ? 1 : F / a) * z, at = (p, l) => Math.min(0, Math.max(1 - l, .5 - p * l));
   return { w, h, x:at(c.cx, w), y:at(c.cy, h) }; }
-function picHTML(v, fb){ if (!isPic(v)) return esc(v || fb || ''); const c = picCut(v);
+/* the gender-neutral teacher is missing on Windows 10 and splits into two pictures: old decks get one that shows everywhere */
+const emoFix = v => typeof v === 'string' && v.indexOf('\u{1F9D1}\u200D\u{1F3EB}') > -1 ? v.split('\u{1F9D1}\u200D\u{1F3EB}').join('\u{1F471}\u200D\u2640\uFE0F') : v;
+function picHTML(v, fb){ v = emoFix(v); if (!isPic(v)) return esc(v || fb || ''); const c = picCut(v);
   if (!c) return '<img class="pic" src="' + v + '" alt="">';
   const b = cutBox(c), q = n => (n * 100).toFixed(2) + '%';
   return '<span class="pic pcut" style="width:' + c.F.toFixed(3) + 'em"><img src="' + picBase(v) + '" alt="" draggable="false" style="width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '"></span>'; }
@@ -5616,7 +5618,7 @@ function renderClass(C, s, th, live, wrap){
   const big = ppl.length > 10 ? 74 : ppl.length > 6 ? 88 : 104;
   C.style.gap = '14px';
   C.innerHTML = '<div style="font-size:40px">' + esc(s.title || (only === 'staff' ? 'מי מהצוות כאן היום?' : only ? 'מי מהתלמידים כאן היום?' : 'מי בכיתה היום?')) + '</div>';
-  const av = p => '<span class="avw" style="width:' + big + 'px;height:' + big + 'px">' + (p.img ? '<img src="' + p.img + '" alt="">' : '<span style="font-size:' + Math.round(big * .56) + 'px">' + (p.e || '🙂') + '</span>') +
+  const av = p => '<span class="avw" style="width:' + big + 'px;height:' + big + 'px">' + (p.img ? '<img src="' + p.img + '" alt="">' : '<span style="font-size:' + Math.round(big * .56) + 'px">' + picHTML(p.e, '🙂') + '</span>') +
     '<i class="ok" aria-hidden="true">' + CHK + '</i></span>';
   const grp = (lab, list, col) => { if (!list.length) return; const g = document.createElement('div'); g.className = 'pgrp';
     g.innerHTML = '<b class="plab" style="background:' + col + '">' + lab + '</b><div class="prow"></div>';
@@ -5634,7 +5636,7 @@ function renderClass(C, s, th, live, wrap){
     const L = document.createElement('div'); L.className = 'plist'; L.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,' + (cols === 1 ? 520 : cols === 2 ? 380 : 270) + 'px))';
     ppl.forEach(p => { const r = document.createElement('div'); r.className = 'prow2' + (live ? ' away' : '');
       r.innerHTML = '<span class="pbox" aria-hidden="true">' + CHK + '</span><span class="pav" style="width:' + av2 + 'px;height:' + av2 + 'px;font-size:' + Math.round(av2 * .6) + 'px">' +
-        (p.img ? '<img src="' + p.img + '" alt="">' : (p.e || '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
+        (p.img ? '<img src="' + p.img + '" alt="">' : picHTML(p.e, '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
       if (live) { r.setAttribute('role', 'checkbox'); r.tabIndex = 0; r.setAttribute('aria-checked', 'false'); r.setAttribute('aria-label', p.n || '');
         r.onclick = () => { const here = r.classList.toggle('here'); r.classList.toggle('away', !here); r.setAttribute('aria-checked', here);
           if (here) { say(p.n || ''); const q = inSlide(wrap, r); if (s.fx !== '0') sprinkle(wrap, q.x + 30, q.y, ['💛','✨'], 4, 'a-here'); } cnt(); };
@@ -6334,7 +6336,7 @@ function moreFields(s, out){
         r.appendChild(e); r.appendChild(t); r.appendChild(cam); r.appendChild(x); out.push(r); });
       const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>' + (role === 'staff' ? 'איש צוות' : 'תלמיד');
       if (s.people.length >= 16) { a.disabled = true; a.title = 'עד 16 בשקופית אחת'; }
-      a.onclick = () => { s.people.push({ n:'', r:role, e:role === 'staff' ? '🧑‍🏫' : '🙂' }); save(); draw();
+      a.onclick = () => { s.people.push({ n:'', r:role, e:role === 'staff' ? '👩‍🏫' : '🙂' }); save(); draw();
         setTimeout(() => { const l = [...document.querySelectorAll('.irow .inp')].pop(); if (l) l.focus(); }, 40); };
       out.push(a); });
     out.push(lock);
