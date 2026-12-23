@@ -1865,13 +1865,29 @@ function wireLay(node, s){
     if (lsel && lsel.sid === s.id && lsel.i === i) ch.classList.add('lsel');
     ch.addEventListener('pointerdown', e => layDown(e, s, node, ch, i), true);
   });
+  if (s.people && s.people.length > 1) peopleSort(C, s);
   if (lsel && sel) lsel = null;
   if (lsel && lsel.sid === s.id) { const ch = C.children[lsel.i]; if (ch) requestAnimationFrame(() => layFrame(node, s, ch, lsel.i)); else lsel = null; }
 }
 let layDrag = null, layEat = false;
 let layPicked = 0;
+/* on a who-is-here slide in the editor, people are dragged in any direction to change their order */
+function peopleSort(C, s){
+  const lists = [...C.querySelectorAll('.prow, .plist')]; let k0 = 0;
+  lists.forEach(L => { const cards = [...L.querySelectorAll(':scope > .pers, :scope > .prow2')], off = k0; k0 += cards.length;
+    cards.forEach(c => { c.classList.add('psort'); c.title = 'גוררים כדי לשנות את הסדר'; });
+    if (cards.length > 1) sortable(L, '.pers, .prow2', (f, t) => peopleMove(s, off + f, off + t), { wrap:'slide', tilt:false }); });
+}
+/* the n-th person shown on the slide, by role order, back to its place in s.people */
+function peopleShown(s){ const only = s.type === 'staffin' ? 'staff' : s.type === 'kidsin' ? 'kid' : null;
+  const ppl = s.people.map((p, i) => [p, i]).filter(([p]) => !only || (only === 'staff') === (p.r === 'staff'));
+  return s.fmt === 'list' ? ppl.map(x => x[1]) : ppl.filter(([p]) => p.r === 'staff').concat(ppl.filter(([p]) => p.r !== 'staff')).map(x => x[1]); }
+function peopleMove(s, f, t){ if (f === t) return; const ix = peopleShown(s), a = ix[f], b = ix[t]; if (a == null || b == null) return;
+  if (s.fmt !== 'list' && (s.people[a].r === 'staff') !== (s.people[b].r === 'staff')) return;
+  const P = s.people.splice(a, 1)[0]; s.people.splice(b, 0, P); save(); draw(); }
 function layDown(e, s, node, ch, i){
   if (e.button !== 0 || e.target.closest('[contenteditable="true"],[contenteditable="plaintext-only"],.lfr')) return;
+  if (s.people && e.target.closest('.pers,.prow2')) return;
   /* on a touch screen a block moves only once it is picked, so the page still scrolls */
   const still = e.pointerType === 'touch' && !ch.classList.contains('lsel');
   const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]);
@@ -5079,7 +5095,9 @@ function sortable(list, sel, onMove, o){
       ghost.querySelectorAll('*').forEach(n => { n.style.animation = 'none'; });
       Object.assign(ghost.style, { position:'fixed', left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', margin:0, zIndex:9999, pointerEvents:'none' });
       ghost.style.transform = 'translate(' + (px - x0) + 'px,' + (py - y0) + 'px) scale(1.05) rotate(' + (o.tilt === false ? 0 : -1.5) + 'deg)';
-      document.body.appendChild(ghost);
+      /* a card from inside a slide keeps the slide's look while it is carried */
+      if (o.wrap) { const w = document.createElement('div'); w.className = o.wrap; w.style.cssText = 'display:contents'; w.appendChild(ghost); ghost._w = w; document.body.appendChild(w); }
+      else document.body.appendChild(ghost);
       requestAnimationFrame(() => ghost.classList.add('up'));
       it.classList.add('sort-src'); list.classList.add('sorting');
       items.forEach(n => { if (n !== it) n.classList.add('sort-mv'); });
@@ -5122,7 +5140,7 @@ function sortable(list, sel, onMove, o){
       window.addEventListener('click', eat, { capture:true, once:true });
       setTimeout(() => window.removeEventListener('click', eat, { capture:true }), 120);
       const f = from, t = to;
-      setTimeout(() => { ghost.remove(); items.forEach(n => { n.classList.remove('sort-mv', 'sort-src'); n.style.transform = ''; }); list.classList.remove('sorting');
+      setTimeout(() => { (ghost._w || ghost).remove(); items.forEach(n => { n.classList.remove('sort-mv', 'sort-src'); n.style.transform = ''; }); list.classList.remove('sorting');
         if (f !== t) onMove(f, t); }, 200);
     };
     const cancel = () => { clearTimeout(timer); cleanupListeners(); };
@@ -5457,6 +5475,11 @@ function cutBox(c){ const a = c.ca, F = c.F, z = c.cz, w = (a > F ? a / F : 1) *
   return { w, h, x:at(c.cx, w), y:at(c.cy, h) }; }
 /* the gender-neutral teacher is missing on Windows 10 and splits into two pictures: old decks get one that shows everywhere */
 const emoFix = v => typeof v === 'string' && v.indexOf('\u{1F9D1}\u200D\u{1F3EB}') > -1 ? v.split('\u{1F9D1}\u200D\u{1F3EB}').join('\u{1F471}\u200D\u2640\uFE0F') : v;
+/* a photo that fills a whole round frame (who is here): its own crop is kept, then it covers the circle */
+function avPic(v, size){ v = emoFix(v); if (!isPic(v) || /arasaac\.org/.test(v)) return '';
+  const c = picCut(v); if (!c) return '<span class="avpic"><img src="' + v + '" alt=""></span>';
+  const fs = c.F >= 1 ? size : size / c.F;
+  return '<span class="avpic" style="font-size:' + fs.toFixed(1) + 'px">' + picHTML(v) + '</span>'; }
 function picHTML(v, fb){ v = emoFix(v); if (!isPic(v)) return esc(v || fb || ''); const c = picCut(v);
   if (!c) return '<img class="pic" src="' + v + '" alt="">';
   const b = cutBox(c), q = n => (n * 100).toFixed(2) + '%';
@@ -5862,7 +5885,7 @@ function renderClass(C, s, th, live, wrap){
   const big = ppl.length > 10 ? 74 : ppl.length > 6 ? 88 : 104;
   C.style.gap = '14px';
   C.innerHTML = '<div style="font-size:40px">' + esc(s.title || (only === 'staff' ? 'מי מהצוות כאן היום?' : only ? 'מי מהתלמידים כאן היום?' : 'מי בכיתה היום?')) + '</div>';
-  const av = p => '<span class="avw" style="width:' + big + 'px;height:' + big + 'px">' + (p.img ? '<img src="' + p.img + '" alt="">' : '<span style="font-size:' + Math.round(big * .56) + 'px">' + picHTML(p.e, '🙂') + '</span>') +
+  const av = p => '<span class="avw" style="width:' + big + 'px;height:' + big + 'px">' + (p.img ? '<img src="' + p.img + '" alt="">' : avPic(p.e, big - 10) || '<span style="font-size:' + Math.round(big * .56) + 'px">' + picHTML(p.e, '🙂') + '</span>') +
     '<i class="ok" aria-hidden="true">' + CHK + '</i></span>';
   const grp = (lab, list, col) => { if (!list.length) return; const g = document.createElement('div'); g.className = 'pgrp';
     g.innerHTML = '<b class="plab" style="background:' + col + '">' + lab + '</b><div class="prow"></div>';
@@ -5880,7 +5903,7 @@ function renderClass(C, s, th, live, wrap){
     const L = document.createElement('div'); L.className = 'plist'; L.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,' + (cols === 1 ? 520 : cols === 2 ? 380 : 270) + 'px))';
     ppl.forEach(p => { const r = document.createElement('div'); r.className = 'prow2' + (live ? ' away' : '');
       r.innerHTML = '<span class="pbox" aria-hidden="true">' + CHK + '</span><span class="pav" style="width:' + av2 + 'px;height:' + av2 + 'px;font-size:' + Math.round(av2 * .6) + 'px">' +
-        (p.img ? '<img src="' + p.img + '" alt="">' : picHTML(p.e, '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
+        (p.img ? '<img src="' + p.img + '" alt="">' : avPic(p.e, av2) || picHTML(p.e, '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
       if (live) { r.setAttribute('role', 'checkbox'); r.tabIndex = 0; r.setAttribute('aria-checked', 'false'); r.setAttribute('aria-label', p.n || '');
         r.onclick = () => { const here = r.classList.toggle('here'); r.classList.toggle('away', !here); r.setAttribute('aria-checked', here);
           if (here) { say(p.n || ''); const q = inSlide(wrap, r); if (s.fx !== '0') sprinkle(wrap, q.x + 30, q.y, ['💛','✨'], 4, 'a-here'); } cnt(); };
@@ -6646,8 +6669,18 @@ function moreFields(s, out){
     H('מי בכיתה', 'לוחצים על התמונה הקטנה כדי לבחור ציור, או על המצלמה כדי לשים תמונה אמיתית. בזמן ההצגה לוחצים על כל מי שהגיע.');
     (s.type === 'staffin' ? ['staff'] : s.type === 'kidsin' ? ['kid'] : ['staff','kid']).forEach(role => {
       const sub = document.createElement('div'); sub.className = 'fsub'; sub.textContent = role === 'staff' ? 'הצוות' : 'התלמידים'; out.push(sub);
+      const mine = s.people.map((pp, i) => i).filter(i => (s.people[i].r === 'staff') === (role === 'staff'));
+      const PL = document.createElement('div'); PL.className = 'ilist'; out.push(PL);
+      const mvP = (f, t) => { if (f === t || t < 0 || t >= mine.length) return; const P = s.people.splice(mine[f], 1)[0]; s.people.splice(mine[t], 0, P); save(); draw();
+      };
+      if (mine.length > 1) sortable(PL, '.irow', mvP, { skip:'input,button,.inp', tilt:false });
       s.people.forEach((pp, i) => { if ((pp.r === 'staff') !== (role === 'staff')) return;
-        const r = document.createElement('div'); r.className = 'row irow';
+        const r = document.createElement('div'); r.className = 'row irow'; const k = mine.indexOf(i);
+        if (mine.length > 1) { const g = document.createElement('span'); g.className = 'igrip'; g.tabIndex = 0; g.setAttribute('role', 'button');
+          g.setAttribute('aria-label', 'גוררים כדי להזיז את ' + (pp.n || 'השורה') + '. אפשר גם בחצים למעלה ולמטה'); g.title = 'גוררים כדי לשנות את הסדר';
+          g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
+          g.onkeydown = ev => { if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); mvP(k, k + (ev.key === 'ArrowUp' ? -1 : 1)); } };
+          r.appendChild(g); }
         const e = document.createElement('button'); e.className = 'b ebtn'; e.setAttribute('aria-label', 'החלפת ציור');
         if (pp.img) e.innerHTML = '<img src="' + pp.img + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">'; else e.innerHTML = picHTML(pp.e, '🙂');
         e.onclick = () => { if (pp.img) { delete pp.img; save(); draw(); } else emojiPop(e, s, 'people.' + i + '.e'); };
@@ -6659,7 +6692,7 @@ function moreFields(s, out){
         t.oninput = () => { pp.n = t.value; ch(); };
         const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרה');
         x.onclick = () => { s.people.splice(i, 1); save(); draw(); };
-        r.appendChild(e); r.appendChild(t); r.appendChild(cam); r.appendChild(x); out.push(r); });
+        r.appendChild(e); r.appendChild(t); r.appendChild(cam); r.appendChild(x); PL.appendChild(r); });
       const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>' + (role === 'staff' ? 'איש צוות' : 'תלמיד');
       if (s.people.length >= 16) { a.disabled = true; a.title = 'עד 16 בשקופית אחת'; }
       a.onclick = () => { s.people.push({ n:'', r:role, e:role === 'staff' ? '👩‍🏫' : '🙂' }); save(); draw();
@@ -8357,6 +8390,12 @@ body.pwide .panel{width:480px}
 .slide .lfr.lstop{border-color:#ff9600}.slide .lfr.lstop .ls::after{box-shadow:0 0 0 3px #ff9600,0 2px 6px rgba(0,0,0,.3)}
 .slide .lszh{justify-content:center}.slide .lszh:has(>.dayrow),.slide .lszh:has(>.card){justify-content:space-evenly}
 .slide .lszw>.dayrow{width:auto!important;align-self:stretch}
+.slide .avpic{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;line-height:0}
+.slide .avpic>img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.slide .avpic .pic.pcut{border-radius:0}
+.slide .prow2 .pav{position:relative}
+.slide .psort{cursor:grab}
+.sort-ghost.pers,.sort-ghost.prow2{display:flex}.slide .sort-ghost.pers{background:none!important;box-shadow:none!important;border:0!important}
 </style>
 </body>
 
