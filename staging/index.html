@@ -3914,7 +3914,13 @@ scanApply();
 /* the floating help button ("?") and the small bubble that invites notes, bugs and ideas. The owner wants it to stay: do not remove it */
 {const b=document.createElement('button'),tip=document.createElement('div'),MSG=['משהו לא עובד? ספרו לנו!','יש לכם רעיון לשיפור?','חסר משהו? נשמח לשמוע!'];let mi=0;
  b.className='site-feedback';b.title='משוב, תקלה או רעיון';b.setAttribute('aria-label',b.title);tip.className='fb-tip';tip.setAttribute('aria-hidden','true');document.body.append(b,tip);
- b.onclick=()=>{tip.classList.remove('on');setTabK='fb';stuEdit=null;settingsModal()};
+ const RT=document.documentElement,setSide=l=>{RT.classList.toggle('fb-left',l);try{localStorage.setItem('gesher-fb-side',l?'l':'r')}catch(e){}};try{RT.classList.toggle('fb-left',localStorage.getItem('gesher-fb-side')==='l')}catch(e){}
+ let sx=0,drag=false,pid=null;
+ b.addEventListener('pointerdown',e=>{sx=e.clientX;drag=false;pid=e.pointerId;try{b.setPointerCapture(pid)}catch(_){}});
+ b.addEventListener('pointermove',e=>{if(pid!==e.pointerId)return;const dx=e.clientX-sx;if(!drag&&Math.abs(dx)>10){drag=true;b.style.animation='none';b.style.transition='none';tip.classList.remove('on')}if(drag)b.style.transform=`translateX(${dx}px)`});
+ const fbEnd=e=>{if(pid!==e.pointerId)return;pid=null;if(!drag)return;const r0=b.getBoundingClientRect();b.style.transform='';setSide(r0.left+r0.width/2<innerWidth/2);const r1=b.getBoundingClientRect();b.style.transform=`translateX(${r0.left-r1.left}px)`;b.offsetWidth;b.style.transition='transform .28s cubic-bezier(.2,.8,.2,1)';b.style.transform='';setTimeout(()=>{b.style.transition='';b.style.animation='';drag=false},320)};
+ b.addEventListener('pointerup',fbEnd);b.addEventListener('pointercancel',fbEnd);
+ b.onclick=()=>{if(drag)return;tip.classList.remove('on');setTabK='fb';stuEdit=null;settingsModal()};
  const flash=()=>{if(document.hidden||!b.offsetWidth||document.querySelector('.modal,#play:not([hidden])'))return;tip.textContent=MSG[mi++%MSG.length];tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),5000)};
  setTimeout(()=>{flash();setInterval(flash,45000)},9000)}
 const HPILL=()=>`<div class="hpill" role="group" aria-label="מילים ונגישות"><button data-qwopen aria-haspopup="dialog" aria-expanded="false" aria-label="מילים קבועות" title="מילים קבועות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 9h8M8 13h5"/></svg><b>מילים</b></button><button data-a11y aria-label="נגישות" title="נגישות">${$('#b-a11y').innerHTML}</button></div>`;
@@ -5339,7 +5345,7 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
   <div class="wz-opts">${E.type==='draw'?TG('dsay','שמות הצבעים בקול','כשבוחרים צבע או כלי, שומעים איך קוראים לו'):E.type==='touch'||E.type==='spot'?'':TG('showText','שם מתחת לתמונה','המילה מופיעה על כל כרטיס')}${TG('speak','הקראה בקול',FREEPLAY(E.type)?'המשחק מקריא את ההוראה':'המשחק מקריא את ההוראות והמילים')}${TG('sound','צלילים',E.type==='draw'?'צליל קטן כשבוחרים כלי או שומרים':E.type==='touch'?'צליל נעים בכל נגיעה':'צליל קטן על תשובה נכונה או שגויה')}${TG('music','מוזיקת רקע <span class="wz-spk-in" role="button" tabindex="0" data-musamp aria-label="שמעו דוגמה של מוזיקת הרקע" title="שמעו דוגמה">'+ic('snd')+'</span>','מנגינה שקטה בזמן המשחק')}${FREEPLAY(E.type)?'':TG('confetti','קונפטי וניצוצות','חגיגה קטנה בתשובה נכונה ובסיום')+`${TG('hints','רמזים','אחרי טעות, המשחק מראה רמז')}${['balloon','plate','meal'].includes(E.type)?'':TG('shuffle','סדר אקראי','בכל פעם הפריטים בסדר אחר')}`}</div>`;
   foot=`<button class="btn g wz-next" data-wz="next">הבא</button>`;
  }else if(k==='name'){
-  body=`<h2 class="wz-h">איך נקרא למשחק?</h2><p class="wz-p">השם יופיע בראש המשחק וב"המשחקים שלי". המשחק נשמר אוטומטית.</p><input id="wzname" class="inp wz-name" maxlength="60" value="${esc(E.title||T[E.type].n)}" aria-label="שם המשחק">`;
+  body=`<h2 class="wz-h">איך נקרא למשחק?</h2><p class="wz-p">השם יופיע בראש המשחק וב"המשחקים שלי".<br>המשחק נשמר אוטומטית.</p><input id="wzname" class="inp wz-name" maxlength="60" value="${esc(E.title||T[E.type].n)}" aria-label="שם המשחק">`;
   foot=`<button class="btn g wz-next" data-wz="done">${FORDECK?ic('plus')+'סיום והוספה למצגת':ic('play')+'סיום, בואו נשחק!'}</button><button class="btn w" data-wz="edit">לעריכה מתקדמת</button>`;
  }
  const back=WZ.step>0?`<button class="btn w wz-back" data-wz="back">הקודם</button>`:'';
@@ -9609,6 +9615,12 @@ html body .btn.ic{min-width:44px}
 .wz-foot [data-wz="done"]{order:2}
 .wz-foot [data-wz="edit"]{order:1}
 @media (max-width:700px){html body .wz-foot .btn.w[data-wz="edit"]{order:-1;flex:0 0 100%;min-height:44px;background:none;border:0;box-shadow:none;color:var(--bd);font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:0}}
+
+/* the help button can be dragged to the other side; short texts break in balanced lines */
+html body .site-feedback{touch-action:none}
+html.fb-left body .site-feedback{right:auto;left:16px}
+html.fb-left body .fb-tip{right:auto;left:16px;border-radius:18px 18px 18px 4px}
+.wz-h,.wz-p{text-wrap:balance}
 </style>
 </body>
 </html>
