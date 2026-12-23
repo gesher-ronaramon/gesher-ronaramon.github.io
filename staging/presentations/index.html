@@ -2359,7 +2359,7 @@ function deckCard(d, i){
   const nm = document.createElement('b'); nm.textContent = d.name; gb.appendChild(nm);
   const sub = document.createElement('i'); sub.textContent = 'עודכן ' + when(d.updated); gb.appendChild(sub);
   const pl = document.createElement('button'); pl.className = 'dplay'; pl.innerHTML = ic('play') + 'להציג'; pl.setAttribute('aria-label', 'להציג את ' + d.name);
-  pl.onclick = e => { e.stopPropagation(); openDeck(d); present = true; pIdx = 0; drawPresent(); };
+  pl.onclick = e => { e.stopPropagation(); if (window.FBX && !CU) return presentTemp(JSON.parse(JSON.stringify(d))); openDeck(d); present = true; pIdx = 0; drawPresent(); };
   gb.appendChild(pl);
   c.appendChild(gb);
   const mkA = (icon, title, fn, cls) => { const b = document.createElement('button');
@@ -2411,7 +2411,7 @@ function typeTile(k, i){
   b.style.animationDelay = Math.min(i * 30, 300) + 'ms';
   b.setAttribute('aria-label', 'מצגת חדשה שמתחילה בשקופית ' + t.n);
   b.innerHTML = '<span class="pv"></span><span class="kb"><b><span class="yi">' + ic(t.i) + '</span>' + t.n + '</b><i>' + t.d + '</i></span>';
-  b.onclick = () => { newDeckBlank(); askQuestions(k); };
+  b.onclick = () => needSign(() => { newDeckBlank(); askQuestions(k); });
   miniInto(b.querySelector('.pv'), sample(k), 'sky');
   return b;
 }
@@ -6513,11 +6513,44 @@ async function cloudPull(){
   LIB.forEach(function (d) { if (!seen[d.id] && !d._new) cloudPush(d); });
   if (changed) { persist(); if (typeof view !== 'undefined' && view === 'home') draw(); }
 }
-window.addEventListener('fbready', function () { FBX.onUser(function (u) { CU = u || null; if (CU) cloudPull(); }); });
+window.addEventListener('fbready', function () { FBX.onUser(function (u) { CU = u || null; AUTHOK = true; if (CU) cloudPull(); if (signWait) { const w = signWait; signWait = null; w(); } }); });
+/* owner's rule (Dec 23): without an account you can look at decks and present them; making or changing a deck needs signing in */
+var AUTHOK = false, signWait = null;
+function needSign(go, o){
+  o = o || {};
+  if (!window.FBX || CU) return go();
+  if (!AUTHOK) { let done = false; const t = setTimeout(() => { if (!done) { done = true; signWait = null; needSign(go, o); } }, 2500);
+    signWait = () => { if (done) return; done = true; clearTimeout(t); needSign(go, o); }; return; }
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const m = document.createElement('div'); m.className = 'ask signask'; scrim.appendChild(m); document.body.appendChild(scrim);
+  m.innerHTML = '<span class="signart" aria-hidden="true"><svg viewBox="0 0 120 90"><rect x="14" y="14" width="92" height="60" rx="10" fill="#e8f6ff" stroke="#1cb0f6" stroke-width="4"/><rect x="24" y="24" width="44" height="8" rx="4" fill="#1cb0f6"/><rect x="24" y="38" width="30" height="26" rx="6" fill="#ffc94d"/><rect x="60" y="38" width="36" height="6" rx="3" fill="#b9dcf0"/><rect x="60" y="50" width="26" height="6" rx="3" fill="#b9dcf0"/><circle cx="96" cy="66" r="17" fill="#58cc02"/><rect x="88" y="64" width="16" height="12" rx="3" fill="#fff"/><path d="M91 64v-4a5 5 0 0 1 10 0v4" fill="none" stroke="#fff" stroke-width="3"/></svg></span>' +
+    '<h3>' + (o.title || 'כדי ליצור מצגות צריך להתחבר') + '</h3>' +
+    '<p>בלי חשבון אפשר לראות מצגות ולהציג אותן. עם חשבון אפשר גם ליצור ולשנות, והמצגות נשמרות אצלכם ואפשר לשתף אותן עם הקהילה.</p>' +
+    '<button type="button" class="gbtn" data-li><svg class="glogo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>התחברות עם Google</span></button>' +
+    '<div class="row2">' + (o.show ? '<button class="no" data-show>רק להציג</button>' : '') + '<button class="no" data-x>לא עכשיו</button></div>';
+  wireDialog(scrim, m, 'צריך להתחבר');
+  const off = then => shut(scrim, then);
+  scrim.onclick = e => { if (e.target === scrim) off(); };
+  m.querySelector('[data-x]').onclick = () => off();
+  if (o.show) m.querySelector('[data-show]').onclick = () => off(o.show);
+  const gb = m.querySelector('[data-li]');
+  gb.onclick = async () => { if (!FBX.login) { location.href = '../'; return; }
+    gb.disabled = true; gb.querySelector('span').textContent = 'פותח את חלון Google…';
+    try { await FBX.login(); let n = 0; while (!CU && n++ < 30) await new Promise(r => setTimeout(r, 100)); off(() => { if (CU) { toast('התחברתם. אפשר להתחיל'); go(); } }); }
+    catch (e) { gb.disabled = false; gb.querySelector('span').textContent = 'התחברות עם Google';
+      if (!/cancel|closed/i.test(String(e && e.code))) toast('ההתחברות לא הצליחה. אפשר לנסות שוב'); } };
+  setTimeout(() => gb.focus(), 60);
+}
+/* the ways in to making or changing a deck */
+{ const ow = openWizard, nb = newDeckBlank, ws = walkSlides, od = openDeck;
+  openWizard = k => needSign(() => ow(k));
+  newDeckBlank = () => needSign(() => nb());
+  walkSlides = (a, b) => needSign(() => ws(a, b), { title:'כדי להתאים מצגת לכיתה צריך להתחבר' });
+  openDeck = (d, ...r) => needSign(() => od(d, ...r), { title:'כדי לשנות מצגת צריך להתחבר', show:() => presentTemp(JSON.parse(JSON.stringify(d))) }); }
 </script>
 <script type="module" id="fbmod">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {initializeFirestore,doc,collection,getDocs,setDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const cfg = window.FB_CONFIG;
 if (cfg && cfg.apiKey) { try {
@@ -6525,7 +6558,8 @@ if (cfg && cfg.apiKey) { try {
   try { setPersistence(auth, browserLocalPersistence); } catch (e) {}
   const A = { doc:p => ({ set:o => setDoc(doc(db, p), o), delete:() => deleteDoc(doc(db, p)) }),
     collection:p => ({ get:async () => { const s = await getDocs(collection(db, p)); return { docs:s.docs.map(d => ({ id:d.id, data:() => d.data() })) }; } }) };
-  window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb) };
+  const prov = () => { const pr = new GoogleAuthProvider(); pr.setCustomParameters({ prompt:'select_account' }); return pr; };
+  window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb), login:() => signInWithPopup(auth, prov()) };
   window.dispatchEvent(new Event('fbready'));
 } catch (e) { console.warn('firebase', e); } }
 </script>
@@ -6914,6 +6948,14 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .fbar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);box-sizing:border-box;row-gap:5px}
 .fbar .ic{width:17px;height:17px}
 @media(max-width:700px){.fbar button{height:40px;min-width:40px}.fbar .sw{width:22px;height:22px}}
+</style>
+<style id="signcss">
+.signask{text-align:center;max-width:420px}
+.signask .signart svg{width:120px;height:90px;display:block;margin:0 auto 6px}
+.signask .gbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;margin:14px 0 8px;border-radius:16px;background:#fff;border:2px solid #dfe8ee;border-bottom-width:5px;font-weight:800;font-size:17px;color:#26343d}
+.signask .gbtn:hover{background:#f6fbff}.signask .gbtn:disabled{opacity:.7;cursor:wait}
+.signask .gbtn .glogo{width:24px;height:24px}
+.signask .gbtn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 </style>
 <style id="albumcss">
 .slide .albt{position:absolute;top:30px;left:40px;right:40px;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
