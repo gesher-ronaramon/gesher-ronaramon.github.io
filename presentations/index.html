@@ -1579,13 +1579,13 @@ function renderSlide(s, mode, thKey, stArg){
       ? [{t:'נכון', e:'👍', ok:true},{t:'לא נכון', e:'👎'}]
       : [{t:'שמח', e:'😀'},{t:'עצוב', e:'😢'},{t:'עייף', e:'😴'},{t:'כועס', e:'😠'}]);
     C.innerHTML = '<div class="card" style="padding:20px 40px;font-size:40px">'+esc(T)+'</div>' +
-      '<div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center" data-opts></div>';
+      '<div style="display:flex;gap:18px;flex-wrap:nowrap;justify-content:center;width:100%" data-opts></div>';
     const row = C.querySelector('[data-opts]');
     opts.forEach((o, i) => {
       const b = document.createElement('button');
       b.className = 'card';
-      b.style.cssText = 'border:4px solid #e1e7eb;border-bottom-width:9px;padding:22px 26px;min-width:180px;cursor:'+(live?'pointer':'default')+';font:inherit;font-weight:800;color:inherit;background:#fff';
-      b.innerHTML = '<div style="font-size:74px;line-height:1">'+(o.e||'')+'</div><div style="font-size:28px;margin-top:6px">'+esc(o.t||'')+'</div>';
+      b.style.cssText = 'border:4px solid #e1e7eb;border-bottom-width:9px;padding:22px 18px;flex:0 1 210px;min-width:0;cursor:'+(live?'pointer':'default')+';font:inherit;font-weight:800;color:inherit;background:#fff';
+      b.innerHTML = '<div style="font-size:74px;line-height:1">'+(o.e||'')+'</div><div style="font-size:28px;margin-top:6px;line-height:1.15;overflow-wrap:anywhere">'+esc(o.t||'')+'</div>';
       if (live) b.onclick = () => {
         if (o.ok || opts.every(x => !x.ok)) { b.style.borderColor = 'var(--green)'; b.style.background = '#f2fde9'; say(o.t); burst(); }
         else { b.style.borderColor = '#e2574c'; b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], 240); }
@@ -5879,7 +5879,7 @@ renderSlide = function(s, mode, thKey, stArg){
   }));
   if (s.type === 'title') wrap.classList.add('t-title');
   /* the same content in another mood: each type may offer looks (SOPTS vb) that only change how it is dressed */
-  wrap.classList.add('ty-' + s.type); if (s.vb && s.vb !== 'card') wrap.classList.add('vb-' + s.vb);
+  wrap.classList.add('ty-' + s.type); if (s.vb && s.vb !== 'card') wrap.classList.add('vb-' + s.vb); if (s.vb === 'giant' && String(s.title || '').length > 22) wrap.classList.add('vb-long');
   /* symbols from ARASAAC carry their credit wherever they are shown */
   if (mode !== 'thumb' && wrap.querySelector('img[src*="arasaac"]')) { const cr = document.createElement('div'); cr.className = 'symnote'; cr.textContent = 'סמלים: ARASAAC, סרחיו פלאו. CC BY-NC-SA'; wrap.appendChild(cr); }
   return wrap;
@@ -6184,9 +6184,9 @@ function renderDaily(s, C, th, live){
   else if (s.type === 'remind') {
     const list = s.items || [{e:'🧢',t:'כובע'},{e:'💧',t:'בקבוק מים'}];
     C.innerHTML = '<div class="card" style="padding:16px 40px;font-size:40px">' + esc(T || 'לא לשכוח!') + '</div>';
-    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:18px;flex-wrap:wrap;justify-content:center';
-    list.slice(0, 5).forEach(i => { const c = document.createElement('div'); c.className = 'card rmd'; c.style.cssText = 'padding:18px 22px;min-width:160px;position:relative';
-      c.innerHTML = '<span class="tick" style="border-color:' + th.acc + '"></span><div style="font-size:70px;line-height:1">' + (i.e || '') + '</div><div style="font-size:26px;margin-top:6px">' + esc(i.t || '') + '</div>';
+    const row = document.createElement('div'); row.className = 'rmdrow'; row.style.cssText = 'display:flex;gap:16px;flex-wrap:nowrap;justify-content:center;width:100%';
+    list.slice(0, 5).forEach(i => { const c = document.createElement('div'); c.className = 'card rmd'; c.style.cssText = 'padding:18px 16px;flex:0 1 200px;min-width:0;position:relative';
+      c.innerHTML = '<span class="tick" style="border-color:' + th.acc + '"></span><div style="font-size:70px;line-height:1">' + (i.e || '') + '</div><div style="font-size:26px;margin-top:6px;line-height:1.15;overflow-wrap:anywhere">' + esc(i.t || '') + '</div>';
       if (live) { c.style.cursor = 'pointer'; c.onclick = e => { e.stopPropagation(); c.classList.toggle('done'); c.querySelector('.tick').style.background = c.classList.contains('done') ? th.acc : ''; if (c.classList.contains('done')) say(i.t || ''); }; }
       row.appendChild(c); });
     C.appendChild(row);
@@ -7163,6 +7163,16 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .slide.ty-change.vb-color .card~div>.card:first-child{background:#ffe3e0!important;box-shadow:0 10px 0 #f0b6b0!important}
 .slide.ty-change.vb-color .card~div>.card:last-child:not(:first-child){background:var(--acc)!important;color:#fff!important;box-shadow:0 10px 0 color-mix(in srgb,var(--acc) 55%,#000)!important}
 .slide.ty-change.vb-color .card~div>.card:last-child:not(:first-child)>div:first-child{background:#fff!important;color:var(--acc)!important}
+
+.slide.vb-giant.vb-long .card>div:first-child{font-size:58px!important}
+.slide.ty-word.vb-giant.vb-long .card>div:first-child{font-size:64px!important}
+.slide.vb-giant.vb-long:is(.ty-steps,.ty-done,.ty-quiet) .card{font-size:50px!important}.slide.ty-steps.vb-giant.vb-long .card>span:last-child{font-size:46px!important}
+.slide.vb-circle .rmd{flex:0 0 156px!important;width:156px}
+.slide .rmd>div:first-child .pic{max-height:70px}
+
+.slide.vb-circle [data-opts] .card{flex:0 0 200px!important}
+.slide.vb-rows [data-opts] .card{flex:none!important}
+.slide.vb-rows [data-opts]{gap:7px!important;width:620px!important}.slide.vb-rows [data-opts] .card>div:last-child{line-height:1.1!important}
 </style>
 <style id="handsoff">
 .present .pautobar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.85);transform-origin:right;animation:pautoBar linear both;z-index:5;pointer-events:none;box-shadow:0 0 8px rgba(0,0,0,.25)}
