@@ -840,6 +840,12 @@ button{font:inherit;color:inherit}
 .slide .dslot.hot{background:rgba(255,255,255,.9);border-color:var(--acc)}
 .slide .dslot.full{border-style:solid;border-color:#7fcf4a;background:#fff}
 .slide .dcardg{padding:12px 14px;min-width:112px;cursor:grab;touch-action:none;user-select:none}
+/* up to 8 in the day, 8 to remember, 5 rules each side: same look, a bit more compact */
+.slide .daymany .dayrow{padding:8px 14px!important;gap:10px!important;min-width:0}.slide .daymany .remo{font-size:32px!important}.slide .daymany .dayrow>span:nth-child(3){font-size:22px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slide .daymany .mk{min-width:38px!important;height:38px!important;font-size:17px!important}
+.slide .dtray8{gap:8px!important;min-height:0!important;max-width:920px}.slide .dtray8 .dcardg{padding:8px 10px;min-width:96px;max-width:150px}.slide .dtray8 .dcardg>div:first-child{font-size:36px!important}.slide .dtray8 .dcardg>div:last-child{font-size:16px!important;line-height:1.15;overflow-wrap:anywhere}
+.slide .dslots8{gap:8px!important}.slide .dslots8 .dslot{width:104px;min-height:132px;padding:6px;border-width:3px}.slide .dslots8 .dslot span div:first-child{font-size:34px!important}
+.slide .rmd8 .rmd{flex:0 0 190px!important;padding:12px 12px!important}.slide .rmd8 .rmd>div:nth-of-type(1){font-size:52px!important}.slide .rmd8 .rmd>div:nth-of-type(2){font-size:22px!important}
+.slide .rules5>.card{padding:12px 20px!important;gap:6px!important}.slide .rules5>.card>div:not(:first-child){font-size:23px!important;gap:10px!important}.slide .rules5>.card>div:not(:first-child) span{font-size:36px!important}
 .ghost{box-shadow:0 18px 40px rgba(0,0,0,.35)!important;border-radius:24px;background:#fff;color:#22323c;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 
 /* ===== three-choice window ===== */
@@ -1204,6 +1210,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 .slide .sgt.sm>.sgem{font-size:48px}
 .slide .sgt.sm .sgt-t{font-size:20px}
 .slide .sgt.sm .sgn{width:30px;height:30px;font-size:16px}
+.slide .sgt.xs{padding:8px 10px 10px;gap:5px;border-radius:18px}.slide .sgt.xs>.sgem{font-size:42px}.slide .sgt.xs .sgt-t{font-size:18px}.slide .sgt.xs .sgn{width:28px;height:28px;font-size:15px;top:8px;inset-inline-start:8px}.slide .sgt.xs .sgv{border-radius:12px}.slide .sgt.xs .sgv .sgem{font-size:36px}
 .slide .sgt:focus-visible{outline:5px solid var(--acc);outline-offset:3px}
 .slide.live .sgt:hover{transform:translateY(-4px)}
 .slide .sgt.on{transform:translateY(-4px)}
@@ -1755,8 +1762,9 @@ function renderSlide(s, mode, thKey, stArg){
   else if (s.type === 'day') {
     const list = s.items || [{e:'🧺',t:'מפגש בוקר'},{e:'📚',t:'שיעור'},{e:'🍎',t:'ארוחה'},{e:'🎨',t:'יצירה'}];
     C.innerHTML = '<div style="font-size:38px">'+esc(T||'סדר היום')+'</div>';
-    const col = document.createElement('div');
-    col.style.cssText = 'display:flex;flex-direction:column;gap:10px;width:74%';
+    const col = document.createElement('div'), many = list.length > 6;
+    col.style.cssText = many ? 'display:grid;grid-auto-flow:column;grid-template-rows:repeat(' + Math.ceil(list.length / 2) + ',auto);grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;width:92%' : 'display:flex;flex-direction:column;gap:10px;width:74%';
+    if (many) col.className = 'daymany';
     let now = -1;
     const rows = list.map((i, n) => {
       const r = document.createElement('div');
@@ -2695,7 +2703,7 @@ function walkSlides(slides, o){
     list(s.items, s.type === 'day' ? 'הפעילויות, לפי הסדר' : s.type === 'flow' ? 'הצעדים, לפי הסדר' : 'הכרטיסים', s.type === 'day' ? 10 : s.type === 'flow' ? FLOWMAX : 4, () => ({ e:'🙂', t:'' }));
     list(s.opts, 'התשובות', 4, () => ({ e:'🙂', t:'' }), s.type === 'question');
     list(s.people, 'האנשים', 16, () => ({ n:'', r:s.type === 'staffin' ? 'staff' : 'kid', e:'🙂' }));
-    list(s.songs, 'השירים', 6, () => ({ e:'🎶', t:'', url:'' }));
+    list(s.songs, 'השירים', 8, () => ({ e:'🎶', t:'', url:'' }));
     if (s.a && s.b) { const h = document.createElement('div'); h.className = 'wkh'; h.textContent = 'שני הצדדים'; host.appendChild(h);
       [s.a, s.b].forEach(x => { const r = document.createElement('div'); r.className = 'wkrow'; r.appendChild(emo(x.e, v => x.e = v)); r.appendChild(inp(x.t, v => x.t = v, '')); host.appendChild(r); }); }
   }
@@ -2910,7 +2918,7 @@ function buildDeck(pv){
     if (W.parts.weather) S.push(mk('weather', { title:'איזה יום היום?' }));
     if (W.parts.outside) S.push(mk('outside', { title:'מה מזג האוויר בחוץ?' }));
     if (W.parts.feel) S.push(mk('feel', { title:'איך אני מרגיש היום?' }));
-    if (W.parts.day) S.push(mk('day', { title:'סדר היום', items:day.slice(0, 6) }));
+    if (W.parts.day) S.push(mk('day', { title:'סדר היום', items:day.slice(0, 8) }));
     if (W.parts.nownext) { const a = day[0] || {e:'🧺',t:'מפגש'}, b = day[1] || {e:'📚',t:'שיעור'};
       S.push(mk('nownext', { title:'עכשיו ואחר כך', a:{e:a.e, t:a.t}, b:{e:b.e, t:b.t} })); }
     if (W.parts.stars) S.push(mk('stars', { title:'לוח הכוכבים שלנו', total:5, got:0 }));
@@ -4384,7 +4392,7 @@ function makeSlides(type, ans, forPreview){
   }
   if (type === 'change') { const a = (String(ans.lines || '').trim()) || 'שיעור ספורט', b = String(ans.instead || '').trim();
     return [mk('change', { title:'היום לא יהיה', a:{ e:guessEmoji(a).replace('•','❌'), t:a }, b: b ? { e:guessEmoji(b).replace('•','✨'), t:b } : null })]; }
-  if (type === 'remind') return [mk('remind', { title: t || 'לא לשכוח!', items:(L.length ? L : ['כובע','בקבוק מים']).slice(0, 5).map(x => ({ e:guessEmoji(x).replace('•','📌'), t:x })) })];
+  if (type === 'remind') return [mk('remind', { title: t || 'לא לשכוח!', items:(L.length ? L : ['כובע','בקבוק מים']).slice(0, 8).map(x => ({ e:guessEmoji(x).replace('•','📌'), t:x })) })];
   if (type === 'rules') { const N = String(ans.nos || '').split('\n').map(x => x.trim()).filter(Boolean);
     return [mk('rules', { title:'מה עושים ומה לא', items:(L.length ? L : ['מצביעים']).map(x => ({ e:guessEmoji(x).replace('•','✅'), t:x, ok:true }))
       .concat((N.length ? N : ['צועקים']).map(x => ({ e:guessEmoji(x).replace('•','⛔'), t:x }))) })]; }
@@ -5413,10 +5421,10 @@ function renderMusic(C, s, th, live, wrap){
       box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.click(); } }; }
   } else {
     /* a quiet choice board: same-size tiles, a number on each, laid out by how many songs there are */
-    const L = songs.slice(0, 6), n = L.length, cols = n === 4 ? 2 : Math.min(n, 3), w = n <= 3 ? 236 : n === 4 ? 230 : 200;
+    const L = songs.slice(0, 8), n = L.length, cols = n === 4 ? 2 : n > 6 ? 4 : Math.min(n, 3), w = n <= 3 ? 236 : n === 4 ? 230 : n > 6 ? 196 : 200;
     const row = document.createElement('div'); row.className = 'sgrid';
-    row.style.cssText = 'display:grid;grid-template-columns:repeat(' + cols + ',' + w + 'px);gap:' + (n > 3 ? 14 : 20) + 'px;justify-content:center';
-    L.forEach((so, i) => { const c = document.createElement('div'); c.className = 'song sgt' + (n > 3 ? ' sm' : '');
+    row.style.cssText = 'display:grid;grid-template-columns:repeat(' + cols + ',' + w + 'px);gap:' + (n > 6 ? 12 : n > 3 ? 14 : 20) + 'px;justify-content:center';
+    L.forEach((so, i) => { const c = document.createElement('div'); c.className = 'song sgt' + (n > 3 ? ' sm' : '') + (n > 6 ? ' xs' : '');
       const yi = vid && ytId(so.url);
       c.innerHTML = '<span class="sgn" style="background:' + th.acc + '">' + (i + 1) + '</span>' +
         (vid ? '<span class="sgv"><span class="sgem">' + (so.e || '🎵') + '</span>' + (yi ? '<img src="https://i.ytimg.com/vi/' + yi + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">' : '') +
@@ -5985,7 +5993,7 @@ SOPTS.album = [{k:'n', h:'כמה תמונות', q:'אפשר לשנות בכל ר
   {k:'st', vis:true, h:'המסגרת', q:'"פולארויד": מסגרת לבנה ומעט עקומה, כמו תמונות על מקרר, עם מקום לכיתוב מתחת.', o:[['clean','נקייה'],['polar','פולארויד']], d:'clean'},
   {k:'tt', sw:true, h:'כותרת מעל התמונות', o:[['1','עם'],['0','בלי']], d:'1'}];
 SOPTS.music = [{k:'n', h:'כמה שירים', q:'שיר אחד מופיע גדול. כמה שירים מופיעים כבחירה: התלמידים בוחרים איזה שיר שרים היום, והשקופית מסתדרת לפי המספר.',
-    o:[1,2,3,4,5,6].map(n => [String(n), String(n)]), full:true, num:true, get:s => String(songsOf(s).length),
+    o:[1,2,3,4,5,6,7,8].map(n => [String(n), String(n)]), full:true, num:true, get:s => String(songsOf(s).length),
     set:(s, v) => { const a = songsOf(s), n = +v; s._kept = s._kept || [];
       while (a.length > n) s._kept.unshift(a.pop());
       while (a.length < n) a.push(s._kept.shift() || { e:SONG_E[a.length % 8], t:'', url:'' }); }},
@@ -6078,7 +6086,7 @@ function moreFields(s, out){
       x.onclick = () => { s.items.splice(i, 1); save(); draw(); };
       r.appendChild(x); out.push(r);
     });
-    const max = s.type === 'day' ? 6 : s.type === 'flow' ? FLOWMAX : 4;
+    const max = s.type === 'day' ? 8 : s.type === 'flow' ? FLOWMAX : 4;
     const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד ' + (s.type === 'day' ? 'פעילות' : s.type === 'flow' ? 'צעד' : 'כרטיס');
     if (s.items.length >= max) { a.disabled = true; a.title = 'יותר מ-' + max + ' לא ייכנסו יפה בשקופית אחת'; }
     a.onclick = () => { s.items.push({ e:'🙂', t:'' }); save(); draw(); setTimeout(() => { const l = [...document.querySelectorAll('.irow .inp:not(.tin)')].pop(); if (l) l.focus(); }, 40); };
@@ -6132,7 +6140,7 @@ function moreFields(s, out){
       r.appendChild(e); r.appendChild(t); r.appendChild(x); out.push(r);
       const r2 = document.createElement('div'); r2.className = 'row lrow'; r2.appendChild(u); r2.appendChild(okm); out.push(r2); });
     const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד שיר';
-    if (s.songs.length >= 6) a.disabled = true;
+    if (s.songs.length >= 8) a.disabled = true;
     a.onclick = () => { s.songs.push({ e:'🎶', t:'', url:'' }); save(); draw(); }; out.push(a);
   }
   if (s.type === 'class' || s.type === 'staffin' || s.type === 'kidsin') {
@@ -6172,10 +6180,11 @@ function moreFields(s, out){
 
 /* ============================= the day as a game: drag each activity to its place ============================= */
 function dayGame(C, s, th, live){
-  const list = (s.items || []).slice(0, 6);
+  const list = (s.items || []).slice(0, 8);
   C.innerHTML = '<div style="font-size:36px">' + esc(s.title || 'סדר היום') + '</div>';
-  const slots = document.createElement('div'); slots.style.cssText = 'display:flex;gap:12px';
+  const slots = document.createElement('div'); slots.style.cssText = 'display:flex;gap:12px'; 
   const tray = document.createElement('div'); tray.style.cssText = 'display:flex;gap:12px;min-height:118px;align-items:center;flex-wrap:wrap;justify-content:center';
+  if (list.length > 6) { slots.className = 'dslots8'; tray.classList.add('dtray8'); }
   const lab = (i, n) => s.mark === 'time' ? (i.time || '') : s.mark === 'none' ? '' : (n + 1);
   const holes = list.map((it, n) => { const h = document.createElement('div'); h.className = 'dslot';
     h.innerHTML = (lab(it, n) !== '' ? '<b style="background:' + th.acc + '">' + lab(it, n) + '</b>' : '') + '<span></span>';
@@ -6378,7 +6387,8 @@ function renderDaily(s, C, th, live){
     const list = s.items || [{e:'🧢',t:'כובע'},{e:'💧',t:'בקבוק מים'}];
     C.innerHTML = '<div class="card" style="padding:16px 40px;font-size:40px">' + esc(T || 'לא לשכוח!') + '</div>';
     const row = document.createElement('div'); row.className = 'rmdrow'; row.style.cssText = 'display:flex;gap:16px;flex-wrap:nowrap;justify-content:center;width:100%';
-    list.slice(0, 5).forEach(i => { const c = document.createElement('div'); c.className = 'card rmd'; c.style.cssText = 'padding:18px 16px;flex:0 1 200px;min-width:0;position:relative';
+    const R8 = list.slice(0, 8); if (R8.length > 5) { row.classList.add('rmd8'); row.style.flexWrap = 'wrap'; row.style.gap = '12px'; row.style.maxWidth = '900px'; }
+    R8.forEach(i => { const c = document.createElement('div'); c.className = 'card rmd'; c.style.cssText = 'padding:18px 16px;flex:0 1 200px;min-width:0;position:relative';
       c.innerHTML = '<span class="tick" style="border-color:' + th.acc + '"></span><div style="font-size:70px;line-height:1">' + (i.e || '') + '</div><div style="font-size:26px;margin-top:6px;line-height:1.15;overflow-wrap:anywhere">' + esc(i.t || '') + '</div>';
       if (live) { c.style.cursor = 'pointer'; c.onclick = e => { e.stopPropagation(); c.classList.toggle('done'); c.querySelector('.tick').style.background = c.classList.contains('done') ? th.acc : ''; if (c.classList.contains('done')) say(i.t || ''); }; }
       row.appendChild(c); });
@@ -6388,10 +6398,11 @@ function renderDaily(s, C, th, live){
     const list = s.items || [{e:'🙋',t:'מצביעים',ok:true},{e:'🗣️',t:'צועקים'}];
     C.innerHTML = '<div style="font-size:38px">' + esc(T || 'מה עושים ומה לא') + '</div>';
     const cols = document.createElement('div'); cols.style.cssText = 'display:flex;gap:26px';
+    if (Math.max(list.filter(x => x.ok).length, list.filter(x => !x.ok).length) > 3) cols.className = 'rules5';
     [[true,'כן','#46a302','M5 12l5 5 9-10'],[false,'לא','#e2574c','M6 6l12 12M18 6 6 18']].forEach(([ok, n, c, d]) => {
       const col = document.createElement('div'); col.className = 'card'; col.style.cssText = 'padding:16px 22px;min-width:300px;display:flex;flex-direction:column;gap:10px;border-top:10px solid ' + c;
       col.innerHTML = '<div style="display:flex;align-items:center;gap:10px;justify-content:center;font-size:28px;color:' + c + '"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>' + n + '</div>' +
-        list.filter(x => !!x.ok === ok).slice(0, 3).map(x => '<div style="display:flex;align-items:center;gap:14px;font-size:27px;text-align:right"><span style="font-size:46px">' + (x.e || '') + '</span>' + esc(x.t || '') + '</div>').join('');
+        list.filter(x => !!x.ok === ok).slice(0, 5).map(x => '<div style="display:flex;align-items:center;gap:14px;font-size:27px;text-align:right"><span style="font-size:46px">' + (x.e || '') + '</span>' + esc(x.t || '') + '</div>').join('');
       cols.appendChild(col); });
     C.appendChild(cols);
   }
@@ -7724,6 +7735,11 @@ html:is([data-az="130"],[data-az="150"]) .shead .acct>span:last-child:not(.av){d
 html:is([data-az="130"],[data-az="150"]) .shead .acct{padding:4px}
 /* room for the round corners of the first tab's highlight, as in games */
 .gtabs{padding-inline-start:6px!important;margin-inline-start:12px!important}
+/* songs without the YouTube mark (owner): no red badge on tiles, a plain round play button on the big player */
+.slide .sgt .sgv .ytp{display:none!important}
+.slide .ytcard .ytplay{width:86px!important;height:86px!important;border-radius:50%!important;background:rgba(255,255,255,.94)!important}
+.slide .ytcard .ytplay svg path{fill:#22323c}
+.slide .ytcard .ytbar i{background:#fff!important}
 /* the plus in every "new" button is drawn, not typed: the same bold white plus on every device */
 .bigplus{font-size:0!important;display:inline-grid!important;place-items:center;vertical-align:middle}
 .bigplus::before{content:'';width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16M4 12h16' stroke='%23000' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16M4 12h16' stroke='%23000' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
