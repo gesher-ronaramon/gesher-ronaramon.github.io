@@ -3228,6 +3228,7 @@ function placeBar(){
   B('A<sup style="font-size:10px">+</sup>', () => { el.size = Math.min(el.size + 6, 120); up(); }, 'גדול יותר');
   B('A<sup style="font-size:9px">−</sup>',  () => { el.size = Math.max(el.size - 6, 12); up(); }, 'קטן יותר');
   if (el.kind === 'text') B('<b style="font-family:Georgia,serif">B</b>', () => { el.bold = !el.bold; up(); }, 'מודגש');
+  if (el.kind === 'sticker' && isPhotoV(el.text)) B(ic('layout') + '<span class="fbl">חיתוך</span>', () => fitPic(el.text, v => { if (v) { el.text = v; up(); } }), 'חיתוך ומיקום התמונה');
   if (el.kind === 'sticker') B(ic('image') + '<span class="fbl">החלפה</span>', () => openPic({ title:'במה להחליף?', value:el.text, onPick:v => { if (v) { el.text = v; up(); } } }), 'החלפת התמונה');
   const sw = document.createElement('div');
   sw.style.cssText = 'display:flex;gap:5px;align-items:center;background:#354855;border-radius:9px;height:34px;padding:0 9px';
@@ -5246,19 +5247,19 @@ function cropPhoto(img, cb){
   m.querySelector('.yes').focus();
 }
 /* how a photo sits in its place on the slide: a frame shape, then drag and zoom. "כל התמונה" keeps it whole */
-const FITS = [['all','כל התמונה',0],['sq','ריבוע',1],['wide','רחב',1.5],['tall','גבוה',.75]];
+const FITS = [['all','כל התמונה',0],['sq','ריבוע',1],['wide','רחב',1.5],['tall','גבוה',.75],['free','חופשי',-1]];
 function fitPic(v, cb){
   const base = picBase(v), old = picCut(v), im0 = new Image();
   im0.onerror = () => cb(base);
   im0.onload = () => {
     const ca = +((im0.naturalWidth || 1) / (im0.naturalHeight || 1)).toFixed(4);
     let F = old ? old.F : 1, p = old ? { cx:old.cx, cy:old.cy, cz:old.cz } : { cx:.5, cy:.5, cz:1 };
-    let shape = old ? (FITS.find(f => f[2] && Math.abs(f[2] - F) < .01) || FITS[1])[0] : 'sq';
+    let shape = old ? (FITS.find(f => f[2] > 0 && Math.abs(f[2] - F) < .01) || ['free'])[0] : 'sq';
     const scrim = document.createElement('div'); scrim.className = 'scrim';
     const m = document.createElement('div'); m.className = 'ask crop fitpic'; scrim.appendChild(m); document.body.appendChild(scrim);
-    m.innerHTML = '<h3>איך התמונה תיראה בשקופית</h3><p>בוחרים צורה, גוררים כדי להזיז ומגדילים עם הפס. מה שבתוך המסגרת יופיע בשקופית.</p>' +
-      '<div class="fitseg" role="radiogroup" aria-label="צורת התמונה">' + FITS.map(([k, n, f]) => '<button type="button" role="radio" data-f="' + k + '"><i style="' + (f ? 'aspect-ratio:' + f : 'aspect-ratio:' + Math.max(.6, Math.min(1.7, ca)) + ';border-style:dashed') + '"></i>' + n + '</button>').join('') + '</div>' +
-      '<div class="fitv" tabindex="0" aria-label="התמונה במסגרת. החצים מזיזים, פלוס ומינוס משנים את הגודל"><div class="fitf"><img alt="" draggable="false" src="' + base + '"></div></div>' +
+    m.innerHTML = '<h3>איך התמונה תיראה בשקופית</h3><p>בוחרים צורה, גוררים כדי להזיז ומגדילים עם הפס. ב״חופשי״ מושכים פינה של המסגרת לכל צורה שרוצים.</p>' +
+      '<div class="fitseg" role="radiogroup" aria-label="צורת התמונה">' + FITS.map(([k, n, f]) => '<button type="button" role="radio" data-f="' + k + '"><i class="' + (f < 0 ? 'ffree' : '') + '" style="' + (f > 0 ? 'aspect-ratio:' + f : f < 0 ? 'aspect-ratio:1.2' : 'aspect-ratio:' + Math.max(.6, Math.min(1.7, ca)) + ';border-style:dashed') + '"></i>' + n + '</button>').join('') + '</div>' +
+      '<div class="fitv" tabindex="0" aria-label="התמונה במסגרת. החצים מזיזים, פלוס ומינוס משנים את הגודל"><div class="fitf"><div class="fitc"><img alt="" draggable="false" src="' + base + '"></div>' + ['tl','tr','bl','br'].map(k => '<span class="fith ' + k + '" aria-hidden="true"></span>').join('') + '</div></div>' +
       '<div class="cropz"><span aria-hidden="true">' + ic('image') + '</span><input type="range" min="1" max="4" step="0.01" aria-label="הגדלה"><span class="big" aria-hidden="true">' + ic('image') + '</span></div>' +
       '<div class="fitlook" aria-hidden="true"><span>כך זה ייראה בשקופית:</span><b class="fitmini"></b></div>' +
       '<div class="row2"><button class="no">ביטול</button><button class="yes">לשים את התמונה</button></div>';
@@ -5266,14 +5267,20 @@ function fitPic(v, cb){
     const V = m.querySelector('.fitv'), fr = m.querySelector('.fitf'), img = fr.querySelector('img'), rg = m.querySelector('input'), mini = m.querySelector('.fitmini');
     const val = () => shape === 'all' ? base : base + '#c=' + [p.cx, p.cy, p.cz].map(n => +n.toFixed(4)).join(',') + ',' + ca + ',' + F;
     const paint = () => { const all = shape === 'all', MAXW = 300, MAXH = 220, f = all ? ca : F;
-      const w = Math.min(MAXW, MAXH * f), h = w / f; fr.style.width = w + 'px'; fr.style.height = h + 'px'; V.classList.toggle('whole', all); rg.disabled = all;
+      const w = Math.min(MAXW + 120, MAXH * f), h = w / f; fr.style.width = w + 'px'; fr.style.height = h + 'px'; V.classList.toggle('whole', all); V.classList.toggle('free', shape === 'free'); rg.disabled = all;
       m.querySelector('.cropz').classList.toggle('off', all);
       if (all) Object.assign(img.style, { width:'100%', height:'100%', left:'0', top:'0' });
       else { p.cz = Math.max(1, Math.min(4, p.cz)); const b = cutBox({ cx:p.cx, cy:p.cy, cz:p.cz, ca, F }); p.cx = (.5 - b.x) / b.w; p.cy = (.5 - b.y) / b.h;
         Object.assign(img.style, { width:b.w * 100 + '%', height:b.h * 100 + '%', left:b.x * 100 + '%', top:b.y * 100 + '%' }); rg.value = p.cz; }
       m.querySelectorAll('.fitseg button').forEach(b => { const on = b.dataset.f === shape; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
       mini.innerHTML = picHTML(val()); };
-    m.querySelectorAll('.fitseg button').forEach(b => b.onclick = () => { shape = b.dataset.f; const f = FITS.find(x => x[0] === shape)[2]; if (f) F = f; paint(); });
+    m.querySelectorAll('.fitseg button').forEach(b => b.onclick = () => { shape = b.dataset.f; const f = FITS.find(x => x[0] === shape)[2]; if (f > 0) F = f; else if (f < 0) F = Math.max(.34, Math.min(3, F)); paint(); });
+    /* free: pull a corner and the frame takes any shape, from tall to wide */
+    fr.querySelectorAll('.fith').forEach(h => h.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
+      const r = fr.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const mv = ev => { const w = Math.max(40, 2 * Math.abs(ev.clientX - cx)), hh = Math.max(40, 2 * Math.abs(ev.clientY - cy)); F = +Math.max(.34, Math.min(3, w / hh)).toFixed(3); paint(); };
+      const st = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', st); h.removeEventListener('pointercancel', st); };
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', st); h.addEventListener('pointercancel', st); }));
     rg.oninput = () => { p.cz = +rg.value; paint(); };
     const by = (dx, dy) => { if (shape === 'all') return; const b = cutBox({ cx:p.cx, cy:p.cy, cz:p.cz, ca, F }), r = fr.getBoundingClientRect(); p.cx -= dx / r.width / b.w; p.cy -= dy / r.height / b.h; paint(); };
     const on = new Map(); let pinch = 0; const gap = () => { const [a, b] = [...on.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -6529,7 +6536,7 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 .el .btxt{white-space:pre}
 </style>
 <style id="fitpic">
-.pic.pcut{position:relative;display:inline-block;height:1em;max-width:1.6em;overflow:hidden;vertical-align:middle;border-radius:.1em;flex:none}
+.pic.pcut{position:relative;display:inline-block;height:1em;max-width:none;overflow:hidden;vertical-align:middle;border-radius:.1em;flex:none}
 .pic.pcut img{position:absolute;max-width:none;max-height:none;object-fit:fill;display:block;pointer-events:none}
 .ask.fitpic{width:min(540px,calc(100vw - 24px))}
 .fitseg{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
@@ -6539,9 +6546,16 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 .fitseg button.on{border-color:#1cb0f6;background:#eaf7ff;color:#0e6f9c;box-shadow:0 3px 0 #9fd8f5}
 .fitv{display:grid;place-items:center;height:250px;margin:12px 0 8px;border-radius:18px;background:repeating-conic-gradient(#eef3f6 0 25%,#f8fbfc 0 50%) 0 0/20px 20px;touch-action:none;cursor:grab;outline-offset:4px}
 .fitv.on{cursor:grabbing}.fitv.whole{cursor:default}
-.fitf{position:relative;overflow:hidden;border-radius:10px;box-shadow:0 0 0 4px #fff,0 8px 20px rgba(20,40,55,.28);transition:width .25s cubic-bezier(.2,.85,.25,1),height .25s cubic-bezier(.2,.85,.25,1)}
+.fitf{position:relative;border-radius:10px;box-shadow:0 0 0 4px #fff,0 8px 20px rgba(20,40,55,.28);transition:width .25s cubic-bezier(.2,.85,.25,1),height .25s cubic-bezier(.2,.85,.25,1)}
 .fitf img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .cropz.off{opacity:.35}
+.fitpic .cropz{direction:ltr}
+.fitseg button i.ffree{border-style:dashed;border-radius:2px}
+.fith{position:absolute;width:26px;height:26px;display:none;z-index:2;touch-action:none}
+.fith:after{content:'';position:absolute;inset:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #1cb0f6,0 2px 6px rgba(0,0,0,.3)}
+.fitv.free .fith{display:block}
+.fitc{position:absolute;inset:0;overflow:hidden;border-radius:10px}
+.fith.tl{top:-13px;left:-13px;cursor:nwse-resize}.fith.br{bottom:-13px;right:-13px;cursor:nwse-resize}.fith.tr{top:-13px;right:-13px;cursor:nesw-resize}.fith.bl{bottom:-13px;left:-13px;cursor:nesw-resize}
 .fitlook{display:flex;align-items:center;justify-content:center;gap:10px;color:#5b7180;font-size:14px;font-weight:600;margin-bottom:6px}
 .fitmini{font-size:56px;line-height:1;display:inline-flex}
 @media (prefers-reduced-motion:reduce){.fitf{transition:none}}
