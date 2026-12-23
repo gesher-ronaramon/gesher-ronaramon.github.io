@@ -5587,10 +5587,13 @@ function pplFit(g, t){
       const ph = v.querySelector('.avpic[data-k]'); if (ph) ph.style.fontSize = ((a - 10) * +ph.dataset.k).toFixed(1) + 'px'; }
     const nm = c.querySelector('.pn'); if (nm) nm.style.fontSize = fs + 'px'; });
 }
+/* symbols are drawn from the 500px file, sharp on a projector; offline, the 300px one already seen comes back */
+function hiPic(u){ return /static\.arasaac\.org\/pictograms\/\d+\/\d+_300\.png$/.test(u) ? u.replace(/_300\.png$/, '_500.png') : u; }
+function hiBack(u){ const h = hiPic(u); return h === u ? '' : ' onerror="this.onerror=null;this.src=\'' + u + '\'"'; }
 function picHTML(v, fb){ v = emoFix(v); if (!isPic(v)) return esc(v || fb || ''); const c = picCut(v);
-  if (!c) return '<img class="pic" src="' + v + '" alt="">';
+  if (!c) return '<img class="pic" src="' + hiPic(v) + '"' + hiBack(v) + ' alt="">';
   const b = cutBox(c), q = n => (n * 100).toFixed(2) + '%';
-  return '<span class="pic pcut" style="width:' + c.F.toFixed(3) + 'em"><img src="' + picBase(v) + '" alt="" draggable="false" style="width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '"></span>'; }
+  return '<span class="pic pcut" style="width:' + c.F.toFixed(3) + 'em"><img src="' + hiPic(picBase(v)) + '"' + hiBack(picBase(v)) + ' alt="" draggable="false" style="width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '"></span>'; }
 const symURL = id => 'https://static.arasaac.org/pictograms/' + id + '/' + id + '_300.png';
 const SYMSRC={'כאב ובריאות':'כאב בטן 28765 28766 10264|כאב ראש 28753 28754|כאב אוזניים 28777|כאב גרון 28761 28762|כאב שיניים 28757 28758 10263|כאב גב 28785 28786|כאב 2367|חום 5470 28729|חולה 3308 28741|להקיא 2777 28739|שיעול 35585|להשתעל 3406 26507|להתעטש 35965|נזלת 25249|סחרחורת 35569|בחילה 38403 38404|שלשול 7023|עצירות 7097 28737|דימום 39616|פלסטר 8331|אלרגיה 31662 31823|לנוח 31937 28649|תרופה 2855 30119|לקחת תרופה 30120|רופא 2467|אחות 35307|מדחום 32051|להזיע 8469|קר 35557 26865|חם 28655 26716|עייף 31925',
 'רגשות':'שמח 3250 3245|עצוב 31939 2606|כועס 31884 21820|מפחד 31896 2261|מופתע 32170|משועמם 31744|עצבני 38930 37176|רגוע 37828|מתבייש 31750|ביישן 8707|גאה 31408|מאוהב 31995|מבולבל 31855|מודאג 26985|בודד 39247|קנאי 30630|נרגש 39090|לבכות 32298 28645|לצחוק 13354|לצעוק 4686 31125',
@@ -5940,7 +5943,9 @@ function renderMusic(C, s, th, live, wrap){
   else if (vid && yid0) {
     /* like a video placed in PowerPoint: the clip's picture sits in the slide and plays right there */
     const box = document.createElement('div'); box.className = 'card ytcard';
-    box.innerHTML = '<img src="https://i.ytimg.com/vi/' + yid0 + '/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">' +
+    /* the clip's big picture (1280px) when it has one, sharp on a projector; else the usual one */
+    const hq = 'https://i.ytimg.com/vi/' + yid0 + '/hqdefault.jpg';
+    box.innerHTML = '<img src="https://i.ytimg.com/vi/' + yid0 + '/maxresdefault.jpg" alt="" loading="lazy" onload="if(this.naturalWidth<200&&!this.dataset.hq){this.dataset.hq=1;this.src=\'' + hq + '\'}" onerror="if(this.dataset.hq)this.remove();else{this.dataset.hq=1;this.src=\'' + hq + '\'}">' +
       '<span class="ytplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>' +
       (songs[0].t && s.nm !== '0' ? '<b class="ytcap">' + esc(songs[0].t) + '</b>' : '');
     C.appendChild(box);
@@ -6148,7 +6153,7 @@ function albumPicHTML(v, w, h, i){
   const c = picCut(v);
   if (!c) return '<img class="albcov" src="' + picBase(v) + '" alt="" draggable="false">';
   const b = cutBox(Object.assign({}, c, { F:w / h })), q = n => (n * 100).toFixed(2) + '%';
-  return '<img src="' + picBase(v) + '" alt="" draggable="false" style="position:absolute;width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '">';
+  return '<img src="' + hiPic(picBase(v)) + '"' + hiBack(picBase(v)) + ' alt="" draggable="false" style="position:absolute;width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '">';
 }
 /* the ready pictures that wait in an empty place: soft little landscapes, each one different */
 function albumPH(i){
