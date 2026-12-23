@@ -4164,6 +4164,33 @@ function dayMake(s, i){
 function dayOpen(s, i){ const k = dayMake(s, i); cur = k; sel = null; panel = 'type'; panelAnim = true; save(); draw();
   requestAnimationFrame(() => document.querySelectorAll('.panel').forEach(p => { p.scrollTop = 0; })); }
 /* on a day's own schedule slide: which day it is, and the way on to the next day */
+/* the schedule of one day, copied to all the other days or only to some of them */
+function dayCopyAsk(ws, i, s){
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; const m = document.createElement('div'); m.className = 'ask dcopy'; scrim.appendChild(m); document.body.appendChild(scrim);
+  const others = DAYN.map((_, n) => n).filter(n => n !== i), pick = new Set(others);
+  const paint = () => {
+    m.innerHTML = '<h3>להעתיק את סדר היום של יום ' + DAYN[i] + '</h3><p>הפעילויות, השעות והמראה יועתקו לימים שבוחרים. בימים שכבר יש בהם סדר יום, הוא יוחלף. אפשר לבטל עם הכפתור ↶ למעלה.</p>' +
+      '<button type="button" class="b dcall' + (pick.size === others.length ? ' on' : '') + '" aria-pressed="' + (pick.size === others.length) + '">' + ic('check') + 'כל הימים</button>' +
+      '<div class="dcdays">' + others.map(n => { const has = daySeq(ws, n).some(z => z.type === 'day'); return '<button type="button" class="b dcd' + (pick.has(n) ? ' on' : '') + '" aria-pressed="' + pick.has(n) + '" data-n="' + n + '" style="--dc:' + DCOL[n % DCOL.length] + '"><b>' + DAYN[n] + '</b><small>' + (has ? 'יוחלף' : 'חדש') + '</small></button>'; }).join('') + '</div>' +
+      '<div class="row2"><button type="button" class="no" data-x>ביטול</button><button type="button" class="pri" data-ok' + (pick.size ? '' : ' disabled') + '>' + (pick.size ? 'להעתיק ל־' + pick.size + (pick.size > 1 ? ' ימים' : ' יום') : 'בוחרים ימים') + '</button></div>';
+    m.querySelector('.dcall').onclick = () => { if (pick.size === others.length) pick.clear(); else others.forEach(n => pick.add(n)); paint(); m.querySelector('.dcall').focus(); };
+    m.querySelectorAll('.dcd').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (pick.has(n)) pick.delete(n); else pick.add(n); paint(); const f = m.querySelector('.dcd[data-n="' + n + '"]'); if (f) f.focus(); });
+    m.querySelector('[data-ok]').onclick = () => { if (!pick.size) return; shut(scrim); dayCopyTo(ws, i, s, [...pick].sort()); };
+  };
+  paint(); wireDialog(scrim, m, 'להעתיק סדר יום');
+  scrim.onclick = e => { if (e.target === scrim || e.target.closest('[data-x]')) shut(scrim); };
+}
+function dayCopyTo(ws, i, s, days){
+  const SKIP = new Set(['id','title','els','_dayOf','_dayN','lay']);
+  days.forEach(n => {
+    let t = daySeq(ws, n).find(z => z.type === 'day');
+    if (!t) { const k = dayMake(ws, n); t = D.slides[k]; if (t.type !== 'day') return; }
+    Object.keys(t).forEach(k => { if (!SKIP.has(k)) delete t[k]; });
+    Object.keys(s).forEach(k => { if (!SKIP.has(k)) t[k] = JSON.parse(JSON.stringify(s[k])); });
+    t.title = (s.title || 'סדר היום').split('יום ' + DAYN[i]).join('יום ' + DAYN[n]);
+  });
+  dayNorm(); save(); draw(); toast('סדר היום הועתק ל' + (days.length === 1 ? 'יום ' + DAYN[days[0]] : days.length + ' ימים') + '. אפשר לשנות כל יום בנפרד.');
+}
 function dayNav(s){
   const w = slideById(s._dayOf), ws = w >= 0 ? D.slides[w] : null; if (!ws || !ws.dayGo) return null;
   const i = dayI(ws, s); if (i < 0) return null;
@@ -4172,6 +4199,8 @@ function dayNav(s){
   box.innerHTML = '<div class="djnow"><span class="djd">' + DAYN[i] + '</span><div><b>' + (seq.length > 1 ? 'יום ' + DAYN[i] + ', שקופית ' + (k + 1) + ' מתוך ' + seq.length : 'סדר היום של יום ' + DAYN[i]) + '</b><i>' + (k > 0 ? 'בהצגה היא באה אחרי השקופית הקודמת של היום הזה' : 'משנים כאן את הפעילויות של היום הזה') + '</i></div></div>';
   const add = document.createElement('button'); add.type = 'button'; add.className = 'b djadd'; add.innerHTML = ic('plus') + '<span>עוד שקופית ליום ' + DAYN[i] + '</span>';
   add.onclick = () => dayAddMore(ws, i); box.appendChild(add);
+  if (s.type === 'day') { const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'b djcopy'; cp.innerHTML = ic('copy') + '<span>להעתיק לימים אחרים</span>';
+    cp.onclick = () => dayCopyAsk(ws, i, s); box.appendChild(cp); }
   const row = document.createElement('div'); row.className = 'djgo';
   const back = document.createElement('button'); back.type = 'button'; back.className = 'b'; back.textContent = 'לכל הימים';
   back.onclick = () => { cur = w; sel = null; panel = 'type'; panelAnim = true; draw(); }; row.appendChild(back);
@@ -5444,7 +5473,13 @@ function symAll(){
     return out; }).catch(() => null).finally(() => { symAllP = null; });
   return symAllP;
 }
-let symView = 'ready';
+let symView = null;
+/* the symbols picked lately, newest first, kept on this device */
+const SYMREC = 'gesher-sym-recent';
+function symRecent(){ try { const L = JSON.parse(localStorage.getItem(SYMREC) || '[]'); return Array.isArray(L) ? L.filter(x => Array.isArray(x) && /^\d+$/.test(String(x[0]))) : []; } catch (e) { return []; } }
+function symRemember(v, n){ const m = /arasaac\.org\/pictograms\/(\d+)\//.exec(String(v || '')); if (!m) return;
+  const id = +m[1], L = symRecent().filter(x => +x[0] !== id); L.unshift([id, String(n || '').slice(0, 40)]);
+  try { localStorage.setItem(SYMREC, JSON.stringify(L.slice(0, 40))); } catch (e) {} }
 let picTab = 'emo', stFolder = '';
 const PTABS = [['up','האחסון שלי'],['emo','אימוג׳ים'],['sym','סמלים']];
 function openPic(o){
@@ -5455,10 +5490,10 @@ function openPic(o){
   scrim.appendChild(m); document.body.appendChild(scrim);
   wireDialog(scrim, m, 'בחירת תמונה, סמל או אימוג׳י');
   scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
-  const done = v => { shut(scrim); if (!isPhotoV(v) || o.fit === false) return o.onPick(v);
+  const done = v => { shut(scrim); if (chosen && chosen.v === v) symRemember(v, chosen.n); if (!isPhotoV(v) || o.fit === false) return o.onPick(v);
     const was = o.value && picBase(o.value) === picBase(v) ? o.value : v;
     setTimeout(() => fitPic(was, out => { if (out) o.onPick(out); }, o.fitF ? { F:o.fitF } : null), 280); };
-  body.prev = null;
+  body.prev = null; symView = null;
   let q = '', seq = 0, chosen = null, extraF = [];
   /* pressing only marks a picture; "ייבוא" brings it in. Choosing again replaces the mark */
   const markAll = () => { m.querySelectorAll('.picbody [data-v]').forEach(b => { const on = !!chosen && b.dataset.v === chosen.v; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } });
@@ -5561,9 +5596,13 @@ function openPic(o){
       }
       if (!t) {
         /* topics to pick: the ready ones, every topic of the whole library, and all of it, scrolled endlessly */
-        const chips = '<div class="symchips" role="tablist" aria-label="נושאים">' + [['ready','מוכנים'], ...SYMGRP.map((g, k) => [String(k), g.n]), ['all','הכול']].map(([k, n]) =>
+        const REC = symRecent(); if (symView === null || (symView === 'recent' && !REC.length)) symView = REC.length ? 'recent' : 'ready';
+        const chips = '<div class="symchips" role="tablist" aria-label="נושאים">' + (REC.length ? [['recent','\u{1F552} לאחרונה']] : []).concat([['ready','מוכנים'], ...SYMGRP.map((g, k) => [String(k), g.n]), ['all','הכול']]).map(([k, n]) =>
           '<button type="button" role="tab" class="b' + (symView === k ? ' on' : '') + '" aria-selected="' + (symView === k) + '" data-sv="' + k + '">' + esc(n) + '</button>').join('') + '</div>';
-        if (symView === 'ready') { G.innerHTML = chips + Object.keys(SYMSRC).map(c => sec(c, SYMS.filter(x => x.c === c).map(symBtn).join(''))).join(''); }
+        if (symView === 'recent') { G.innerHTML = chips + sec('בחרתם לאחרונה', REC.map(x => symBtn({ id:x[0], n:x[1] })).join('')) +
+            '<p class="symrecx"><button type="button" class="b" data-recx>לנקות את הרשימה</button></p>';
+          G.querySelector('[data-recx]').onclick = e => { e.stopPropagation(); try { localStorage.removeItem(SYMREC); } catch (er) {} symView = 'ready'; paint(); }; }
+        else if (symView === 'ready') { G.innerHTML = chips + Object.keys(SYMSRC).map(c => sec(c, SYMS.filter(x => x.c === c).map(symBtn).join(''))).join(''); }
         else {
           G.innerHTML = chips + '<p class="picnone">טוענים את כל הסמלים…</p>';
           const L0 = await symAll(); if (my !== seq || !G.isConnected) return;
@@ -6358,15 +6397,38 @@ function tPick(val, onset, label){
   b.onclick = e => { e.stopPropagation(); const open = document.querySelector('.tpop'); if (open) { open.remove(); if (open._for === b) return; }
     const [h0, m0] = String(b.value || '08:00').split(':').map(Number); let h = isNaN(h0) ? 8 : h0, m = isNaN(m0) ? 0 : m0;
     const w = document.createElement('div'); w.className = 'tpop'; w._for = b; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', label || 'שעה');
-    const draw2 = () => { const two = n => String(n).padStart(2, '0');
-      w.innerHTML = '<div class="tph"><b>' + two(h) + ':' + two(m) + '</b></div><div class="tplab">שעה</div><div class="tpg h">' +
-        Array.from({ length:24 }, (_, i) => (i + 6) % 24).map(i => '<button type="button" class="b' + (i === h ? ' on' : '') + '" data-h="' + i + '">' + two(i) + '</button>').join('') +
-        '</div><div class="tplab">דקות</div><div class="tpg m">' + Array.from({ length:12 }, (_, i) => i * 5).map(i => '<button type="button" class="b' + (i === m ? ' on' : '') + '" data-m="' + i + '">' + two(i) + '</button>').join('') + '</div>';
-      w.querySelectorAll('[data-h]').forEach(x => x.onclick = ev => { ev.stopPropagation(); h = +x.dataset.h; set(false); });
-      w.querySelectorAll('[data-m]').forEach(x => x.onclick = ev => { ev.stopPropagation(); m = +x.dataset.m; set(true); });
-      const f = w.querySelector('.on'); if (f) setTimeout(() => f.focus(), 0); };
-    const set = close => { const v = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); show(v); onset(v); if (close) { w.remove(); b.focus(); } else draw2(); };
-    draw2(); document.body.appendChild(w);
+    const two = n => String(n).padStart(2, '0');
+    const UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const DN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    w.innerHTML = '<div class="tpw">' +
+      '<div class="tpc"><button type="button" class="tpa" data-d="h1" aria-label="שעה אחת יותר">' + UP + '</button><input class="tpi" data-k="h" inputmode="numeric" maxlength="2" aria-label="שעה" value="' + two(h) + '"><button type="button" class="tpa" data-d="h-1" aria-label="שעה אחת פחות">' + DN + '</button></div>' +
+      '<b class="tpcol">:</b>' +
+      '<div class="tpc"><button type="button" class="tpa" data-d="m1" aria-label="דקה אחת יותר">' + UP + '</button><input class="tpi" data-k="m" inputmode="numeric" maxlength="2" aria-label="דקות" value="' + two(m) + '"><button type="button" class="tpa" data-d="m-1" aria-label="דקה אחת פחות">' + DN + '</button></div>' +
+      '</div><div class="tpq">' + [0, 15, 30, 45].map(i => '<button type="button" class="b" data-m="' + i + '">:' + two(i) + '</button>').join('') + '</div>' +
+      '<button type="button" class="b pri tpok">אישור</button>';
+    const iH = w.querySelector('[data-k="h"]'), iM = w.querySelector('[data-k="m"]');
+    const paint = () => { if (document.activeElement !== iH) iH.value = two(h); if (document.activeElement !== iM) iM.value = two(m);
+      w.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', +x.dataset.m === m)); };
+    const set = close => { const v = two(h) + ':' + two(m); show(v); onset(v); paint(); if (close) { w.remove(); b.focus(); } };
+    const step = (k, d) => { if (k === 'h') h = (h + d + 24) % 24; else { m += d; if (m > 59) { m = 0; h = (h + 1) % 24; } if (m < 0) { m = 59; h = (h + 23) % 24; } } iH.value = two(h); iM.value = two(m); set(false); };
+    w.querySelectorAll('[data-d]').forEach(x => { const k = x.dataset.d[0], d = +x.dataset.d.slice(1); let t1, t2;
+      const stop = () => { clearTimeout(t1); clearInterval(t2); };
+      x.onpointerdown = ev => { ev.preventDefault(); ev.stopPropagation(); step(k, d); t1 = setTimeout(() => t2 = setInterval(() => step(k, d), 90), 420); };
+      x.onpointerup = x.onpointerleave = x.onpointercancel = stop;
+      x.onclick = ev => { ev.stopPropagation(); if (ev.detail === 0) step(k, d); }; });
+    w.querySelectorAll('[data-m]').forEach(x => x.onclick = ev => { ev.stopPropagation(); m = +x.dataset.m; iM.value = two(m); set(false); });
+    [iH, iM].forEach(inp => { const k = inp.dataset.k, max = k === 'h' ? 23 : 59;
+      inp.onfocus = () => setTimeout(() => inp.select(), 0);
+      inp.oninput = () => { const d = inp.value.replace(/\D/g, '').slice(0, 2); inp.value = d; if (d === '') return;
+        let n = +d; if (n > max) { n = max; inp.value = String(max); } if (k === 'h') h = n; else m = n; set(false);
+        if (k === 'h' && (d.length === 2 || n > 2)) iM.focus(); };
+      inp.onblur = () => { inp.value = two(k === 'h' ? h : m); };
+      inp.onkeydown = ev => { if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); step(k, ev.key === 'ArrowUp' ? 1 : -1); }
+        if (ev.key === 'Enter') { ev.preventDefault(); set(true); }
+        if (ev.key === 'Backspace' && k === 'm' && inp.value === '') { ev.preventDefault(); iH.focus(); } }; });
+    w.querySelector('.tpok').onclick = ev => { ev.stopPropagation(); set(true); };
+    paint(); setTimeout(() => { if (matchMedia('(pointer:fine)').matches) iH.focus(); }, 0);
+    document.body.appendChild(w);
     const rc = b.getBoundingClientRect(), H = w.offsetHeight;
     w.style.top = (rc.bottom + 6 + H > innerHeight - 8 ? Math.max(8, rc.top - H - 6) : rc.bottom + 6) + 'px';
     w.style.left = Math.max(8, Math.min(innerWidth - w.offsetWidth - 8, rc.right - w.offsetWidth)) + 'px';
@@ -8211,16 +8273,19 @@ body.pwide .panel{width:480px}
 .tpk svg{width:17px;height:17px;color:var(--blue)}
 .tpk.empty b{color:var(--mute);font-weight:700}
 .tpk b{font-variant-numeric:tabular-nums}
-.tpop{position:fixed;z-index:3000;width:280px;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;box-shadow:0 14px 34px rgba(20,40,55,.18);padding:12px;animation:tpin .18s cubic-bezier(.3,.9,.3,1.3)}
+.tpop{position:fixed;z-index:3000;width:236px;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;box-shadow:0 14px 34px rgba(20,40,55,.18);padding:12px;animation:tpin .18s cubic-bezier(.3,.9,.3,1.3)}
 @keyframes tpin{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
-.tpop .tph{text-align:center;font-size:28px;font-weight:900;direction:ltr;color:var(--blue);padding:0 0 6px;font-variant-numeric:tabular-nums}
-.tpop .tplab{font-size:12px;font-weight:800;color:var(--mute);margin:6px 2px 6px}
-.tpop .tpg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;direction:ltr}
-.tpop .tpg .b{height:34px;padding:0;border-radius:10px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
-.tpop .tpg .b.on{background:var(--blue);color:#fff;border-color:var(--blue-d,#1899d6);box-shadow:0 3px 0 var(--blue-d,#1899d6)}
-.ddp{height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 12px 0 10px;border-radius:14px;font-weight:800;font-size:15px;color:var(--ink)}
-.ddp svg{width:16px;height:16px;color:var(--mute)}
-.menu.ddm button{gap:8px}.menu.ddm .ddsp{width:18px;display:inline-block}
+.tpop .tpw{display:flex;align-items:center;justify-content:center;gap:4px;direction:ltr;padding:2px 0 10px}
+.tpop .tpc{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tpop .tpa{width:64px;height:30px;border:0;background:none;border-radius:10px;color:var(--mute);cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+.tpop .tpa:hover{background:#eef8ff;color:var(--blue)}.tpop .tpa svg{width:22px;height:22px}
+.tpop .tpi{width:72px;height:62px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;text-align:center;font-family:inherit;font-size:34px;font-weight:900;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;background:#fff;padding:0;outline:none;caret-color:var(--blue)}
+.tpop .tpi:focus{border-color:var(--blue);background:#f3fbff;color:var(--blue)}
+.tpop .tpcol{font-size:32px;font-weight:900;color:var(--mute);padding:0 2px}
+.tpop .tpq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;direction:ltr;margin-bottom:10px}
+.tpop .tpq .b{height:34px;padding:0;border-radius:10px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.tpop .tpq .b.on{background:#eef8ff;border-color:#9fd8f7;color:#1376a8}
+.tpop .tpok{width:100%;height:42px;border-radius:14px;font-weight:800}
 .tfill .tpk,.tfill .ddp{height:38px}
 .ilist{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
 .ilist .irow{margin:0}
@@ -8237,6 +8302,15 @@ body.pwide .panel{width:480px}
 .symchips .b.on{background:var(--blue);color:#fff;border-color:#1899d6;box-shadow:0 3px 0 #1899d6}
 .symn{font-size:12px;font-weight:700;color:var(--mute);margin-inline-start:6px}
 .symmore{height:40px}
+.djcopy{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;margin-top:8px;font-weight:800;font-size:14px}
+.ask.dcopy{max-width:460px}
+.ask.dcopy .dcall{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:99px;font-weight:800;margin:4px 0 10px}
+.ask.dcopy .dcall svg{width:16px;height:16px;opacity:.25}.ask.dcopy .dcall.on{background:#eef8ff;border-color:#9fd8f7;color:#1376a8}.ask.dcopy .dcall.on svg{opacity:1}
+.ask.dcopy .dcdays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.ask.dcopy .dcd{height:62px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ask.dcopy .dcd b{font-size:17px}.ask.dcopy .dcd small{font-size:11px;font-weight:700;opacity:.7}
+.ask.dcopy .dcd.on{background:color-mix(in srgb,var(--dc) 14%,#fff);border-color:var(--dc);box-shadow:0 4px 0 color-mix(in srgb,var(--dc) 60%,#fff);color:color-mix(in srgb,var(--dc) 65%,#123)}
+.symrecx{text-align:center;margin:6px 0 4px}.symrecx .b{height:34px;padding:0 14px;border-radius:12px;font-size:13px;font-weight:700;color:var(--mute)}
 </style>
 </body>
 
