@@ -7182,7 +7182,8 @@ function launchGame(g,from){
  ${g.focus?`<div class="pfocus">${esc(g.focus)}</div>`:''}
  <div class="pin" id="pinw"><button class="pb" id="p-s" aria-label="השמעת ההוראה">${ic('snd')}</button><span id="pin">${esc(g.instr)}</span></div>
  <div id="stage"></div>`;
- pl.hidden=false;document.body.style.overflow='hidden';
+ if(pl.hidden)playOpener=document.activeElement;
+ pl.hidden=false;document.body.style.overflow='hidden';playBehind(true);
  try{if(from!=='hash'&&from!=='kiosk')location.replace('#play-'+g.id)}catch(e){}
  const studs=META.students||[];
  if(g.startScreen===false&&!KIOSK)return begin(S.level&&g.levels?S.level:'full',S.student);
@@ -7202,11 +7203,12 @@ function startScreen(){
   ${g.levels&&SCORED(g.type)?`<h3>איזו רמה?</h3><div class="who">${[['easy','קל'],['mid','בינוני'],['full','מלא']].map(([v,l])=>`<button class="pc ${lv===v?'on':''}" data-lv="${v}">${l}</button>`).join('')}</div>`:''}
   <button class="btn g go" data-go ${mode==='team'&&team.length<2?'disabled':''}>${ic('play')}${mode==='team'?(team.length<2?'בוחרים לפחות 2 תלמידים':'מתחילים את התחרות'):'מתחילים'}</button></div>`;
  };
- draw();
+ draw();playFocus(st.querySelector('[data-go]:not([disabled])')||st);
+ const keep=q=>{draw();const el=st.querySelector(q);el&&playFocus(el)};
  st.onclick=e=>{
-  const md=e.target.closest('[data-mode]');if(md){mode=md.dataset.mode;sfx('tap');return draw()}
-  const w=e.target.closest('[data-who]');if(w){const n=w.dataset.who;sfx('tap');if(mode==='team'){team=team.includes(n)?team.filter(x=>x!==n):[...team,n];if(team.includes(n))say(n,true,1)}else{who=n;if(who)say(who,true,1)}return draw()}
-  const l=e.target.closest('[data-lv]');if(l){lv=l.dataset.lv;sfx('tap');return draw()}
+  const md=e.target.closest('[data-mode]');if(md){mode=md.dataset.mode;sfx('tap');return keep(`[data-mode="${mode}"]`)}
+  const w=e.target.closest('[data-who]');if(w){const n=w.dataset.who;sfx('tap');if(mode==='team'){team=team.includes(n)?team.filter(x=>x!==n):[...team,n];if(team.includes(n))say(n,true,1)}else{who=n;if(who)say(who,true,1)}return keep(`[data-who="${CSS.escape(n)}"]`)}
+  const l=e.target.closest('[data-lv]');if(l){lv=l.dataset.lv;sfx('tap');return keep(`[data-lv="${lv}"]`)}
   if(e.target.closest('[data-si]'))return say(g.instr,true);
   if(e.target.closest('[data-go]')){if(mode==='team'&&team.length<2)return;st.onclick=null;begin(lv,mode==='team'?'':who,mode==='team'?shuffle(team.slice()):null)}
  };
@@ -7249,6 +7251,7 @@ function begin(lv,who,team){
  setupWait(g,st);
  startMusic();
  prog();
+ if(!$('#play').contains(document.activeElement)||document.activeElement.closest('.win'))playFocus(st);
  if(g.speak)setTimeout(()=>say(g.instr),200);
 }
 /* rounds for a game that shows all its pictures at once: they are split between the rounds, and win() goes on to the next one */
@@ -7281,11 +7284,26 @@ function exitPlay(){
  hush();clearInterval(S.timer);clearWait();document.body.classList.remove('wplay');if(S.ro){S.ro.disconnect();S.ro=null}
  if(EMBED)return embedTell('exit');
  if(KIOSK){return play(KIOSK,'kiosk')}
- $('#play').hidden=true;$('#play').innerHTML='';document.body.style.overflow='';S.g=null;
+ $('#play').hidden=true;$('#play').innerHTML='';document.body.style.overflow='';S.g=null;playBehind(false);
+ const back=playOpener;playOpener=null;setTimeout(()=>{if($('#play').hidden&&back&&back.isConnected&&back.getClientRects().length&&(document.activeElement===document.body||!document.activeElement))back.focus({preventScroll:true})},60);
  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
  try{if(location.hash)location.replace('#')}catch(e){}
  if(S.from==='editor'&&E)show('editor');else if(S.from==='portal')openPortal();else{show('home');renderHome()}
 }
+/* keyboard and switch: an open game takes the focus, and the page behind it is out of reach until the game closes */
+let playOpener=null;
+function playBehind(on){document.querySelectorAll('header.top,#home,#editor,#portal,#aac,#community,#updates,#gatebar').forEach(el=>{if(on){if(!el.inert){el.inert=true;el.dataset.playInert='1'}}else if(el.dataset.playInert){el.inert=false;delete el.dataset.playInert}})}
+function playFocus(el){if(!el)return;if(!el.matches('button,a[href],input,select,textarea,[tabindex]'))el.tabIndex=-1;try{el.focus({preventScroll:true})}catch(e){}}
+window.addEventListener('keydown',e=>{
+ const pl=$('#play');if(pl.hidden||!$('#modal').hidden||$('#qwsheet,#lmenu,.bv,.vplay'))return;
+ if(e.key==='Escape'){if(KIOSK||!S.base||S.base.lockExit||document.fullscreenElement||e.target.matches&&e.target.matches('input,textarea,select'))return;e.preventDefault();exitPlay();return}
+ if(e.key!=='Tab')return;
+ const w=pl.querySelector('.win'),root=w||pl,a=document.activeElement;
+ const f=[...root.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex="0"]')].filter(x=>x.getClientRects().length&&!x.closest('[inert]'));
+ if(!f.length)return;const i=f.indexOf(a),lost=!a||a===document.body||w&&pl.contains(a)&&!w.contains(a);
+ if(lost){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}
+ else if(w&&w.contains(a)){if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}else if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}}
+},true);
 let holdT;
 $('#play').addEventListener('pointerdown',e=>{const x=e.target.closest('#p-x');if(!x||!S.g||!S.g.lockExit)return;delete x.dataset.done;x.classList.add('holding');holdT=setTimeout(()=>{x.classList.remove('holding');x.dataset.done='1';exitPlay()},1150)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('#play').addEventListener(ev,e=>{const x=e.target.closest&&e.target.closest('#p-x');if(x){clearTimeout(holdT);x.classList.remove('holding')}}));
@@ -7317,7 +7335,7 @@ function win(extra=''){
   const top=g.sticker?`<div class="stk">${esc(g.sticker)}</div>`:`<div class="stars">${[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'':'dim'}"`)).join('')}</div>`;
   const rank=S.team?S.team.map(n=>[n,S.pts[n]||0]).sort((a,b)=>b[1]-a[1]):null,best=rank&&rank[0][1],wins=rank?rank.filter(r=>r[1]===best).map(r=>r[0]):[];
   w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-other>שחקנים אחרים</button><button class="btn w" data-exit>סיום</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="row"><button class="btn g" data-again>${ic('rst')}משחק חדש</button>${(META.students||[]).length||g.levels?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}<button class="btn w" data-exit>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</button></div></div>`;
-  $('#play').append(w);embedTell('done');
+  $('#play').append(w);embedTell('done');playFocus(w.querySelector('.wc'));
   if(g.confetti&&g.theme!=='calm'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=P[i%8];c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.4)+'s';$('#play').append(c);setTimeout(()=>c.remove(),4200)}}
   say(S.team?(wins.length>1?'תיקו!':wins[0]+' ניצח!'):(S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'));
  },450);
