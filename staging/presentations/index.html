@@ -1310,7 +1310,8 @@ const IC = {
  rules:'<path d="M4 7.5 6 9.5l3.5-3.5M4 16l4 4M8 16l-4 4M12 8h8M12 18h8"/>',
  person:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
  up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
- down:'<path d="M12 5v14M6 13l6 6 6-6"/>'
+ down:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+ albbig:'<rect x="10" y="4" width="11" height="16" rx="2"/><rect x="3" y="4" width="5" height="7" rx="1.5"/><rect x="3" y="13" width="5" height="7" rx="1.5"/>'
 };
 /* the same drawing rules as the rest of the site: 24x24, stroke 2.6, round ends */
 const SITE_IC = {
@@ -1355,6 +1356,8 @@ const CATS = [
   {k:'daily', n:'מצבים ביום־יום', i:'bell'},
   {k:'end', n:'סיום', i:'flag'}
 ];
+const FLOWMAX = 8;
+const ALBMAX = 9;   /* photos in one album slide */   /* steps that still fit one row and stay readable */
 const TYPES = {
   title:{n:'שער', c:'show', i:'full', d:'כותרת גדולה ותמונה, לפתיחה או לחלק חדש'},
   word:{n:'מילה ותמונה', c:'show', i:'text', d:'מילה גדולה אחת באמצע'},
@@ -1362,6 +1365,8 @@ const TYPES = {
   three:{n:'שלושה כרטיסים', c:'show', i:'cards', d:'אוצר מילים, אפשרויות'},
   compare:{n:'השוואה', c:'show', i:'compare', d:'שניים זה לצד זה'},
   steps:{n:'צעדים', c:'order', i:'steps', d:'שלב אחרי שלב, עם מספר'},
+  flow:{n:'שרשרת צעדים', c:'order', i:'steps', d:'כל הצעדים בשורה אחת, עם חצים ביניהם'},
+  album:{n:'אלבום תמונות', c:'show', i:'image', d:'כמה תמונות בפריסה יפה שמסתדרת לבד'},
   day:{n:'סדר היום', c:'order', i:'calendar', d:'מה יהיה היום, לפי הסדר'},
   nownext:{n:'עכשיו ואחר כך', c:'order', i:'nownext', d:'שתי תמונות, מעבר רגוע'},
   question:{n:'שאלה ובחירה', c:'ask', i:'help', d:'שתיים עד ארבע תשובות'},
@@ -1496,6 +1501,48 @@ function renderSlide(s, mode, thKey, stArg){
     const tx = card('<div style="font-size:'+(s.type==='word'?62:40)+'px">'+esc(T)+'</div>');
     C.style.flexDirection = s.layout === 'side' ? 'row-reverse' : 'column';
     C.innerHTML = s.layout === 'plain' ? tx : em + tx;
+  }
+  else if (s.type === 'album') {
+    /* a photo album: the layout arranges itself by how many photos there are. Empty places show a ready picture until a photo is put there */
+    const showT = s.tt !== '0' && T, G = albumGeo(s), pol = s.st === 'polar';
+    C.style.padding = '0';
+    C.innerHTML = (showT ? '<div class="albt" style="font-size:40px">' + esc(T) + '</div>' : '') + '<div class="albbox' + (pol ? ' polar' : '') + '" style="top:' + G.top + 'px;height:' + G.H + 'px"></div>';
+    const box = C.querySelector('.albbox');
+    G.cells.forEach((r, i) => {
+      const p = s.pics[i], c = document.createElement('div');
+      c.className = 'albc' + (p.v ? '' : ' empty') + (G.bigI === i && G.cells.length > 1 ? ' big' : ''); c.style.cssText = 'right:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;--i:' + i + (pol ? ';--r:' + ALBROT[i % ALBROT.length] + 'deg' : '');
+      c.innerHTML = '<div class="albi">' + albumPicHTML(p.v, r.iw, r.ih, i) + '</div>' + (pol ? '<div class="albcap">' + esc(p.t || '') + '</div>' : p.t ? '<div class="albpill">' + esc(p.t) + '</div>' : '');
+      if (mode === 'edit') {
+        c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', (p.v ? 'החלפת תמונה ' : 'הוספת תמונה ') + (i + 1));
+        c.insertAdjacentHTML('beforeend', (p.v ? '' : '<span class="albadd">' + ic('plus') + 'להוסיף תמונה</span>') + '<span class="albtools">' +
+          '<button type="button" data-a="pick" title="להחליף את התמונה">' + ic('image') + '</button>' +
+          (isPhotoV(p.v) ? '<button type="button" data-a="fit" title="להזיז ולהגדיל בתוך המקום">' + ic('full') + '</button>' : '') +
+          (s.lay !== 'even' && G.bigI !== i && G.cells.length > 1 ? '<button type="button" data-a="big" title="שהתמונה הזאת תהיה הגדולה">' + ic('albbig') + '</button>' : '') +
+          (s.pics.length > 1 ? '<button type="button" data-a="del" title="להוריד את המקום הזה">' + ic('trash') + '</button>' : '') + '</span>');
+        c.onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-a]'); albumAct(s, i, b ? b.dataset.a : 'pick'); };
+        c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); albumAct(s, i, 'pick'); } };
+      }
+      if (live && p.v) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'להגדיל את התמונה' + (p.t ? ': ' + p.t : ''));
+        c.onclick = e => { e.stopPropagation(); albumZoom(wrap, p); };
+        c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
+      box.appendChild(c); });
+  }
+  else if (s.type === 'flow') {
+    /* every step in one row, right to left, with an arrow between them. More steps = smaller steps, up to FLOWMAX */
+    const list = (s.items && s.items.length ? s.items : [{e:'🚰',t:'פותחים את הברז'},{e:'🧼',t:'שמים סבון'},{e:'💧',t:'שוטפים'}]).slice(0, FLOWMAX), n = list.length;
+    const AW = n > 6 ? 26 : 36, W = Math.min(220, (880 - (n - 1) * (AW + 8)) / n), pic = Math.round(Math.min(96, W * .52)), fs = Math.round(Math.max(15, Math.min(26, W / 7.2)));
+    const showT = s.tt !== '0' && T;
+    C.innerHTML = (showT ? '<div class="flowt" style="font-size:40px">' + esc(T) + '</div>' : '') + '<div class="flowrow' + (s.num === '0' ? ' nonum' : '') + '" style="--fw:' + W + 'px;--fp:' + pic + 'px;--ff:' + fs + 'px;--aw:' + AW + 'px"></div>';
+    const row = C.querySelector('.flowrow');
+    list.forEach((it, i) => {
+      if (i) row.insertAdjacentHTML('beforeend', '<svg class="flowar" viewBox="0 0 40 30" aria-hidden="true"><path d="M36 15H6M16 4L5 15l11 11" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      const c = document.createElement('div'); c.className = 'card flowst'; c.style.setProperty('--i', i);
+      c.innerHTML = '<span class="flown">' + (i + 1) + '</span><span class="flowp">' + (it.e || '🙂') + '</span><span class="flowx">' + esc(it.t || '') + '</span>';
+      if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'צעד ' + (i + 1) + ': ' + (it.t || ''));
+        c.onclick = e => { e.stopPropagation(); row.querySelectorAll('.flowst').forEach((x, j) => { x.classList.toggle('on', j === i); x.classList.toggle('done', j < i); });
+          row.querySelectorAll('.flowar').forEach((a, j) => a.classList.toggle('done', j < i)); if (it.t) say(it.t); if (i === n - 1) { chime(); } };
+        c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
+      row.appendChild(c); });
   }
   else if (s.type === 'three' || s.type === 'learned') {
     const list = s.items || [{e:'🍎',t:'תפוח'},{e:'🍌',t:'בננה'},{e:'🍇',t:'ענבים'}];
@@ -2615,7 +2662,7 @@ function walkSlides(slides, o){
         const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרה'); x.disabled = arr.length <= 1;
         x.onclick = () => { arr.splice(i, 1); draw2(); }; r.appendChild(x); host.appendChild(r); });
       if (arr.length < max) { const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד אחד'; a.onclick = () => { arr.push(mkNew()); draw2(); }; host.appendChild(a); } };
-    list(s.items, s.type === 'day' ? 'הפעילויות, לפי הסדר' : 'הכרטיסים', s.type === 'day' ? 10 : 4, () => ({ e:'🙂', t:'' }));
+    list(s.items, s.type === 'day' ? 'הפעילויות, לפי הסדר' : s.type === 'flow' ? 'הצעדים, לפי הסדר' : 'הכרטיסים', s.type === 'day' ? 10 : s.type === 'flow' ? FLOWMAX : 4, () => ({ e:'🙂', t:'' }));
     list(s.opts, 'התשובות', 4, () => ({ e:'🙂', t:'' }), s.type === 'question');
     list(s.people, 'האנשים', 16, () => ({ n:'', r:s.type === 'staffin' ? 'staff' : 'kid', e:'🙂' }));
     list(s.songs, 'השירים', 6, () => ({ e:'🎶', t:'', url:'' }));
@@ -4032,6 +4079,8 @@ function sample(k){
     three:{title:'מה אוכלים בחורף?', items:[{e:'🍊',t:'תפוז'},{e:'🍵',t:'תה'},{e:'🍲',t:'מרק'}]},
     compare:{title:'לפני ואחרי', a:{e:'🧥',t:'לפני'}, b:{e:'👕',t:'אחרי'}},
     steps:{title:'שמים סבון', emoji:'🧼', num:2, of:5},
+    album:{title:'הטיול שלנו', pics:[{v:''},{v:''},{v:''},{v:''}], lay:'big', st:'clean'},
+    flow:{title:'שוטפים ידיים', items:[{e:'🚰',t:'פותחים את הברז'},{e:'🧼',t:'שמים סבון'},{e:'👐',t:'משפשפים'},{e:'💧',t:'שוטפים'},{e:'🧻',t:'מנגבים'}]},
     day:{title:'סדר היום'},
     nownext:{title:'עכשיו ואחר כך', a:{e:'📚',t:'עכשיו'}, b:{e:'🥪',t:'אחר כך'}},
     question:{title:'איזה בעל חיים זה?', opts:[{t:'פרה',e:'🐄',ok:true},{t:'חתול',e:'🐈'}]},
@@ -4084,6 +4133,8 @@ const QUESTIONS = {
   stars:   [{label:'כמה כוכבים', key:'total', num:true, ph:'5'}, {label:'מה כתוב', key:'title', ph:'לוח הכוכבים שלנו'}],
   three:   [{label:'הכותרת', key:'title', ph:'מה אוכלים בחורף?'}, {label:'שלושת הכרטיסים', key:'lines', lines:true, ph:'תפוז\nתה\nמרק'}],
   learned: [{label:'הכותרת', key:'title', ph:'מה למדנו'}, {label:'השורות', key:'lines', lines:true, ph:'סבון\nמים\nלנגב'}],
+  album:   [{label:'הכותרת (לא חובה)', key:'title', ph:'הטיול שלנו'}, {label:'כמה תמונות', key:'n', opts:[{v:'2', n:'2'},{v:'3', n:'3'},{v:'4', n:'4', rec:true},{v:'5', n:'5'},{v:'6', n:'6'}]}],
+  flow:    [{label:'הכותרת (לא חובה)', key:'title', ph:'שוטפים ידיים'}, {label:'הצעדים, שורה לכל צעד', key:'lines', lines:true, ph:'פותחים את הברז\nשמים סבון\nמשפשפים\nשוטפים'}],
   day:     [{label:'הכותרת', key:'title', ph:'סדר היום'}, {label:'מה יהיה היום', key:'lines', lines:true, ph:'מפגש בוקר\nשיעור\nארוחה'}],
   compare: [{label:'הכותרת', key:'title', ph:'לפני ואחרי'}, {label:'שני הצדדים', key:'lines', lines:true, ph:'לפני\nאחרי'}],
   nownext: [{label:'הכותרת', key:'title', ph:'עכשיו ואחר כך'}, {label:'שני הצדדים', key:'lines', lines:true, ph:'שיעור\nהפסקה'}],
@@ -4258,7 +4309,7 @@ function makeSlides(type, ans, forPreview){
     const items = (L.length ? L : ['🍎','🥕']).map((x, i) => ({ e:x, b: i % Math.max(1, bins.length || 2) }));
     return [mk('sort', { title: t || 'מיינו', bins: bins.length >= 2 ? bins.slice(0, 2) : ['קבוצה א׳','קבוצה ב׳'], items })];
   }
-  if (['three','learned','day','wheel'].includes(type)) {
+  if (['three','learned','day','wheel','flow'].includes(type)) {
     const items = (L.length ? L : ['אחד','שתיים','שלוש']).map(x => ({ e:guessEmoji(x), t:x }));
     const s = mk(type === 'wheel' ? 'wheel' : type, { title: t || base.title, items });
     if (type === 'wheel') s.names = L.length ? L : ['דנה','יוסי'];
@@ -4279,6 +4330,7 @@ function makeSlides(type, ans, forPreview){
   if (!s.title) s.title = base.title;
   if (!s.emoji && base.emoji) s.emoji = base.emoji;
   if (type === 'timer') s.secs = +ans.secs || 20;
+  if (type === 'album') { const n = Math.max(1, Math.min(ALBMAX, +ans.n || 4)); delete s.n; s.pics = Array.from({ length:n }, () => ({ v:'' })); s.lay = 'big'; s.st = 'clean'; if (!t) s.title = base.title; }
   if (type === 'stars') { s.total = +ans.total || 5; s.got = 0; }
   if (type === 'reveal' && !s.answer) s.answer = base.answer;
   return [s];
@@ -4876,7 +4928,7 @@ function openPic(o){
   scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
   const done = v => { shut(scrim); if (!isPhotoV(v) || o.fit === false) return o.onPick(v);
     const was = o.value && picBase(o.value) === picBase(v) ? o.value : v;
-    setTimeout(() => fitPic(was, out => { if (out) o.onPick(out); }), 280); };
+    setTimeout(() => fitPic(was, out => { if (out) o.onPick(out); }, o.fitF ? { F:o.fitF } : null), 280); };
   body.prev = null;
   let q = '', seq = 0, chosen = null, extraF = [];
   /* pressing only marks a picture; "ייבוא" brings it in. Choosing again replaces the mark */
@@ -5254,16 +5306,16 @@ function cropPhoto(img, cb){
 }
 /* how a photo sits in its place on the slide: a frame shape, then drag and zoom. "כל התמונה" keeps it whole */
 const FITS = [['all','כל התמונה',0],['sq','ריבוע',1],['wide','רחב',1.5],['tall','גבוה',.75],['free','חופשי',-1]];
-function fitPic(v, cb){
+function fitPic(v, cb, lock){
   const base = picBase(v), old = picCut(v), im0 = new Image();
   im0.onerror = () => cb(base);
   im0.onload = () => {
     const ca = +((im0.naturalWidth || 1) / (im0.naturalHeight || 1)).toFixed(4);
-    let F = old ? old.F : 1, p = old ? { cx:old.cx, cy:old.cy, cz:old.cz } : { cx:.5, cy:.5, cz:1 };
-    let shape = old ? (FITS.find(f => f[2] > 0 && Math.abs(f[2] - F) < .01) || ['free'])[0] : 'sq';
+    let F = lock ? lock.F : old ? old.F : 1, p = old ? { cx:old.cx, cy:old.cy, cz:old.cz } : { cx:.5, cy:.5, cz:1 };
+    let shape = lock ? 'lock' : old ? (FITS.find(f => f[2] > 0 && Math.abs(f[2] - F) < .01) || ['free'])[0] : 'sq';
     const scrim = document.createElement('div'); scrim.className = 'scrim';
-    const m = document.createElement('div'); m.className = 'ask crop fitpic'; scrim.appendChild(m); document.body.appendChild(scrim);
-    m.innerHTML = '<h3>איך התמונה תיראה בשקופית</h3><p>בוחרים צורה, גוררים כדי להזיז ומגדילים עם הפס. ב״חופשי״ מושכים פינה של המסגרת לכל צורה שרוצים.</p>' +
+    const m = document.createElement('div'); m.className = 'ask crop fitpic' + (lock ? ' lock' : ''); scrim.appendChild(m); document.body.appendChild(scrim);
+    m.innerHTML = '<h3>איך התמונה תיראה בשקופית</h3><p>' + (lock ? 'המסגרת היא בדיוק המקום של התמונה באלבום. גוררים כדי להזיז ומגדילים עם הפס.' : 'בוחרים צורה, גוררים כדי להזיז ומגדילים עם הפס. ב״חופשי״ מושכים פינה של המסגרת לכל צורה שרוצים.') + '</p>' +
       '<div class="fitseg" role="radiogroup" aria-label="צורת התמונה">' + FITS.map(([k, n, f]) => '<button type="button" role="radio" data-f="' + k + '"><i class="' + (f < 0 ? 'ffree' : '') + '" style="' + (f > 0 ? 'aspect-ratio:' + f : f < 0 ? 'aspect-ratio:1.2' : 'aspect-ratio:' + Math.max(.6, Math.min(1.7, ca)) + ';border-style:dashed') + '"></i>' + n + '</button>').join('') + '</div>' +
       '<div class="fitv" tabindex="0" aria-label="התמונה במסגרת. החצים מזיזים, פלוס ומינוס משנים את הגודל"><div class="fitf"><div class="fitc"><img alt="" draggable="false" src="' + base + '"></div>' + ['tl','tr','bl','br'].map(k => '<span class="fith ' + k + '" aria-hidden="true"></span>').join('') + '</div></div>' +
       '<div class="cropz"><span aria-hidden="true">' + ic('image') + '</span><input type="range" min="1" max="4" step="0.01" aria-label="הגדלה"><span class="big" aria-hidden="true">' + ic('image') + '</span></div>' +
@@ -5302,6 +5354,68 @@ function fitPic(v, cb){
     paint(); m.querySelector('.yes').focus(); };
   im0.src = base;
 }
+/* ---- photo album ---- */
+const ALBROT = [-2.4, 1.8, -1.2, 2.6, -2, 1.4, -2.8, 1, 2.2];
+const ALBROWS = {1:[1], 2:[2], 3:[3], 4:[2,2], 5:[3,2], 6:[3,3], 7:[4,3], 8:[4,4], 9:[3,3,3]};
+const ALBBIG = {2:.6, 3:.58, 4:.55, 5:.5, 6:.46, 7:.42, 8:.4, 9:.38};
+/* where each photo sits: x is measured from the right, iw/ih is the photo itself inside its frame */
+function albumGeo(s){
+  s.pics = (s.pics && s.pics.length ? s.pics : [{ v:'' }]).slice(0, ALBMAX);
+  const n = s.pics.length, showT = s.tt !== '0' && (s.title || '').trim(), top = showT ? 106 : 34, H = SH - top - 34, W = 880, g = n > 6 ? 12 : 16, pol = s.st === 'polar';
+  const rows = (counts, x0, w, out) => { const rh = (H - g * (counts.length - 1)) / counts.length;
+    counts.forEach((k, ri) => { const cw = (w - g * (k - 1)) / k; for (let j = 0; j < k; j++) out.push({ x:x0 + j * (cw + g), y:ri * (rh + g), w:cw, h:rh }); }); return out; };
+  let rects, bigI = -1;
+  if (s.lay === 'even' || n < 2) rects = rows(ALBROWS[n], 0, W, []);
+  else { bigI = Math.max(0, Math.min(n - 1, +s.big || 0)); const bw = Math.round((W - g) * ALBBIG[n]), m = n - 1;
+    const rest = rows(m <= 3 ? Array(m).fill(1) : ALBROWS[m], bw + g, W - bw - g, []);
+    rects = []; let k = 0; for (let i = 0; i < n; i++) rects.push(i === bigI ? { x:0, y:0, w:bw, h:H } : rest[k++]); }
+  rects.forEach(r => { r.x = Math.round(r.x); r.y = Math.round(r.y); r.w = Math.round(r.w); r.h = Math.round(r.h);
+    r.iw = pol ? r.w - 16 : r.w - 10; r.ih = pol ? r.h - 46 : r.h - 10; });
+  return { cells:rects, bigI, top, H };
+}
+/* a photo always covers its place without stretching: the crop's centre and zoom are kept, the shape follows the place */
+function albumPicHTML(v, w, h, i){
+  if (!v) return albumPH(i);
+  if (!isPic(v)) return '<span class="albe">' + v + '</span>';
+  if (!isPhotoV(v)) return '<img class="albsym" src="' + picBase(v) + '" alt="" draggable="false">';
+  const c = picCut(v);
+  if (!c) return '<img class="albcov" src="' + picBase(v) + '" alt="" draggable="false">';
+  const b = cutBox(Object.assign({}, c, { F:w / h })), q = n => (n * 100).toFixed(2) + '%';
+  return '<img src="' + picBase(v) + '" alt="" draggable="false" style="position:absolute;width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '">';
+}
+/* the ready pictures that wait in an empty place: soft little landscapes, each one different */
+function albumPH(i){
+  const P = [['#bfe6ff','#e9f7ff','#8fd16a','#6bb84a','#ffd34d'],['#ffd6b0','#fff1e0','#f5a36b','#e0834f','#fff6a8'],['#c9c2ff','#efeaff','#9fd9c4','#6fbfa3','#ffffff'],
+             ['#b3ecf2','#e6fbff','#5cc7d9','#2fa6be','#ffe27a'],['#ffd1e3','#fff0f6','#a6dd8a','#7cc463','#ff8fb8'],['#d6f0c2','#f3fbe9','#9ccf7a','#78b456','#ffcf5c']][i % 6];
+  const id = 'aph' + i + '_' + Math.random().toString(36).slice(2, 7);
+  return '<svg class="albph" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + P[0] + '"/><stop offset="1" stop-color="' + P[1] + '"/></linearGradient></defs>' +
+    '<rect width="300" height="200" fill="url(#' + id + ')"/><circle cx="' + (70 + (i * 47) % 160) + '" cy="58" r="24" fill="' + P[4] + '" opacity=".95"/>' +
+    '<path d="M0 150 Q60 ' + (108 + (i * 13) % 20) + ' 130 140 T300 128 V200 H0Z" fill="' + P[2] + '"/><path d="M0 172 Q90 140 170 166 T300 158 V200 H0Z" fill="' + P[3] + '"/>' +
+    '<ellipse cx="' + (210 - (i * 31) % 120) + '" cy="44" rx="26" ry="9" fill="#fff" opacity=".85"/></svg>';
+}
+function albumAct(s, i, a){
+  const p = s.pics[i], G = albumGeo(s), r = G.cells[i], F = +(r.iw / r.ih).toFixed(3);
+  if (a === 'pick') return openPic({ value:p.v, fitF:F, onPick:v => { p.v = v; save(); draw(); } });
+  if (a === 'fit') return fitPic(p.v, out => { if (out) { p.v = out; save(); draw(); } }, { F });
+  if (a === 'big') { s.big = i; save(); draw(); return; }
+  if (a === 'del') { const go = () => { s.pics.splice(i, 1); if (+s.big === i) s.big = 0; else if (+s.big > i) s.big = +s.big - 1; save(); draw(); };
+    if (!p.v) return go();
+    return confirmBox({ title:'להוריד את התמונה הזאת מהאלבום?', text:'שאר התמונות יסתדרו מחדש לבד.', yes:'להוריד', no:'להשאיר', ok:go }); }
+}
+/* presenting: a press brings the whole photo forward, another press puts it back */
+function albumZoom(wrap, p){
+  if (wrap.querySelector('.albzoom')) return;
+  const z = document.createElement('div'); z.className = 'albzoom'; z.setAttribute('role', 'button'); z.tabIndex = 0; z.setAttribute('aria-label', 'חזרה לאלבום');
+  const src = isPic(p.v) ? picBase(p.v) : '';
+  z.innerHTML = '<div class="albzf">' + (src ? '<img src="' + src + '" alt="">' : '<span class="albe">' + p.v + '</span>') + (p.t ? '<b>' + esc(p.t) + '</b>' : '') + '</div>';
+  const off = e => { if (e) e.stopPropagation(); z.classList.add('out'); setTimeout(() => z.remove(), 260); };
+  z.onclick = off; z.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); off(e); } };
+  wrap.appendChild(z); z.focus(); if (p.t) say(p.t);
+}
+function albumCount(s, n){ const a = s.pics = s.pics || []; s._kept = s._kept || [];
+  while (a.length > n) s._kept.unshift(a.pop());
+  while (a.length < n) a.push(s._kept.shift() || { v:'' });
+  if (+s.big >= n) s.big = 0; }
 function pickPhoto(cb){
   const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
   f.onchange = () => { const file = f.files && f.files[0]; if (!file) return;
@@ -5627,6 +5741,13 @@ const SOPTS = {
 };
 const songsOf = s => s.songs || (s.songs = s.url ? [{ e:'🎵', t:'', url:s.url }] : [{ e:'🎵', t:'', url:'' }]);
 const SONG_E = ['🎵','🎶','🎤','🥁','🎹','🎸','🎺','🪇'];
+SOPTS.flow = [{k:'tt', sw:true, h:'כותרת מעל הצעדים', q:'אפשר להשאיר רק את הצעדים, בלי כותרת.', o:[['1','עם'],['0','בלי']], d:'1'},
+                {k:'num', sw:true, h:'מספר על כל צעד', q:'מספר קטן בפינה של כל צעד, כדי שיהיה קל להגיד "צעד שלוש".', o:[['1','עם'],['0','בלי']], d:'1'}];
+SOPTS.album = [{k:'n', h:'כמה תמונות', q:'אפשר לשנות בכל רגע. הפריסה מסתדרת לבד, ותמונות שכבר שמתם נשמרות גם אם מורידים ואז מוסיפים שוב.',
+    o:Array.from({ length:ALBMAX }, (_, i) => [String(i + 1), String(i + 1)]), full:true, num:true, get:s => String((s.pics || []).length || 1), set:(s, v) => albumCount(s, +v)},
+  {k:'lay', vis:true, h:'הפריסה', q:'"אחת גדולה": תמונה אחת בולטת והשאר לידה. בוחרים איזו גדולה בלחיצה על התמונה בשקופית. "כולן שוות": כל התמונות באותו גודל.', o:[['big','אחת גדולה'],['even','כולן שוות']], d:'big'},
+  {k:'st', vis:true, h:'המסגרת', q:'"פולארויד": מסגרת לבנה ומעט עקומה, כמו תמונות על מקרר, עם מקום לכיתוב מתחת.', o:[['clean','נקייה'],['polar','פולארויד']], d:'clean'},
+  {k:'tt', sw:true, h:'כותרת מעל התמונות', o:[['1','עם'],['0','בלי']], d:'1'}];
 SOPTS.music = [{k:'n', h:'כמה שירים', q:'שיר אחד מופיע גדול. כמה שירים מופיעים כבחירה: התלמידים בוחרים איזה שיר שרים היום, והשקופית מסתדרת לפי המספר.',
     o:[1,2,3,4,5,6].map(n => [String(n), String(n)]), full:true, num:true, get:s => String(songsOf(s).length),
     set:(s, v) => { const a = songsOf(s), n = +v; s._kept = s._kept || [];
@@ -5704,8 +5825,8 @@ function moreFields(s, out){
   const seg = (opts, val, on) => { const r = document.createElement('div'); r.className = 'seg';
     opts.forEach(([v, n]) => { const b = document.createElement('button'); b.className = (String(val) === String(v) ? 'on' : ''); b.textContent = n;
       b.setAttribute('aria-pressed', String(val) === String(v)); b.onclick = () => { on(v); save(); draw(); }; r.appendChild(b); }); out.push(r); };
-  if (['day','three','learned'].includes(s.type)) {
-    H(s.type === 'day' ? 'הפעילויות, לפי הסדר' : 'הכרטיסים', 'לוחצים על התמונה הקטנה כדי להחליף אותה. הסדר כאן הוא הסדר בשקופית.');
+  if (['day','three','learned','flow'].includes(s.type)) {
+    H(s.type === 'day' ? 'הפעילויות, לפי הסדר' : s.type === 'flow' ? 'הצעדים, לפי הסדר' : 'הכרטיסים', 'לוחצים על התמונה הקטנה כדי להחליף אותה. הסדר כאן הוא הסדר בשקופית.');
     s.items = s.items || [];
     s.items.forEach((it, i) => {
       const r = document.createElement('div'); r.className = 'row irow';
@@ -5720,12 +5841,31 @@ function moreFields(s, out){
       x.onclick = () => { s.items.splice(i, 1); save(); draw(); };
       r.appendChild(x); out.push(r);
     });
-    const max = s.type === 'day' ? 6 : 4;
-    const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד ' + (s.type === 'day' ? 'פעילות' : 'כרטיס');
+    const max = s.type === 'day' ? 6 : s.type === 'flow' ? FLOWMAX : 4;
+    const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד ' + (s.type === 'day' ? 'פעילות' : s.type === 'flow' ? 'צעד' : 'כרטיס');
     if (s.items.length >= max) { a.disabled = true; a.title = 'יותר מ-' + max + ' לא ייכנסו יפה בשקופית אחת'; }
     a.onclick = () => { s.items.push({ e:'🙂', t:'' }); save(); draw(); setTimeout(() => { const l = [...document.querySelectorAll('.irow .inp:not(.tin)')].pop(); if (l) l.focus(); }, 40); };
     out.push(a);
     if (s.items.length >= max) { const n = document.createElement('div'); n.className = 'note'; n.textContent = 'זה המקסימום לשקופית אחת, כדי שהכול ייראה גדול וברור. אפשר לשכפל את השקופית ולהמשיך שם.'; out.push(n); }
+  }
+  if (s.type === 'album') {
+    H('התמונות', 'לוחצים על תמונה, כאן או בשקופית, כדי לשים תמונה משלכם. חלון החיתוך מתאים אותה בדיוק למקום שלה.');
+    const G = albumGeo(s);
+    s.pics.forEach((p, i) => {
+      const r = document.createElement('div'); r.className = 'row irow albrow';
+      const e = document.createElement('button'); e.className = 'b ebtn albth'; const c = G.cells[i];
+      e.innerHTML = '<span class="albtw" style="aspect-ratio:' + (c.iw / c.ih).toFixed(3) + '">' + albumPicHTML(p.v, c.iw, c.ih, i) + '</span>'; e.setAttribute('aria-label', 'תמונה ' + (i + 1) + ': להחליף');
+      e.onclick = () => albumAct(s, i, 'pick');
+      const t = document.createElement('input'); t.className = 'inp'; t.value = p.t || ''; t.placeholder = 'כיתוב (לא חובה)'; t.setAttribute('aria-label', 'כיתוב לתמונה ' + (i + 1));
+      t.oninput = () => { p.t = t.value; ch(); };
+      r.appendChild(e); r.appendChild(t);
+      if (s.lay !== 'even' && s.pics.length > 1) { const b = document.createElement('button'); b.className = 'b ix albbig' + (G.bigI === i ? ' on' : ''); b.innerHTML = ic('albbig');
+        b.title = G.bigI === i ? 'זאת התמונה הגדולה' : 'שהתמונה הזאת תהיה הגדולה'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', G.bigI === i); b.onclick = () => albumAct(s, i, 'big'); r.appendChild(b); }
+      const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'להוריד את תמונה ' + (i + 1)); x.disabled = s.pics.length <= 1;
+      x.onclick = () => albumAct(s, i, 'del'); r.appendChild(x); out.push(r); });
+    const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד תמונה';
+    if (s.pics.length >= ALBMAX) { a.disabled = true; a.title = 'יותר מ-' + ALBMAX + ' תמונות כבר יהיו קטנות מדי'; }
+    a.onclick = () => { s.pics.push({ v:'' }); save(); draw(); }; out.push(a);
   }
   if (s.type === 'nownext' || s.type === 'compare') {
     H('שני הצדדים');
@@ -6743,6 +6883,64 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .fbar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);box-sizing:border-box;row-gap:5px}
 .fbar .ic{width:17px;height:17px}
 @media(max-width:700px){.fbar button{height:40px;min-width:40px}.fbar .sw{width:22px;height:22px}}
+</style>
+<style id="albumcss">
+.slide .albt{position:absolute;top:30px;left:40px;right:40px;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide .albbox{position:absolute;left:40px;right:40px}
+.slide .albc{position:absolute;box-sizing:border-box;padding:5px;background:#fff;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.08),0 10px 22px rgba(20,40,55,.14);transition:transform .25s,box-shadow .25s}
+.slide .albi{position:relative;width:100%;height:100%;border-radius:13px;overflow:hidden;background:#eef4f7}
+.slide .albi img{display:block;user-select:none;-webkit-user-drag:none}
+.slide .albi .albcov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide .albi .albsym{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
+.slide .albi .albph{position:absolute;inset:0;width:100%;height:100%}
+.slide .albe{position:absolute;inset:0;display:grid;place-items:center;font-size:min(90px,40cqmin);line-height:1;container-type:size}
+.slide .albpill{position:absolute;bottom:14px;right:14px;max-width:calc(100% - 28px);background:rgba(255,255,255,.92);color:#23323b;border-radius:99px;padding:4px 14px;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide .albbox.polar .albc{padding:8px 8px 38px;border-radius:6px;transform:rotate(var(--r));box-shadow:0 4px 0 rgba(0,0,0,.06),0 12px 24px rgba(20,40,55,.2)}
+.slide .albbox.polar .albi{border-radius:3px}
+.slide .albcap{position:absolute;left:8px;right:8px;bottom:6px;height:28px;line-height:28px;font-size:19px;color:#3a4a55;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide .albadd{position:absolute;inset:auto 0 50% 0;transform:translateY(50%);margin:auto;width:max-content;display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.94);color:#1b7fb3;border-radius:99px;padding:7px 16px;font-size:19px;box-shadow:0 3px 0 rgba(0,0,0,.1);pointer-events:none}
+.slide .albadd .ic{width:20px;height:20px}
+.slide .albtools{position:absolute;top:10px;left:10px;display:flex;gap:5px;opacity:0;transform:translateY(-4px);transition:opacity .18s,transform .18s}
+.slide .albtools button{all:unset;width:36px;height:36px;border-radius:11px;background:#fff;color:#2b3a44;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #d5e0e7,0 0 0 2px #e3ebf0}
+.slide .albtools button:hover{color:#1b7fb3}
+.slide .albtools .ic{width:20px;height:20px}
+.slide:not(.live) .albc[role=button]{cursor:pointer}
+.slide:not(.live) .albc[role=button]:hover,.slide:not(.live) .albc[role=button]:focus-visible{box-shadow:0 0 0 4px var(--acc),0 10px 22px rgba(20,40,55,.18);outline:none}
+.slide:not(.live) .albc:hover .albtools,.slide:not(.live) .albc:focus-within .albtools{opacity:1;transform:none}
+@media (hover:none){.slide:not(.live) .albc .albtools{opacity:1;transform:none}}
+.slide.live .albc[role=button]{cursor:zoom-in}
+.slide.live .albc[role=button]:hover{transform:translateY(-4px) rotate(var(--r,0deg))}
+@media (prefers-reduced-motion:no-preference){.slide.live .albc{animation:albIn .5s cubic-bezier(.2,.85,.25,1.2) both;animation-delay:calc(var(--i) * 80ms)}}
+@keyframes albIn{from{opacity:0;transform:translateY(16px) scale(.9) rotate(var(--r,0deg))}}
+.slide .albzoom{position:absolute;inset:0;z-index:30;background:rgba(15,25,32,.72);display:grid;place-items:center;cursor:zoom-out;animation:albZ .28s ease both}
+.slide .albzoom.out{animation:albZo .26s ease both}
+.slide .albzf{background:#fff;padding:12px;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;gap:8px;max-width:86%;animation:albZf .34s cubic-bezier(.2,.85,.25,1.15) both}
+.slide .albzf img{display:block;max-width:760px;max-height:420px;border-radius:9px}
+.slide .albzf b{font-size:28px;color:#23323b}
+.slide .albzf .albe{position:static;font-size:200px;padding:20px 40px}
+@keyframes albZ{from{opacity:0}} @keyframes albZo{to{opacity:0}} @keyframes albZf{from{transform:scale(.7)}}
+.albrow .albth{width:64px;padding:4px;display:grid;place-items:center}
+.albtw{position:relative;display:block;width:100%;max-height:44px;border-radius:7px;overflow:hidden;background:#eef4f7}
+.albtw img{display:block}.albtw .albcov,.albtw .albph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.albtw .albsym{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
+.albtw .albe{position:absolute;inset:0;display:grid;place-items:center;font-size:24px}
+.albrow .albbig.on{color:#fff;background:var(--blue,#1cb0f6);border-color:transparent}
+.fitpic.lock .fitseg{display:none}
+</style>
+<style id="flowcss">
+.slide .flowrow{display:flex;flex-direction:row;align-items:stretch;justify-content:center;gap:4px;width:92%;direction:rtl}
+.slide .flowst{position:relative;width:var(--fw);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:16px 8px 14px;box-sizing:border-box;text-align:center;transition:transform .2s,box-shadow .2s,opacity .2s}
+.slide .flowp{font-size:var(--fp);line-height:1.05;display:block}
+.slide .flowx{font-size:var(--ff);font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.slide .flown{position:absolute;top:-12px;inset-inline-start:-8px;min-width:30px;height:30px;border-radius:99px;background:var(--acc);color:#fff;font-size:16px;font-weight:900;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.slide .flowrow.nonum .flown{display:none}
+.slide .flowar{width:var(--aw);height:calc(var(--aw) * .75);flex:none;align-self:center;color:var(--acc);margin:0 2px}
+.slide.live .flowst{cursor:pointer}
+.slide .flowst.on{transform:translateY(-8px) scale(1.06);box-shadow:0 0 0 5px var(--acc),0 12px 24px rgba(0,0,0,.18);z-index:1}
+.slide .flowst.done{opacity:.55}
+.slide .flowst.done .flown::after{content:'✓'}.slide .flowst.done .flown{font-size:0}.slide .flowst.done .flown::after{font-size:16px}
+.slide .flowar.done{opacity:.45}
+@media (prefers-reduced-motion:no-preference){.slide.live .flowst{animation:flowIn .45s cubic-bezier(.2,.85,.25,1.2) both;animation-delay:calc(var(--i) * 90ms)}}
+@keyframes flowIn{from{opacity:0;transform:translateY(14px) scale(.92)}}
 </style>
 </body>
 
