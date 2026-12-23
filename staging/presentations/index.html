@@ -3590,8 +3590,22 @@ function actionCfg(c, s, el, ch){
 
 /* the day schedules that "which day" leads to sit aside: moving on skips them, and back from one returns to the days */
 const sideDay = x => x && x._dayOf && slideById(x._dayOf) >= 0;
+/* a day can lead to several slides: the first is dayGo[i], the rest are side slides marked with the day (_dayN), in deck order */
+function dayI(ws, x){ if (!ws || !ws.dayGo || !x) return -1; const i = DAYN.findIndex((_, n) => ws.dayGo[n] === x.id); return i >= 0 ? i : (x._dayOf === ws.id && x._dayN != null ? +x._dayN : -1); }
+function daySeq(ws, i){ const f = ws.dayGo && ws.dayGo[i] ? D.slides.find(z => z.id === ws.dayGo[i]) : null;
+  const rest = D.slides.filter(z => z !== f && z._dayOf === ws.id && z._dayN != null && +z._dayN === i);
+  return f ? [f].concat(rest) : rest; }
+function seqOf(x){ if (!x) return null; const w = x._dayOf ? slideById(x._dayOf) : -1;
+  const ws = w >= 0 ? D.slides[w] : D.slides.find(z => z.dayGo && Object.values(z.dayGo).includes(x.id));
+  const i = dayI(ws, x); if (i < 0) return null; const list = daySeq(ws, i); return { ws, i, list, k:list.indexOf(x) }; }
+let DAYADD = null, ADDTAG = null;
+function dayTag(made){ if (!ADDTAG) return; const t = ADDTAG; ADDTAG = null; made.forEach(z => { z._dayOf = t.of; z._dayN = t.n; }); }
+function dayAddMore(ws, i){ const L = daySeq(ws, i); if (!L.length) return dayOpen(ws, i);
+  cur = D.slides.indexOf(L[L.length - 1]); DAYADD = { of:ws.id, n:i }; openCatalogue(); }
 function pStep(d){
   const L = D.slides.length, here = D.slides[pIdx];
+  const q = seqOf(here);
+  if (q && q.k >= 0) { if (d > 0 && q.k < q.list.length - 1) return D.slides.indexOf(q.list[q.k + 1]); if (d < 0 && q.k > 0) return D.slides.indexOf(q.list[q.k - 1]); }
   if (d < 0 && sideDay(here)) return slideById(here._dayOf);
   let j = pIdx + d; while (j >= 0 && j < L && sideDay(D.slides[j])) j += d;
   return j < 0 || j >= L ? pIdx : j;
@@ -3739,19 +3753,21 @@ function dayJumps(s){
   if (!on) return box;
   const rows = document.createElement('div'); rows.className = 'djrows';
   DAYN.forEach((dn, i) => {
-    const id = s.dayGo[i], j = id ? slideById(id) : -1;
+    const seq = daySeq(s, i), j = seq.length ? D.slides.indexOf(seq[0]) : -1;
     const r = document.createElement('div'); r.className = 'djrow';
     r.innerHTML = '<span class="djd">' + dn + '</span><span class="djar" aria-hidden="true">\u2190</span>';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'djpick' + (j >= 0 ? ' has' : '');
     b.setAttribute('aria-label', 'השקופית של יום ' + dn);
-    b.innerHTML = j >= 0 ? '<span class="gm"></span><b>שקופית ' + (j + 1) + '</b><i class="djopen">לפתוח</i>' : ic('plus') + '<b>ליצור סדר יום</b>';
+    b.innerHTML = j >= 0 ? '<span class="gm"></span><b>' + (seq.length > 1 ? seq.length + ' שקופיות' : 'שקופית ' + (j + 1)) + '</b><i class="djopen">לפתוח</i>' : ic('plus') + '<b>ליצור סדר יום</b>';
     if (j >= 0) { miniInto(b.querySelector('.gm'), D.slides[j], D.theme, D.style || {}); b.onclick = () => { cur = j; sel = null; panel = 'type'; panelAnim = true; draw(); }; }
     else { b.classList.add('mk'); b.onclick = () => dayOpen(s, i); }
     r.appendChild(b);
     if (j < 0) { const pk = document.createElement('button'); pk.type = 'button'; pk.className = 'b iconbtn djalt'; pk.innerHTML = ic('cards'); pk.title = 'או לבחור שקופית שכבר יש';
       pk.setAttribute('aria-label', 'לבחור שקופית קיימת ליום ' + dn); pk.onclick = () => slidePick(pk, s, v => { s.dayGo[i] = v; ch(); }); r.appendChild(pk); }
-    if (j >= 0) { const x = document.createElement('button'); x.type = 'button'; x.className = 'b iconbtn djx'; x.setAttribute('aria-label', 'בלי מעבר ביום ' + dn); x.innerHTML = ic('close');
-      x.onclick = () => { delete s.dayGo[i]; ch(); }; r.appendChild(x); }
+    if (j >= 0) { const more = document.createElement('button'); more.type = 'button'; more.className = 'b iconbtn djmore'; more.innerHTML = ic('plus');
+      more.title = 'עוד שקופית ליום ' + dn; more.setAttribute('aria-label', 'עוד שקופית ליום ' + dn); more.onclick = () => dayAddMore(s, i); r.appendChild(more);
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'b iconbtn djx'; x.setAttribute('aria-label', 'בלי מעבר ביום ' + dn); x.innerHTML = ic('close');
+      x.onclick = () => { seq.slice(1).forEach(z => { delete z._dayOf; delete z._dayN; }); delete s.dayGo[i]; ch(); }; r.appendChild(x); }
     rows.appendChild(r);
   });
   box.appendChild(rows);
@@ -3759,7 +3775,7 @@ function dayJumps(s){
   mkb.innerHTML = ic('plus') + 'ליצור סדר יום לכל יום שחסר';
   mkb.onclick = () => {
     let n = 0;
-    DAYN.forEach((dn, i) => { if (s.dayGo[i] && slideById(s.dayGo[i]) >= 0) return; dayMake(s, i); n++; });
+    DAYN.forEach((dn, i) => { if (daySeq(s, i).length) return; dayMake(s, i); n++; });
     save(); draw(); toast(n ? 'נוספו ' + n + ' שקופיות סדר יום. משנים בכל אחת את הפעילויות של אותו יום' : 'לכל הימים כבר יש שקופית');
   };
   box.appendChild(mkb);
@@ -3943,8 +3959,7 @@ function playSiteGame(s){
 
 /* make (if missing) the schedule slide of day i, in day order, and open it to fill in */
 function dayMake(s, i){
-  const have = s.dayGo[i] && slideById(s.dayGo[i]);
-  if (have >= 0) return have;
+  const L0 = daySeq(s, i); if (L0.length) return D.slides.indexOf(L0[0]);
   let k = D.slides.indexOf(s) + 1;
   while (k < D.slides.length && D.slides[k]._dayOf === s.id && DAYN.findIndex((_, x) => s.dayGo[x] === D.slides[k].id) < i) k++;
   const dn = DAYN[i];
@@ -3958,13 +3973,16 @@ function dayOpen(s, i){ const k = dayMake(s, i); cur = k; sel = null; panel = 't
 /* on a day's own schedule slide: which day it is, and the way on to the next day */
 function dayNav(s){
   const w = slideById(s._dayOf), ws = w >= 0 ? D.slides[w] : null; if (!ws || !ws.dayGo) return null;
-  const i = DAYN.findIndex((_, x) => ws.dayGo[x] === s.id); if (i < 0) return null;
+  const i = dayI(ws, s); if (i < 0) return null;
+  const seq = daySeq(ws, i), k = seq.indexOf(s);
   const box = document.createElement('div'); box.className = 'djnav';
-  box.innerHTML = '<div class="djnow"><span class="djd">' + DAYN[i] + '</span><div><b>סדר היום של יום ' + DAYN[i] + '</b><i>משנים כאן את הפעילויות של היום הזה</i></div></div>';
+  box.innerHTML = '<div class="djnow"><span class="djd">' + DAYN[i] + '</span><div><b>' + (seq.length > 1 ? 'יום ' + DAYN[i] + ', שקופית ' + (k + 1) + ' מתוך ' + seq.length : 'סדר היום של יום ' + DAYN[i]) + '</b><i>' + (k > 0 ? 'בהצגה היא באה אחרי השקופית הקודמת של היום הזה' : 'משנים כאן את הפעילויות של היום הזה') + '</i></div></div>';
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'b djadd'; add.innerHTML = ic('plus') + '<span>עוד שקופית ליום ' + DAYN[i] + '</span>';
+  add.onclick = () => dayAddMore(ws, i); box.appendChild(add);
   const row = document.createElement('div'); row.className = 'djgo';
   const back = document.createElement('button'); back.type = 'button'; back.className = 'b'; back.textContent = 'לכל הימים';
   back.onclick = () => { cur = w; sel = null; panel = 'type'; panelAnim = true; draw(); }; row.appendChild(back);
-  if (i < DAYN.length - 1) { const nx = DAYN[i + 1], has = ws.dayGo[i + 1] && slideById(ws.dayGo[i + 1]) >= 0;
+  if (i < DAYN.length - 1) { const nx = DAYN[i + 1], has = daySeq(ws, i + 1).length > 0;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'b pri djnext';
     b.innerHTML = '<span>' + (has ? 'ליום ' + nx : 'ליצור יום ' + nx) + '</span><span aria-hidden="true">\u2190</span>';
     b.onclick = () => dayOpen(ws, i + 1); row.appendChild(b); }
@@ -4041,6 +4059,7 @@ function redrawStage(){
 
 /* ============================= add-slide catalogue ============================= */
 function openCatalogue(startCat, onGame){
+  ADDTAG = DAYADD; DAYADD = null;
   document.querySelectorAll('.fbar').forEach(n => n.remove());
   let cat = typeof startCat === 'string' ? startCat : 'show', pick = null, q = '';
   const scrim = document.createElement('div'); scrim.className = 'scrim';
@@ -4086,7 +4105,7 @@ function openCatalogue(startCat, onGame){
     if (q) SETS.filter(x => qHit(q, setHay(x))).forEach(x => { const sl = x.mk(); if (sl.length < 2) return;
       const b = document.createElement('button'); b.className = 'tcard tset';
       b.innerHTML = '<span class="pv"></span><span class="hd"><span class="i">' + ic('copy') + '</span><b>' + esc(x.n) + '</b><em class="tsetn">סט, ' + sl.length + ' שקופיות</em></span><i>' + esc(x.d) + '</i>';
-      b.onclick = () => { const made = x.mk(); D.slides.splice(cur + 1, 0, ...made); cur = cur + 1; sel = null; panel = 'type'; save(); shut(scrim, draw); toast(made.length + ' שקופיות של "' + x.n + '" נוספו'); };
+      b.onclick = () => { const made = x.mk(); dayTag(made); D.slides.splice(cur + 1, 0, ...made); cur = cur + 1; sel = null; panel = 'type'; save(); shut(scrim, draw); toast(made.length + ' שקופיות של "' + x.n + '" נוספו'); };
       grid.appendChild(b); miniInto(b.querySelector('.pv'), sl[0], D.theme); });
     if (!grid.children.length) grid.innerHTML = '<div class="empty" style="padding:30px">לא מצאנו "' + esc(q) + '". נסו מילה אחרת, למשל: בוקר, שאלה, שיר, טיימר.</div>';
 
@@ -4315,7 +4334,7 @@ function askQuestions(type){
     }
   }
   function commit(){
-    const made = makeSlides(type, ans);
+    const made = makeSlides(type, ans); dayTag(made);
     D.slides.splice(cur + 1, 0, ...made);
     cur = cur + 1; sel = null; panel = 'type'; save(); shut(scrim, draw);
     toast(made.length > 1 ? (made.length + ' שקופיות נוספו') : 'השקופית נוספה');
@@ -5897,7 +5916,8 @@ renderSlide = function(s, mode, thKey, stArg){
           setTimeout(() => { if (ask.classList.contains('yes')) return; ask.textContent = ask.dataset.q; ask.classList.remove('no', 'fade'); c.classList.remove('pick'); }, 300); }, 3500); }
       else say(c.dataset.say);
       /* the day leads on to its own schedule, once the right day is picked */
-      if (s.dayGo && c.dataset.di != null && s.dayGo[c.dataset.di] && (!ask || c.dataset.today)) { const id = s.dayGo[c.dataset.di];
+      const dq = s.dayGo && c.dataset.di != null ? daySeq(s, +c.dataset.di) : [];
+      if (dq.length && (!ask || c.dataset.today)) { const id = dq[0].id;
         setTimeout(() => { if (present && D.slides[pIdx] === s) goSlide(slideById(id)); }, 1500); } };
     c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
   if (mode === 'present' && s.type === 'feel') wrap.querySelectorAll('[data-opts] button').forEach(b => b.addEventListener('click', () => {
@@ -6644,9 +6664,10 @@ button[aria-label="סגירה"]:hover .ic,.wz-x:hover .ic{stroke:#d64538;color:#
 .djd{width:52px;font-weight:800;font-size:14px}
 .djar{color:#8aa0ad;font-weight:900}
 .djpick{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border:2px dashed var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:#3f5462}
-.djpick.has{border-style:solid}
+.djpick.has{border-style:solid}.djpick{min-width:0}.djpick b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.djrow .djpick.has .djopen{display:none}.djrow:has(.djmore) .djpick .gm{width:40px}.djrow:has(.djmore) .djpick b{font-size:12px}.djrow:has(.djmore) .djar{display:none}.djrow:has(.djmore) .djpick{padding:4px 6px;gap:6px}
 .djpick .gm{position:relative;display:block;width:64px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;flex:none;background:#eef3f6}
-.djx{width:34px;height:34px;padding:0;display:grid;place-items:center}
+.djx,.djmore{width:34px;height:34px;padding:0;display:grid;place-items:center}.djmore{color:var(--blue)}
+.djadd{width:100%;height:42px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;margin-top:8px;color:var(--blue)}.djadd .ic{width:18px;height:18px}
 .djmake{height:42px;justify-content:center;gap:6px;display:flex;align-items:center;font-weight:800}
 .spop{position:fixed;z-index:9000;width:340px;max-height:60vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(20,40,55,.28);padding:12px;animation:cfgIn .22s ease}
 .spop .spt{display:block;margin:0 2px 8px;font-size:14px}
@@ -6665,7 +6686,7 @@ var CU = null, CSTG = location.pathname.indexOf('/staging/') === 0, CPH = '\uD83
 function cloudPath(){ return 'data/users/' + CU.uid + '/lists/decks'; }
 function cloudStrip(o){ if (typeof o === 'string') return /^data:image\//.test(o) ? CPH : o;
   if (Array.isArray(o)) return o.map(cloudStrip);
-  if (o && typeof o === 'object') { var r = {}; for (var k in o) if (k.charAt(0) !== '_' || k === '_dayOf') r[k] = cloudStrip(o[k]); return r; } return o; }
+  if (o && typeof o === 'object') { var r = {}; for (var k in o) if (k.charAt(0) !== '_' || k === '_dayOf' || k === '_dayN') r[k] = cloudStrip(o[k]); return r; } return o; }
 function cloudKeepPhotos(nw, old){ /* put this device's photos back where the cloud copy has the placeholder */
   if (typeof nw === 'string') return nw === CPH && typeof old === 'string' && /^data:image\//.test(old) ? old : nw;
   if (Array.isArray(nw)) return nw.map(function (x, i) { return cloudKeepPhotos(x, old && old[i]); });
