@@ -4408,10 +4408,13 @@ function remoteState(end){
   const s = present && D && D.slides[pIdx];
   FBX.db.doc(remoteDoc('state')).set({ code:RMT.code, t:Date.now(), live:!end && !!present, at:pIdx, of:D ? D.slides.length : 0, name:D ? D.name : '',
     title:s ? String(s.title || (TYPES[s.type] || {}).n || '').slice(0, 60) : '', auto:pAuto, paused:autoPause,
-    list:D ? D.slides.map(x => String(x.title || (TYPES[x.type] || {}).n || '').slice(0, 40)) : [] }).catch(() => {});
+    list:D ? D.slides.map(x => String(x.title || (TYPES[x.type] || {}).n || '').slice(0, 40)) : [] }).catch(() => { if (!RMT.warned) { RMT.warned = true; toast('השלט בטלפון לא הצליח להתחבר לחשבון. אפשר להמשיך להציג כרגיל'); } });
   if (end) { try { RMT.stop && RMT.stop(); } catch (e) {} RMT.on = false; }
 }
-function loadQR(cb){ if (window.QRCode) return cb(); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
+function loadQR(cb){ if (window.QRCode) return cb();
+  /* the site's own copy first, the public one only if that is missing */
+  const add = (src, next) => { const sc = document.createElement('script'); sc.src = src; sc.onload = cb; sc.onerror = next; document.head.appendChild(sc); };
+  add('/vendor/qrcode.min.js', () => add('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', cb)); }
 function remoteOpen(){
   if (window.FBX && !CU) return needSign(remoteOpen, { title:'כדי להעביר שקופיות מהטלפון צריך להתחבר' });
   if (!remoteStart()) return toast('השלט עוד נטען. נסו שוב בעוד רגע');
@@ -4430,7 +4433,7 @@ function remoteOpen(){
 /* the remote page itself, on the phone: ?remote=<code> */
 function remotePage(code){
   document.body.classList.add('rmtpage');
-  const root = document.createElement('div'); root.className = 'rmt'; document.body.innerHTML = ''; document.body.appendChild(root);
+  const root = document.createElement('div'); root.className = 'rmt'; document.body.appendChild(root);   /* the styles live in the body, so the rest is only hidden */
   let st = null, n = Date.now() % 100000;
   const send = (cmd, to) => { if (!CU) return; n++; if (navigator.vibrate) navigator.vibrate(18);
     FBX.db.doc(remoteDoc('cmd')).set({ code, cmd, to:to == null ? null : to, n, t:Date.now() }).catch(() => toastR('לא הצלחנו לשלוח. בודקים שיש אינטרנט')); };
@@ -4438,7 +4441,7 @@ function remotePage(code){
   const paint = () => {
     if (!window.FBX) { root.innerHTML = '<div class="rmtbox"><h2>טוען…</h2></div>'; return; }
     if (!CU) { root.innerHTML = '<div class="rmtbox"><span class="rmtic">' + ic('phone') + '</span><h2>השלט למצגת</h2><p>מתחברים עם אותו חשבון Google שפתוח במחשב של הכיתה.</p><button class="rmtgo" data-li>התחברות עם Google</button></div>';
-      root.querySelector('[data-li]').onclick = async () => { try { await FBX.login(); } catch (e) { toastR('ההתחברות לא הצליחה'); } }; return; }
+      root.querySelector('[data-li]').onclick = async () => { try { await FBX.login(); } catch (e) { if (/popup/.test(String(e && e.code)) && FBX.loginRedirect) FBX.loginRedirect(); else toastR('ההתחברות לא הצליחה'); } }; return; }
     const live = st && st.code === code && st.live && Date.now() - st.t < 6 * 3600e3;
     root.innerHTML = '<div class="rmthead"><b>' + esc(live ? st.name : 'מחכים למצגת') + '</b><span>' + (live ? 'שקופית ' + (st.at + 1) + ' מתוך ' + st.of : 'פותחים את המצגת במחשב ולוחצים "טלפון"') + '</span>' + (live && st.title ? '<i>' + esc(st.title) + '</i>' : '') + '</div>' +
       '<button class="rmtnext" data-c="next"' + (live ? '' : ' disabled') + '>' + ic('goto') + '<span>הבאה</span></button>' +
@@ -6695,7 +6698,7 @@ function needSign(go, o){
 </script>
 <script type="module" id="fbmod">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {initializeFirestore,doc,collection,getDocs,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const cfg = window.FB_CONFIG;
 if (cfg && cfg.apiKey) { try {
@@ -6704,7 +6707,7 @@ if (cfg && cfg.apiKey) { try {
   const A = { doc:p => ({ set:o => setDoc(doc(db, p), o), delete:() => deleteDoc(doc(db, p)) }),
     collection:p => ({ get:async () => { const s = await getDocs(collection(db, p)); return { docs:s.docs.map(d => ({ id:d.id, data:() => d.data() })) }; } }) };
   const prov = () => { const pr = new GoogleAuthProvider(); pr.setCustomParameters({ prompt:'select_account' }); return pr; };
-  window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb), login:() => signInWithPopup(auth, prov()),
+  window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb), login:() => signInWithPopup(auth, prov()), loginRedirect:() => signInWithRedirect(auth, prov()),
     listen:(p, cb) => onSnapshot(doc(db, p), sn => cb(sn.exists() ? sn.data() : null), () => cb(null)) };
   window.dispatchEvent(new Event('fbready'));
 } catch (e) { console.warn('firebase', e); } }
@@ -7165,6 +7168,7 @@ body.rmtpage{overflow:auto;background:#0f1d26}
 .rmt .rmtgo{background:#fff;color:#23323b;border-radius:18px;padding:16px 26px;font-size:18px;box-shadow:0 6px 0 #9fb6c4}
 .rmtmsg{position:fixed;bottom:18px;left:18px;right:18px;background:#e2574c;border-radius:14px;padding:12px;text-align:center;font-weight:800;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}.rmtmsg.on{opacity:1;transform:none}
 body.rmtpage .site-feedback{display:none!important}
+body.rmtpage>*:not(.rmt):not(style):not(script):not(.toast){display:none!important}
 .ask.rmtask .yes,.ask.prtask .yes{background:var(--green);box-shadow:0 5px 0 var(--green-d)}
 .ask.prtask .yes,.ask.rmtask .no{display:flex;align-items:center;justify-content:center;gap:6px}.ask.prtask .yes .ic{width:18px;height:18px}
 /* printing the whole deck */
