@@ -1506,18 +1506,18 @@ function renderSlide(s, mode, thKey, stArg){
     /* a photo album: the layout arranges itself by how many photos there are. Empty places show a ready picture until a photo is put there */
     const showT = s.tt !== '0' && T, G = albumGeo(s), pol = s.st === 'polar';
     C.style.padding = '0';
-    C.innerHTML = (showT ? '<div class="albt" style="font-size:40px">' + esc(T) + '</div>' : '') + '<div class="albbox' + (pol ? ' polar' : '') + '" style="top:' + G.top + 'px;height:' + G.H + 'px"></div>';
+    C.innerHTML = (showT ? '<div class="albt" style="font-size:40px">' + esc(T) + '</div>' : '') + '<div class="albbox' + (pol ? ' polar' : '') + (G.rot ? ' pile' : '') + '" style="top:' + G.top + 'px;height:' + G.H + 'px"></div>';
     const box = C.querySelector('.albbox');
     G.cells.forEach((r, i) => {
       const p = s.pics[i], c = document.createElement('div');
-      c.className = 'albc' + (p.v ? '' : ' empty') + (G.bigI === i && G.cells.length > 1 ? ' big' : ''); c.style.cssText = 'right:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;--i:' + i + (pol ? ';--r:' + ALBROT[i % ALBROT.length] + 'deg' : '');
+      c.className = 'albc' + (p.v ? '' : ' empty') + (G.bigI === i && G.cells.length > 1 ? ' big' : ''); c.style.cssText = 'right:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;--i:' + i + (G.rot ? ';--r:' + G.rot[i] + 'deg' : pol ? ';--r:' + ALBROT[i % ALBROT.length] + 'deg' : '');
       c.innerHTML = '<div class="albi">' + albumPicHTML(p.v, r.iw, r.ih, i) + '</div>' + (pol ? '<div class="albcap">' + esc(p.t || '') + '</div>' : p.t ? '<div class="albpill">' + esc(p.t) + '</div>' : '');
       if (mode === 'edit') {
         c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', (p.v ? 'החלפת תמונה ' : 'הוספת תמונה ') + (i + 1));
         c.insertAdjacentHTML('beforeend', (p.v ? '' : '<span class="albadd">' + ic('plus') + 'להוסיף תמונה</span>') + '<span class="albtools">' +
           '<button type="button" data-a="pick" title="להחליף את התמונה">' + ic('image') + '</button>' +
           (isPhotoV(p.v) ? '<button type="button" data-a="fit" title="להזיז ולהגדיל בתוך המקום">' + ic('full') + '</button>' : '') +
-          (s.lay !== 'even' && G.bigI !== i && G.cells.length > 1 ? '<button type="button" data-a="big" title="שהתמונה הזאת תהיה הגדולה">' + ic('albbig') + '</button>' : '') +
+          (G.bigI >= 0 && G.bigI !== i ? '<button type="button" data-a="big" title="שהתמונה הזאת תהיה הגדולה">' + ic('albbig') + '</button>' : '') +
           (s.pics.length > 1 ? '<button type="button" data-a="del" title="להוריד את המקום הזה">' + ic('trash') + '</button>' : '') + '</span>');
         c.onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-a]'); albumAct(s, i, b ? b.dataset.a : 'pick'); };
         c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); albumAct(s, i, 'pick'); } };
@@ -1530,13 +1530,13 @@ function renderSlide(s, mode, thKey, stArg){
   else if (s.type === 'flow') {
     /* every step in one row, right to left, with an arrow between them. More steps = smaller steps, up to FLOWMAX */
     const list = (s.items && s.items.length ? s.items : [{e:'🚰',t:'פותחים את הברז'},{e:'🧼',t:'שמים סבון'},{e:'💧',t:'שוטפים'}]).slice(0, FLOWMAX), n = list.length;
-    const AW = n > 6 ? 26 : 36, W = Math.min(220, (880 - (n - 1) * (AW + 8)) / n), pic = Math.round(Math.min(96, W * .52)), fs = Math.round(Math.max(15, Math.min(26, W / 7.2)));
+    const lk = s.look || 'cards', chev = lk === 'chev', AW = chev ? -14 : n > 6 ? 26 : 36, W = Math.min(chev ? 240 : 220, (880 - (n - 1) * (AW + 8)) / n), pic = Math.round(Math.min(96, W * .52)), fs = Math.round(Math.max(15, Math.min(26, W / 7.2)));
     const showT = s.tt !== '0' && T;
-    C.innerHTML = (showT ? '<div class="flowt" style="font-size:40px">' + esc(T) + '</div>' : '') + '<div class="flowrow' + (s.num === '0' ? ' nonum' : '') + '" style="--fw:' + W + 'px;--fp:' + pic + 'px;--ff:' + fs + 'px;--aw:' + AW + 'px"></div>';
+    C.innerHTML = (showT ? '<div class="flowt" style="font-size:40px">' + esc(T) + '</div>' : '') + '<div class="flowrow lk-' + lk + (s.num === '0' ? ' nonum' : '') + '" style="--fw:' + W + 'px;--fp:' + pic + 'px;--ff:' + fs + 'px;--aw:' + AW + 'px"></div>';
     const row = C.querySelector('.flowrow');
     list.forEach((it, i) => {
-      if (i) row.insertAdjacentHTML('beforeend', '<svg class="flowar" viewBox="0 0 40 30" aria-hidden="true"><path d="M36 15H6M16 4L5 15l11 11" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-      const c = document.createElement('div'); c.className = 'card flowst'; c.style.setProperty('--i', i);
+      if (i && !chev) row.insertAdjacentHTML('beforeend', '<svg class="flowar" viewBox="0 0 40 30" aria-hidden="true"><path d="M36 15H6M16 4L5 15l11 11" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      const c = document.createElement('div'); c.className = (chev ? '' : 'card ') + 'flowst' + (chev && !i ? ' first' : ''); c.style.setProperty('--i', i); if (chev) c.style.setProperty('--k', Math.round(14 + 40 * i / Math.max(1, n - 1)) + '%');
       c.innerHTML = '<span class="flown">' + (i + 1) + '</span><span class="flowp">' + (it.e || '🙂') + '</span><span class="flowx">' + esc(it.t || '') + '</span>';
       if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'צעד ' + (i + 1) + ': ' + (it.t || ''));
         c.onclick = e => { e.stopPropagation(); row.querySelectorAll('.flowst').forEach((x, j) => { x.classList.toggle('on', j === i); x.classList.toggle('done', j < i); });
@@ -1545,9 +1545,9 @@ function renderSlide(s, mode, thKey, stArg){
       row.appendChild(c); });
   }
   else if (s.type === 'three' || s.type === 'learned') {
-    const list = s.items || [{e:'🍎',t:'תפוח'},{e:'🍌',t:'בננה'},{e:'🍇',t:'ענבים'}];
-    C.innerHTML = '<div style="font-size:40px">'+esc(T)+'</div><div style="display:flex;gap:20px">' +
-      list.map(i => '<div class="card" style="padding:22px 26px;min-width:180px"><div style="font-size:66px">'+(i.e||'•')+'</div><div style="font-size:26px;margin-top:6px">'+esc(i.t||'')+'</div></div>').join('') +
+    const list = s.items || [{e:'🍎',t:'תפוח'},{e:'🍌',t:'בננה'},{e:'🍇',t:'ענבים'}], lk = s.look || 'cards';
+    C.innerHTML = '<div style="font-size:40px">'+esc(T)+'</div><div class="thr lk-' + lk + '" style="display:flex;gap:' + (lk === 'cards' ? 20 : 34) + 'px">' +
+      list.map((i, k) => '<div class="' + (lk === 'cards' ? 'card ' : '') + 'thrc" style="--i:' + k + ';padding:22px 26px;min-width:180px"><div class="thrp" style="font-size:66px">'+(i.e||'•')+'</div><div class="thrx" style="font-size:26px;margin-top:6px">'+esc(i.t||'')+'</div></div>').join('') +
       '</div>';
   }
   else if (s.type === 'compare' || s.type === 'nownext') {
@@ -5364,14 +5364,24 @@ function albumGeo(s){
   const n = s.pics.length, showT = s.tt !== '0' && (s.title || '').trim(), top = showT ? 106 : 34, H = SH - top - 34, W = 880, g = n > 6 ? 12 : 16, pol = s.st === 'polar';
   const rows = (counts, x0, w, out) => { const rh = (H - g * (counts.length - 1)) / counts.length;
     counts.forEach((k, ri) => { const cw = (w - g * (k - 1)) / k; for (let j = 0; j < k; j++) out.push({ x:x0 + j * (cw + g), y:ri * (rh + g), w:cw, h:rh }); }); return out; };
-  let rects, bigI = -1;
-  if (s.lay === 'even' || n < 2) rects = rows(ALBROWS[n], 0, W, []);
+  let rects, bigI = -1, rot = null; const lay = s.lay || 'big';
+  if (n < 2 || lay === 'even') rects = rows(ALBROWS[n], 0, W, []);
+  else if (lay === 'strip') { const h = Math.min(H, Math.max(170, H * (n > 5 ? .62 : .8))), cw = (W - g * (n - 1)) / n;
+    rects = s.pics.map((_, i) => ({ x:i * (cw + g), y:(H - h) / 2, w:cw, h })); }
+  else if (lay === 'top') { bigI = Math.max(0, Math.min(n - 1, +s.big || 0)); const bh = Math.round((H - g) * (n > 5 ? .58 : .62)), m = n - 1, ch = H - bh - g, cw = (W - g * (m - 1)) / m;
+    const bw = Math.min(W, Math.max(W * .55, bh * 1.9)); rects = []; let k = 0;
+    for (let i = 0; i < n; i++) rects.push(i === bigI ? { x:(W - bw) / 2, y:0, w:bw, h:bh } : { x:(k++) * (cw + g), y:bh + g, w:cw, h:ch }); }
+  else if (lay === 'pile') {
+    /* a scrapbook pile: the places of an even grid, a little smaller, nudged and turned, overlapping at the edges */
+    const base = rows(ALBROWS[n], 0, W, []), J = [[.06,-.05],[-.05,.07],[.04,.06],[-.06,-.04],[.05,.03],[-.03,-.07],[.07,.05],[-.04,.04],[.02,-.06]];
+    rects = base.map((r, i) => { const k = n < 4 ? .86 : 1.02, w = r.w * k, h = r.h * k; return { x:Math.max(6, Math.min(W - w - 6, r.x - (w - r.w) / 2 + J[i][0] * r.w)), y:Math.max(4, Math.min(H - h - 4, r.y - (h - r.h) / 2 + J[i][1] * r.h)), w, h }; });
+    rot = [-6, 4.5, -3, 5.5, -4.5, 3, -5, 6, -2.5]; }
   else { bigI = Math.max(0, Math.min(n - 1, +s.big || 0)); const bw = Math.round((W - g) * ALBBIG[n]), m = n - 1;
     const rest = rows(m <= 3 ? Array(m).fill(1) : ALBROWS[m], bw + g, W - bw - g, []);
     rects = []; let k = 0; for (let i = 0; i < n; i++) rects.push(i === bigI ? { x:0, y:0, w:bw, h:H } : rest[k++]); }
   rects.forEach(r => { r.x = Math.round(r.x); r.y = Math.round(r.y); r.w = Math.round(r.w); r.h = Math.round(r.h);
     r.iw = pol ? r.w - 16 : r.w - 10; r.ih = pol ? r.h - 46 : r.h - 10; });
-  return { cells:rects, bigI, top, H };
+  return { cells:rects, bigI, top, H, rot };
 }
 /* a photo always covers its place without stretching: the crop's centre and zoom are kept, the shape follows the place */
 function albumPicHTML(v, w, h, i){
@@ -5741,11 +5751,14 @@ const SOPTS = {
 };
 const songsOf = s => s.songs || (s.songs = s.url ? [{ e:'🎵', t:'', url:s.url }] : [{ e:'🎵', t:'', url:'' }]);
 const SONG_E = ['🎵','🎶','🎤','🥁','🎹','🎸','🎺','🪇'];
-SOPTS.flow = [{k:'tt', sw:true, h:'כותרת מעל הצעדים', q:'אפשר להשאיר רק את הצעדים, בלי כותרת.', o:[['1','עם'],['0','בלי']], d:'1'},
+SOPTS.three = [{k:'look', vis:true, h:'איך הכרטיסים נראים', o:[['cards','כרטיסים'],['circle','עיגולים'],['plain','רק תמונה ומילה']], d:'cards'}];
+SOPTS.learned = SOPTS.three;
+SOPTS.flow = [{k:'look', vis:true, h:'איך הצעדים נראים', q:'"כרטיסים" עם חצים ביניהם, "עיגולים" עם חצים, או "חצים": כל צעד הוא בעצמו חץ שמצביע לצעד הבא.', o:[['cards','כרטיסים'],['circle','עיגולים'],['chev','חצים']], d:'cards'},
+                {k:'tt', sw:true, h:'כותרת מעל הצעדים', q:'אפשר להשאיר רק את הצעדים, בלי כותרת.', o:[['1','עם'],['0','בלי']], d:'1'},
                 {k:'num', sw:true, h:'מספר על כל צעד', q:'מספר קטן בפינה של כל צעד, כדי שיהיה קל להגיד "צעד שלוש".', o:[['1','עם'],['0','בלי']], d:'1'}];
 SOPTS.album = [{k:'n', h:'כמה תמונות', q:'אפשר לשנות בכל רגע. הפריסה מסתדרת לבד, ותמונות שכבר שמתם נשמרות גם אם מורידים ואז מוסיפים שוב.',
     o:Array.from({ length:ALBMAX }, (_, i) => [String(i + 1), String(i + 1)]), full:true, num:true, get:s => String((s.pics || []).length || 1), set:(s, v) => albumCount(s, +v)},
-  {k:'lay', vis:true, h:'הפריסה', q:'"אחת גדולה": תמונה אחת בולטת והשאר לידה. בוחרים איזו גדולה בלחיצה על התמונה בשקופית. "כולן שוות": כל התמונות באותו גודל.', o:[['big','אחת גדולה'],['even','כולן שוות']], d:'big'},
+  {k:'lay', vis:true, h:'הפריסה', q:'בפריסות עם תמונה גדולה בוחרים איזו תמונה תהיה הגדולה בלחיצה עליה בשקופית. "שורה אחת" מסדרת את כל התמונות זו ליד זו, כמו סרט. "ערימה" נראית כמו תמונות שמפוזרות על שולחן.', o:[['big','אחת גדולה בצד'],['top','גדולה למעלה'],['even','כולן שוות'],['strip','שורה אחת'],['pile','ערימה']], d:'big'},
   {k:'st', vis:true, h:'המסגרת', q:'"פולארויד": מסגרת לבנה ומעט עקומה, כמו תמונות על מקרר, עם מקום לכיתוב מתחת.', o:[['clean','נקייה'],['polar','פולארויד']], d:'clean'},
   {k:'tt', sw:true, h:'כותרת מעל התמונות', o:[['1','עם'],['0','בלי']], d:'1'}];
 SOPTS.music = [{k:'n', h:'כמה שירים', q:'שיר אחד מופיע גדול. כמה שירים מופיעים כבחירה: התלמידים בוחרים איזה שיר שרים היום, והשקופית מסתדרת לפי המספר.',
@@ -5859,7 +5872,7 @@ function moreFields(s, out){
       const t = document.createElement('input'); t.className = 'inp'; t.value = p.t || ''; t.placeholder = 'כיתוב (לא חובה)'; t.setAttribute('aria-label', 'כיתוב לתמונה ' + (i + 1));
       t.oninput = () => { p.t = t.value; ch(); };
       r.appendChild(e); r.appendChild(t);
-      if (s.lay !== 'even' && s.pics.length > 1) { const b = document.createElement('button'); b.className = 'b ix albbig' + (G.bigI === i ? ' on' : ''); b.innerHTML = ic('albbig');
+      if (G.bigI >= 0) { const b = document.createElement('button'); b.className = 'b ix albbig' + (G.bigI === i ? ' on' : ''); b.innerHTML = ic('albbig');
         b.title = G.bigI === i ? 'זאת התמונה הגדולה' : 'שהתמונה הזאת תהיה הגדולה'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', G.bigI === i); b.onclick = () => albumAct(s, i, 'big'); r.appendChild(b); }
       const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'להוריד את תמונה ' + (i + 1)); x.disabled = s.pics.length <= 1;
       x.onclick = () => albumAct(s, i, 'del'); r.appendChild(x); out.push(r); });
@@ -6897,6 +6910,8 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .slide .albpill{position:absolute;bottom:14px;right:14px;max-width:calc(100% - 28px);background:rgba(255,255,255,.92);color:#23323b;border-radius:99px;padding:4px 14px;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slide .albbox.polar .albc{padding:8px 8px 38px;border-radius:6px;transform:rotate(var(--r));box-shadow:0 4px 0 rgba(0,0,0,.06),0 12px 24px rgba(20,40,55,.2)}
 .slide .albbox.polar .albi{border-radius:3px}
+.slide .albbox.pile .albc{transform:rotate(var(--r))}
+.slide .albbox.pile .albc:nth-child(odd){z-index:1}
 .slide .albcap{position:absolute;left:8px;right:8px;bottom:6px;height:28px;line-height:28px;font-size:19px;color:#3a4a55;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slide .albadd{position:absolute;inset:auto 0 50% 0;transform:translateY(50%);margin:auto;width:max-content;display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.94);color:#1b7fb3;border-radius:99px;padding:7px 16px;font-size:19px;box-shadow:0 3px 0 rgba(0,0,0,.1);pointer-events:none}
 .slide .albadd .ic{width:20px;height:20px}
@@ -6940,6 +6955,28 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .slide .flowst.done .flown::after{content:'✓'}.slide .flowst.done .flown{font-size:0}.slide .flowst.done .flown::after{font-size:16px}
 .slide .flowar.done{opacity:.45}
 @media (prefers-reduced-motion:no-preference){.slide.live .flowst{animation:flowIn .45s cubic-bezier(.2,.85,.25,1.2) both;animation-delay:calc(var(--i) * 90ms)}}
+/* three cards: round or bare looks */
+.slide .thr.lk-circle .thrc{padding:0!important;min-width:0!important;display:flex;flex-direction:column;align-items:center}
+.slide .thr.lk-circle .thrp{width:170px;height:170px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 6px var(--acc),0 8px 0 6px rgba(0,0,0,.08);font-size:84px!important}
+.slide .thr.lk-circle .thrx{margin-top:22px!important;font-size:30px!important}
+.slide .thr.lk-plain .thrc{padding:0!important}
+.slide .thr.lk-plain .thrp{font-size:120px!important;line-height:1;filter:drop-shadow(0 8px 6px rgba(0,0,0,.15))}
+.slide .thr.lk-plain .thrp .pic{max-height:150px}
+.slide .thr.lk-plain .thrx{font-size:34px!important;margin-top:10px!important}
+@media (prefers-reduced-motion:no-preference){.slide.live .thrc{animation:flowIn .45s cubic-bezier(.2,.85,.25,1.2) both;animation-delay:calc(var(--i) * 110ms)}}
+/* round steps */
+.slide .flowrow.lk-circle .flowst{background:none;box-shadow:none;border:0;padding:12px 0 0}
+.slide .flowrow.lk-circle .flowp{width:min(150px,calc(var(--fw) * .84));aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 5px var(--acc),0 7px 0 5px rgba(0,0,0,.08);font-size:calc(var(--fp) * .9)}
+.slide .flowrow.lk-circle .flowp .pic{max-width:72%;max-height:72%}
+.slide .flowrow.lk-circle .flown{top:0;inset-inline-start:2px}
+.slide .flowrow.lk-circle .flowst.on{box-shadow:none;transform:translateY(-8px) scale(1.08)}
+.slide .flowrow.lk-circle .flowst.on .flowp{box-shadow:0 0 0 8px var(--acc),0 12px 22px rgba(0,0,0,.2)}
+/* every step is itself an arrow that points to the next one (left, in Hebrew) */
+.slide .flowrow.lk-chev{gap:0;align-items:stretch}
+.slide .flowrow.lk-chev .flowst{margin-inline-start:-14px;padding:18px calc(var(--fw) * .2) 18px calc(var(--fw) * .17);min-height:230px;justify-content:center;background:color-mix(in srgb,var(--acc) var(--k),#fff);clip-path:polygon(100% 0,16% 0,0 50%,16% 100%,100% 100%,84% 50%);filter:drop-shadow(0 5px 0 rgba(0,0,0,.08))}
+.slide .flowrow.lk-chev .flowst.first{margin-inline-start:0;padding-inline-start:calc(var(--fw) * .1);clip-path:polygon(100% 0,16% 0,0 50%,16% 100%,100% 100%);border-radius:0}
+.slide .flowrow.lk-chev .flown{position:static;background:#fff;color:var(--acc);margin-bottom:-2px}
+.slide .flowrow.lk-chev .flowst.on{transform:translateY(-8px) scale(1.04);box-shadow:none;filter:drop-shadow(0 10px 8px rgba(0,0,0,.22)) brightness(1.05)}
 @keyframes flowIn{from{opacity:0;transform:translateY(14px) scale(.92)}}
 </style>
 </body>
