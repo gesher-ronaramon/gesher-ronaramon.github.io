@@ -2330,6 +2330,19 @@ const SETS = [
   { k:'calm', n:'רגע של שקט', d:'נושמים יחד עם עיגול', e:'🤫', mk:() => [sample('quiet')] },
   { k:'bye', n:'סיום היום', d:'כוכבים, ו"יום טוב" עם קונפטי', e:'🌈', mk:() => [sample('stars'), mk('done', { title:'יום טוב לכולם!', emoji:'🌈' })] }
 ];
+/* search for slides and sets: every word must be found, nikud and a leading ה/ו/ב/ל don't matter, and each type has everyday words too */
+const QTAGS = {title:'פתיחה התחלה כותרת שם נושא', word:'אוצר מילים תמונה מילה חדשה', sentence:'טקסט משפט קריאה', three:'כרטיסים שלוש אפשרויות שלושה', compare:'שונה דומה מול השוואה לעומת',
+  steps:'שלב הוראות שגרה מספר', flow:'רצף שלבים שרשרת סדר פעולות חץ', album:'תמונות צילומים גלריה טיול אירוע', day:'לוח זמנים מערכת שעות יום פעילויות', nownext:'קודם אחר כך עכשיו בהמשך מעבר',
+  question:'שאלה תשובה בחירה חידון בוחן', truefalse:'כן לא נכון חידון', reveal:'הפתעה גילוי מוסתר תשובה', sort:'מיון גרירה קבוצות משחק סלים', wheel:'תורן בחירה אקראי גלגל מזל', dice:'קוביה מספר אקראי משחק',
+  timer:'שעון זמן ספירה דקות המתנה', stars:'כוכבים פרס חיזוק מדבקות נקודות', feel:'רגשות הרגשה מצב רוח שמח עצוב', weather:'ימים שבוע תאריך ראשון שני', outside:'מזג אוויר שמש גשם ענן קר חם',
+  sgame:'משחק', month:'חודש תאריכים חגים ימי הולדת לוח שנה', season:'עונה חורף קיץ אביב סתיו', music:'שיר שירים יוטיוב וידאו מוזיקה', change:'שינוי ביטול במקום הפתעה', remind:'תזכורת להביא ציוד לזכור',
+  rules:'כללים חוקים התנהגות מותר אסור', staffin:'צוות מורים גננת סייעת נוכחות', kidsin:'תלמידים ילדים נוכחות מי הגיע', class:'נוכחות', guest:'אורח מחליפה מטפלת מבקר', quiet:'רגיעה נשימה שקט הרפיה',
+  done:'סיום כל הכבוד חגיגה הצלחה', learned:'סיכום חזרה למדנו'};
+const qNorm = s => ' ' + String(s || '').toLowerCase().replace(/[\u0591-\u05C7]/g, '').replace(/["'׳״\-–,.?!:]/g, ' ').replace(/וו/g, 'ו').replace(/יי/g, 'י').replace(/\s+/g, ' ').trim() + ' ';
+function qHit(q, ...parts){ const h = qNorm(parts.join(' ')), ws = qNorm(q).trim().split(' ').filter(Boolean);
+  return ws.length > 0 && ws.every(w => h.includes(w) || (w.length > 2 && /^[הובל]/.test(w) && h.includes(w.slice(1)))); }
+const typeHay = k => { const t = TYPES[k], c = CATS.find(x => x.k === t.c); return [t.n, t.d, QTAGS[k] || '', c ? c.n : ''].join(' '); };
+const setHay = x => { let ts = []; try { ts = x.mk().map(s => s.type); } catch (e) {} return [x.n, x.d, ...ts.map(k => TYPES[k] ? TYPES[k].n + ' ' + (QTAGS[k] || '') : '')].join(' '); };
 function blockOf(b){ if (b.set) { const x = SETS.find(z => z.k === b.set); return x ? x.mk() : []; } return [sample(b.one)]; }
 function kArt(k){ return '<svg viewBox="0 0 120 80" aria-hidden="true">' + KART[k] + '</svg>'; }
 
@@ -3040,6 +3053,16 @@ function wzRender(soft){
       '<button role="tab" data-lib="one" aria-selected="' + (W.lib === 'one') + '" class="' + (W.lib === 'one' ? 'on' : '') + '">שקופית אחת</button></div>';
     const card = (attr, nm, d, n, live, e) => '<button class="ch-blk' + (n > 1 ? ' many' : '') + '" ' + attr + ' title="' + esc(d) + '"><span class="ppw">' + '<span class="pp"></span><span class="ppd"><span class="ch-meta">' + (n > 1 ? n + ' שקופיות' : 'שקופית אחת') + chip(live) + '</span>' + esc(d) + '</span></span><span class="ch-tx"><b>' + (e ? '<i aria-hidden="true">' + e + '</i>' : '') + esc(nm) + '</b>' +
       '</span><span class="ch-add" aria-hidden="true">＋</span></button>';
+    const Q = (W.chq || '').trim();
+    const setCard = x => { const sl = x.mk(); const lv = [...new Set(sl.map(z => LIVE[z.type]).filter(Boolean))][0];
+      return card('data-addset="' + x.k + '" aria-label="להוסיף ' + x.n + '"', x.n, x.d, sl.length, lv, x.e); };
+    const oneCard = t => card('data-addone="' + t + '" aria-label="להוסיף ' + TYPES[t].n + '"', TYPES[t].n, TYPES[t].d, 1, LIVE[t]);
+    const search = '<label class="tq ch-q">' + ic('search') + '<input type="search" id="chq" placeholder="חיפוש שקופית או סט: שאלה, מזג אוויר, שיר…" aria-label="חיפוש שקופית או סט" value="' + esc(W.chq || '') + '"></label>';
+    const hitS = Q ? SETS.filter(x => qHit(Q, setHay(x))) : [], hitO = Q ? Object.keys(TYPES).filter(t => t !== 'class' && t !== 'sgame' && qHit(Q, typeHay(t))) : [];
+    const found = '<div class="ch-lib ch-found" aria-live="polite">' + (hitS.length + hitO.length
+      ? (hitS.length ? '<h3 class="ch-h">סטים מוכנים</h3><div class="ch-grid">' + hitS.map(setCard).join('') + '</div>' : '') +
+        (hitO.length ? '<h3 class="ch-h">שקופית אחת</h3><div class="ch-grid">' + hitO.map(oneCard).join('') + '</div>' : '')
+      : '<div class="ch-none">' + ic('search') + 'לא מצאנו "' + esc(Q) + '". נסו מילה אחרת, למשל: בוקר, שאלה, שיר, טיימר.</div>') + '</div>';
     const lib = '<div class="ch-lib' + (W._libPrev && W._libPrev !== W.lib ? (W.lib === 'one' ? ' pin-f' : ' pin-b') : '') + '">' + (W.lib === 'sets'
       ? '<div class="ch-grid">' + SETS.map(x => { const sl = x.mk(); const lv = [...new Set(sl.map(z => LIVE[z.type]).filter(Boolean))][0];
           return card('data-addset="' + x.k + '" aria-label="להוסיף ' + x.n + '"', x.n, x.d, sl.length, lv, x.e); }).join('') + '</div>'
@@ -3048,7 +3071,7 @@ function wzRender(soft){
     body = '<h2 class="wz-h">מה יהיה במצגת, לפי הסדר?</h2><p class="wz-p">לוחצים על מה שרוצים, והוא מתחבר לסוף השרשרת. אפשר לגרור כדי לשנות סדר.</p>' +
       '<div class="ch-bar"><div class="ch-row" role="list" aria-label="השרשרת שלי">' + (links || '<div class="ch-empty">' + ic('plus') + 'כאן תיבנה המצגת. בוחרים מלמטה מה יהיה ראשון, למשל "בוקר טוב".</div>') + '</div>' +
       (W.chain.length ? '<div class="ch-sum" aria-live="polite"><b>' + total + '</b> שקופיות</div>' : '') + '</div>' +
-      tabs + '<div class="ch-lib">' + lib + '</div>';
+      '<div class="ch-tools2">' + search + (Q ? '' : tabs) + '</div>' + (Q ? found : '<div class="ch-lib">' + lib + '</div>');
   }
   else if (k === 'parts') {
     side = false;
@@ -3123,6 +3146,8 @@ function wzRender(soft){
   card.querySelectorAll('[data-addset]').forEach(c => { const sl = SETS.find(z => z.k === c.dataset.addset).mk();
     miniInto(c.querySelector('.pp'), sl[0], W.theme); const b2 = c.querySelector('.pp2'); if (b2 && sl[1]) miniInto(b2, sl[1], W.theme); });
   card.querySelectorAll('[data-addone] .pp').forEach(b => miniInto(b, sample(b.closest('[data-addone]').dataset.addone), W.theme));
+  if (k === 'chain') { const qi = card.querySelector('#chq');
+    if (qi) qi.oninput = () => { W.chq = qi.value; wzRender(true); const n = document.querySelector('#wiz #chq'); if (n) { n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (e) {} } }; }
   if (k === 'chain') { const row = card.querySelector('.ch-row'); let from = null;
     sortable(row, '.ch-link', (f, t) => { const [x] = W.chain.splice(f, 1); W.chain.splice(t, 0, x); wzRender(true); }, { skip:'.ch-tools' });
     if (W._chainAdded) { const last = row.querySelector('.ch-link:last-of-type'); if (last) { last.classList.add('fresh'); last.scrollIntoView({ inline:'end', block:'nearest', behavior:'smooth' }); } W._chainAdded = false; } }
@@ -4034,7 +4059,7 @@ function openCatalogue(startCat, onGame){
       '<div class="mside" id="side"></div></div>';
     m.querySelector('#x').onclick = () => shut(scrim);
     const qi = m.querySelector('#q');
-    qi.oninput = () => { q = qi.value; render(); m.querySelector('#q').focus(); };
+    qi.oninput = () => { q = qi.value.trim() ? qi.value : ''; render(); const n = m.querySelector('#q'); n.value = qi.value; n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (e) {} };
 
     const cats = m.querySelector('#cats');
     CATS.forEach(c => { const b = document.createElement('button');
@@ -4046,7 +4071,7 @@ function openCatalogue(startCat, onGame){
     if (cat === 'sitegame' && !q) { gamePickGrid(grid, m.querySelector('#side'), scrim, onGame); return; }
     Object.keys(TYPES).forEach(k => { if (k === 'sgame') return;
       const t = TYPES[k];
-      const hit = q ? (t.n + ' ' + t.d).includes(q) : t.c === cat;
+      const hit = q ? qHit(q, typeHay(k)) : t.c === cat;
       if (!hit) return;
       const b = document.createElement('button');
       b.className = 'tcard' + (pick === k ? ' on' : '');
@@ -4058,7 +4083,12 @@ function openCatalogue(startCat, onGame){
       grid.appendChild(b);
       miniInto(b.querySelector('.pv'), sample(k), D.theme);
     });
-    if (!grid.children.length) grid.innerHTML = '<div class="empty" style="padding:30px">לא נמצא סוג כזה. נסו מילה אחרת.</div>';
+    if (q) SETS.filter(x => qHit(q, setHay(x))).forEach(x => { const sl = x.mk(); if (sl.length < 2) return;
+      const b = document.createElement('button'); b.className = 'tcard tset';
+      b.innerHTML = '<span class="pv"></span><span class="hd"><span class="i">' + ic('copy') + '</span><b>' + esc(x.n) + '</b><em class="tsetn">סט, ' + sl.length + ' שקופיות</em></span><i>' + esc(x.d) + '</i>';
+      b.onclick = () => { const made = x.mk(); D.slides.splice(cur + 1, 0, ...made); cur = cur + 1; sel = null; panel = 'type'; save(); shut(scrim, draw); toast(made.length + ' שקופיות של "' + x.n + '" נוספו'); };
+      grid.appendChild(b); miniInto(b.querySelector('.pv'), sl[0], D.theme); });
+    if (!grid.children.length) grid.innerHTML = '<div class="empty" style="padding:30px">לא מצאנו "' + esc(q) + '". נסו מילה אחרת, למשל: בוקר, שאלה, שיר, טיימר.</div>';
 
     const side = m.querySelector('#side');
     if (!pick) {
@@ -7102,6 +7132,17 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .fbar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);box-sizing:border-box;row-gap:5px}
 .fbar .ic{width:17px;height:17px}
 @media(max-width:700px){.fbar button{height:40px;min-width:40px}.fbar .sw{width:22px;height:22px}}
+</style>
+<style id="chsearch">
+.ch-found .ch-h{text-align:right}
+.ch-tools2{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ch-tools2 .ch-seg{margin-bottom:0}
+.ch-q{flex:1 1 260px;max-width:420px;position:relative;display:block}
+.ch-q .ic{position:absolute;right:14px;top:50%;margin-top:-10px;width:20px;height:20px;color:#537b92;pointer-events:none}
+.ch-q #chq{width:100%;height:46px;box-sizing:border-box;border-radius:14px;font:inherit;font-size:16px;font-weight:700;padding:0 44px 0 12px;border:2px solid #dbe8f1;border-bottom-width:4px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s}
+.ch-q #chq:hover,.ch-q #chq:focus{border-color:#1cb0f6}
+.ch-none{display:flex;gap:10px;align-items:center;justify-content:center;padding:34px 16px;color:var(--mute);font-weight:700}
+.ch-none svg{width:22px;height:22px;flex:none}
+.tcard .tsetn{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--blue,#1cb0f6);border-radius:99px;padding:2px 8px;margin-inline-start:auto}
 </style>
 <style id="vibes">
 /* text slides: ribbon, speech bubble, note on a board, giant words */
