@@ -843,6 +843,10 @@ button{font:inherit;color:inherit}
 /* up to 8 in the day, 8 to remember, 5 rules each side: same look, a bit more compact */
 .slide .daymany .dayrow{padding:8px 14px!important;gap:10px!important;min-width:0}.slide .daymany .remo{font-size:32px!important}.slide .daymany .dayrow>span:nth-child(3){font-size:22px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slide .daymany .mk{min-width:38px!important;height:38px!important;font-size:17px!important}
 .slide .dtray8{gap:8px!important;min-height:0!important;max-width:920px}.slide .dtray8 .dcardg{padding:8px 10px;min-width:96px;max-width:150px}.slide .dtray8 .dcardg>div:first-child{font-size:36px!important}.slide .dtray8 .dcardg>div:last-child{font-size:16px!important;line-height:1.15;overflow-wrap:anywhere}
+.slide .daymany.dayxs .dayrow{padding:5px 12px!important}.slide .daymany.dayxs .remo{font-size:26px!important}.slide .daymany.dayxs .dayrow>span:nth-child(3){font-size:19px!important}.slide .daymany.dayxs .mk{min-width:32px!important;height:32px!important;font-size:15px!important}
+.slide .daymany.day3 .dayrow{padding:5px 10px!important;gap:8px!important}.slide .daymany.day3 .dayrow>span:nth-child(3){font-size:17px!important}
+.slide .dslots16{gap:6px!important}.slide .dslots16 .dslot{width:88px!important;min-height:80px!important;padding:4px!important}.slide .dslots16 .dslot span div:first-child{font-size:26px!important}.slide .dslots16 .dslot span div:last-child{font-size:12px!important}
+.slide .dtray16{gap:6px!important}.slide .dtray16 .dcardg{padding:5px 6px!important;min-width:0!important;width:104px!important;max-width:104px!important}.slide .dtray16 .dcardg>div:first-child{font-size:26px!important}.slide .dtray16 .dcardg>div:last-child{font-size:13px!important;margin-top:2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slide .dslots8{gap:8px!important}.slide .dslots8 .dslot{width:104px;min-height:132px;padding:6px;border-width:3px}.slide .dslots8 .dslot span div:first-child{font-size:34px!important}
 .slide .rmd8 .rmd{flex:0 0 190px!important;padding:12px 12px!important}.slide .rmd8 .rmd>div:nth-of-type(1){font-size:52px!important}.slide .rmd8 .rmd>div:nth-of-type(2){font-size:22px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
 .slide .rmd>div:nth-of-type(2){max-width:100%;box-sizing:border-box}.slide .rmd8 .rmd>div:nth-of-type(2){width:100%}.slide.vb-circle .rmd8 .rmd>div:nth-of-type(2){max-width:84%;width:84%;margin-inline:auto}
@@ -1763,9 +1767,10 @@ function renderSlide(s, mode, thKey, stArg){
   else if (s.type === 'day') {
     const list = s.items || [{e:'🧺',t:'מפגש בוקר'},{e:'📚',t:'שיעור'},{e:'🍎',t:'ארוחה'},{e:'🎨',t:'יצירה'}];
     C.innerHTML = '<div style="font-size:38px">'+esc(T||'סדר היום')+'</div>';
-    const col = document.createElement('div'), many = list.length > 6;
-    col.style.cssText = many ? 'display:grid;grid-auto-flow:column;grid-template-rows:repeat(' + Math.ceil(list.length / 2) + ',auto);grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;width:92%' : 'display:flex;flex-direction:column;gap:10px;width:74%';
-    if (many) col.className = 'daymany';
+    /* a long day still fits: two columns past 6, smaller rows past 10, three columns past 12 */
+    const col = document.createElement('div'), nL = list.length, many = nL > 6, cols = nL > 12 ? 3 : 2;
+    col.style.cssText = many ? 'display:grid;grid-auto-flow:column;grid-template-rows:repeat(' + Math.ceil(nL / cols) + ',auto);grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:' + (nL > 10 ? '7px 12px' : '10px 16px') + ';width:' + (nL > 12 ? 96 : 92) + '%' : 'display:flex;flex-direction:column;gap:10px;width:74%';
+    if (many) col.className = 'daymany' + (nL > 10 ? ' dayxs' : '') + (nL > 12 ? ' day3' : '');
     let now = -1;
     const rows = list.map((i, n) => {
       const r = document.createElement('div');
@@ -3080,7 +3085,7 @@ function buildDeck(pv){
     if (W.parts.weather) S.push(mk('weather', { title:'איזה יום היום?' }));
     if (W.parts.outside) S.push(mk('outside', { title:'מה מזג האוויר בחוץ?' }));
     if (W.parts.feel) S.push(mk('feel', { title:'איך אני מרגיש היום?' }));
-    if (W.parts.day) S.push(mk('day', { title:'סדר היום', items:day.slice(0, 8) }));
+    if (W.parts.day) S.push(mk('day', { title:'סדר היום', items:day.slice(0, DAYMAX) }));
     if (W.parts.nownext) { const a = day[0] || {e:'🧺',t:'מפגש'}, b = day[1] || {e:'📚',t:'שיעור'};
       S.push(mk('nownext', { title:'עכשיו ואחר כך', a:{e:a.e, t:a.t}, b:{e:b.e, t:b.t} })); }
     if (W.parts.stars) S.push(mk('stars', { title:'לוח הכוכבים שלנו', total:5, got:0 }));
@@ -3206,7 +3211,7 @@ function wzRender(soft){
         '<span class="wz-mv"><button class="b sm" data-up="' + i + '" ' + (i ? '' : 'disabled') + ' aria-label="למעלה">▲</button>' +
         '<button class="b sm" data-dn="' + i + '" ' + (i < rows.length - 1 ? '' : 'disabled') + ' aria-label="למטה">▼</button>' +
         '<button class="b sm" data-rm="' + i + '" ' + (rows.length > 1 ? '' : 'disabled') + ' aria-label="הסרה">' + ic('close') + '</button></span></div>').join('') +
-      '</div>' + (rows.length < 12 ? '<button class="b wz-add" data-add="' + k + '"><span class="bigplus">＋</span>עוד ' + H[2] + '</button>' : '');
+      '</div>' + (rows.length < (k === 'day' ? DAYMAX : 12) ? '<button class="b wz-add" data-add="' + k + '"><span class="bigplus">＋</span>עוד ' + H[2] + '</button>' : '');
   }
   else if (k === 'chain') {
     side = false;
@@ -3415,7 +3420,7 @@ function wzWire(card, k){
     if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
     const n = e.target, d = n.dataset;
     if (d.r && d.x === 't') { e.preventDefault(); const i = +d.i; const rows = W.rows[d.r];
-      if (i === rows.length - 1 && n.value.trim() && rows.length < 12) { rows.push({e:'', t:''}); wzRender(true); }
+      if (i === rows.length - 1 && n.value.trim() && rows.length < (d.r === 'day' ? DAYMAX : 12)) { rows.push({e:'', t:''}); wzRender(true); }
       setTimeout(() => { const m = card.querySelector('.wz-t[data-i="' + (i + 1) + '"]'); if (m) m.focus(); }, 30); return; }
     const nx = card.querySelector('.wz-next'); if (nx && !nx.disabled && (d.f === 'title' || d.f === 'name')) { e.preventDefault(); nx.click(); }
   };
@@ -6478,7 +6483,7 @@ function moreFields(s, out){
       r.appendChild(x); IL.appendChild(r);
     });
     out.push(IL);
-    const max = s.type === 'day' ? 8 : s.type === 'flow' ? FLOWMAX : 4;
+    const max = s.type === 'day' ? DAYMAX : s.type === 'flow' ? FLOWMAX : 4;
     const a = document.createElement('button'); a.className = 'b addrow'; a.innerHTML = '<span class="bigplus">＋</span>עוד ' + (s.type === 'day' ? 'פעילות' : s.type === 'flow' ? 'צעד' : 'כרטיס');
     if (s.items.length >= max) { a.disabled = true; a.title = 'יותר מ-' + max + ' לא ייכנסו יפה בשקופית אחת'; }
     a.onclick = () => { s.items.push({ e:'🙂', t:'' }); save(); draw(); setTimeout(() => { const l = [...document.querySelectorAll('.irow input.inp')].pop(); if (l) l.focus(); }, 40); };
@@ -6571,12 +6576,14 @@ function moreFields(s, out){
 }
 
 /* ============================= the day as a game: drag each activity to its place ============================= */
+const DAYMAX = 16;
 function dayGame(C, s, th, live){
-  const list = (s.items || []).slice(0, 8);
+  const list = (s.items || []).slice(0, DAYMAX);
   C.innerHTML = '<div style="font-size:36px">' + esc(s.title || 'סדר היום') + '</div>';
   const slots = document.createElement('div'); slots.style.cssText = 'display:flex;gap:12px'; 
   const tray = document.createElement('div'); tray.style.cssText = 'display:flex;gap:12px;min-height:118px;align-items:center;flex-wrap:wrap;justify-content:center';
   if (list.length > 6) { slots.className = 'dslots8'; tray.classList.add('dtray8'); }
+  if (list.length > 8) { slots.classList.add('dslots16'); tray.classList.add('dtray16'); slots.style.flexWrap = 'wrap'; slots.style.justifyContent = 'center'; slots.style.maxWidth = (Math.ceil(list.length / 2) * 100) + 'px'; C.style.gap = '10px'; }
   const lab = (i, n) => s.mark === 'time' ? (i.time || '') : s.mark === 'none' ? '' : (n + 1);
   const holes = list.map((it, n) => { const h = document.createElement('div'); h.className = 'dslot';
     h.innerHTML = (lab(it, n) !== '' ? '<b style="background:' + th.acc + '">' + lab(it, n) + '</b>' : '') + '<span></span>';
