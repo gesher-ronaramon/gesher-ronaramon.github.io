@@ -5558,7 +5558,7 @@ function renderMusic(C, s, th, live, wrap){
     const so = songs[0] || { e:'🎵', t:'' };
     const box = document.createElement('div'); box.className = 'card ytcard ytnone';
     box.innerHTML = '<span class="ytem">' + picHTML(so.e || '🎵') + '</span><span class="ytplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>' +
-      '<b class="ytcap">' + esc(so.t || 'השיר שלנו') + '</b><span class="ytbar" aria-hidden="true"><i></i></span>';
+      (s.nm === '0' ? '' : '<b class="ytcap">' + esc(so.t || 'השיר שלנו') + '</b>') + '<span class="ytbar" aria-hidden="true"><i></i></span>';
     C.appendChild(box);
     if (live) { box.setAttribute('role', 'button'); box.tabIndex = 0; box.onclick = () => playSong(wrap, so, box);
       box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.click(); } }; }
@@ -5568,7 +5568,7 @@ function renderMusic(C, s, th, live, wrap){
     const box = document.createElement('div'); box.className = 'card ytcard';
     box.innerHTML = '<img src="https://i.ytimg.com/vi/' + yid0 + '/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">' +
       '<span class="ytplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>' +
-      (songs[0].t ? '<b class="ytcap">' + esc(songs[0].t) + '</b>' : '');
+      (songs[0].t && s.nm !== '0' ? '<b class="ytcap">' + esc(songs[0].t) + '</b>' : '');
     C.appendChild(box);
     if (live) { box.setAttribute('role', 'button'); box.tabIndex = 0; box.setAttribute('aria-label', 'הפעלת ' + (songs[0].t || 'השיר'));
       box.onclick = () => { if (box.classList.contains('on')) return; if (isOff()) { toast('השיר מיוטיוב צריך אינטרנט'); return; } box.classList.add('on'); box.removeAttribute('role'); box.removeAttribute('tabindex');
@@ -5596,11 +5596,11 @@ function renderMusic(C, s, th, live, wrap){
     row.style.cssText = 'display:grid;grid-template-columns:repeat(' + cols + ',' + w + 'px);gap:' + (n > 6 ? 12 : n > 3 ? 14 : 20) + 'px;justify-content:center';
     L.forEach((so, i) => { const c = document.createElement('div'); c.className = 'song sgt' + (n > 3 ? ' sm' : '') + (n > 6 ? ' xs' : '');
       const yi = vid && ytId(so.url);
-      c.innerHTML = '<span class="sgn" style="background:' + th.acc + '">' + (i + 1) + '</span>' +
+      c.innerHTML = (s.num === '0' ? '' : '<span class="sgn" style="background:' + th.acc + '">' + (i + 1) + '</span>') +
         (vid ? '<span class="sgv"><span class="sgem">' + (so.e || '🎵') + '</span>' + (yi ? '<img src="https://i.ytimg.com/vi/' + yi + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">' : '') +
               '<span class="ytp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span></span>'
             : '<span class="sgem">' + (so.e || '🎵') + '</span>') +
-        '<span class="sgt-t">' + esc(so.t || ('שיר ' + (i + 1))) + '</span>';
+        (s.nm === '0' ? '' : '<span class="sgt-t">' + esc(so.t || ('שיר ' + (i + 1))) + '</span>');
       if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'שיר ' + (i + 1) + ': ' + (so.t || ''));
         c.onclick = () => { row.querySelectorAll('.song.on').forEach(x => x.classList.remove('on')); c.classList.add('on'); playSong(wrap, so, c); };
         c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
@@ -6167,7 +6167,9 @@ SOPTS.music = [{k:'n', h:'כמה שירים', q:'שיר אחד מופיע גדו
     set:(s, v) => { const a = songsOf(s), n = +v; s._kept = s._kept || [];
       while (a.length > n) s._kept.unshift(a.pop());
       while (a.length < n) a.push(s._kept.shift() || { e:SONG_E[a.length % 8], t:'', url:'' }); }},
-  {k:'fmt', vis:true, h:'איך השיר מופיע', q:'"תמונת הסרטון": כמו סרטון שמכניסים לפאוורפוינט, רואים את התמונה שלו ולוחצים כדי לנגן בתוך השקופית. עובד עם קישור מיוטיוב.', o:[['video','תמונת הסרטון'],['button','כפתור נגינה']], d:'video'}];
+  {k:'fmt', vis:true, h:'איך השיר מופיע', q:'"תמונת הסרטון": כמו סרטון שמכניסים לפאוורפוינט, רואים את התמונה שלו ולוחצים כדי לנגן בתוך השקופית. עובד עם קישור מיוטיוב.', o:[['video','תמונת הסרטון'],['button','כפתור נגינה']], d:'video'},
+  {k:'nm', sw:true, h:'שמות השירים', q:'השם של כל שיר מתחת לתמונה שלו. בלי שמות, התלמידים בוחרים רק לפי התמונה.', o:[['1','עם'],['0','בלי']], d:'1'},
+  {k:'num', sw:true, h:'מספרים על השירים', q:'מספר קטן בפינה של כל שיר, כשיש כמה שירים לבחירה.', o:[['1','עם'],['0','בלי']], d:'1'}];
 SOPTS.stars = [{k:'total', h:'כמה אוספים', q:'כשהלוח מתמלא יש חגיגה קטנה. לכיתה צעירה מתחילים ממעט.', o:[['3','3'],['5','5'],['8','8'],['10','10']], d:'5', pic:(v, s) => '<span class="cnt c' + v + '">' + ('<u>' + (s.icon || '⭐') + '</u>').repeat(+v) + '</span>', get:s => String(s.total || 5), set:(s, v) => { s.total = +v; }},
   {k:'icon', h:'מה אוספים', pic:v => '<span class="big">' + v + '</span>', o:[['⭐','כוכבים'],['💛','לבבות'],['🍎','תפוחים'],['🏆','גביעים'],['😀','חיוכים']], d:'⭐'}];
 SOPTS.timer = [{k:'secs', h:'כמה זמן', o:[['10','10 שניות'],['30','חצי דקה'],['60','דקה'],['120','2 דקות'],['300','5 דקות']], d:'20', get:s => String(s.secs || 20), set:(s, v) => { s.secs = +v; }},
