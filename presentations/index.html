@@ -5058,6 +5058,35 @@ function moveSlide(i, j){
   if (cur === i) cur = j; else if (i < cur && j >= cur) cur--; else if (i > cur && j <= cur) cur++;
   save(); draw();
 }
+/* slides that belong to a day ("which day" leads to them) are kept together in the list, one coloured box per day */
+const DCOL = ['#1cb0f6','#58cc02','#ff9600','#ff4b8b','#9b6bff','#00b5a3'];
+const dayKey = x => { const q = seqOf(x); return q ? q.ws.id + ':' + q.i : ''; };
+function dayLeave(a){
+  D.slides.forEach(ws => { if (!ws.dayGo) return; Object.keys(ws.dayGo).forEach(i => { if (ws.dayGo[i] !== a.id) return;
+    const nx = daySeq(ws, +i).filter(z => z !== a)[0]; if (nx) { ws.dayGo[i] = nx.id; delete nx._dayN; nx._dayOf = ws.id; } else delete ws.dayGo[i]; }); });
+  delete a._dayOf; delete a._dayN; }
+function dayJoin(a, ws, i){ dayLeave(a); ws.dayGo = ws.dayGo || {};
+  if (!daySeq(ws, i).length) { ws.dayGo[i] = a.id; a._dayOf = ws.id; } else { a._dayOf = ws.id; a._dayN = i; } dayNorm(); }
+/* the first slide of a day in the list is the one "which day" opens */
+function dayNorm(){ D.slides.forEach(ws => { if (!ws.dayGo) return; DAYN.forEach((_, i) => { const L = daySeq(ws, i); if (!L.length) return;
+  L.sort((x, y) => D.slides.indexOf(x) - D.slides.indexOf(y)); ws.dayGo[i] = L[0].id; L[0]._dayOf = ws.id; delete L[0]._dayN;
+  L.slice(1).forEach(z => { z._dayOf = ws.id; z._dayN = i; }); }); }); }
+/* from the menu: join day n and sit at the end of that day, or after the days before it */
+function dayPut(s, ws, n){ dayLeave(s); D.slides.splice(D.slides.indexOf(s), 1);
+  let at = D.slides.indexOf(ws) + 1;
+  D.slides.forEach((z, k) => { const q = z !== ws && seqOf(z); if (q && q.ws === ws && q.i <= n) at = Math.max(at, k + 1); });
+  D.slides.splice(at, 0, s); cur = at; dayJoin(s, ws, n); }
+/* dragging in the list: dropped between two slides of a day, it joins that day; dropped away from its own day, it leaves it */
+function moveThumb(f, t){
+  if (f === t) return; const a = D.slides[f], k0 = dayKey(a);
+  const rest = D.slides.filter(z => z !== a), prev = rest[t - 1], next = rest[t];
+  const kp = prev ? dayKey(prev) : '', kn = next ? dayKey(next) : '';
+  const a2 = D.slides.splice(f, 1)[0]; D.slides.splice(t, 0, a2);
+  if (cur === f) cur = t; else if (f < cur && t >= cur) cur--; else if (f > cur && t <= cur) cur++;
+  if (kp && kp === kn && kp !== k0) { const [wid, i] = kp.split(':'); const ws = D.slides.find(z => z.id === wid); if (ws) { dayJoin(a2, ws, +i); toast('השקופית עברה ליום ' + DAYN[+i]); } }
+  else if (k0 && kp !== k0 && kn !== k0) { dayLeave(a2); toast('השקופית כבר לא שייכת ליום'); }
+  dayNorm(); save(); draw();
+}
 function dupSlide(i){ const c = JSON.parse(JSON.stringify(D.slides[i])); c.id = uid(); (c.els || []).forEach(e => e.id = uid());
   D.slides.splice(i + 1, 0, c); cur = i + 1; sel = null; save(); draw(); toast('השקופית שוכפלה'); }
 /* copy and paste, like in any presentation program: slides and objects, also between presentations */
@@ -5093,6 +5122,10 @@ function slideMenu(btn, i){
   it('up', 'להזיז למעלה', () => moveSlide(i, i - 1), '', i === 0);
   it('down', 'להזיז למטה', () => moveSlide(i, i + 1), '', i === D.slides.length - 1);
   it('plus', 'שקופית חדשה אחריה', () => { cur = i; openCatalogue(); });
+  { const s = D.slides[i], q = seqOf(s), ws = D.slides.find(z => z.dayGo && z !== s);
+    if (q) it('close', 'להוציא מיום ' + DAYN[q.i], () => { dayLeave(s); dayNorm(); save(); draw(); toast('השקופית כבר לא שייכת ליום'); });
+    if (ws && s.type !== 'week') { m.appendChild(document.createElement('hr')); const l = document.createElement('div'); l.className = 'mlab'; l.textContent = q ? 'להעביר ליום אחר' : 'לשייך ליום'; m.appendChild(l);
+      DAYN.forEach((dn, n) => { if (q && q.i === n && q.ws === ws) return; it('calendar', 'יום ' + dn, () => { dayPut(s, ws, n); save(); draw(); toast('השקופית עברה ליום ' + dn); }); }); } }
   m.appendChild(document.createElement('hr'));
   it('trash', 'מחיקה', () => delSlide(i), 'red');
   document.body.appendChild(m);
@@ -5113,7 +5146,8 @@ function drawThumbs(host){
   const hd = document.createElement('div'); hd.className = 'head';
   hd.innerHTML = ic('cards') + D.slides.length + ' שקופיות' + qm('גוררים שקופית כדי לשנות את הסדר. בשלוש הנקודות: שכפול, הזזה ומחיקה.');
   w.appendChild(hd);
-  if (!w._sortable) { w._sortable = true; sortable(w, '.sthumb', (f, t) => moveSlide(f, t), { skip:'.more,.ins' }); }
+  let grp = null;
+  if (!w._sortable) { w._sortable = true; sortable(w, '.sthumb', (f, t) => moveThumb(f, t), { skip:'.more,.ins,.dgadd' }); }
   D.slides.forEach((s, i) => {
     const row = document.createElement('div');
     row.className = 'sthumb' + (i === cur ? ' on' : '');
@@ -5137,7 +5171,17 @@ function drawThumbs(host){
     const ins = document.createElement('button'); ins.className = 'ins'; ins.innerHTML = '<span>＋</span>'; ins.title = 'שקופית חדשה כאן';
     ins.setAttribute('aria-label', 'שקופית חדשה אחרי שקופית ' + (i + 1)); ins.onclick = e => { e.stopPropagation(); cur = i; openCatalogue(); };
     row.appendChild(n); row.appendChild(box); row.appendChild(more); row.appendChild(ins);
-    w.appendChild(row);
+    const q = seqOf(s), k = q ? q.ws.id + ':' + q.i : '';
+    if (k && (!grp || grp._k !== k)) { grp = document.createElement('div'); grp._k = k; grp.className = 'dgrp'; grp.style.setProperty('--dc', DCOL[q.i % DCOL.length]);
+      grp.setAttribute('role', 'group'); grp.setAttribute('aria-label', 'יום ' + DAYN[q.i]);
+      const h = document.createElement('div'); h.className = 'dghd'; h.innerHTML = '<b>יום ' + DAYN[q.i] + '</b><span>' + q.list.length + (q.list.length > 1 ? ' שקופיות' : ' שקופית') + '</span>';
+      grp.appendChild(h);
+      const ad = document.createElement('button'); ad.className = 'b dgadd'; ad.innerHTML = '<span class="bigplus">＋</span>עוד ליום ' + DAYN[q.i];
+      const ws = q.ws, di = q.i; ad.onclick = e => { e.stopPropagation(); dayAddMore(ws, di); };
+      grp._add = ad; w.appendChild(grp); }
+    if (!k) grp = null;
+    if (grp) { grp.insertBefore(row, null); } else w.appendChild(row);
+    if (grp && (i === D.slides.length - 1 || dayKey(D.slides[i + 1]) !== k)) grp.appendChild(grp._add);
   });
   const add = document.createElement('button');
   add.className = 'b addslide';
@@ -7947,6 +7991,16 @@ html:is([data-az="130"],[data-az="150"]) .shead .acct{padding:4px}
 .slide.live .el .evid:not(.on){cursor:pointer}
 .ask.vidask{text-align:start}.ask.vidask .inp{width:100%;box-sizing:border-box;margin-bottom:10px;height:48px}
 .ask.vidask .row2 .pri{height:52px;border-radius:15px;font-size:16px}
+</style>
+<style id="daygrp">
+.dgrp{position:relative;margin:6px 0 14px;padding:6px 6px 8px;border-radius:16px;background:color-mix(in srgb,var(--dc) 12%,#fff);border:2px solid color-mix(in srgb,var(--dc) 45%,#fff);border-bottom-width:4px}
+.dgrp .dghd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 6px 8px}
+.dgrp .dghd b{font-size:13px;font-weight:900;color:#fff;background:var(--dc);border-radius:99px;padding:3px 12px}
+.dgrp .dghd span{font-size:11px;font-weight:700;color:color-mix(in srgb,var(--dc) 70%,#223)}
+.dgrp .sthumb{margin-bottom:6px}
+.dgrp .dgadd{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 20px);margin-inline-start:20px;height:34px;font-size:13px;font-weight:800;color:color-mix(in srgb,var(--dc) 75%,#223);background:#fff;border:2px dashed color-mix(in srgb,var(--dc) 50%,#fff);border-radius:12px;cursor:pointer}
+.dgrp .dgadd .bigplus::before{width:14px;height:14px}
+.menu .mlab{font-size:12px;font-weight:800;color:var(--mute);padding:4px 12px}
 </style>
 </body>
 
