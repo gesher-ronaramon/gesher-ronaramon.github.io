@@ -1311,6 +1311,9 @@ const IC = {
  person:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
  up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
  down:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+ phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+ printer:'<path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8" rx="2"/><path d="M7 13.5h10v7H7Z"/>',
+ pause:'<path d="M8.5 5v14M15.5 5v14"/>',
  albbig:'<rect x="10" y="4" width="11" height="16" rx="2"/><rect x="3" y="4" width="5" height="7" rx="1.5"/><rect x="3" y="13" width="5" height="7" rx="1.5"/>'
 };
 /* the same drawing rules as the rest of the site: 24x24, stroke 2.6, round ends */
@@ -2369,6 +2372,7 @@ function deckCard(d, i){
   acts.appendChild(mkA('copy', 'לשכפל', () => {
     const n = JSON.parse(JSON.stringify(d)); n.id = uid(); n.updated = Date.now();
     n.name = d.name + ' – עותק'; LIB.unshift(fix(n)); persist(); draw(); toast('שוכפל'); }));
+  acts.appendChild(mkA('printer', 'להדפיס', () => printDeck(d)));
   acts.appendChild(mkA('share', 'לשתף בקהילת המורים', () => shareDeck(d)));
   acts.appendChild(mkA('trash', 'למחוק', () => confirmBox({
     title: 'למחוק את המצגת “' + d.name + '”?',
@@ -4360,8 +4364,129 @@ function guessEmoji(t){
 }
 
 /* ============================= present ============================= */
+/* ---- moving on by itself ---- */
+const AUTOS = [[0,'בלי'],[10,'10 שניות'],[20,'20 שניות'],[30,'חצי דקה'],[60,'דקה'],[120,'2 דקות']];
+let pAuto = +(localStorage.getItem('gesher-slides-auto') || 0) || 0, autoPause = false, autoT = null;
+const autoName = v => (AUTOS.find(a => a[0] === v) || [0, v + ' שניות'])[1];
+function pGo(d){ if (!present) return; const n = pStep(d); if (n === pIdx) { if (d > 0 && pAuto) { autoPause = true; drawPresent(); } return; } pDir = d > 0 ? 'next' : 'prev'; pIdx = n; drawPresent(); }
+function armAuto(holder){ clearTimeout(autoT); if (!present || !pAuto || autoPause || !holder) return;
+  const bar = document.createElement('div'); bar.className = 'pautobar'; bar.style.animationDuration = pAuto + 's'; holder.appendChild(bar);
+  autoT = setTimeout(() => { if (present && holder.isConnected) pGo(1); }, pAuto * 1000); }
+function autoMenu(btn){
+  document.querySelectorAll('.pmenu').forEach(n => n.remove());
+  const m = document.createElement('div'); m.className = 'pmenu'; m.setAttribute('role', 'menu');
+  m.innerHTML = '<b>מעבר לבד לשקופית הבאה</b><small>אפשר לעמוד ליד הלוח. כל לחיצה או שלט ממשיכים כרגיל.</small>' +
+    AUTOS.map(([v, n]) => '<button type="button" role="menuitemradio" aria-checked="' + (pAuto === v) + '" data-v="' + v + '" class="' + (pAuto === v ? 'on' : '') + '">' + (v ? n : 'בלי מעבר לבד') + '</button>').join('') +
+    (pAuto ? '<button type="button" data-p class="pp">' + ic(autoPause ? 'play' : 'pause') + (autoPause ? 'להמשיך' : 'לעצור לרגע') + '</button>' : '');
+  document.querySelector('.present').appendChild(m);
+  const r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.max(10, Math.min(innerWidth - m.offsetWidth - 10, r.left + r.width / 2 - m.offsetWidth / 2)) + 'px';
+  m.querySelectorAll('[data-v]').forEach(b => b.onclick = e => { e.stopPropagation(); pAuto = +b.dataset.v; autoPause = false; try { localStorage.setItem('gesher-slides-auto', pAuto || ''); } catch (er) {} m.remove(); drawPresent(); if (pAuto) toast('השקופיות יעברו לבד כל ' + autoName(pAuto)); });
+  const pp = m.querySelector('[data-p]'); if (pp) pp.onclick = e => { e.stopPropagation(); autoPause = !autoPause; m.remove(); drawPresent(); };
+  const off = e => { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } };
+  setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
+  m.querySelector('button').focus();
+}
+/* ---- the phone as a remote: both screens signed in to the same account meet in the account's own data ---- */
+const RMT = { on:false, code:'', stop:null, lastN:0 };
+function remoteDoc(k){ return 'data/users/' + CU.uid + '/lists/remote/' + k; }
+function remoteLink(){ return location.origin + location.pathname.replace(/index\.html$/, '') + '?remote=' + RMT.code; }
+function remoteStart(){
+  if (RMT.on) return true;
+  if (!window.FBX || !FBX.listen || !CU) return false;
+  RMT.code = RMT.code || Math.random().toString(36).slice(2, 8); RMT.on = true; RMT.lastN = 0; let first = true;
+  /* the first answer is whatever was left there from before, so it only sets the starting point */
+  RMT.stop = FBX.listen(remoteDoc('cmd'), d => { if (first) { first = false; RMT.lastN = d ? d.n : 0; return; } if (!d || d.code !== RMT.code || d.n === RMT.lastN) return; RMT.lastN = d.n;
+    if (!present) return;
+    if (d.cmd === 'next') pGo(1); else if (d.cmd === 'prev') pGo(-1);
+    else if (d.cmd === 'go' && D.slides[d.to]) { pDir = d.to > pIdx ? 'next' : 'prev'; pIdx = d.to; drawPresent(); }
+    else if (d.cmd === 'pause' && pAuto) { autoPause = !autoPause; drawPresent(); }
+    const r = document.querySelector('.present .pr-badge'); if (r) { r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse'); } });
+  remoteState(); return true;
+}
+function remoteState(end){
+  if (!RMT.on || !CU || !window.FBX) return;
+  const s = present && D && D.slides[pIdx];
+  FBX.db.doc(remoteDoc('state')).set({ code:RMT.code, t:Date.now(), live:!end && !!present, at:pIdx, of:D ? D.slides.length : 0, name:D ? D.name : '',
+    title:s ? String(s.title || (TYPES[s.type] || {}).n || '').slice(0, 60) : '', auto:pAuto, paused:autoPause,
+    list:D ? D.slides.map(x => String(x.title || (TYPES[x.type] || {}).n || '').slice(0, 40)) : [] }).catch(() => {});
+  if (end) { try { RMT.stop && RMT.stop(); } catch (e) {} RMT.on = false; }
+}
+function loadQR(cb){ if (window.QRCode) return cb(); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
+function remoteOpen(){
+  if (window.FBX && !CU) return needSign(remoteOpen, { title:'כדי להעביר שקופיות מהטלפון צריך להתחבר' });
+  if (!remoteStart()) return toast('השלט עוד נטען. נסו שוב בעוד רגע');
+  const scrim = document.createElement('div'); scrim.className = 'scrim pscrim';
+  const m = document.createElement('div'); m.className = 'ask rmtask'; scrim.appendChild(m); document.querySelector('.present').appendChild(scrim);
+  m.innerHTML = '<h3>השלט בטלפון</h3><p>סורקים את הקוד במצלמה של הטלפון, ונכנסים עם אותו חשבון Google. אחר כך מעבירים שקופיות מכל מקום בכיתה.</p>' +
+    '<div class="rmtqr" aria-hidden="true"></div><div class="rmtlink" dir="ltr">' + esc(remoteLink()) + '</div>' +
+    '<div class="row2"><button class="no" data-cp>' + ic('copy') + 'העתקת הקישור</button><button class="yes" data-ok>מעולה</button></div>';
+  wireDialog(scrim, m, 'השלט בטלפון');
+  loadQR(() => { const b = m.querySelector('.rmtqr'); try { new QRCode(b, { text:remoteLink(), width:190, height:190, correctLevel:QRCode.CorrectLevel.M }); } catch (e) { b.remove(); } });
+  const off = () => shut(scrim); scrim.onclick = e => { if (e.target === scrim) off(); };
+  m.querySelector('[data-ok]').onclick = off;
+  m.querySelector('[data-cp]').onclick = () => { try { navigator.clipboard.writeText(remoteLink()); toast('הקישור הועתק'); } catch (e) {} };
+  drawPresent.fs && 0;
+}
+/* the remote page itself, on the phone: ?remote=<code> */
+function remotePage(code){
+  document.body.classList.add('rmtpage');
+  const root = document.createElement('div'); root.className = 'rmt'; document.body.innerHTML = ''; document.body.appendChild(root);
+  let st = null, n = Date.now() % 100000;
+  const send = (cmd, to) => { if (!CU) return; n++; if (navigator.vibrate) navigator.vibrate(18);
+    FBX.db.doc(remoteDoc('cmd')).set({ code, cmd, to:to == null ? null : to, n, t:Date.now() }).catch(() => toastR('לא הצלחנו לשלוח. בודקים שיש אינטרנט')); };
+  const toastR = t => { const x = root.querySelector('.rmtmsg'); if (x) { x.textContent = t; x.classList.add('on'); setTimeout(() => x.classList.remove('on'), 2400); } };
+  const paint = () => {
+    if (!window.FBX) { root.innerHTML = '<div class="rmtbox"><h2>טוען…</h2></div>'; return; }
+    if (!CU) { root.innerHTML = '<div class="rmtbox"><span class="rmtic">' + ic('phone') + '</span><h2>השלט למצגת</h2><p>מתחברים עם אותו חשבון Google שפתוח במחשב של הכיתה.</p><button class="rmtgo" data-li>התחברות עם Google</button></div>';
+      root.querySelector('[data-li]').onclick = async () => { try { await FBX.login(); } catch (e) { toastR('ההתחברות לא הצליחה'); } }; return; }
+    const live = st && st.code === code && st.live && Date.now() - st.t < 6 * 3600e3;
+    root.innerHTML = '<div class="rmthead"><b>' + esc(live ? st.name : 'מחכים למצגת') + '</b><span>' + (live ? 'שקופית ' + (st.at + 1) + ' מתוך ' + st.of : 'פותחים את המצגת במחשב ולוחצים "טלפון"') + '</span>' + (live && st.title ? '<i>' + esc(st.title) + '</i>' : '') + '</div>' +
+      '<button class="rmtnext" data-c="next"' + (live ? '' : ' disabled') + '>' + ic('goto') + '<span>הבאה</span></button>' +
+      '<div class="rmtrow"><button class="rmtprev" data-c="prev"' + (live ? '' : ' disabled') + '><span>הקודמת</span></button>' + (live && st.auto ? '<button class="rmtprev" data-c="pause">' + ic(st.paused ? 'play' : 'pause') + '<span>' + (st.paused ? 'להמשיך לבד' : 'לעצור') + '</span></button>' : '') + '</div>' +
+      (live && st.list && st.list.length ? '<div class="rmtlist">' + st.list.map((t, i) => '<button data-go="' + i + '" class="' + (i === st.at ? 'on' : '') + '"><em>' + (i + 1) + '</em>' + esc(t || 'שקופית') + '</button>').join('') + '</div>' : '') +
+      '<div class="rmtmsg" role="status"></div>';
+    root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => send(b.dataset.c));
+    root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => send('go', +b.dataset.go));
+  };
+  let stop = null;
+  const boot = () => { FBX.onUser(u => { CU = u || null; if (stop) { try { stop(); } catch (e) {} stop = null; }
+    if (CU && FBX.listen) stop = FBX.listen(remoteDoc('state'), d => { st = d; paint(); }); paint(); }); };
+  if (window.FBX) boot(); else { paint(); window.addEventListener('fbready', boot, { once:true }); }
+}
+/* ---- printing the whole deck ---- */
+function printDeck(d){
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const m = document.createElement('div'); m.className = 'ask prtask'; scrim.appendChild(m); document.body.appendChild(scrim);
+  let per = 1, bg = true;
+  m.innerHTML = '<h3>הדפסת המצגת</h3><p>כל השקופיות של "' + esc(d.name) + '", מוכנות לדף. אפשר גם לשמור כ־PDF מחלון ההדפסה.</p>' +
+    '<div class="fh">כמה שקופיות בכל דף</div><div class="vispick v3 prtper">' + [[1,'אחת גדולה'],[2,'שתיים'],[4,'ארבע']].map(([v, n]) => '<button type="button" class="vis' + (v === 1 ? ' on' : '') + '" data-per="' + v + '"><span class="prtpg p' + v + '">' + '<i></i>'.repeat(v) + '</span><b>' + n + '</b></button>').join('') + '</div>' +
+    '<div class="swrow"><span class="swl">הרקעים והצבעים</span><span class="swv">עם</span><button type="button" class="sw on" role="switch" aria-checked="true" aria-label="הרקעים והצבעים"><i></i></button></div>' +
+    '<div class="note">בלי רקעים חוסכים דיו, והתמונות והכיתובים נשארים.</div>' +
+    '<div class="row2"><button class="no" data-x>ביטול</button><button class="yes" data-go>' + ic('printer') + 'להדפיס</button></div>';
+  wireDialog(scrim, m, 'הדפסת המצגת');
+  m.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { per = +b.dataset.per; m.querySelectorAll('[data-per]').forEach(x => x.classList.toggle('on', x === b)); });
+  const sw = m.querySelector('.sw'); sw.onclick = () => { bg = !bg; sw.classList.toggle('on', bg); sw.setAttribute('aria-checked', bg); m.querySelector('.swv').textContent = bg ? 'עם' : 'בלי'; };
+  const off = then => shut(scrim, then); scrim.onclick = e => { if (e.target === scrim) off(); }; m.querySelector('[data-x]').onclick = () => off();
+  m.querySelector('[data-go]').onclick = () => off(() => printNow(d, per, bg));
+}
+function printNow(d, per, bg){
+  document.querySelectorAll('.printdeck').forEach(n => n.remove());
+  const host = document.createElement('div'); host.className = 'printdeck per' + per + (bg ? '' : ' nobg');
+  const W = per === 1 ? 980 : per === 2 ? 580 : 480, sc = W / SW;
+  let page = null;
+  (d.slides || []).forEach((s, i) => {
+    if (i % per === 0) { page = document.createElement('div'); page.className = 'prtpage'; host.appendChild(page); }
+    const box = document.createElement('div'); box.className = 'prtslide'; box.style.width = W + 'px'; box.style.height = Math.round(SH * sc) + 'px';
+    const node = renderSlide(s, 'thumb', d.theme, d.style || {}); node.style.transform = 'scale(' + sc + ')'; node.style.transformOrigin = 'top right'; node.style.position = 'absolute'; node.style.top = 0; node.style.right = 0;
+    box.appendChild(node); page.appendChild(box); });
+  document.body.appendChild(host); document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); host.remove(); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  const imgs = [...host.querySelectorAll('img')].filter(im => !im.complete);
+  Promise.race([Promise.all(imgs.map(im => new Promise(r => { im.onload = im.onerror = r; }))), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(() => window.print(), 120));
+}
 function closePresent(){
-  present = false; pTool = null;
+  present = false; pTool = null; clearTimeout(autoT); remoteState(true);
   if (document.fullscreenElement) { drawPresent.fs = false; document.exitFullscreen().catch(() => {}); }
   if (D && D._tmp) { D = null; view = 'home'; }
   const p = document.querySelector('.present');
@@ -4428,6 +4553,11 @@ function drawPresent(){
   if (pTool === 'pen') { const cl = document.createElement('button');
     cl.className = 'w'; cl.style.width = 'auto'; cl.style.padding = '0 14px'; cl.style.fontWeight = '800'; cl.style.fontSize = '15px';
     cl.textContent = '\u05dc\u05e0\u05e7\u05d5\u05ea'; cl.onclick = () => drawPresent(); top.appendChild(cl); }
+  /* hands off the computer: slides move on by themselves, or from the teacher's phone */
+  { const ab = document.createElement('button'); ab.className = 'w' + (pAuto ? ' on' : ''); const a = pAuto ? 'עוברים לבד כל ' + autoName(pAuto) + '. לחיצה לשינוי' : 'מעבר לבד בין השקופיות';
+    ab.title = a; ab.setAttribute('aria-label', a); ab.innerHTML = ic(pAuto && autoPause ? 'pause' : 'sand') + '<span class="pl">' + (pAuto ? autoName(pAuto) : 'לבד') + '</span>'; ab.onclick = e => { e.stopPropagation(); autoMenu(ab); }; top.appendChild(ab);
+    const rb = document.createElement('button'); rb.className = 'w' + (RMT.on ? ' on' : ''); rb.title = 'להעביר שקופיות מהטלפון'; rb.setAttribute('aria-label', rb.title);
+    rb.innerHTML = ic('phone') + '<span class="pl">טלפון</span>'; rb.onclick = e => { e.stopPropagation(); remoteOpen(); }; top.appendChild(rb); }
   const dots = document.createElement('div'); dots.className = 'dots';
   D.slides.forEach((_, i) => { const d = document.createElement('i'); if (i === pIdx) d.className = 'on';
     d.style.cursor = 'pointer'; d.title = '\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea ' + (i + 1);
@@ -4469,11 +4599,14 @@ function drawPresent(){
   p.addEventListener('pointermove', wake);
   p.addEventListener('pointerdown', wake);
   wake();
+  armAuto(holder); remoteState();
 }
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !present) { const all = document.querySelectorAll('.scrim:not(.closing)'); const sc = all[all.length - 1]; if (sc) { if (sc._esc) sc._esc(); else shut(sc); return; } }
   if (!present) return;
   if (e.key === 'Escape') { closePresent(); }
+  if (e.key === 'PageDown' || e.key === 'ArrowDown') { pGo(1); return; }
+  if (e.key === 'PageUp' || e.key === 'ArrowUp') { pGo(-1); return; }
   if (e.key === 'ArrowLeft' || e.key === ' ') { const n = pStep(1); if (n !== pIdx) { pDir = 'next'; pIdx = n; drawPresent(); } }
   if (e.key === 'ArrowRight') { const n = pStep(-1); if (n !== pIdx) { pDir = 'prev'; pIdx = n; drawPresent(); } }
 });
@@ -4583,6 +4716,7 @@ function topBar(){
     '<span class="stat" id="stat" aria-live="polite"></span>' +
     '<button class="b iconbtn" id="undo" aria-label="ביטול פעולה (Ctrl+Z)" title="ביטול (Ctrl+Z)">' + ic('undo') + '</button>' +
     '<button class="b iconbtn" id="redo" aria-label="שחזור פעולה (Ctrl+Y)" title="שחזור (Ctrl+Y)"><span style="display:grid;transform:scaleX(-1)">' + ic('undo') + '</span></button>' +
+    '<button class="b iconbtn" id="printb" aria-label="הדפסת המצגת" title="הדפסה">' + ic('printer') + '</button>' +
     '<button class="b sbtn" id="saveb" title="שמירה (Ctrl+S)">' + ic('check') + 'שמירה</button>' +
     '<button class="pri pbtn" id="play">' + ic('play') + 'הצגה</button>';
   const nm = t.querySelector('#deckName');
@@ -4592,6 +4726,7 @@ function topBar(){
   t.querySelector('#home').onclick = () => leaveStudio();
   t.querySelector('#play').onclick = () => { present = true; pIdx = cur; drawPresent(); };
   t.querySelector('#saveb').onclick = () => saveDeck();
+  t.querySelector('#printb').onclick = () => printDeck(D);
   t.querySelector('#undo').onclick = undo;
   t.querySelector('#redo').onclick = redo;
   setTimeout(statUI, 0);
@@ -6541,6 +6676,7 @@ function needSign(go, o){
       if (!/cancel|closed/i.test(String(e && e.code))) toast('ההתחברות לא הצליחה. אפשר לנסות שוב'); } };
   setTimeout(() => gb.focus(), 60);
 }
+{ const rc = new URLSearchParams(location.search).get('remote'); if (rc && /^[a-z0-9]{4,12}$/.test(rc)) setTimeout(() => remotePage(rc), 0); }
 /* the ways in to making or changing a deck */
 { const ow = openWizard, nb = newDeckBlank, ws = walkSlides, od = openDeck;
   openWizard = k => needSign(() => ow(k));
@@ -6551,7 +6687,7 @@ function needSign(go, o){
 <script type="module" id="fbmod">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {initializeFirestore,doc,collection,getDocs,setDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {initializeFirestore,doc,collection,getDocs,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const cfg = window.FB_CONFIG;
 if (cfg && cfg.apiKey) { try {
   const app = initializeApp(cfg), auth = getAuth(app), db = initializeFirestore(app, {});
@@ -6559,7 +6695,8 @@ if (cfg && cfg.apiKey) { try {
   const A = { doc:p => ({ set:o => setDoc(doc(db, p), o), delete:() => deleteDoc(doc(db, p)) }),
     collection:p => ({ get:async () => { const s = await getDocs(collection(db, p)); return { docs:s.docs.map(d => ({ id:d.id, data:() => d.data() })) }; } }) };
   const prov = () => { const pr = new GoogleAuthProvider(); pr.setCustomParameters({ prompt:'select_account' }); return pr; };
-  window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb), login:() => signInWithPopup(auth, prov()) };
+  window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb), login:() => signInWithPopup(auth, prov()),
+    listen:(p, cb) => onSnapshot(doc(db, p), sn => cb(sn.exists() ? sn.data() : null), () => cb(null)) };
   window.dispatchEvent(new Event('fbready'));
 } catch (e) { console.warn('firebase', e); } }
 </script>
@@ -6948,6 +7085,65 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .fbar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);box-sizing:border-box;row-gap:5px}
 .fbar .ic{width:17px;height:17px}
 @media(max-width:700px){.fbar button{height:40px;min-width:40px}.fbar .sw{width:22px;height:22px}}
+</style>
+<style id="handsoff">
+.present .pautobar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.85);transform-origin:right;animation:pautoBar linear both;z-index:5;pointer-events:none;box-shadow:0 0 8px rgba(0,0,0,.25)}
+@keyframes pautoBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.present .pmenu{position:fixed;z-index:60;background:#fff;color:#23323b;border-radius:18px;padding:12px;width:240px;box-shadow:0 14px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:5px;animation:pmIn .18s ease both}
+@keyframes pmIn{from{opacity:0;transform:translateY(-6px)}}
+.present .pmenu b{font-size:16px}.present .pmenu small{font-size:13px;color:#5b6b75;font-weight:600;margin-bottom:4px}
+.present .pmenu button{all:unset;cursor:pointer;padding:9px 12px;border-radius:11px;font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center}
+.present .pmenu button:hover,.present .pmenu button:focus-visible{background:#eef7fd}
+.present .pmenu button.on{background:#e3f4fe;color:#1b7fb3}
+.present .pmenu .pp{border-top:2px solid #eef2f5;border-radius:0 0 11px 11px;margin-top:3px}
+.present .pmenu .ic{width:18px;height:18px}
+.present .pscrim{z-index:70}
+.rmtask{text-align:center;max-width:420px}
+.rmtask .rmtqr{display:grid;place-items:center;margin:8px auto;padding:12px;background:#fff;border-radius:16px;box-shadow:0 0 0 2px #e3ebf0;width:max-content}
+.rmtask .rmtqr img,.rmtask .rmtqr canvas{display:block}
+.rmtask .rmtlink{font-size:13px;color:#5b6b75;word-break:break-all;margin:4px 0 10px}
+.rmtask .row2 .ic{width:18px;height:18px;margin-inline-end:6px;vertical-align:-3px}
+/* the phone remote */
+body.rmtpage{overflow:auto;background:#0f1d26}
+.rmt{min-height:100vh;box-sizing:border-box;padding:22px 18px 30px;display:flex;flex-direction:column;gap:14px;color:#fff;max-width:520px;margin:0 auto}
+.rmthead{display:flex;flex-direction:column;gap:4px;text-align:center}.rmthead b{font-size:22px}.rmthead span{color:#9fd3f3;font-weight:700}.rmthead i{font-style:normal;color:#c9d8e2;font-size:15px}
+.rmt button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:900;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.rmt .rmtnext{flex:1;min-height:42vh;border-radius:30px;background:#58cc02;box-shadow:0 8px 0 #3f9a00;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:38px}
+.rmt .rmtnext .ic{width:64px;height:64px;stroke-width:3}
+.rmt .rmtnext:active{transform:translateY(5px);box-shadow:0 3px 0 #3f9a00}
+.rmtrow{display:flex;gap:12px}.rmt .rmtprev{flex:1;height:84px;border-radius:22px;background:#24394a;box-shadow:0 6px 0 #142530;font-size:22px;display:flex;align-items:center;justify-content:center;gap:8px}
+.rmt .rmtprev .ic{width:24px;height:24px}.rmt .rmtprev:active{transform:translateY(4px);box-shadow:0 2px 0 #142530}
+.rmt button:disabled{opacity:.35;cursor:default}
+.rmtlist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.rmtlist button{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:#182c3a;font-weight:700;font-size:16px;text-align:right}
+.rmtlist button em{font-style:normal;min-width:28px;height:28px;border-radius:99px;background:#2f4a5e;display:grid;place-items:center;font-size:14px}
+.rmtlist button.on{background:#1cb0f6}.rmtlist button.on em{background:#fff;color:#1b7fb3}
+.rmtbox{margin:auto;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}.rmtbox p{color:#c9d8e2;line-height:1.5}
+.rmtic .ic{width:56px;height:56px}
+.rmt .rmtgo{background:#fff;color:#23323b;border-radius:18px;padding:16px 26px;font-size:18px;box-shadow:0 6px 0 #9fb6c4}
+.rmtmsg{position:fixed;bottom:18px;left:18px;right:18px;background:#e2574c;border-radius:14px;padding:12px;text-align:center;font-weight:800;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}.rmtmsg.on{opacity:1;transform:none}
+body.rmtpage .site-feedback{display:none!important}
+.ask.rmtask .yes,.ask.prtask .yes{background:var(--green);box-shadow:0 5px 0 var(--green-d)}
+.ask.prtask .yes,.ask.rmtask .no{display:flex;align-items:center;justify-content:center;gap:6px}.ask.prtask .yes .ic{width:18px;height:18px}
+/* printing the whole deck */
+.prtask{max-width:440px}
+.prtper .vis{padding:10px 6px}
+.prtpg{display:grid;gap:3px;width:60px;height:44px;margin:0 auto 6px;padding:4px;box-sizing:border-box;border-radius:6px;background:#fff;box-shadow:0 0 0 2px #dbe5ec}
+.prtpg i{background:#bfe3f8;border-radius:3px}.prtpg.p2{grid-template-rows:1fr 1fr}.prtpg.p4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.printdeck{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body.printing>*:not(.printdeck){display:none!important}
+  body.printing{overflow:visible!important;background:#fff!important}
+  body.printing .printdeck{display:block}
+  .printdeck .prtpage{break-after:page;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-content:center;min-height:170mm}
+  .printdeck .prtpage:last-child{break-after:auto}
+  .printdeck.per2 .prtpage{flex-direction:column;align-items:center}
+  .printdeck .prtslide{position:relative;overflow:hidden;border-radius:14px;box-shadow:0 0 0 1px #cfd8de;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .printdeck.nobg .slide{background:#fff!important}
+  .printdeck.nobg .slide .deco{display:none!important}
+  .printdeck .slide *{animation:none!important;transition:none!important}
+}
 </style>
 <style id="signcss">
 .signask{text-align:center;max-width:420px}
