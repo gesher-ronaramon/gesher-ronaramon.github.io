@@ -9604,6 +9604,11 @@ html body .stepnav .btn.g[data-tab="share"]{background:var(--card);color:var(--i
 .bgseg button{min-height:44px}
 #editor .chip,#wiz .chip{min-width:44px}
 html body .btn.ic{min-width:44px}
+
+/* wizard last step: the green button stays where "next" was; advanced editing is a quiet third choice */
+.wz-foot [data-wz="done"]{order:2}
+.wz-foot [data-wz="edit"]{order:1}
+@media (max-width:700px){html body .wz-foot .btn.w[data-wz="edit"]{order:-1;flex:0 0 100%;min-height:44px;background:none;border:0;box-shadow:none;color:var(--bd);font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:0}}
 </style>
 </body>
 </html>
