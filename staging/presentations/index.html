@@ -844,8 +844,9 @@ button{font:inherit;color:inherit}
 .slide .daymany .dayrow{padding:8px 14px!important;gap:10px!important;min-width:0}.slide .daymany .remo{font-size:32px!important}.slide .daymany .dayrow>span:nth-child(3){font-size:22px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slide .daymany .mk{min-width:38px!important;height:38px!important;font-size:17px!important}
 .slide .dtray8{gap:8px!important;min-height:0!important;max-width:920px}.slide .dtray8 .dcardg{padding:8px 10px;min-width:96px;max-width:150px}.slide .dtray8 .dcardg>div:first-child{font-size:36px!important}.slide .dtray8 .dcardg>div:last-child{font-size:16px!important;line-height:1.15;overflow-wrap:anywhere}
 .slide .dslots8{gap:8px!important}.slide .dslots8 .dslot{width:104px;min-height:132px;padding:6px;border-width:3px}.slide .dslots8 .dslot span div:first-child{font-size:34px!important}
-.slide .rmd8 .rmd{flex:0 0 190px!important;padding:12px 12px!important}.slide .rmd8 .rmd>div:nth-of-type(1){font-size:52px!important}.slide .rmd8 .rmd>div:nth-of-type(2){font-size:22px!important}
-.slide .rules5>.card{padding:12px 20px!important;gap:6px!important}.slide .rules5>.card>div:not(:first-child){font-size:23px!important;gap:10px!important}.slide .rules5>.card>div:not(:first-child) span{font-size:36px!important}
+.slide .rmd8 .rmd{flex:0 0 190px!important;padding:12px 12px!important}.slide .rmd8 .rmd>div:nth-of-type(1){font-size:52px!important}.slide .rmd8 .rmd>div:nth-of-type(2){font-size:22px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
+.slide .rmd>div:nth-of-type(2){max-width:100%;box-sizing:border-box}.slide .rmd8 .rmd>div:nth-of-type(2){width:100%}.slide.vb-circle .rmd8 .rmd>div:nth-of-type(2){max-width:84%;width:84%;margin-inline:auto}
+.slide .rules5>.card{padding:12px 20px!important;gap:6px!important}.slide .rules5>.card>div:not(:first-child){font-size:23px!important;gap:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:400px}.slide .rules5>.card>div:not(:first-child) span{font-size:36px!important}
 .ghost{box-shadow:0 18px 40px rgba(0,0,0,.35)!important;border-radius:24px;background:#fff;color:#22323c;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 
 /* ===== three-choice window ===== */
@@ -4392,10 +4393,10 @@ function makeSlides(type, ans, forPreview){
   }
   if (type === 'change') { const a = (String(ans.lines || '').trim()) || 'שיעור ספורט', b = String(ans.instead || '').trim();
     return [mk('change', { title:'היום לא יהיה', a:{ e:guessEmoji(a).replace('•','❌'), t:a }, b: b ? { e:guessEmoji(b).replace('•','✨'), t:b } : null })]; }
-  if (type === 'remind') return [mk('remind', { title: t || 'לא לשכוח!', items:(L.length ? L : ['כובע','בקבוק מים']).slice(0, 8).map(x => ({ e:guessEmoji(x).replace('•','📌'), t:x })) })];
+  if (type === 'remind') return [mk('remind', { title: t || 'לא לשכוח!', items:(L.length ? L : ['כובע','בקבוק מים']).slice(0, 8).map(x => ({ e:guessEmoji(x).replace('•','📌'), t:x.slice(0, 20) })) })];
   if (type === 'rules') { const N = String(ans.nos || '').split('\n').map(x => x.trim()).filter(Boolean);
-    return [mk('rules', { title:'מה עושים ומה לא', items:(L.length ? L : ['מצביעים']).map(x => ({ e:guessEmoji(x).replace('•','✅'), t:x, ok:true }))
-      .concat((N.length ? N : ['צועקים']).map(x => ({ e:guessEmoji(x).replace('•','⛔'), t:x }))) })]; }
+    return [mk('rules', { title:'מה עושים ומה לא', items:(L.length ? L : ['מצביעים']).map(x => ({ e:guessEmoji(x).replace('•','✅'), t:x.slice(0, 22), ok:true }))
+      .concat((N.length ? N : ['צועקים']).map(x => ({ e:guessEmoji(x).replace('•','⛔'), t:x.slice(0, 22) }))) })]; }
   if (['compare','nownext'].includes(type)) {
     const a = L[0] || 'לפני', b = L[1] || 'אחרי';
     return [mk(type, { title: t || base.title, a:{ e:guessEmoji(a), t:a }, b:{ e:guessEmoji(b), t:b } })];
@@ -6077,7 +6078,7 @@ function moreFields(s, out){
       const r = document.createElement('div'); r.className = 'row irow';
       const e = document.createElement('button'); e.className = 'b ebtn'; e.innerHTML = picHTML(it.e, '🙂'); e.setAttribute('aria-label', 'החלפת התמונה, הסמל או האימוג׳י');
       e.onclick = () => emojiPop(e, s, 'items.' + i + '.e');
-      const t = document.createElement('input'); t.className = 'inp'; t.value = it.t || ''; t.setAttribute('aria-label', 'כיתוב ' + (i + 1));
+      const t = document.createElement('input'); t.className = 'inp'; t.maxLength = s.type === 'day' ? 24 : 30; t.value = it.t || ''; t.setAttribute('aria-label', 'כיתוב ' + (i + 1));
       t.oninput = () => { it.t = t.value; ch(); };
       r.appendChild(e); r.appendChild(t);
       if (s.type === 'day' && s.mark === 'time') { const tm = document.createElement('input'); tm.type = 'time'; tm.className = 'inp tin'; tm.value = it.time || '';
