@@ -873,7 +873,7 @@ button{font:inherit;color:inherit}
 .pedge:focus-visible{outline:none}
 .pedge[hidden]{display:none}
 .present.idle .pedge:not(.show) span{opacity:0}
-.present .ptop{z-index:6}
+.present .ptop{z-index:6;pointer-events:none}.present .ptop>*{pointer-events:auto}
 .panel .row .inp,.panel .row select{min-width:0}
 .panel .row{min-width:0}
 .hintb{bottom:auto;top:64px}
@@ -1476,6 +1476,9 @@ function slide(){ return D.slides[cur]; }
 
 /* ============================= slide rendering ============================= */
 /* one renderer for canvas, thumbnails and presenting */
+/* in the editor, the button that only works while presenting still stands in its place, so the slide looks the same */
+function edBtn(C, css, txt){ const b = document.createElement('button'); b.type = 'button'; b.className = 'pri'; b.tabIndex = -1; b.style.cssText = css; b.textContent = txt;
+  b.onclick = e => { e.stopPropagation(); toast('בזמן ההצגה לוחצים על הכפתור הזה'); }; C.appendChild(b); return b; }
 function renderSlide(s, mode, thKey, stArg){
   let th = THEMES[s.th] || THEMES[thKey || (D && D.theme)] || THEMES.sky;
   const ST = stArg || (thKey ? {} : dstyle());
@@ -1630,6 +1633,7 @@ function renderSlide(s, mode, thKey, stArg){
     num.style.cssText = bar ? 'position:relative;height:100%;display:grid;place-items:center;font-size:56px;color:#22323c;text-shadow:0 2px 0 #fff'
       : 'width:212px;height:212px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:72px;color:#22323c';
     num.textContent = fmtT(secs); ring.appendChild(num); C.appendChild(ring);
+    if (!live) edBtn(C, 'height:58px;padding:0 28px;font-size:19px', 'להתחיל');
     if (live) {
       const btn = document.createElement('button');
       btn.className = 'pri'; btn.style.cssText = 'height:58px;padding:0 28px;font-size:19px';
@@ -1658,6 +1662,7 @@ function renderSlide(s, mode, thKey, stArg){
       st.style.cssText = 'width:92px;height:92px;border-radius:20px;background:#fff;display:grid;place-items:center;font-size:52px;box-shadow:0 4px 0 rgba(20,40,55,.12);opacity:'+(i<got?1:.35);
       st.textContent = s.icon || '⭐'; row.appendChild(st); } };
     draw(); C.appendChild(row);
+    if (!live) edBtn(C, 'height:56px;padding:0 26px;font-size:18px', ({ '💛':'לב!', '🍎':'תפוח!', '🏆':'גביע!', '😀':'חיוך!' })[s.icon] || 'כוכב!');
     if (live) { const b = document.createElement('button'); b.className = 'pri';
       b.style.cssText = 'height:56px;padding:0 26px;font-size:18px'; b.textContent = ({ '💛':'לב!', '🍎':'תפוח!', '🏆':'גביע!', '😀':'חיוך!' })[s.icon] || 'כוכב!';
       b.onclick = () => { got = Math.min(got + 1, total); draw(); if (got === total) burst(); }; C.appendChild(b); }
@@ -1703,6 +1708,7 @@ function renderSlide(s, mode, thKey, stArg){
     face.style.cssText = 'padding:30px 50px;font-size:84px;min-width:260px';
     face.textContent = s.type === 'wheel' ? '🎡' : '🎲';
     C.appendChild(face);
+    if (!live) edBtn(C, 'height:58px;padding:0 30px;font-size:19px', s.type === 'wheel' ? 'לסובב' : 'להטיל');
     if (live) { const b = document.createElement('button'); b.className = 'pri';
       b.style.cssText = 'height:58px;padding:0 30px;font-size:19px';
       b.textContent = s.type === 'wheel' ? 'לסובב' : 'להטיל';
@@ -1794,10 +1800,7 @@ function renderSlide(s, mode, thKey, stArg){
       r.onclick = () => { now = (now === n ? -1 : n); paint(); if (now === n) { say(list[n].t); actFx(wrap, r, list[n]); } }; });
     C.appendChild(col);
     if (!live && s.play === 'drag') { const g = document.createElement('div'); g.style.cssText = 'position:absolute;top:18px;inset-inline-start:18px;background:'+th.acc+';color:#fff;border-radius:99px;padding:6px 16px;font-size:18px'; g.textContent = 'משחק סידור'; wrap.appendChild(g); }
-    if (live) { const h = document.createElement('div');
-      h.style.cssText = 'font-size:19px;font-weight:700;opacity:.7';
-      h.textContent = 'לוחצים על מה שקורה עכשיו, והכיתה רואה איפה אנחנו';
-      C.appendChild(h); }
+    /* no hint line while presenting: the slide looks exactly as in the editor */
   }
   else {
     C.innerHTML = '<div class="card" style="padding:26px 40px;font-size:40px">'+esc(T||'שקופית')+'</div>';
@@ -3939,6 +3942,32 @@ function pickToShare(list){
     b.onclick = () => shut(scrim, () => shareDeck(d)); g.appendChild(b); });
   m.querySelector('#x').onclick = () => shut(scrim);
 }
+/* a shared deck: photos of people never leave this computer (the emoji that was there comes back);
+   every other picture goes with it, uploaded once to the sharer's storage and kept there as a link */
+const PEOPLE_T = { class:1, staffin:1, kidsin:1, guest:1 }, UPKEY = 'gesher-slides-up';
+function picHash(str){ let h = 5381, g = 52711; for (let i = 0; i < str.length; i += 7) { const c = str.charCodeAt(i); h = (h * 33) ^ c; g = (g * 31) ^ c; } return (h >>> 0).toString(36) + (g >>> 0).toString(36) + str.length.toString(36); }
+function dataBlob(u){ const m = /^data:([^;,]+)(;base64)?,(.*)$/.exec(u); if (!m) return null;
+  const raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), b = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i); return new Blob([b], { type:m[1] }); }
+function noPeople(o){ /* who-is-here photos and a guest's photo go back to an emoji */
+  const isD = v => typeof v === 'string' && /^data:image\//.test(v);
+  (o.slides || []).forEach(sl => { if (!PEOPLE_T[sl.type]) return;
+    (sl.people || []).forEach(q => { delete q.img; if (isD(q.e)) q.e = q.r === 'staff' ? '👩‍🏫' : '🙂'; });
+    ['emoji', 'e', 'img', 'pic'].forEach(k => { if (isD(sl[k])) sl[k] = '🙋'; }); });
+  return o; }
+async function sharePics(o, onp){ /* returns { o, fail } with every remaining data picture turned into a link */
+  let up = {}; try { up = JSON.parse(localStorage.getItem(UPKEY) || '{}'); } catch (e) {}
+  const todo = new Map(); let fail = 0;
+  const walk = v => { if (typeof v === 'string') { if (/^data:image\//.test(v)) todo.set(v.split('#')[0], 1); return; }
+    if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const k in v) walk(v[k]); };
+  walk(o.slides); let n = 0;
+  for (const u of todo.keys()) { const h = picHash(u);
+    if (!up[h]) { try { if (!window.FBX || !FBX.st || !window.CU) throw Error('no storage'); const b = dataBlob(u);
+        up[h] = await FBX.st.upload('users/' + window.CU.uid + '/m/deck-' + h + '.' + (/png/.test(b.type) ? 'png' : 'jpg'), b);
+        try { localStorage.setItem(UPKEY, JSON.stringify(up)); } catch (e) {} } catch (e) { fail++; } }
+    n++; if (onp) onp(n, todo.size); }
+  const swap = v => { if (typeof v === 'string') { if (!/^data:image\//.test(v)) return v; const i = v.indexOf('#'), base = i < 0 ? v : v.slice(0, i), url = up[picHash(base)]; return url ? url + (i < 0 ? '' : v.slice(i)) : CPH; }
+    if (Array.isArray(v)) return v.map(swap); if (v && typeof v === 'object') { const r = {}; for (const k in v) r[k] = swap(v[k]); return r; } return v; };
+  return { o:swap(o), fail }; }
 function shareDeck(d){
   if (isOff()) return toast('שיתוף בקהילה צריך אינטרנט. המצגת שמורה, ואפשר לשתף כשיש חיבור');
   if (!window.CU) { confirmBox({ title:'צריך להתחבר כדי לשתף', text:'מתחברים בעמוד הבית של האתר, וחוזרים לכאן. המצגות שלכם לא ייעלמו.', yes:'לעמוד הבית', no:'לא עכשיו', ok:() => { location.href = '../'; } }); return; }
@@ -3952,7 +3981,7 @@ function shareDeck(d){
     '<div class="shrow"><div><label class="fh" for="sht">שם המצגת בקהילה</label><input class="inp" id="sht" maxlength="60" value="' + esc(d.name) + '"></div>' +
     '<div><label class="fh" for="shc">נושא</label><select class="inp shsel" id="shc"><option value="">בוחרים נושא</option>' + CTOPICS.map(([k, n, e]) => '<option value="' + k + '">' + e + ' ' + n + '</option>').join('') + '</select></div></div>' +
     '<label class="fh" for="shd">כמה מילים עליה (לא חובה)</label><input class="inp" id="shd" maxlength="140" placeholder="למשל: מפגש בוקר לגן, עם שירים ומזג אוויר">' +
-    (hasPhotos ? '<p class="shnote">' + ic('person') + 'התמונות של התלמידים והצוות נשארות רק אצלכם. בקהילה יופיע במקומן סמל.</p>' : '') +
+    (hasPhotos ? '<p class="shnote">' + ic('person') + 'התמונות של התלמידים והצוות נשארות רק אצלכם, ובמקומן יופיע האימוג׳י שהיה שם. כל שאר התמונות יוצאות עם המצגת.</p>' : '') +
     '<p class="shst" role="status"></p><button class="pri" id="go">' + ic('share') + 'לשתף</button></div></div>';
   miniInto(m.querySelector('.shpv'), d.slides[0], d.theme, d.style || {});
   let topic = d.kind === 'morning' ? 'morning' : '';
@@ -3962,8 +3991,13 @@ function shareDeck(d){
     const st = m.querySelector('.shst'), title = m.querySelector('#sht').value.trim();
     if (!title) { st.textContent = 'כותבים שם למצגת.'; return m.querySelector('#sht').focus(); }
     if (!topic) { st.textContent = 'בוחרים נושא, כדי שמורים ימצאו אותה.'; return sel.focus(); }
-    const deck = JSON.stringify(cloudStrip({ name:title, theme:d.theme, style:d.style || null, kind:d.kind || null, slides:d.slides }));
-    if (deck.length > 900000) { st.textContent = 'המצגת גדולה מדי לשיתוף. אפשר לשתף עותק עם פחות תמונות.'; return; }
+    const go0 = m.querySelector('#go'); go0.disabled = true;
+    const base = noPeople(JSON.parse(JSON.stringify({ name:title, theme:d.theme, style:d.style || null, kind:d.kind || null, slides:d.slides })));
+    const sp = await sharePics(base, (k, n) => { st.textContent = 'מעלים את התמונות של המצגת… ' + k + ' מתוך ' + n; });
+    go0.disabled = false;
+    if (sp.fail) { st.textContent = sp.fail === 1 ? 'תמונה אחת לא עלתה. בודקים את החיבור ומנסים שוב.' : sp.fail + ' תמונות לא עלו. בודקים את החיבור ומנסים שוב.'; return; }
+    const deck = JSON.stringify(cloudStrip(sp.o));
+    if (deck.length > 900000) { st.textContent = 'המצגת גדולה מדי לשיתוף. אפשר לשתף עותק עם פחות שקופיות.'; return; }
     const id = 'deck-' + d.id + '-' + window.CU.uid.slice(0, 6), now = Date.now();
     const post = { id, resourceType:'deck', kind:'resource', title, uid:window.CU.uid, author:{ name:window.CU.displayName || 'מורה', photo:window.CU.photoURL || '' },
       ccat:topic, cdesc:m.querySelector('#shd').value.trim(), cdate:now, cupd:now, slides:d.slides.length, deck };
@@ -5699,7 +5733,7 @@ function openPic(o){
       const take = async files => {
         const L = [...(files || [])].filter(f => /^image\//.test(f.type)).slice(0, 20); if (!L.length) return;
         G.insertAdjacentHTML('afterbegin', '<p class="picnone">מעלים לאחסון…</p>');
-        let n = 0; for (const f of L) { const url = await shrinkPic(f, 900); if (!url) continue;
+        let n = 0; for (const f of L) { const url = await shrinkPic(f, 1600); if (!url) continue;
           const m = { id:Date.now().toString(36) + Math.random().toString(36).slice(2, 7), img:url, name:f.name.replace(/\.[^.]+$/, '').slice(0, 40), folder:stFolder || 'כללי', created:Date.now() + n };
           if (await mediaSave(m)) { fresh.add(m.id); n++; chosen = { v:m.img, n:m.name }; } }
         if (n) toast(n === 1 ? 'התמונה נוספה לאחסון ומסומנת. לוחצים "ייבוא"' : n + ' תמונות נוספו לאחסון');
@@ -5998,7 +6032,7 @@ function renderClass(C, s, th, live0, wrap){
 /* a photo stays on this computer only: shrunk and kept inside the presentation, never uploaded */
 /* a photo always fills its frame without stretching: the teacher sees it first, and can zoom and move it */
 function cropPhoto(img, cb){
-  const V = 260, OUT = 320, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, base = Math.max(V / iw, V / ih);
+  const V = 260, OUT = 480, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, base = Math.max(V / iw, V / ih);
   let z = 1, x = 0, y = 0;
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const m = document.createElement('div'); m.className = 'ask crop'; scrim.appendChild(m); document.body.appendChild(scrim);
@@ -6443,7 +6477,9 @@ renderSlide = function(s, mode, thKey, stArg){
       /* the day leads on to its own schedule, once the right day is picked */
       const dq = s.dayGo && c.dataset.di != null ? daySeq(s, +c.dataset.di) : [];
       if (dq.length && (free || !ask || c.dataset.today)) { const id = dq[0].id;
-        setTimeout(() => { if (present && D.slides[pIdx] === s) goSlide(slideById(id)); }, 1500); } };
+        clearTimeout(wrap._dayT); /* only the last day pressed counts */
+        wrap._dayT = setTimeout(() => { if (present && D.slides[pIdx] === s && wrap.isConnected) goSlide(slideById(id)); }, c.dataset.today ? 1500 : 900); }
+      else clearTimeout(wrap._dayT); };
     c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
   if (mode === 'present' && s.type === 'feel') wrap.querySelectorAll('[data-opts] button').forEach(b => b.addEventListener('click', () => {
     const e = b.firstElementChild ? b.firstElementChild.textContent : ''; if (!e) return;
@@ -7518,6 +7554,7 @@ function needSign(go, o){
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {initializeFirestore,doc,collection,getDocs,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getStorage,ref as sref,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 const cfg = window.FB_CONFIG;
 if (cfg && cfg.apiKey) { try {
   const app = initializeApp(cfg), auth = getAuth(app), db = initializeFirestore(app, {});
@@ -7527,6 +7564,8 @@ if (cfg && cfg.apiKey) { try {
   const prov = () => { const pr = new GoogleAuthProvider(); pr.setCustomParameters({ prompt:'select_account' }); return pr; };
   window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb), login:() => signInWithPopup(auth, prov()), loginRedirect:() => signInWithRedirect(auth, prov()), logout:() => signOut(auth),
     listen:(p, cb) => onSnapshot(doc(db, p), sn => cb(sn.exists() ? sn.data() : null), e => cb(null, e || true)) };
+  if (!window.FBX.st) { let stg = null; try { stg = getStorage(app); } catch (e) {}
+    if (stg) window.FBX.st = { upload:async (path, blob) => { const r = sref(stg, path); await uploadBytes(r, blob, { contentType:blob.type || undefined, cacheControl:'public,max-age=31536000' }); return getDownloadURL(r); } }; }
   window.dispatchEvent(new Event('fbready'));
 } catch (e) { console.warn('firebase', e); } }
 </script>
