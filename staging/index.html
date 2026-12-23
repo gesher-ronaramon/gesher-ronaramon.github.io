@@ -9631,6 +9631,10 @@ html.fb-left body .fb-tip{right:auto;left:16px;border-radius:18px 18px 18px 4px}
 html body #wiz .wz-chips{flex-wrap:nowrap;gap:6px}html body #wiz .wz-chips>.wz-chip:not(.wz-vis){flex:1 1 0;min-width:44px;padding-inline:4px}}
 @media (min-width:701px){html body #wiz .wz-opts:has(>.wz-opt:nth-child(7):last-child){max-width:1000px}html body #wiz .wz-opts:has(>.wz-opt:nth-child(7):last-child)>.wz-opt{flex:0 1 236px}
 html body #wiz .wz-opts:has(>.wz-opt:nth-child(4):last-child)>.wz-opt{flex:0 1 340px}}
+
+/* editor top bar on a phone: play stays on the first row; the template window closes with its X only */
+@media (max-width:700px){html body .edtop .edtype{flex:1 1 0!important;min-width:0;max-width:none}html body .edtop .btn.g[data-a="play"],html body .edtop [data-a="play"]{margin-inline-start:auto}}
+html body #modal .copick+.row:has(>[data-close]:only-child){display:none}
 </style>
 </body>
 </html>
