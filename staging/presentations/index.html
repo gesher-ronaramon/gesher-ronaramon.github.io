@@ -1828,8 +1828,20 @@ function renderSlide(s, mode, thKey, stArg){
 function layApply(C, s){
   const L = s.lay; if (!L) return;
   [...C.children].forEach((n, i) => { const t = L[i]; if (!t) return;
-    n.style.translate = (t.x || 0) + 'px ' + (t.y || 0) + 'px'; if (t.z && t.z !== 1) n.style.scale = String(t.z); n.classList.add('laid'); });
+    n.style.translate = (t.x || 0) + 'px ' + (t.y || 0) + 'px'; if (t.z && t.z !== 1) n.style.scale = String(t.z); laySize(n, t); n.classList.add('laid'); });
 }
+/* a width or a height of its own, pulled from a side of the block */
+function laySize(n, t){
+  n.style.width = t.w ? t.w + 'px' : ''; n.style.maxWidth = t.w ? 'none' : ''; n.style.minWidth = t.w ? '0' : '';
+  n.style.height = t.h ? t.h + 'px' : ''; n.style.maxHeight = t.h ? 'none' : ''; n.style.flex = t.w || t.h ? 'none' : '';
+  n.classList.toggle('lszh', !!t.h); n.classList.toggle('lszw', !!t.w);
+}
+/* how many parts of the block are cut: the block itself, and everything inside it that hides what spills */
+function layCut(n){ let c = 0; const over = d => d.scrollWidth > d.clientWidth + 1 || d.scrollHeight > d.clientHeight + 1;
+  if (over(n)) c += 100;
+  const L = n.querySelectorAll('*'); for (let k = 0; k < L.length && k < 400; k++) { const d = L[k]; if (!d.clientWidth && !d.clientHeight) continue;
+    const cs = getComputedStyle(d); if ((cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || cs.textOverflow === 'ellipsis') && over(d)) c++; }
+  return c; }
 let lsel = null; /* { sid, i } the block picked in the editor */
 const SNAP = 10;
 function slideScale(node){ return node.getBoundingClientRect().width / SW || 1; }
@@ -1902,12 +1914,29 @@ function layFrame(node, s, ch, i){
   const put = () => { const b = slideBox(node, ch); f.style.left = b.x + 'px'; f.style.top = b.y + 'px'; f.style.width = b.w + 'px'; f.style.height = b.h + 'px';
     f.classList.toggle('low', b.y < 66 && b.y + b.h < SH - 66); f.classList.toggle('in', b.y < 66 && b.y + b.h >= SH - 66); };
   put();
-  f.innerHTML = ['tl','tr','bl','br'].map(k => '<i class="lh ' + k + '" data-h="' + k + '"></i>').join('') +
+  f.innerHTML = ['tl','tr','bl','br'].map(k => '<i class="lh ' + k + '" data-h="' + k + '"></i>').join('') + ['l','r','t','b'].map(k => '<i class="ls ' + k + '" data-s="' + k + '" title="' + (k === 'l' || k === 'r' ? 'רוחב' : 'גובה') + '"></i>').join('') +
     '<div class="lbar"><button type="button" data-a="mid" title="לאמצע השקופית">' + ic('layout') + '<span>לאמצע</span></button>' +
     '<button type="button" data-a="lt" title="קטן יותר">−</button><button type="button" data-a="gt" title="גדול יותר">+</button>' +
     ((s.lay || {})[i] ? '<button type="button" data-a="back" title="המקום והגודל המקוריים">' + ic('undo') + '<span>כמו בהתחלה</span></button>' : '') + '</div>';
   node.appendChild(f);
-  const setT = (t, redraw) => { s.lay = s.lay || {}; s.lay[i] = t; ch.style.translate = t.x + 'px ' + t.y + 'px'; ch.style.scale = String(t.z); if (redraw) { save(); draw(); } else put(); };
+  const setT = (t, redraw) => { s.lay = s.lay || {}; s.lay[i] = t; ch.style.translate = t.x + 'px ' + t.y + 'px'; ch.style.scale = String(t.z); laySize(ch, t); if (redraw) { save(); draw(); } else put(); };
+  /* a side stretches only the width or only the height, and stops once something inside would be cut */
+  f.querySelectorAll('.ls').forEach(h => h.addEventListener('pointerdown', e => {
+    e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
+    const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]), k = slideScale(node) * (t.z || 1), sd = h.dataset.s, hor = sd === 'l' || sd === 'r';
+    const v0 = hor ? ch.offsetWidth : ch.offsetHeight, x0 = e.clientX, y0 = e.clientY, base = layCut(ch), MAX = hor ? SW - 16 : SH - 16;
+    let good = v0, hit = false;
+    const tryV = v => { if (hor) t.w = v; else t.h = v; laySize(ch, t); return layCut(ch) <= base; };
+    const mv = ev => { const dd = hor ? (ev.clientX - x0) * (sd === 'r' ? 1 : -1) : (ev.clientY - y0) * (sd === 'b' ? 1 : -1);
+      let v = Math.round(Math.max(40, Math.min(MAX / (t.z || 1), v0 + 2 * dd / k)));
+      if (v >= good) { if (!tryV(v)) { tryV(good); } else good = v; }
+      else { let g = good; while (g - 4 >= v && tryV(g - 4)) g -= 4; if (g > v && tryV(v)) g = v; else tryV(g); hit = g > v; good = g; }
+      f.classList.toggle('lstop', hit); put(); };
+    const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); f.classList.remove('lstop');
+      if (hit) toast(hor ? 'צר יותר מזה כבר לא ייכנס הכול' : 'נמוך יותר מזה כבר לא ייכנס הכול');
+      if (good !== v0) { if (hor) t.w = good; else t.h = good; setT(t, true); } else { laySize(ch, (s.lay || {})[i] || {}); put(); } };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf);
+  }));
   f.querySelector('.lbar').onclick = e => { e.stopPropagation(); const a = e.target.closest('[data-a]'); if (!a) return;
     const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]);
     if (a.dataset.a === 'back') { delete s.lay[i]; if (!Object.keys(s.lay).length) delete s.lay; save(); draw(); return; }
@@ -4165,20 +4194,27 @@ function dayOpen(s, i){ const k = dayMake(s, i); cur = k; sel = null; panel = 't
   requestAnimationFrame(() => document.querySelectorAll('.panel').forEach(p => { p.scrollTop = 0; })); }
 /* on a day's own schedule slide: which day it is, and the way on to the next day */
 /* the schedule of one day, copied to all the other days or only to some of them */
-function dayCopyAsk(ws, i, s){
+function dayCopyAsk(ws, i, s, add){
   const scrim = document.createElement('div'); scrim.className = 'scrim'; const m = document.createElement('div'); m.className = 'ask dcopy'; scrim.appendChild(m); document.body.appendChild(scrim);
-  const others = DAYN.map((_, n) => n).filter(n => n !== i), pick = new Set(others);
+  const others = DAYN.map((_, n) => n).filter(n => n !== i), pick = new Set(add ? [] : others);
   const paint = () => {
-    m.innerHTML = '<h3>להעתיק את סדר היום של יום ' + DAYN[i] + '</h3><p>הפעילויות, השעות והמראה יועתקו לימים שבוחרים. בימים שכבר יש בהם סדר יום, הוא יוחלף. אפשר לבטל עם הכפתור ↶ למעלה.</p>' +
+    m.innerHTML = (add ? '<h3>להעתיק את השקופית לימים אחרים</h3><p>בכל יום שבוחרים תתווסף העתקה של השקופית, עם כל מה שכבר יש בה. אחר כך אפשר לשנות כל יום בנפרד.</p>'
+      : '<h3>להעתיק את סדר היום של יום ' + DAYN[i] + '</h3><p>הפעילויות, השעות והמראה יועתקו לימים שבוחרים. בימים שכבר יש בהם סדר יום, הוא יוחלף. אפשר לבטל עם הכפתור ↶ למעלה.</p>') +
       '<button type="button" class="b dcall' + (pick.size === others.length ? ' on' : '') + '" aria-pressed="' + (pick.size === others.length) + '">' + ic('check') + 'כל הימים</button>' +
-      '<div class="dcdays">' + others.map(n => { const has = daySeq(ws, n).some(z => z.type === 'day'); return '<button type="button" class="b dcd' + (pick.has(n) ? ' on' : '') + '" aria-pressed="' + pick.has(n) + '" data-n="' + n + '" style="--dc:' + DCOL[n % DCOL.length] + '"><b>' + DAYN[n] + '</b><small>' + (has ? 'יוחלף' : 'חדש') + '</small></button>'; }).join('') + '</div>' +
+      '<div class="dcdays">' + others.map(n => { const has = daySeq(ws, n).some(z => z.type === 'day'); return '<button type="button" class="b dcd' + (pick.has(n) ? ' on' : '') + '" aria-pressed="' + pick.has(n) + '" data-n="' + n + '" style="--dc:' + DCOL[n % DCOL.length] + '"><b>' + DAYN[n] + '</b><small>' + (add ? (daySeq(ws, n).length ? daySeq(ws, n).length + ' שקופיות' : 'עוד ריק') : has ? 'יוחלף' : 'חדש') + '</small></button>'; }).join('') + '</div>' +
       '<div class="row2"><button type="button" class="no" data-x>ביטול</button><button type="button" class="pri" data-ok' + (pick.size ? '' : ' disabled') + '>' + (pick.size ? 'להעתיק ל־' + pick.size + (pick.size > 1 ? ' ימים' : ' יום') : 'בוחרים ימים') + '</button></div>';
     m.querySelector('.dcall').onclick = () => { if (pick.size === others.length) pick.clear(); else others.forEach(n => pick.add(n)); paint(); m.querySelector('.dcall').focus(); };
     m.querySelectorAll('.dcd').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (pick.has(n)) pick.delete(n); else pick.add(n); paint(); const f = m.querySelector('.dcd[data-n="' + n + '"]'); if (f) f.focus(); });
-    m.querySelector('[data-ok]').onclick = () => { if (!pick.size) return; shut(scrim); dayCopyTo(ws, i, s, [...pick].sort()); };
+    m.querySelector('[data-ok]').onclick = () => { if (!pick.size) return; shut(scrim); (add ? dayCopyAdd : dayCopyTo)(ws, i, s, [...pick].sort()); };
   };
   paint(); wireDialog(scrim, m, 'להעתיק סדר יום');
   scrim.onclick = e => { if (e.target === scrim || e.target.closest('[data-x]')) shut(scrim); };
+}
+function dayCopyAdd(ws, i, s, days){
+  days.forEach(n => { const c = freshIds(JSON.parse(JSON.stringify(s))); delete c._dayOf; delete c._dayN;
+    if (i >= 0 && c.title) c.title = String(c.title).split('יום ' + DAYN[i]).join('יום ' + DAYN[n]);
+    D.slides.push(c); dayPut(c, ws, n); });
+  cur = D.slides.indexOf(s); dayNorm(); save(); draw(); toast('השקופית הועתקה ל' + (days.length === 1 ? 'יום ' + DAYN[days[0]] : days.length + ' ימים') + '. אפשר לשנות כל אחת בנפרד.');
 }
 function dayCopyTo(ws, i, s, days){
   const SKIP = new Set(['id','title','els','_dayOf','_dayN','lay']);
@@ -4199,8 +4235,8 @@ function dayNav(s){
   box.innerHTML = '<div class="djnow"><span class="djd">' + DAYN[i] + '</span><div><b>' + (seq.length > 1 ? 'יום ' + DAYN[i] + ', שקופית ' + (k + 1) + ' מתוך ' + seq.length : 'סדר היום של יום ' + DAYN[i]) + '</b><i>' + (k > 0 ? 'בהצגה היא באה אחרי השקופית הקודמת של היום הזה' : 'משנים כאן את הפעילויות של היום הזה') + '</i></div></div>';
   const add = document.createElement('button'); add.type = 'button'; add.className = 'b djadd'; add.innerHTML = ic('plus') + '<span>עוד שקופית ליום ' + DAYN[i] + '</span>';
   add.onclick = () => dayAddMore(ws, i); box.appendChild(add);
-  if (s.type === 'day') { const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'b djcopy'; cp.innerHTML = ic('copy') + '<span>להעתיק לימים אחרים</span>';
-    cp.onclick = () => dayCopyAsk(ws, i, s); box.appendChild(cp); }
+  { const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'b djcopy'; cp.innerHTML = ic('copy') + '<span>' + (s.type === 'day' ? 'להעתיק את סדר היום לימים אחרים' : 'להעתיק את השקופית לימים אחרים') + '</span>';
+    cp.onclick = () => dayCopyAsk(ws, i, s, s.type !== 'day'); box.appendChild(cp); }
   const row = document.createElement('div'); row.className = 'djgo';
   const back = document.createElement('button'); back.type = 'button'; back.className = 'b'; back.textContent = 'לכל הימים';
   back.onclick = () => { cur = w; sel = null; panel = 'type'; panelAnim = true; draw(); }; row.appendChild(back);
@@ -5238,6 +5274,7 @@ function slideMenu(btn, i){
   it('plus', 'שקופית חדשה אחריה', () => { cur = i; openCatalogue(); });
   { const s = D.slides[i], q = seqOf(s), ws = D.slides.find(z => z.dayGo && z !== s);
     if (q) it('close', 'להוציא מיום ' + DAYN[q.i], () => { dayLeave(s); dayNorm(); save(); draw(); toast('השקופית כבר לא שייכת ליום'); });
+    if (ws && s.type !== 'week') it('copy', 'להעתיק לימים אחרים…', () => dayCopyAsk(q ? q.ws : ws, q ? q.i : -1, s, true));
     if (ws && s.type !== 'week') { m.appendChild(document.createElement('hr')); const l = document.createElement('div'); l.className = 'mlab'; l.textContent = q ? 'להעביר ליום אחר' : 'לשייך ליום'; m.appendChild(l);
       DAYN.forEach((dn, n) => { if (q && q.i === n && q.ws === ws) return; it('calendar', 'יום ' + dn, () => { dayPut(s, ws, n); save(); draw(); toast('השקופית עברה ליום ' + dn); }); }); } }
   m.appendChild(document.createElement('hr'));
@@ -8302,7 +8339,7 @@ body.pwide .panel{width:480px}
 .symchips .b.on{background:var(--blue);color:#fff;border-color:#1899d6;box-shadow:0 3px 0 #1899d6}
 .symn{font-size:12px;font-weight:700;color:var(--mute);margin-inline-start:6px}
 .symmore{height:40px}
-.djcopy{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;margin-top:8px;font-weight:800;font-size:14px}
+.djcopy{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;margin-top:8px;font-weight:800;font-size:13.5px;line-height:1.2;padding:6px 10px}
 .ask.dcopy{max-width:460px}
 .ask.dcopy .dcall{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:99px;font-weight:800;margin:4px 0 10px}
 .ask.dcopy .dcall svg{width:16px;height:16px;opacity:.25}.ask.dcopy .dcall.on{background:#eef8ff;border-color:#9fd8f7;color:#1376a8}.ask.dcopy .dcall.on svg{opacity:1}
@@ -8311,6 +8348,15 @@ body.pwide .panel{width:480px}
 .ask.dcopy .dcd b{font-size:17px}.ask.dcopy .dcd small{font-size:11px;font-weight:700;opacity:.7}
 .ask.dcopy .dcd.on{background:color-mix(in srgb,var(--dc) 14%,#fff);border-color:var(--dc);box-shadow:0 4px 0 color-mix(in srgb,var(--dc) 60%,#fff);color:color-mix(in srgb,var(--dc) 65%,#123)}
 .symrecx{text-align:center;margin:6px 0 4px}.symrecx .b{height:34px;padding:0 14px;border-radius:12px;font-size:13px;font-weight:700;color:var(--mute)}
+.slide .ls{position:absolute;pointer-events:auto;touch-action:none;z-index:2;display:grid;place-items:center}
+.slide .ls::after{content:'';background:#fff;border-radius:99px;box-shadow:0 0 0 3px #1cb0f6,0 2px 6px rgba(0,0,0,.3);scale:var(--ik,1)}
+.slide .ls.l,.slide .ls.r{top:50%;width:26px;height:56px;margin-top:-28px;cursor:ew-resize}.slide .ls.l{left:-13px}.slide .ls.r{right:-13px}
+.slide .ls.l::after,.slide .ls.r::after{width:8px;height:30px}
+.slide .ls.t,.slide .ls.b{left:50%;height:26px;width:56px;margin-left:-28px;cursor:ns-resize}.slide .ls.t{top:-13px}.slide .ls.b{bottom:-13px}
+.slide .ls.t::after,.slide .ls.b::after{height:8px;width:30px}
+.slide .lfr.lstop{border-color:#ff9600}.slide .lfr.lstop .ls::after{box-shadow:0 0 0 3px #ff9600,0 2px 6px rgba(0,0,0,.3)}
+.slide .lszh{justify-content:center}.slide .lszh:has(>.dayrow),.slide .lszh:has(>.card){justify-content:space-evenly}
+.slide .lszw>.dayrow{width:auto!important;align-self:stretch}
 </style>
 </body>
 
