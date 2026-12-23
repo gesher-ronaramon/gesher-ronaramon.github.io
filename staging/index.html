@@ -3747,7 +3747,7 @@ function settingsModal(){
   ${tgl('hints','רמזים','אחרי שתי טעויות, התשובה הנכונה מהבהבת בעדינות.')}
   ${tgl('lockExit','נעילת יציאה','כדי לצאת מהמשחק צריך ללחוץ לחיצה ארוכה. טוב לתלמידים שלוחצים בטעות.')}`;
  }else{
-  if(setTabK==='fb')body=`<h3>באג או בקשה</h3><p class="slead">משהו לא עובד, או רעיון שיעזור? כותבים כאן, וזה מגיע ישר אלינו.</p>
+  if(setTabK==='fb')body=`<h3>תקלה או בקשה</h3><p class="slead">משהו לא עובד, או רעיון שיעזור? כותבים כאן, וזה מגיע ישר אלינו.</p>
   <div class="bgseg">${[['bug','דיווח על תקלה'],['idea','הצעה לשיפור'],['other','נושא אחר']].map(([k,l])=>`<button class="${fbType===k?'on':''}" data-fbt="${k}">${l}</button>`).join('')}</div>
   <textarea class="inp" id="fbtx" rows="6" placeholder="${fbType==='bug'?'מה קרה? איפה באתר? מה ציפיתם שיקרה?':fbType==='idea'?'מה הייתם רוצים שיהיה?':'כתבו לנו…'}"></textarea>
   <div class="row"><button class="btn g" data-fbsend>שליחה</button></div>`;
@@ -9621,6 +9621,16 @@ html body .site-feedback{touch-action:none}
 html.fb-left body .site-feedback{right:auto;left:16px}
 html.fb-left body .fb-tip{right:auto;left:16px;border-radius:18px 18px 18px 4px}
 .wz-h,.wz-p{text-wrap:balance}
+
+/* settings on a phone: the window keeps one size, so its tabs never jump when switching */
+@media (max-width:700px){html body .sheet.setsheet{height:min(640px,calc(100dvh - 48px));max-height:none}html body .setsheet .setw{align-content:start}}
+@media (max-width:700px){html body .setsheet .bgseg button{white-space:nowrap;font-size:14px;padding-inline:4px;flex:1 1 auto}}
+
+/* no orphans in the wizard: swatches, number chips and option cards never leave one item alone on a row */
+@media (max-width:700px){html body #wiz .wz-ths{display:grid;grid-template-columns:repeat(4,52px);justify-content:center}
+html body #wiz .wz-chips{flex-wrap:nowrap;gap:6px}html body #wiz .wz-chips>.wz-chip:not(.wz-vis){flex:1 1 0;min-width:44px;padding-inline:4px}}
+@media (min-width:701px){html body #wiz .wz-opts:has(>.wz-opt:nth-child(7):last-child){max-width:1000px}html body #wiz .wz-opts:has(>.wz-opt:nth-child(7):last-child)>.wz-opt{flex:0 1 236px}
+html body #wiz .wz-opts:has(>.wz-opt:nth-child(4):last-child)>.wz-opt{flex:0 1 340px}}
 </style>
 </body>
 </html>
