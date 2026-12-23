@@ -4010,6 +4010,11 @@ function dayJumps(s){
     '<button type="button" class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="לחיצה על יום פותחת את סדר היום שלו"><i></i></button></div>';
   box.querySelector('.sw').onclick = () => { if (on) delete s.dayGo; else s.dayGo = {}; ch(); };
   if (!on) return box;
+  /* any day can open its schedule, not only today (the default); off, only the right day leads on */
+  { const any = s.dayAny !== false, w = document.createElement('div'); w.className = 'swrow';
+    w.innerHTML = '<span class="swl">אפשר להיכנס לכל יום, לא רק להיום' + qm('דולק: לוחצים על יום חמישי גם ביום רביעי, ונכנסים לסדר היום של חמישי. כבוי: רק היום הנכון פותח את סדר היום, ויום אחר מבקש לבדוק שוב.') + '</span>' +
+      '<button type="button" class="sw' + (any ? ' on' : '') + '" role="switch" aria-checked="' + any + '" aria-label="אפשר להיכנס לכל יום"><i></i></button>';
+    w.querySelector('.sw').onclick = () => { if (any) s.dayAny = false; else delete s.dayAny; ch(); }; box.appendChild(w); }
   const rows = document.createElement('div'); rows.className = 'djrows';
   DAYN.forEach((dn, i) => {
     const seq = daySeq(s, i), j = seq.length ? D.slides.indexOf(seq[0]) : -1;
@@ -6392,7 +6397,8 @@ renderSlide = function(s, mode, thKey, stArg){
   }
   if (mode === 'present') wrap.querySelectorAll('.wpick').forEach(c => { c.setAttribute('role', 'button'); c.tabIndex = 0;
     const go = () => { wrap.querySelectorAll('.wpick.pick').forEach(n => n.classList.remove('pick')); c.classList.add('pick'); if (c.dataset.wx) wrap.dataset.wx = c.dataset.wx;
-      const ask = wrap.querySelector('.wask');
+      const dq0 = s.dayGo && c.dataset.di != null ? daySeq(s, +c.dataset.di) : [], free = s.dayAny !== false && dq0.length > 0;
+      const ask = free && !c.dataset.today ? null : wrap.querySelector('.wask');
       if (ask && c.dataset.today) { clearTimeout(ask._t); ask.classList.remove('no', 'fade'); say('נכון! היום יום ' + c.dataset.say); ask.textContent = 'נכון! היום יום ' + c.dataset.say; ask.classList.add('yes'); const q = inSlide(wrap, c); sprinkle(wrap, q.x + q.w / 2, q.y, ['⭐','✨','💛'], 8, 'a-here'); }
       else if (ask) { /* a wrong day: read the whole sentence, then the question comes back by itself */
         if (!ask.dataset.q) ask.dataset.q = ask.textContent;
@@ -6402,7 +6408,7 @@ renderSlide = function(s, mode, thKey, stArg){
       else say(c.dataset.say);
       /* the day leads on to its own schedule, once the right day is picked */
       const dq = s.dayGo && c.dataset.di != null ? daySeq(s, +c.dataset.di) : [];
-      if (dq.length && (!ask || c.dataset.today)) { const id = dq[0].id;
+      if (dq.length && (free || !ask || c.dataset.today)) { const id = dq[0].id;
         setTimeout(() => { if (present && D.slides[pIdx] === s) goSlide(slideById(id)); }, 1500); } };
     c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
   if (mode === 'present' && s.type === 'feel') wrap.querySelectorAll('[data-opts] button').forEach(b => b.addEventListener('click', () => {
