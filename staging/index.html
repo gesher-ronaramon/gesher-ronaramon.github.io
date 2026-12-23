@@ -8695,7 +8695,7 @@ if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 window.__appReady=1;
 }
 </script>
-<script>if(window.STAGING){var rb=document.createElement('div');rb.id='stg-ribbon';rb.innerHTML='🧪 גרסת בדיקה פרטית · השינויים כאן לא נשמרים בענן <a href="../">לאתר האמיתי</a>';document.body.appendChild(rb)}</script>
+<script>if(window.STAGING){var rb=document.createElement('div');rb.id='stg-ribbon';rb.innerHTML='🧪 גרסת בדיקה<span class="stg-long"> פרטית · השינויים כאן לא נשמרים בענן</span> <a href="../">לאתר האמיתי</a>';document.body.appendChild(rb)}</script>
 <script id="sw">if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
 <script id="legacy-loader">if(window.__legacy){var ls=document.createElement('script');ls.src='legacy.js';ls.onerror=function(){window.__bootCheck&&window.__bootCheck()};document.body.appendChild(ls)}</script>
 <script type="module" id="fbmod">
@@ -9535,5 +9535,31 @@ html.mopen body :is(.site-feedback,.fb-tip),html body.playing :is(.site-feedback
 function upd(){var m=c.scrollWidth-c.clientWidth,x=Math.abs(c.scrollLeft);w.classList.toggle('at-start',x<4);w.classList.toggle('at-end',x>m-4);w.classList.toggle('no-scroll',m<4)}
 c.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);new MutationObserver(upd).observe(c,{childList:true});
 c.addEventListener('wheel',function(e){if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||c.scrollWidth<=c.clientWidth)return;e.preventDefault();c.scrollBy({left:-e.deltaY,behavior:'auto'})},{passive:false});
-w.addEventListener('click',function(e){var b=e.target.closest('[data-tcs]');if(b)c.scrollBy({left:+b.dataset.tcs,behavior:'smooth'})});setTimeout(upd,500)})();</script></body>
+w.addEventListener('click',function(e){var b=e.target.closest('[data-tcs]');if(b)c.scrollBy({left:+b.dataset.tcs,behavior:'smooth'})});setTimeout(upd,500)})();</script><style id="book">
+/* DESIGN.md: one design language. This layer holds its tokens and brings the stragglers in line. Keep it last. */
+:root{--r-surface:22px;--r-button:16px;--r-button-sm:13px;--r-control:12px;--r-pill:99px;--hit:44px;--hit-child:56px;
+--fs-page:52px;--fs-section:26px;--fs-dialog:22px;--fs-card:19px;--fs-body:16px;--fs-small-button:15px;--fs-note:14px;--fs-tag:13px;
+--shadow-surface:0 4px 0 var(--line)}
+/* nothing you can press is smaller than 44 by 44 */
+html body .btn.sm{min-height:var(--hit)}
+html body .top .hpill button{min-width:var(--hit)}
+.top .hpill{height:calc(48px / var(--az,1))}
+.mx,.az-x{width:var(--hit);height:var(--hit)}
+.emoji-jumps button{flex-basis:var(--hit);min-height:var(--hit)}
+.sym-jumps button{min-height:var(--hit)}
+.wz-rad{width:var(--hit);height:var(--hit)}
+.settings-back{min-height:var(--hit);box-sizing:border-box}
+main select,#modal select{min-height:var(--hit)}
+.az-i,.a11y-chip [data-azdel]{position:relative}.az-i::after,.a11y-chip [data-azdel]::after{content:"";position:absolute;inset:-11px}
+/* small print stays readable: nothing under 13 */
+.tyg .ty .tyt span,.acm-n span,.rec small,.mi small,.wz-ty small,.sp-t small,.pzg-o small{font-size:var(--fs-tag)}
+.ty span,.lgn-ben small,.note,.secT small,.quickb small,.dty small,.gm,.community-types button,.community-share-types button{font-size:var(--fs-note)}
+/* a window's title never runs under its close button */
+.sheet>.mx+h2,.sheet>.mx+h3{padding-inline-end:46px}
+/* surfaces: a full bottom edge, never a blurred shadow */
+.upd-card{box-shadow:none}
+/* the testing ribbon must not hide the header on a phone */
+@media(max-width:700px){#stg-ribbon{font-size:11px;padding:2px 10px 3px;gap:6px;white-space:nowrap}#stg-ribbon .stg-long{display:none}}
+</style>
+</body>
 </html>
