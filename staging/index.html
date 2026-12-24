@@ -9657,6 +9657,12 @@ html body p{text-wrap:pretty}
 /* button weight: refreshing the community list is a helper action, so it is a plain icon */
 html body .community-toolbar .community-refresh{background:none!important;border-color:transparent!important;box-shadow:none!important}
 html body .community-toolbar .community-refresh:hover{background:rgba(255,255,255,.7)}
+
+/* button weight: backup, restore, import and reset are significant actions, so each row looks like a button */
+html body .settings-links button[data-general]{background:var(--card);border:2px solid var(--line);border-radius:13px;box-shadow:0 3px 0 var(--line);padding:10px 14px;margin-bottom:10px;min-height:56px;width:100%}
+html body .settings-links button[data-general]:hover{border-color:var(--b)}
+html body .settings-links button[data-general]:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+html body .settings-links button[data-general="reset"]{border-color:#f3b6b6;box-shadow:0 3px 0 #f3b6b6;margin-top:8px}
 </style>
 </body>
 </html>
