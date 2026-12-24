@@ -101,6 +101,7 @@
 - Rounds for a game that shows everything at once (`stages`, now the shadow game): `runGame` splits the pictures and sets `S.next`; `win()` calls it instead of finishing. To give another such game rounds, add its type to `stagesOf` and `WZT`.
 - Wallpaper changes glide (`background .3s`): a preview that is redrawn with innerHTML must call `bgGlide(el,key)` after drawing.
 - חלון בחירת תמונה: מעבר בין לשוניות מחליף רק את התוכן (`mediaSwap`), וסמלים שמתאימים למילה של הכרטיס מוצעים בראש (`symLocal`, השוואת שורשים).
+- סמלים מועדפים: `META.symFav={t,list:[{id,n}]}` (נשמר במכשיר ובחשבון דרך `metaPut`). המצגות קוראות את אותה רשימה אבל כותבות רק לרשומה `symfav` באותו מאגר `meta`, אף פעם לא ל-`main`, כדי לא לדרוס נתונים חדשים מהענן; `symFavPull` מאמץ את החדשה מבין השתיים. לחיצה ארוכה (550ms) שומרת בלי לבחור. סמל נבנה רק דרך `symCard` / `symBtn` (עטיפה `.symw` עם שני כפתורים).
 
 ## עזרה בראש המסך, שורת משפט, הדפסה ועבודה בלי אינטרנט
 - **אין כפתורים צפים מעל התוכן, חוץ מכפתור ה-"?" הכחול בפינה** (`.site-feedback` והבועה `.fb-tip`, ה-CSS ב-`<style id="feedback-button">`): שם שולחים הערות, באגים ורעיונות, והבועה מזכירה את זה כל 45 שניות. הבעלים רוצה שיישאר תמיד, לא מסירים אותו. הוא מוסתר בתוך משחק ובלוח במסך מלא. מילים קבועות ונגישות הן כפתור אחד מחובר, `HPILL()`: בסרגל האתר, בסרגל המשחק ובלוח במסך מלא. חצי המילים (`data-qwopen`) פותח את `qwSheet` מתחת לכפתור, וחצי הנגישות (`data-a11y`) את חלון הנגישות (`a11y.js`). כשמכבים את המילים נשארת רק הנגישות (`html.no-qw`). "עזרה ויצירת קשר" נמצא בתפריט החשבון.
