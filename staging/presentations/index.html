@@ -8872,7 +8872,7 @@ button.wheelb,button.dieb{cursor:pointer}
 h1,h2,h3,p{text-wrap:pretty}
 /* the short questions of a new slide: a row for each thing, baskets for sorting, short choices in a grid */
 .askm .qline{display:flex}.askm .mhead{align-items:center}
-.qrows{display:grid;gap:8px}
+.qrows{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .qrw{display:flex;align-items:center;gap:8px}.qrw.lab{display:grid;grid-template-columns:52px 1fr;column-gap:8px;row-gap:4px}.qrw .qrl{grid-column:1/-1;font-size:14px;font-weight:800;color:var(--mute)}
 .qrw .inp{flex:1;min-width:0;width:auto;height:52px;font-weight:700}
 .b.qre{width:52px;height:52px;flex:none;padding:0;font-size:30px;display:grid;place-items:center;overflow:hidden;border-radius:14px}.qre img{width:42px;height:42px;object-fit:contain}
