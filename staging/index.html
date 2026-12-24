@@ -5876,7 +5876,7 @@ const seg=(p,cur,opts)=>`<span class="seg">${opts.map(([v,l,no])=>`<button class
 const settingContext={
  speak:'הטקסט במשחק יוקרא בקול הזמין במכשיר.',
  sound:'צלילי תגובה לפעולות ולתשובות.',
- startScreen:'התלמיד בוחר את שמו לפני שמתחילים.',lockExit:'יציאה מהמשחק דורשת פעולה של המורה.',
+ startScreen:'קודם רואים את השם וההוראה, ולוחצים ״מתחילים״.',lockExit:'יציאה מהמשחק דורשת פעולה של המורה.',
  starsByMist:'מספר הטעויות ישפיע על הכוכבים בסיום.',
  levels:'התלמיד יוכל לבחור כמה פריטים ישתתפו.',shuffle:'התוכן נשמר; סדר ההצגה משתנה בכל הפעלה.',
  ghost:'האותיות יופיעו בעדינות במשבצות.',showSum:'בזמן התשלום רואים כמה כסף כבר הונח.',
@@ -6071,7 +6071,7 @@ const HELP={
  rate:'קצב איטי עוזר לילדים שצריכים יותר זמן לעבד את מה שהם שומעים.',
  music:'מנגינה עדינה ללא מילים בזמן המשחק. אפשר לכבות בכל משחק. ההקראה נשארת בולטת מעל המוזיקה.',
  sound:'צלילים קצרים: צליל שמח בהצלחה, צליל רך בטעות ומנגינה בסיום. בסגנון "רגוע" הצלילים שקטים יותר.'+X(['הצלחה','g'],['טעות','o'],'סיום'),
- startScreen:'לפני המשחק מופיע מסך עם השם, ההוראה וכפתור "מתחילים". אם הוספתם תלמידים בהגדרות (גלגל השיניים בדף הבית), בוחרים כאן מי משחק וההתקדמות נרשמת לו.'+X('מי משחק?','רמה',['מתחילים','g']),
+ startScreen:'לפני המשחק מופיע מסך עם השם, ההוראה וכפתור "מתחילים".'+X('שם המשחק','ההוראה',['מתחילים','g']),
  levels:'לפני המשחק בוחרים רמה. קל: בערך חצי מהפריטים, רק 2 תשובות לבחירה, ורמזים. בינוני: בערך שני שלישים. מלא: הכול.'+X('קל','בינוני','מלא'),
  shuffle:'בכל משחק הסדר משתנה, כך שהילד באמת חושב ולא זוכר מקומות. כבוי = תמיד באותו סדר, וזה מרגיע ילדים שצריכים קביעות.',
  feedback:'מיד: כל פריט נבדק ברגע שמניחים אותו. בכפתור בדיקה: הילד מסדר הכול ורק אז בודק, ופריטים לא נכונים חוזרים למגש.',
@@ -6167,7 +6167,7 @@ const TAB={
   ${sec('screen','מה התלמיד יראה במסך?',`${tog('showTitle','שם המשחק למעלה','screen')}${FREEPLAY(g.type)?'':tog('showBar','פס התקדמות')}`,'פחות דברים = פחות הסחות')}
   </div>${stepNav()}`;
  },
- ends(){const g=E,sc=SCORED(g.type);return `${endingExample(g)}${sec('control','כניסה למשחק ויציאה ממנו',tog('startScreen','בחירת תלמיד בכניסה','startScreen')+tog('lockExit','נעילת יציאה','lockExit'),'בחירת תלמיד ומניעת יציאה בטעות')}${sc||g.type==='flash'?sec('end','מסך הסיום',`<label class="fld"><span>מסר בסיום</span>${inp('endMsg',g.endMsg,'כל הכבוד!')}</label><span style="font-size:14px;font-weight:700">מדבקה (במקום כוכבים)</span><div class="emos"><button aria-pressed="${!g.sticker}" data-a="stk" data-v="" style="font-size:14px;width:auto;padding:0 10px;${!g.sticker?'border-color:var(--b);border-width:3px':''}">כוכבים</button>${STK.map(s=>`<button aria-pressed="${g.sticker===s}" data-a="stk" data-v="${s}" style="${g.sticker===s?'border-color:var(--b);border-width:3px':''}">${s}</button>`).join('')}</div>${tog('confetti','קונפטי וניצוצות')}<label class="fld" style="margin:0"><span>מילות עידוד (מופרדות בפסיק)</span>${inp('praise',g.praise,'יופי!, מצוין!')}</label>`,'מסר, מדבקה, קונפטי ומילות עידוד'):''}`},
+ ends(){const g=E,sc=SCORED(g.type);return `${endingExample(g)}${sec('control','כניסה למשחק ויציאה ממנו',tog('startScreen','מסך פתיחה לפני המשחק','startScreen')+tog('lockExit','נעילת יציאה','lockExit'),'מסך פתיחה ומניעת יציאה בטעות')}${sc||g.type==='flash'?sec('end','מסך הסיום',`<label class="fld"><span>מסר בסיום</span>${inp('endMsg',g.endMsg,'כל הכבוד!')}</label><span style="font-size:14px;font-weight:700">מדבקה (במקום כוכבים)</span><div class="emos"><button aria-pressed="${!g.sticker}" data-a="stk" data-v="" style="font-size:14px;width:auto;padding:0 10px;${!g.sticker?'border-color:var(--b);border-width:3px':''}">כוכבים</button>${STK.map(s=>`<button aria-pressed="${g.sticker===s}" data-a="stk" data-v="${s}" style="${g.sticker===s?'border-color:var(--b);border-width:3px':''}">${s}</button>`).join('')}</div>${tog('confetti','קונפטי וניצוצות')}<label class="fld" style="margin:0"><span>מילות עידוד (מופרדות בפסיק)</span>${inp('praise',g.praise,'יופי!, מצוין!')}</label>`,'מסר, מדבקה, קונפטי ומילות עידוד'):''}`},
  styles(){return `<p>העיצוב הנוכחי חל על המשחק הזה.</p>${(META.styles||[]).length?`<div class="fld"><span style="font-size:14px;font-weight:700">הסגנונות שלי</span><div class="chips">${META.styles.map(s=>`<span class="stc"><button class="chip" data-a="applystyle" data-v="${s.id}"><span class="sw" style="background:${esc(s.look.cBg||THEMES[s.look.theme]?.bg||'#ddd')}"></span>${esc(s.name)}</button><button class="tb" data-a="delstyle" data-v="${s.id}" aria-label="מחיקת הסגנון">${ic('x')}</button></span>`).join('')}</div></div>`:''}${sec('styles','איך להשתמש בעיצוב שוב?',`<p class="hint">אהבתם את העיצוב? שמרו אותו וקבלו אותו בלחיצה אחת בכל משחק.</p><div class="row"><button class="btn w sm" data-a="savestyle">שמירת העיצוב כסגנון</button><button class="btn w sm" data-a="defstyle">שימוש בעיצוב הזה במשחקים חדשים</button></div>`,'שמירה לבחירה ידנית או קביעה כברירת מחדל')}`},
  settings(){
   const g=E,sc=SCORED(g.type),LV_OK=['memory','sort','order','match','quiz','tf','spell','count','money','clock','shadow','listen'].includes(g.type);
@@ -7201,14 +7201,14 @@ function launchGame(g,from){
 }
 function startScreen(){
  const g=S.base,st=$('#stage'),studs=[];S.world='';st.classList.remove('wfull','n4s');document.body.classList.remove('wplay');
- $('#pinw').hidden=true;S.drop=null;
+ $('#pinw').hidden=true;S.drop=null;$('#play').classList.add('pre');
  const first=g.items.find(hasVis)||g.items.find(hasFace);
  let lv=S.level&&g.levels?S.level:(g.levels?'easy':'full'),who=S.student||'',mode=S.team&&S.team.length>1?'team':'one',team=(S.team||[]).filter(n=>studs.includes(n));
  const canTeam=studs.length>1&&SCORED(g.type)&&!['wheel','flash'].includes(g.type);if(!canTeam)mode='one';
  const draw=()=>{
-  st.innerHTML=`<div class="start">${['spot','shop','touch'].includes(g.type)?n4Mini(g):g.type==='draw'&&!drawPic(g)?`<div class="dw-startart">${DRAW_SCENE}</div>`:first&&hasVis(first)?`<div class="sf pc">${face({img:first.img,emoji:first.emoji},false)}</div>`:''}<h2>${esc(g.title||T[g.type].n)}</h2>
+  st.innerHTML=`<div class="start">${['spot','shop','touch'].includes(g.type)?n4Mini(g):g.type==='draw'&&!drawPic(g)?`<div class="dw-startart">${DRAW_SCENE}</div>`:first&&hasVis(first)?`<div class="sf pc">${face({img:first.img,emoji:first.emoji},false)}</div>`:ART[g.type]?`<div class="st-art" style="--c:${T[g.type].c}" aria-hidden="true">${ART[g.type]}</div>`:''}<h2>${esc(g.title||T[g.type].n)}</h2>
   <div class="pin" style="padding:0"><button class="pb" data-si aria-label="השמעת ההוראה">${ic('snd')}</button><span>${esc(g.instr)}</span></div>
-  ${studs.length?`${canTeam?`<div class="mmode"><button class="${mode==='one'?'on':''}" data-mode="one">👤 תלמיד אחד</button><button class="${mode==='team'?'on':''}" data-mode="team">🏆 תחרות בין תלמידים</button></div>`:''}
+  ${studs.length?`${canTeam?`<div class="mmode"><button class="${mode==='one'?'on':''}" data-mode="one">תלמיד אחד</button><button class="${mode==='team'?'on':''}" data-mode="team">תחרות בין תלמידים</button></div>`:''}
    <h3>${mode==='team'?'מי משתתף בתחרות? <small>(בוחרים 2 או יותר)</small>':'מי משחק?'}</h3><div class="who whoav">${(mode==='team'?studs:['',...studs]).map(s=>`<button class="pc ${mode==='team'?(team.includes(s)?'on':''):(who===s?'on':'')}" data-who="${esc(s)}">${s?avatar(s,'sav lg'):'<span class="sav lg guest">🙂</span>'}<b>${esc(s||'אורח')}</b>${mode==='team'&&team.includes(s)?'<i class="tick">✓</i>':''}</button>`).join('')}</div>`:''}
   ${g.levels&&SCORED(g.type)?`<h3>איזו רמה?</h3><div class="who">${[['easy','קל'],['mid','בינוני'],['full','מלא']].map(([v,l])=>`<button class="pc ${lv===v?'on':''}" data-lv="${v}">${l}</button>`).join('')}</div>`:''}
   <button class="btn g go" data-go ${mode==='team'&&team.length<2?'disabled':''}>${ic('play')}${mode==='team'?(team.length<2?'בוחרים לפחות 2 תלמידים':'מתחילים את התחרות'):'מתחילים'}</button></div>`;
@@ -7253,7 +7253,7 @@ function begin(lv,who,team){
  const g=pickPool(applyLevel(norm(clone(S.base)),lv));
  Object.assign(S,{g,level:lv,student:who||'',pos:[],mist:0,done:0,total:0,drop:null,sel:null,won:false,t0:Date.now()});
  $('.win')&&$('.win').remove();
- $('#pinw').hidden=false;$('#pinw').classList.toggle('in-game',g.type==='listen');$('#pin').textContent=g.instr;
+ $('#play').classList.remove('pre');$('#pinw').hidden=false;$('#pinw').classList.toggle('in-game',g.type==='listen');$('#pin').textContent=g.instr;
  $('#pst').textContent=[who,g.levels&&SCORED(g.type)?LV[lv]:''].filter(Boolean).join(' · ');
  const st=$('#stage');st.onclick=null;st.style.removeProperty('--is');S.world='';S.gr=null;st.classList.remove('wfull','n4s');document.body.classList.remove('wplay');
  teamBar(true);
@@ -9683,6 +9683,21 @@ html body #modal .copick .btn .i{margin-inline-end:8px}
 @media (max-width:700px){html body #modal .print-files{grid-template-columns:1fr;gap:8px}html body #modal .print-files button{padding:9px 14px}
 html body #modal .qtypes{grid-template-columns:repeat(3,1fr);gap:8px}html body #modal .print-export>.btn{flex:1 1 0;justify-content:center;padding-inline:8px}
 html body #modal .sheet:has(.qstep) .row .btn{flex:1 1 100%;justify-content:center}}
+
+/* before a game starts: the name is on the card, and there is nothing to restart or measure yet, so the bar keeps only what is useful */
+html body #play.pre .ph :is(.pt,.bar,#p-r,.pst){visibility:hidden}
+html body #play .start .pin span{text-wrap:balance}
+html body #play .start .pin .pb{width:56px;height:56px;flex:none}
+html body #play .start .st-art{width:200px;height:130px;border-radius:24px;background:var(--c);display:grid;place-items:center}html body #play .start .st-art svg{height:104px;max-width:88%;fill:#fff}
+@media (min-width:900px) and (min-height:700px){html body #play .start{gap:20px;padding:30px 48px 34px}
+html body #play .start .sf{width:calc(270px*var(--is,1));height:calc(230px*var(--is,1))}html body #play .start .sf .fc .em{font-size:calc(150px*var(--is,1))}
+html body #play .start .n4-mini{width:420px}html body #play .start .st-art{width:270px;height:176px}html body #play .start .st-art svg{height:140px}
+html body #play .start h2{font-size:44px}html body #play .start .pin{font-size:26px}html body #play .start .btn.go{font-size:26px;min-height:72px;min-width:300px;justify-content:center}}
+/* a phone on its side: picture beside the words, so "start" is on screen without scrolling */
+@media (max-height:520px) and (min-width:560px){html body #play .start{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:26px;row-gap:8px;align-items:center;justify-items:start;text-align:start;width:auto;max-width:720px;padding:14px 24px}
+html body #play .start>:is(.sf,.n4-mini,.dw-startart,.st-art):first-child{grid-column:1;grid-row:1/9;margin:0}html body #play .start>*{grid-column:2}
+html body #play .start .sf{width:170px;height:150px}html body #play .start .sf .fc .em{font-size:92px}html body #play .start .n4-mini{width:210px}html body #play .start .dw-startart{width:170px;height:118px}html body #play .start .st-art{width:170px;height:112px}html body #play .start .st-art svg{height:88px}
+html body #play .start h2{font-size:26px}html body #play .start h3{display:none}html body #play .start .btn.go{min-height:52px}html body #play.pre .pfocus{padding-block:5px;margin-block:2px}}
 </style>
 </body>
 </html>
