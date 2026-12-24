@@ -2759,7 +2759,7 @@ function homeEl(){
       [['home','סקירה'],['mine','המצגות שלי'],['tpl','תבניות']].concat(COMM_TAB ? [['comm','מהקהילה']] : []).map(([k, n]) =>
         '<button role="tab" data-ht="' + k + '" aria-selected="' + (HT === k) + '"' + (HT === k ? ' class="on"' : '') + '>' + n +
         '</button>').join('') + '</nav>' +
-    '<span class="gsp"></span><button class="pri gnew" id="gnew" aria-label="יצירת מצגת"><span aria-hidden="true" class="bigplus">＋</span><span class="gl">יצירת מצגת</span></button></div>';
+    '<span class="gsp"></span><button class="pri gnew" id="gnew" aria-label="מצגת חדשה"><span aria-hidden="true" class="bigplus">＋</span><span class="gl">מצגת חדשה</span></button></div>';
   nav.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => goTab(b.dataset.ht));
   nav.querySelector('.gtabs').onkeydown = e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -8536,6 +8536,18 @@ body.pwide .panel{width:480px}
 .slide .psort{cursor:grab}
 .sort-ghost.pers,.sort-ghost.prow2{display:flex}.slide .sort-ghost.pers{background:none!important;box-shadow:none!important;border:0!important}
 .rmthead .rmtwho{display:block;margin-top:8px;font-size:12px;font-weight:700;opacity:.65;font-style:normal}
+</style>
+<style id="book">
+/* design book (DESIGN.md): fixes for the presentations area, staging only */
+/* no orphan row: six ready paths sit three and three, not four and two */
+@media(min-width:701px){.wz-grp:not(.wide) .wz-tys:has(>.wz-ty:nth-child(6):last-child){max-width:650px;margin-inline:auto}}
+/* button weight while presenting: exit is a full button, the tools are quiet chips */
+.present .ptop .w:not(.px):not(.on){background:rgba(20,30,38,.42)!important;color:#fff;backdrop-filter:blur(6px)}
+.present .ptop .w:not(.px):not(.on):hover{background:rgba(20,30,38,.62)!important}
+.present .ptop .w.px{margin-inline-end:8px}
+@media(max-width:700px){.present .ptop .w .pl{display:none}.present .ptop .w:not(.px){width:46px!important;padding:0!important;justify-content:center}.present .ptop{gap:6px}}
+/* short texts never end with one word alone */
+h1,h2,h3,p{text-wrap:pretty}
 </style>
 </body>
 
