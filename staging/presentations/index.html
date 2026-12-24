@@ -8602,6 +8602,16 @@ body.pwide .panel{width:480px}
 .fbar .fmore button{justify-content:flex-start;gap:10px;padding:0 12px;width:100%;font-size:15px;background:transparent}
 .fbar .fmore button:hover{background:#354855}
 @media(max-width:700px){.fbar .fbl{display:none}.fbar .fcols{order:9;flex-basis:100%;justify-content:center;padding:4px 0;gap:12px}}
+/* wizard picture row: the emoji are plain pictures in one tray, and "more pictures" is the tray's own footer, not one more tile */
+.wz-emos{background:#f6fafc;border:2px solid #e8eff4;border-radius:18px;padding:8px;gap:4px;justify-content:center}
+.wz-emos .wz-emo{border-color:transparent;background:transparent;border-bottom-width:2px;width:46px;height:46px}
+.wz-emos .wz-emo:hover{background:#fff}
+.wz-emos .wz-emo.on{border-color:#1cb0f6;background:#e4f5ff}
+.wz-emos .wz-more2{flex:1 1 100%;margin:6px -8px -8px;border:0!important;border-top:2px solid #e8eff4!important;border-radius:0 0 16px 16px!important;background:#fff!important;box-shadow:none!important;height:46px;justify-content:center;color:#1c89c4;font-size:15px}
+.wz-emos .wz-more2:hover{background:#eef8fe!important}
+.wz-emos:has(.wz-more2){display:grid;grid-template-columns:repeat(8,1fr);justify-items:center;row-gap:4px}
+.wz-emos:has(.wz-more2) .wz-more2{grid-column:1/-1;justify-self:stretch}
+@media(max-width:700px){.wz-emos:has(.wz-more2){grid-template-columns:repeat(6,1fr)}.wz-emos:has(.wz-more2) .wz-emo:nth-child(n+13){display:none}}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
