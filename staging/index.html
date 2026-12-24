@@ -1339,7 +1339,7 @@ img.symp{background:#fff}.sil img.symp{background:none}@media(max-width:639px){#
 .clab .cv{width:64px;height:64px;display:flex}.clab .cv .fc .em{font-size:48px}
 .pzb{display:grid;gap:4px;padding:6px;border-radius:13px;background:color-mix(in srgb,var(--pink) 12%,transparent);transition:gap .4s,padding .4s}
 .pzs{width:var(--pz);height:var(--pz);border-radius:8px;border:2px dashed var(--pl);position:relative;overflow:hidden;background:var(--pc);display:grid}
-.pzs .pgh{position:absolute;inset:0;opacity:.25}
+.pzs .pgh{position:absolute;inset:0;opacity:.4}
 .pzs:has(.dr) .pgh{display:none}
 .pzb.pzdone{gap:0;padding:0}.pzb.pzdone .pzs{border:0;border-radius:0}
 .dr.pzp{width:var(--pz);height:var(--pz);min-height:0;border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.2);border:2px solid #fff}
@@ -2949,7 +2949,7 @@ const ART={
 };
 
 /* ---------- data ---------- */
-const DEF={spotMode:'ask',spotDots:1,place:'super',listN:3,shopPay:1,shopList:'pics',act:'fire',tcDay:0,design:'',pick:0,stages:1,pzPeek:0,type:'memory',kind:'game',title:'',folder:'',instr:'',focus:'',endMsg:'כל הכבוד!',theme:'fun',bgArt:'',colorMode:'item',color:'#1cb0f6',size:2,font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,music:false,confetti:true,hints:true,autoSolve:0,levels:false,startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pub:false,cBg:'',cCard:'',cInk:'',cGood:'',pattern:'',bgImg:'',shape:'',depth:'',scale:0,imgScale:1,showTitle:true,showBar:true,coins:[1,2,5,10],showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pkinds:['AB','AAB','ABC'],pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',fav:false,wait:0,rep:1,oddN:4,paper:'',dtools:'all',dsay:false,plateBad:3,plateN:6,mealPer:2,optSay:true};
+const DEF={spotMode:'ask',spotDots:1,place:'super',listN:3,shopPay:1,shopList:'pics',act:'fire',tcDay:0,design:'',pick:0,stages:1,pzPeek:0,pzSide:0,type:'memory',kind:'game',title:'',folder:'',instr:'',focus:'',endMsg:'כל הכבוד!',theme:'fun',bgArt:'',colorMode:'item',color:'#1cb0f6',size:2,font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,music:false,confetti:true,hints:true,autoSolve:0,levels:false,startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pub:false,cBg:'',cCard:'',cInk:'',cGood:'',pattern:'',bgImg:'',shape:'',depth:'',scale:0,imgScale:1,showTitle:true,showBar:true,coins:[1,2,5,10],showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pkinds:['AB','AAB','ABC'],pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',fav:false,wait:0,rep:1,oddN:4,paper:'',dtools:'all',dsay:false,plateBad:3,plateN:6,mealPer:2,optSay:true};
 /* a photo in a puzzle is cut, never squashed. The photo itself is not touched: the item only remembers the middle of the part we see (cx, cy, 0 to 1), how close it is (cz) and the photo's own ratio (ca) */
 const pzGrid=g=>{const n=Math.max(2,Math.min(48,+g.pieces||4)),rows=Math.max(1,Math.round(Math.sqrt(n*3/4)));return {rows,cols:Math.ceil(n/rows)}};
 const isPhoto=o=>{const s=safeSrc(o&&o.img);return !!s&&!isSym(s)&&!videoOf(s)};
@@ -5497,7 +5497,7 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
   const N=E.items.filter(hasFace).length;
   body=`<h2 class="wz-h">איך המשחק יתנהל?</h2><p class="wz-p">${esc(HOWTO[E.type]||T[E.type].d)} כאן מתאימים את הקצב והקושי.</p><div class="wz-gopts">${WZT[E.type].map(key=>{const [l,o]=WZC[key];const cur=E[key]??DEF[key];const lim=WZL[key],lo=lim?lim[0]:0,hi=lim?(lim[1]==='N'?Math.max(N,lo):lim[1]):0,needs=lim&&lim[1]==='N';
    const known=o.some(([v])=>String(v)===String(cur));
-   return `<div class="wz-gopt"><b>${l}<span class="wz-q" tabindex="0" role="note" data-tip="${esc(WZH[key]||'')}" aria-label="${esc(WZH[key]||'')}">?</span></b><div class="wz-chips">${o.map(([v,t])=>{const over=needs&&typeof v==='number'&&v>N&&v!==0;return `<button class="wz-chip ${String(cur)===String(v)?'on':''}${over?' off':''}" ${over?'disabled title="אין מספיק פריטים. הוסיפו עוד בשלב התמונות"':''} data-wzk="${key}" data-v="${v}">${t}</button>`}).join('')}${lim?`<button class="wz-chip wz-cu ${!known&&cur?'on':''}" data-numo="${key}" data-lo="${lo}" data-hi="${hi}" data-cur="${!known&&cur?cur:''}" data-label="${esc(l)}"><span>אחר${!known&&cur?': '+cur:''}</span></button>`:''}</div>${needs&&N<(o.map(x=>x[0]).filter(v=>typeof v==='number').pop()||0)?`<small class="wz-lim">יש כרגע ${N} פריטים, ולכן אי אפשר לבחור יותר. <button class="wz-lk" data-wz="more">להוספת פריטים</button></small>`:''}${key==='stages'?stageNote(E,'small'):''}</div>`}).join('')}</div>`;
+   return `<div class="wz-gopt"><b>${l}<span class="wz-q" tabindex="0" role="note" data-tip="${esc(WZH[key]||'')}" aria-label="${esc(WZH[key]||'')}">?</span></b><div class="wz-chips">${o.map(([v,t])=>{const over=needs&&typeof v==='number'&&v>N&&v!==0;return `<button class="wz-chip ${String(cur)===String(v)?'on':''}${over?' off':''}" ${over?'disabled title="אין מספיק פריטים. הוסיפו עוד בשלב התמונות"':''} data-wzk="${key}" data-v="${v}">${t}</button>`}).join('')}${lim?`<button class="wz-chip wz-cu ${!known&&cur?'on':''}" data-numo="${key}" data-lo="${lo}" data-hi="${hi}" data-cur="${!known&&cur?cur:''}" data-label="${esc(l)}"><span>אחר${!known&&cur?': '+cur:''}</span></button>`:''}</div>${needs&&N<(o.map(x=>x[0]).filter(v=>typeof v==='number').pop()||0)?`<small class="wz-lim">יש כרגע ${N} פריטים, ולכן אי אפשר לבחור יותר. <button class="wz-lk" data-wz="more">להוספת פריטים</button></small>`:''}${key==='stages'?stageNote(E,'small'):''}</div>`}).join('')}${E.type==='puzzle'?`<div class="wz-gopt wz-pzg"><b>לראות את התמונה השלמה?</b>${pzHelp(E)}</div>`:''}</div>`;
   foot=`<button class="btn g wz-next" data-wz="next">הבא</button>`;
  }else if(k==='opts'){
   const TG=(key,label,sub)=>`<button class="wz-opt ${E[key]?'on':''}" data-wzo="${key}" aria-pressed="${!!E[key]}"><span class="wz-sw"><i></i></span><span><b>${label}</b><small>${sub}</small></span></button>`;
@@ -5517,6 +5517,8 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
 }
 function wizClick(e){const w=$('#wiz');wzDemoHide();if(!WZ||(!E&&WZ.step>0))return;/* a very fast second click, while the window is closing */
  const pf=e.target.closest('[data-pzfit]');if(pf)return puzzleCrop(E.items.filter(x=>x.id===pf.dataset.pzfit));
+ const pg=e.target.closest('[data-pzg]');if(pg){pzHelpSet(E,pg.dataset.pzg);return change()}
+ const pk=e.target.closest('[data-set="pzPeek"]');if(pk){E.pzPeek=+pk.dataset.v;return change()}
  {const y=e.target.closest('[data-wzup],[data-wzdn],[data-wzok],[data-wzqx],[data-wzqa],[data-wzans],[data-wztf]');if(y){const d=y.dataset;
   if(d.wzup!==undefined||d.wzdn!==undefined){const i=+(d.wzup??d.wzdn),its=E.items.filter(hasFace),j=its.indexOf(E.items[i]),o=its[d.wzup!==undefined?j-1:j+1];if(o){const a=E.items.indexOf(o);[E.items[i],E.items[a]]=[E.items[a],E.items[i]]}}
   else if(d.wzok!==undefined)E.items[+d.wzok].ok=+d.v;else if(d.wztf!==undefined)E.items[+d.wztf].ans=+d.v;else if(d.wzans!==undefined)E.items[+d.wzans].ans=+d.v;
@@ -5650,7 +5652,7 @@ function atLevel(src,lv){
   case 'clock':g.countOpts=by(3,3,5);break;
   case 'spell':g.ghost=i<2;g.extraLetters=by(0,2,4);break;
   case 'money':g.showSum=i<2;break;
-  case 'puzzle':g.pieces=by(4,6,12);g.ghost=i<1;g.pzPeek=by(0,5,0);break;
+  case 'puzzle':g.pieces=by(4,6,12);g.ghost=i<1;g.pzSide=0;g.pzPeek=by(0,5,0);break;
   case 'shadow':g.stages=by(Math.max(1,Math.floor(n/2)),2,1);break;
   case 'pattern':g.pkinds=by(['AB'],['AB','AAB'],['AAB','ABB','ABC']);g.pmiss=i<2?'last':'any';break;
   case 'odd':g.oddN=by(3,4,6);break;
@@ -6189,7 +6191,7 @@ function contentBody(){
   h+=`<div class="add"><span class="hint" style="margin:0;align-self:center">הוספת 4 שעות אקראיות:</span><button class="btn w sm" data-a="clkgen" data-v="0">עגולות</button><button class="btn w sm" data-a="clkgen" data-v="30">וחצי</button><button class="btn w sm" data-a="clkgen" data-v="15">ורבע</button></div>`;
  }
  if(g.type==='puzzle'){
-  h+=`${H4('כמה חלקים','pieces')}${chipSet('pieces',[[4,'4'],[6,'6'],[9,'9'],[12,'12']])}<h4>התמונות</h4><p class="hint">מומלצת תמונה ברורה. אימוג׳י הופך לתמונה גדולה על רקע בצבע.</p>`+rows((it,i)=>`<div class="it">${dot(P_+i,it,i)}${thumb(P_+i,it)}${isPhoto(it)?`<button class="btn w sm pzfit" data-a="pzfit" data-v="${it.id}">${ic('image')}התאמה</button>`:''}${inp(`items.${i}.text`,it.text,'שם (מוקרא בסוף, לא חובה)')}${tools(P_+i,i,n)}</div>`);
+  h+=`${H4('כמה חלקים','pieces')}${chipSet('pieces',[[4,'4'],[6,'6'],[9,'9'],[12,'12']])}<h4>לראות את התמונה השלמה?</h4>${pzHelp(g)}<h4>התמונות</h4><p class="hint">מומלצת תמונה ברורה. אימוג׳י הופך לתמונה גדולה על רקע בצבע.</p>`+rows((it,i)=>`<div class="it">${dot(P_+i,it,i)}${thumb(P_+i,it)}${isPhoto(it)?`<button class="btn w sm pzfit" data-a="pzfit" data-v="${it.id}">${ic('image')}התאמה</button>`:''}${inp(`items.${i}.text`,it.text,'שם (מוקרא בסוף, לא חובה)')}${tools(P_+i,i,n)}</div>`);
  }
  if(g.type==='snakes'){
   h+=`${sec('board','הלוח והשחקנים',`<h4 style="margin-top:0">גודל הלוח</h4>${chipSet('board',[[20,'20 משבצות'],[30,'30'],[40,'40']])}${H4('סולמות ונחשים','ladders')}${chipSet('ladders',[['both','גם וגם'],['ladders','רק סולמות'],['none','בלי']])}${H4('קובייה','dice')}${chipSet('dice',[[3,'1 עד 3'],[6,'1 עד 6']])}<h4>כמה שחקנים</h4>${chipSet('players',[[1,'1'],[2,'2'],[3,'3'],[4,'4']])}<label class="fld" style="margin:10px 0 0"><span>שמות השחקנים (מופרדים בפסיק, לא חובה)</span>${inp('pnames',g.pnames,'למשל: נועה, איתי')}</label>`,'גודל, קובייה ומי משחק')}${H4('שאלות על הלוח (לא חובה)','qcells')}`;
@@ -6350,7 +6352,6 @@ const TAB={
    g.type==='odd'?`<h4>כמה תמונות בכל סיבוב</h4>${chipSet('oddN',[[3,'3'],[4,'4'],[5,'5'],[6,'6']])}`:'',
    ['quiz','tf','count','math','clock','listen','odd','more','pattern'].includes(g.type)?`${H4('להמתין לפני שמותר לענות','wait')}${chipSet('wait',[[0,'בלי'],[3,'3 שניות'],[5,'5 שניות'],[8,'8 שניות'],[12,'12 שניות']])}`:'',
    g.type==='spell'?`${H4('כמה אותיות נוספות יופיעו לבחירה?','extraLetters')}${chipSet('extraLetters',[[0,'בלי'],[2,'2'],[4,'4']])}<div style="height:6px"></div>${tog('ghost','אותיות רמז שקופות במשבצות','ghost')}`:'',
-   g.type==='puzzle'?`${H4('עזרה בתחילת הפאזל','pzg')}<div class="pzg">${[['none','בלי עזרה','הלוח ריק והילד מנחש לבד',!g.ghost&&!(+g.pzPeek>0)],['peek','הצצה בהתחלה','התמונה השלמה מופיעה כמה שניות ונעלמת',+g.pzPeek>0],['always','תמיד על הלוח','התמונה מופיעה שקופה על הלוח כל הזמן',!!g.ghost&&!(+g.pzPeek>0)]].map(([v,l,d,on])=>`<button class="pzg-o ${on?'on':''}" data-pzg="${v}" aria-pressed="${on}"><span class="pzg-i pzg-${v}"><i></i><i></i><i></i><i></i></span><b>${l}</b><small>${d}</small></button>`).join('')}</div>${+g.pzPeek>0?`${H4('כמה שניות לראות','pzPeek')}${chipSet('pzPeek',[[2,'2'],[4,'4'],[6,'6'],[10,'10']])}`:''}`:'',
    g.type==='money'?tog('showSum','להציג כמה כבר שילמו','showSum'):'',
    g.type==='wheel'?tog('removeAfter','להוציא מהגלגל מה שכבר נבחר','removeAfter'):'',
    g.type==='order'?tog('showNums','מספרים על המשבצות'):'',
@@ -6618,6 +6619,10 @@ function pickMedia({title='בחירת תמונה, סמל או אימוג׳י',ta
  draw();
 }
 const pickTabOf=o=>isSym(o.img)?'sym':safeSrc(o.img)?'mine':o.emoji?'lib':MEDIA.size?'mine':'lib';
+/* does the child see the whole picture while building: beside the board, faded on it, a peek at the start, or not at all. One choice, in the wizard and in the editor */
+const pzHelpOf=g=>+g.pzPeek>0?'peek':+g.pzSide?'side':g.ghost?'always':'none';
+const pzHelpSet=(g,v)=>{g.pzSide=v==='side'?1:0;g.ghost=v==='always';g.pzPeek=v==='peek'?(+g.pzPeek>0?+g.pzPeek:4):0};
+const pzHelp=g=>{const on=pzHelpOf(g);return `<div class="pzg">${[['side','תמונה בצד','ליד הלוח, כל הזמן'],['always','תמונה שקופה ברקע','מתחת למקום של החלקים'],['peek','הצצה בהתחלה','כמה שניות, ונעלמת'],['none','בלי תמונה','הלוח ריק']].map(([v,l,d])=>`<button class="pzg-o ${on===v?'on':''}" data-pzg="${v}" aria-pressed="${on===v}"><span class="pzg-i pzg-${v}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>${l}</b><small>${d}</small></button>`).join('')}</div>${on==='peek'?`<h4>כמה שניות לראות?</h4>${chipSet('pzPeek',[[2,'2'],[4,'4'],[6,'6'],[10,'10']])}`:''}`};
 /* how a photo will look in the puzzle: the real frame with the lines of the pieces. Move, zoom, or leave the middle of the photo */
 function puzzleCrop(items,i=0){
  const list=items.filter(isPhoto),game=E;if(!game||game.type!=='puzzle'||i>=list.length)return;
@@ -7180,7 +7185,7 @@ ed.addEventListener('click',e=>{if(!E)return;
  const pd=e.target.closest('[data-pvd]');if(pd)return setPv('dev',pd.dataset.pvd);
  if(e.target.closest('[data-pvs]'))return setPv('sound',!pvSound);
  if(e.target.closest('[data-pvr]'))return pvSend(true);
- const pg=e.target.closest('[data-pzg]');if(pg){const v=pg.dataset.pzg;E.ghost=v==='always';E.pzPeek=v==='peek'?(+E.pzPeek>0?+E.pzPeek:4):0;return change()}
+ const pg=e.target.closest('[data-pzg]');if(pg){pzHelpSet(E,pg.dataset.pzg);return change()}
  const ss=e.target.closest('[data-ssub]');if(ss){SHARE_SUB=SHARE_SUB===ss.dataset.ssub?'':ss.dataset.ssub;renderEd();if(SHARE_SUB==='send')setTimeout(drawQR,0);setTimeout(()=>document.querySelector('.sp-panel:not([hidden])')?.scrollIntoView({behavior:'smooth',block:'nearest'}),60);return}
  const fc=e.target.closest('[data-fold]');if(fc){E.folder=fc.dataset.fold;return change()}
  const bm=e.target.closest('[data-bgm]');if(bm){edBgMode=bm.dataset.bgm;if(edBgMode==='solid'&&(E.bgArt||E.bgImg)){E.bgArt='';E.bgImg='';return change()}return renderEd()}
@@ -7607,7 +7612,7 @@ function fitTray(tray){
   if(!tray.isConnected)return removeEventListener('resize',fit);
   const els=[...tray.querySelectorAll('.dr')];if(!els.length)return;
   tray.style.position='relative';growBy(1);host.style.removeProperty('--is');if(pz)pz.style.setProperty('--pz',pz0);
-  const base=parseFloat(getComputedStyle(host).getPropertyValue('--is'))||1,piece=pz?els[0].offsetWidth:0;
+  const base=parseFloat(getComputedStyle(host).getPropertyValue('--is'))||1,piece=pz?pz.querySelector('.pzs').offsetWidth:0;/* the place on the board: on a phone the pieces in the tray have a size of their own */
   const size=k=>{if(pz)pz.style.setProperty('--pz',k<1?(piece*k).toFixed(1)+'px':pz0);else if(k<1)host.style.setProperty('--is',(base*k).toFixed(3));else host.style.removeProperty('--is')};
   const fits=()=>{
    tray.style.maxHeight='none';evenAll();
@@ -7618,7 +7623,7 @@ function fitTray(tray){
    /* a sliver of the third row shows there is more to scroll to */
    tray.style.maxHeight=Math.ceil(bottom+(tops.length>2?26:parseFloat(cs.paddingBottom))+edge)+'px';
    return tray.getBoundingClientRect().bottom+host.scrollTop<=Math.min(innerHeight,host.getBoundingClientRect().bottom)-6};
-  for(let k=growMax();k>1;k-=.1){growBy(k);if(pz)pz.style.setProperty('--pz',(piece*k).toFixed(1)+'px');if(fits()&&host.scrollHeight<=host.clientHeight+1)return}
+  for(let k=growMax();k>1;k-=.1){growBy(k);if(pz)pz.style.setProperty('--pz',(piece*k).toFixed(1)+'px');if(fits()&&host.scrollHeight<=host.clientHeight+1&&!(pz&&host.scrollWidth>host.clientWidth+1))return}
   growBy(1);
   for(let k=1;k>.59;k-=.05){size(k);if(fits())return}
   size(.8);fits();
@@ -7990,10 +7995,11 @@ const ENG={
    const bg=k=>`background-image:url('${url}');background-size:${cols*100}% ${rows*100}%;background-position:${bp(k)}`;
    let ord=[...Array(n).keys()];if(n>1){let t=0;do{shuffle(ord);t++}while(t<20&&ord.every((v,i)=>v===i))}
    let got=0;
-   st.innerHTML=`<div class="qz pzq" style="--pz:min(${Math.floor(88/cols)}vw,${Math.floor((innerHeight<521&&innerWidth>innerHeight?56:innerWidth<700?34:46)*(+g.imgScale||1)/rows)}vh,${Math.round(170*(+g.imgScale||1))}px)"><div class="pzb" dir="ltr" style="grid-template-columns:repeat(${cols},var(--pz))">${[...Array(n).keys()].map(k=>`<div class="pzs dt" tabindex="0" data-s="${k}">${g.ghost?`<i class="pgh" style="${bg(k)}"></i>`:''}</div>`).join('')}</div>${trayHtml(ord.map(k=>`<div class="dr pzp" tabindex="0" role="button" aria-label="חלק" data-k="${k}" style="${bg(k)}"></div>`).join(''),false)}</div>`;
+   const side=pzHelpOf(g)==='side',flat=innerHeight<521&&innerWidth>innerHeight,high=innerWidth<700&&innerHeight>720;/* the whole picture: beside the board, and on a tall phone above it */
+   st.innerHTML=`<div class="qz pzq${side?' pzwith':''}" style="--pzc:${cols};--pzr:${rows};--pz:min(${((side&&!high?(flat?34:60):88)/cols).toFixed(2)}vw,${Math.floor((innerHeight<521&&innerWidth>innerHeight?56:innerWidth<700?(side?30:34):46)*(+g.imgScale||1)/rows)}vh,${Math.round(170*(+g.imgScale||1))}px)">${side?`<div class="pzrow"><div class="pzside" role="img" aria-label="${esc('התמונה השלמה'+(it.text?': '+it.text:''))}" style="background-image:url('${url}')"></div>`:''}<div class="pzb" dir="ltr" style="grid-template-columns:repeat(${cols},var(--pz))">${[...Array(n).keys()].map(k=>`<div class="pzs dt" tabindex="0" data-s="${k}">${g.ghost?`<i class="pgh" style="${bg(k)}"></i>`:''}</div>`).join('')}</div>${side?'</div>':''}${trayHtml(ord.map(k=>`<div class="dr pzp" tabindex="0" role="button" aria-label="חלק" data-k="${k}" style="${bg(k)}"></div>`).join(''),false)}</div>`;
    if(+g.pzPeek>0){const pb=st.querySelector('.pzb');if(pb){pb.style.position='relative';const pk=document.createElement('div');pk.className='pzpeek';pk.innerHTML=`<i style="${bg(0).replace(/background-size:[^;]*;background-position:[^;]*/,'background-size:100% 100%;background-position:0 0')}"></i><b>זו התמונה השלמה. זכרו איך היא נראית</b>`;pb.append(pk);pb.classList.add('pzlock');setTimeout(()=>{pk.classList.add('out');pb.classList.remove('pzlock');setTimeout(()=>pk.remove(),500)},(+g.pzPeek)*1000)}}
    board(st,{one:true,instant:true,body:t=>t,ok:(el,t)=>same(+el.dataset.k,+t.dataset.s)&&!t.querySelector('.pzp'),hint:el=>[...st.querySelectorAll('.pzs')].find(z=>same(+el.dataset.k,+z.dataset.s)&&!z.querySelector('.pzp'))||st.querySelector(`.pzs[data-s="${el.dataset.k}"]`),
-    onOk:()=>{got++;if(got>=n){S.done++;prog();setTimeout(()=>st.querySelector('.pzb')?.classList.add('pzdone'),350);if(it.text)setTimeout(()=>say(it.text,true),500);setTimeout(()=>{if(S.g!==g)return;pi++;if(pi>=ims.length)win();else show()},3000)}}});
+    onOk:()=>{got++;if(got>=n){S.done++;prog();setTimeout(()=>{st.querySelector('.pzb')?.classList.add('pzdone');st.querySelector('.pzside')?.classList.add('out')},350);if(it.text)setTimeout(()=>say(it.text,true),500);setTimeout(()=>{if(S.g!==g)return;pi++;if(pi>=ims.length)win();else show()},3000)}}});
   };
   show();
  },
@@ -9506,16 +9512,18 @@ html body .wz-ty .art svg{width:auto;height:72px;fill:#fff}
 .wz-it{width:84px}.wz-it img{width:60px;height:60px}.wz-it em{font-size:46px;line-height:60px}
 .wz-note{text-align:center;font-size:14px;font-weight:700;color:#6a5a00;background:#fff8d9;border-bottom:2px solid #f6e7a6;padding:7px 12px}
 
-.pzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 10px}
-.pzg-o{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;border:2px solid #e3edf3;border-bottom-width:4px;background:#fff;cursor:pointer;font:inherit;text-align:center;transition:.15s}
+.pzg{--pzpic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 62' preserveAspectRatio='none'%3E%3Crect width='84' height='62' fill='%23bfe6fb'/%3E%3Ccircle cx='66' cy='15' r='9' fill='%23ffc93c'/%3E%3Cpath d='M0 46q21-14 42-4t42-6v26H0z' fill='%2386cf6a'/%3E%3Cpath d='M18 30h24v22H18z' fill='%23fff3dc'/%3E%3Cpath d='M13 31 30 15l17 16z' fill='%23e8704f'/%3E%3Cpath d='M26 39h8v13h-8z' fill='%23a8683c'/%3E%3C/svg%3E");display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 10px}
+@media (max-width:1100px){.pzg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pzg-o{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;border:2px solid #e3edf3;border-bottom-width:4px;background:#fff;cursor:pointer;font:inherit;text-align:center;text-wrap:balance;transition:.15s}
 .pzg-o:hover{transform:translateY(-2px)}.pzg-o.on{border-color:#1cb0f6;background:#f2faff}.pzg-o small{color:#6b7b87;font-size:13px;line-height:1.35}
 .pzg-i{width:84px;height:62px;border-radius:12px;background:#f3f8fb;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:3px;padding:5px;position:relative;overflow:hidden}
-.pzg-i i{border:2px dashed #c3d1db;border-radius:6px}
-.pzg-peek{background:linear-gradient(135deg,#ffd24a,#ff9fb2);animation:pzgp 2.6s infinite}.pzg-peek i{opacity:0}
-@keyframes pzgp{0%,45%{filter:none}60%,100%{filter:saturate(.2) brightness(1.1)}}
-.pzg-peek::after{content:'👁';position:absolute;inset:0;display:grid;place-items:center;font-size:26px;animation:pzgeye 2.6s infinite}@keyframes pzgeye{0%,45%{opacity:1}60%,100%{opacity:0}}
-.pzg-peek i{opacity:1;border-color:#c3d1db;animation:pzgp2 2.6s infinite}@keyframes pzgp2{0%,45%{opacity:0}60%,100%{opacity:1}}
-.pzg-always{background:linear-gradient(135deg,rgba(255,210,74,.45),rgba(255,159,178,.45))}
+.pzg-i i{border:2px dashed #b3c4d0;border-radius:6px;position:relative;z-index:1}
+.pzg-side{padding-right:36px}.pzg-side::before{content:'';position:absolute;right:3px;top:19px;width:30px;height:24px;border-radius:4px;background:var(--pzpic) center/100% 100%}
+.pzg-always::before,.pzg-peek::before{content:'';position:absolute;inset:0;background:var(--pzpic) center/100% 100%}.pzg-always::before{opacity:.4}
+.pzg-peek::before{animation:pzgp 4s infinite}.pzg-peek i{animation:pzgp2 4s infinite}
+@keyframes pzgp{0%,45%{opacity:1}60%,90%{opacity:0}100%{opacity:1}}@keyframes pzgp2{0%,45%{opacity:0}60%,90%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pzg-peek::before{animation:none;clip-path:inset(0 0 0 50%)}.pzg-peek i{animation:none}}
+.wz-pzg{width:100%}
 .pzpeek{position:absolute;inset:-6px;border-radius:13px;background:#fff;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;transition:opacity .45s;box-shadow:0 0 0 3px #1cb0f6}
 .pzpeek i{display:block;flex:1;width:100%;background-repeat:no-repeat;border-radius:12px}.pzpeek b{font-size:14px;color:#26323a}.pzpeek.out{opacity:0}
 .pzlock~*,.qz.pzq .tray:has(~.pzlock){pointer-events:none}
@@ -9944,6 +9952,10 @@ html body #play .qz>.mq{flex-wrap:nowrap;white-space:nowrap;gap:0;column-gap:.25
 /* strong contrast over a drawn wallpaper: the plain icons of the bar take the colour of the title beside them */
 html body #play.t-hc .ph .pb:not(#p-x,#p-r),html body #play.t-hc .ph .hpill button{color:inherit}
 html body #play.on-art .ph{background:linear-gradient(rgba(255,255,255,.72) 60%,rgba(255,255,255,0))}
+/* the whole picture beside the puzzle. It is something to look at, so it has no button look */
+html body #stage .pzrow{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px);max-width:100%;margin-inline:auto}html body #stage .pzrow>.pzb{flex:none}
+html body #stage .pzside{flex:none;width:calc(var(--pz)*var(--pzc)*.42);aspect-ratio:var(--pzc)/var(--pzr);background:center/100% 100% no-repeat;border-radius:10px;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(30,60,80,.2);transition:opacity .5s}html body #stage .pzside.out{opacity:0}
+@media (max-width:699px) and (min-height:721px){html body #stage .pzrow{flex-direction:column;gap:12px}html body #stage .pzside{width:auto;height:min(96px,12vh)}}
 </style>
 <style id="book">
 /* DESIGN.md: one design language. This layer holds its tokens and brings the stragglers in line. Keep it last. */
