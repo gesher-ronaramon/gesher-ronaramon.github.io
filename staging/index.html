@@ -3207,7 +3207,7 @@ async function login(fromModal){
 async function clearLocal(){
  for(const g of await L.all('g'))if(g._sp)L.del('g',g.id);
  for(const l of await L.all('log'))L.del('log',l.id);
- L.del('meta','main');
+ L.del('meta','main');L.del('meta','symfav');
  try{localStorage.removeItem('mk_path')}catch(e){}
 }
 async function logout(){
@@ -6509,14 +6509,37 @@ async function symSearch(q){
  const seen=new Set(),out=[];for(const p of [best,...extra,all].flatMap(x=>x||[])){if(!p||p.violence||p.sex||SYM_SKIP.has(p._id)||seen.has(p._id))continue;seen.add(p._id);const names=(p.keywords||[]).map(k=>k.keyword).filter(Boolean);out.push({id:p._id,n:names.find(n=>n===q)||names.find(n=>n.includes(q))||names[0]||q})}
  symCache.set(q,out.slice(0,90));return symCache.get(q);
 }
-function symHTML(){return `<div class="emoji-controls sym-controls"><div class="lhead"><input class="inp" id="sq" type="search" enterkeyhint="search" placeholder="חיפוש סמל, למשל: כאב בטן" value="${esc(symQ)}" aria-label="חיפוש סמל תת״ח"></div><nav class="emoji-jumps sym-jumps" aria-label="קפיצה לנושא">${Object.keys(SYMSRC).map(cat=>`<button data-sym-jump="${esc(cat)}">${esc(cat)}</button>`).join('')}</nav></div><div class="lgrid emoji-sections sym-grid" id="symgrid" aria-live="polite"></div>`}
-const symCard=s=>`<button class="li sym" data-sym="${s.id}" data-sn="${esc(s.n)}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${symURL(s.id)}" alt="" loading="lazy" onerror="this.closest('button').hidden=true"><small>${esc(s.n)}</small></button>`;
+function symHTML(){return `<div class="emoji-controls sym-controls"><div class="lhead"><input class="inp" id="sq" type="search" enterkeyhint="search" placeholder="חיפוש סמל, למשל: כאב בטן" value="${esc(symQ)}" aria-label="חיפוש סמל תת״ח"></div><nav class="emoji-jumps sym-jumps" aria-label="קפיצה לנושא"><button class="symjump-fav" data-sym-jump="fav" ${symFavs().length?'':'hidden'}>${SYMSTAR}המועדפים שלי</button>${Object.keys(SYMSRC).map(cat=>`<button data-sym-jump="${esc(cat)}">${esc(cat)}</button>`).join('')}</nav></div><div class="lgrid emoji-sections sym-grid" id="symgrid" aria-live="polite"></div>`}
+/* the symbols the teacher starred, newest first: META.symFav, so they follow the account. The presentations area keeps its own copy ('symfav' in the same store), the newer one wins */
+const SYMSTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8Z"/></svg>';
+const symFavs=()=>Array.isArray(META.symFav?.list)?META.symFav.list:[],isSymFav=id=>symFavs().some(x=>String(x.id)===String(id));
+const symFavPut=list=>{META.symFav={t:Date.now(),list};metaPut()};
+async function symFavPull(){let x=null;try{x=(await L.all('meta')).find(m=>m.id==='symfav')}catch(e){}if(!x||!Array.isArray(x.list)||(x.t||0)<=(META.symFav?.t||0))return false;META.symFav={t:x.t,list:x.list};metaPut();return true}
+const symCard=s=>{const on=isSymFav(s.id),n=esc(s.n);return `<div class="symw"><button class="li sym" data-sym="${s.id}" data-sn="${n}" aria-label="${n}" title="${n}"><img src="${symURL(s.id)}" alt="" loading="lazy" draggable="false" onerror="this.closest('.symw').hidden=true"><small>${n}</small></button><button class="symstar ${on?'on':''}" data-symfav="${s.id}" aria-pressed="${on}" aria-label="${n}, מועדפים" title="${on?'הסרה מהמועדפים':'שמירה במועדפים'}">${SYMSTAR}</button></div>`};
+const symSection=(cat,items,id=cat)=>`<section class="emoji-section" data-sym-section="${esc(id)}"><h4>${esc(cat)}</h4><div class="emoji-section-grid">${items.map(symCard).join('')}</div></section>`;
+let symFavAll=false;
+const symFavHTML=()=>{const list=symFavs(),two=Math.max(6,2*Math.floor((($('#symgrid')?.clientWidth||300)+4)/96)),cut=symFor&&!symFavAll&&list.length>two;return list.length?symSection('המועדפים שלי',cut?list.slice(0,two):list,'fav')+(cut?`<button class="btn w symfav-all" data-symfav-all>כל המועדפים (${list.length})</button>`:''):`<p class="symfav-tip">${SYMSTAR}<span>לוחצים על סמל ואז על הכוכב, והוא יחכה לכם כאן.</span></p>`};
+/* repaint only the stars and the favourites row; what is under the finger stays where it was */
+function symFavPaint(anchor){
+ const box=$('#symfav'),scroll=$('#modal .media-content'),at=anchor?.isConnected&&!box?.contains(anchor)?anchor.getBoundingClientRect().top:null;
+ if(box)box.innerHTML=symFavHTML();
+ const jump=$('[data-sym-jump="fav"]');if(jump)jump.hidden=!symFavs().length;
+ document.querySelectorAll('#symgrid [data-symfav]').forEach(b=>{const on=isSymFav(b.dataset.symfav);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'הסרה מהמועדפים':'שמירה במועדפים'});
+ if(at!=null&&scroll)scroll.scrollTop+=anchor.getBoundingClientRect().top-at;
+ symPainted?.();
+}
+function symFavToggle(id,n,anchor){
+ const was=symFavs(),on=!isSymFav(id),inRow=!!anchor?.closest('#symfav'),focus=anchor?.contains(document.activeElement);
+ symFavPut(on?[{id:symId(String(id)),n},...was]:was.filter(x=>String(x.id)!==String(id)));sfx('tap');symFavPaint(anchor);
+ if(focus&&inRow)($('#symfav [data-symfav]')||$('#sq'))?.focus({preventScroll:true});
+ toast(on?`״${n}״ נשמר במועדפים`:`״${n}״ הוסר מהמועדפים`,['ביטול',()=>{symFavPut(was);symFavPaint()}]);
+}
 let symPainted=null;
 async function symGrid(){
- const grid=$('#symgrid'),q=symQ.trim(),seq=++symSeq;if(!grid)return;const section=(cat,items)=>`<section class="emoji-section" data-sym-section="${esc(cat)}"><h4>${esc(cat)}</h4><div class="emoji-section-grid">${items.map(symCard).join('')}</div></section>`;
+ const grid=$('#symgrid'),q=symQ.trim(),seq=++symSeq;if(!grid)return;const section=symSection;
  if(!q){
   const near=symLocal(symFor),fits=list=>list.length?section('מתאים ל״'+symFor+'״',list):'';
-  grid.innerHTML=`<div id="symfits">${fits(near.slice(0,12))}</div>`+Object.keys(SYMSRC).map(cat=>section(cat,SYMS.filter(s=>s.c===cat))).join('');symPainted?.();
+  grid.innerHTML=`<div id="symfav">${symFavHTML()}</div><div id="symfits">${fits(near.slice(0,12))}</div>`+Object.keys(SYMSRC).map(cat=>section(cat,SYMS.filter(s=>s.c===cat))).join('');symPainted?.();
   if(symFor&&near.length<4){const found=await symSearch(symFor),box=$('#symfits');if(seq===symSeq&&box&&found?.length){box.innerHTML=fits([...near,...found.filter(s=>!near.some(n=>n.id===s.id))].slice(0,12));symPainted?.()}}
   return}
  const local=symLocal(q),ready=symCache.get(q);
@@ -6527,10 +6550,19 @@ async function symGrid(){
  paint(found||[],!found?'החיפוש לא זמין כרגע. בדקו שיש חיבור לאינטרנט.':found.length||local.length?'':'לא נמצא סמל. נסו מילה קצרה או אחרת.');
 }
 function bindSym(onPick,painted=null){
- symPainted=painted;symGrid();jumpsFade();const input=$('#sq');input?.addEventListener('input',()=>{symQ=input.value;symGrid()});input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}});
+ symPainted=painted;symFavAll=false;symGrid();jumpsFade();symFavPull().then(got=>{if(got)symFavPaint()});
+ /* holding a symbol stars it, without choosing it */
+ let hold=0,held=false,from=null;const box=$('#symgrid'),drop=()=>{clearTimeout(hold);hold=0;document.querySelector('.symw.press')?.classList.remove('press')};
+ box?.addEventListener('pointerdown',e=>{held=false;drop();const b=e.target.closest('[data-sym]');if(!b||e.button||!e.isPrimary)return;from=[e.clientX,e.clientY];b.parentNode.classList.add('press');hold=setTimeout(()=>{drop();if(!b.isConnected)return;held=true;navigator.vibrate?.(15);symFavToggle(b.dataset.sym,b.dataset.sn,b)},550)});
+ box?.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>10)drop()});
+ for(const ev of ['pointerup','pointercancel','pointerleave'])box?.addEventListener(ev,drop);
+ box?.addEventListener('contextmenu',e=>{if((hold||held)&&e.target.closest('[data-sym]'))e.preventDefault()});
+ const input=$('#sq');input?.addEventListener('input',()=>{symQ=input.value;symGrid()});input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}});
  return e=>{
   const jump=e.target.closest('[data-sym-jump]');if(jump){if(symQ){symQ='';input.value='';symGrid()}const box=jump.closest('.media-content'),target=$('#symgrid [data-sym-section="'+CSS.escape(jump.dataset.symJump)+'"]');if(box&&target)box.scrollTo({top:Math.max(0,target.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-($('.sym-controls')?.offsetHeight||0)-8),behavior:RM()?'instant':'smooth'});document.querySelectorAll('[data-sym-jump]').forEach(b=>b.setAttribute('aria-current',b===jump?'true':'false'));return true}
-  const s=e.target.closest('[data-sym]');if(s){onPick({id:symId(s.dataset.sym),n:s.dataset.sn},s,e);return true}
+  const star=e.target.closest('[data-symfav]');if(star){const b=star.parentNode.querySelector('[data-sym]');symFavToggle(b.dataset.sym,b.dataset.sn,star);return true}
+  if(e.target.closest('[data-symfav-all]')){symFavAll=true;symFavPaint();$('#symfav [data-sym]')?.focus({preventScroll:true});return true}
+  const s=e.target.closest('[data-sym]');if(s&&held){held=false;return true}if(s){onPick({id:symId(s.dataset.sym),n:s.dataset.sn},s,e);symPainted?.();return true}
   return false;
  };
 }
@@ -13566,7 +13598,19 @@ html body #aac.aac-presenting .category-mosaic.n4{grid-template-rows:minmax(0,1f
 .sym-jumps button{flex:0 0 auto!important;width:auto!important;padding:0 14px!important;font-size:14px!important;font-weight:700;white-space:nowrap;min-height:40px;border-radius:12px}
 #symgrid{display:block;overflow:visible;max-height:none;padding:0 2px 12px;mask-image:none;-webkit-mask-image:none}
 .sym-grid .emoji-section-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important}
-#modal .sym-grid .li.sym{background:#fff;border:2px solid var(--line);padding:8px 6px;min-height:0}.li.sym[hidden]{display:none}
+#modal .sym-grid .li.sym{background:#fff;border:2px solid var(--line);padding:8px 6px;min-height:0}.li.sym[hidden],.symw[hidden]{display:none}
+/* the star of a symbol: always there on a starred one; on others only when pointing at it or after choosing it */
+.symw{position:relative;display:grid;min-width:0;transition:transform .15s}.symw.press{transform:scale(.95)}.symw .li.sym{width:100%;height:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.symstar{position:absolute;top:0;inset-inline-start:0;width:44px;height:44px;display:grid;place-items:center;border:0;padding:0;background:none;cursor:pointer;opacity:0;pointer-events:none;touch-action:manipulation}
+.symstar svg{width:28px;height:28px;padding:4px;box-sizing:border-box;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--line);fill:none;stroke:#6b7c86;stroke-width:2;stroke-linejoin:round}
+.symstar.on svg{fill:#ffc800;stroke:#b98900;box-shadow:0 0 0 2px #f0d58a}
+.symstar.on,.symstar:focus-visible,.li.sym.on+.symstar{opacity:1;pointer-events:auto}@media(hover:hover){.symw:hover .symstar{opacity:1;pointer-events:auto}.symstar:hover svg{stroke:#b98900;box-shadow:0 0 0 2px #f0d58a}}
+.sym-jumps .symjump-fav:not([hidden]){display:inline-flex!important;align-items:center;gap:6px}.symjump-fav svg{width:18px;height:18px;fill:#ffc800;stroke:#b98900;stroke-width:2;stroke-linejoin:round}
+.sym-jumps .symjump-fav[hidden]{display:none!important}
+#modal .symfav-tip{display:flex;align-items:center;gap:8px;margin:18px 2px 14px;font-size:14px;color:var(--ink)}
+/* what the picture window says is seen above it, and never over its import button */
+html body:has(#modal:not([hidden]) .media-sheet) #toast{z-index:230}@media(max-width:700px){html body:has(#modal:not([hidden]) .media-sheet) #toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+.symfav-tip svg{flex:none;width:20px;height:20px;fill:#ffc800;stroke:#b98900;stroke-width:2;stroke-linejoin:round}.symfav-all{margin:8px 0 12px}
 .li.sym img{width:100%;max-width:84px;aspect-ratio:1;object-fit:contain}.li.sym small{font-size:13px;color:var(--ink);white-space:normal}
 .sym-note{text-align:center;padding:20px}.mvcle .symp{width:44px!important;height:44px!important}.mvwe .symp,.mvcle .symp{width:100%;height:100%;object-fit:contain;border-radius:50%}.sym-credit{font-size:13px;color:var(--mut);text-align:center;margin:12px 0 4px}
 /* The page body has a fixed height, so its bottom padding never cleared the fixed phone nav. This spacer does. */
