@@ -63,7 +63,7 @@ body:not([data-s=set]) .type{display:none}body[data-s=set] #num{display:none}
 /* nothing shows until the clock is measured and the font is in, so it never jumps on opening */
 main,.snav{visibility:hidden}.ready main,.ready .snav{visibility:visible}
 
-.acts{position:relative;z-index:1}
+.acts{position:relative;z-index:41}
 /* the table is fastened under the clock's feet, three screens wide so it always reaches both sides */
 .desk{position:absolute;z-index:-1;left:50%;width:300vw;margin-left:-150vw;top:calc(100% - 14px);height:200vh;background:#f8e6cc;border-top:20px solid #f0cf9d;box-shadow:inset 0 5px 0 #d9ae74}
 .desk i{position:absolute;top:-13px;left:50%;width:calc(292px*var(--u,1));height:15px;margin-left:calc(-146px*var(--u,1));border-radius:50%;background:#c99a5c;opacity:.45}
@@ -74,7 +74,7 @@ body.ringing .prop{animation:hop 1.35s ease-in-out infinite}
 @keyframes hop{0%,55%,100%{transform:none}30%{transform:translateY(-9px)}}
 .step{flex:none;align-self:center;width:92px;display:flex;flex-direction:column;align-items:center;margin:0 18px}
 .step span{margin:12px 0;font-size:18px;font-weight:700;color:#526674}
-.step button{width:68px;height:62px;display:grid;place-items:center;border:2px solid #dfe8ee;border-bottom-width:6px;border-radius:20px;background:#fff;color:#d8434a;transition:transform .12s,border-color .15s}
+.step button{width:68px;height:62px;display:grid;place-items:center;border:2px solid #dfe8ee;border-bottom-width:6px;border-radius:20px;background:#fff;color:#22313b;transition:transform .12s,border-color .15s}
 .step button:active{border-bottom-width:2px;transform:translateY(4px)}
 .step svg{width:30px;height:30px}
 .step .less{order:3}
@@ -83,7 +83,7 @@ body:not([data-s=set]) .step{visibility:hidden}
 .quick{flex:none;display:flex;flex-wrap:wrap;justify-content:center;margin:22px 0 0}
 .quick button{margin:5px;min-height:48px;padding:0 20px;border:2px solid #dfe8ee;border-bottom-width:4px;border-radius:16px;background:#fff;font-size:17px;font-weight:700}
 .quick button:active{border-bottom-width:2px;transform:translateY(2px)}
-.quick button.on{background:#ffeeee;border-color:#f0787d;color:#a92a31}
+.quick button.on{background:#e4f5ff;border-color:#1cb0f6;color:#146c96}
 /* hidden, not removed: the clock keeps its size and place from start to end */
 body:not([data-s=set]) .quick{visibility:hidden}
 .mid{position:relative;flex:none;width:100%;z-index:1}
