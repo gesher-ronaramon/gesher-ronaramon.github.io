@@ -9,5 +9,6 @@ cp staging/site-menu.js site-menu.js
 cp staging/a11y.js a11y.js
 cp staging/sw.js sw.js
 mkdir -p timer && cp staging/timer/index.html timer/index.html
+cp staging/presentations/index.html presentations/index.html
 node tools/build-legacy.js
 echo "index.html now matches staging/index.html. Review git diff --stat, then commit and push."
