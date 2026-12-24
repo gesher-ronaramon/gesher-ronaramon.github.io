@@ -2230,7 +2230,7 @@ function confirmBox(opts){
   box.innerHTML = (opts.preview ? '<div class="pvbox"></div>' : '') +
     '<h3>' + esc(opts.title) + '</h3><p>' + esc(opts.text) + '</p>' +
     '<div class="row2"><button class="no">' + esc(opts.no || '\u05d1\u05d9\u05d8\u05d5\u05dc') + '</button>' +
-    '<button class="yes">' + esc(opts.yes || '\u05dc\u05de\u05d7\u05d5\u05e7') + '</button></div>';
+    '<button class="yes' + (/למחוק|לצאת|להסיר|להוריד|להחליף/.test(opts.yes || 'למחוק') ? '' : ' calm') + '">' + esc(opts.yes || '\u05dc\u05de\u05d7\u05d5\u05e7') + '</button></div>';
   scrim.appendChild(box); document.body.appendChild(scrim);
   wireDialog(scrim, box, opts.title);
   if (opts.preview) miniInto(box.querySelector('.pvbox'), opts.preview, opts.theme);
@@ -2631,6 +2631,22 @@ function goTab(k){
 }
 function newDeckBlank(){ addDeck('מצגת חדשה', [mk('title', {title:'שם המצגת', sub:'', emoji:'✨'})], 'sky'); openDeck(D); }
 
+/* a small menu of icon and words under a button; null is a line between groups */
+function popMenu(btn, list){
+  const open = document.querySelector('.menu'); if (open) { open.remove(); if (open._for === btn) return; }
+  const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu'); m._for = btn;
+  list.forEach(it => { if (!it) { m.appendChild(document.createElement('hr')); return; }
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.className = it[3] || ''; b.innerHTML = ic(it[0]) + it[1];
+    b.onclick = e => { e.stopPropagation(); m.remove(); btn.focus(); it[2](); }; m.appendChild(b); });
+  document.body.appendChild(m); const r = btn.getBoundingClientRect();
+  m.style.top = Math.max(10, Math.min(innerHeight - m.offsetHeight - 10, r.bottom + 6)) + 'px'; m.style.left = Math.max(10, Math.min(innerWidth - m.offsetWidth - 10, r.right - m.offsetWidth)) + 'px';
+  const items = [...m.querySelectorAll('button')]; items[0].focus();
+  m.onkeydown = e => { const k = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+    if (e.key === 'Escape') { e.stopPropagation(); m.remove(); btn.focus(); } };
+  addEventListener('scroll', function off(){ m.remove(); removeEventListener('scroll', off, true); }, true);
+}
 function deckCard(d, i){
   const c = document.createElement('article'); c.className = 'dcard';
   c.tabIndex = 0; c.setAttribute('role', 'button');
@@ -2649,20 +2665,21 @@ function deckCard(d, i){
   pl.onclick = e => { e.stopPropagation(); if (window.FBX && !CU) return presentTemp(JSON.parse(JSON.stringify(d))); openDeck(d); present = true; pIdx = 0; drawPresent(); };
   gb.appendChild(pl);
   c.appendChild(gb);
-  const mkA = (icon, title, fn, cls) => { const b = document.createElement('button');
-    b.innerHTML = ic(icon); b.title = title; b.className = cls || ''; b.setAttribute('aria-label', title + ': ' + d.name);
-    b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
-  acts.appendChild(mkA('pen', 'לשנות', () => openDeck(d)));
-  acts.appendChild(mkA('copy', 'לשכפל', () => {
-    const n = JSON.parse(JSON.stringify(d)); n.id = uid(); n.updated = Date.now();
-    n.name = d.name + ' – עותק'; LIB.unshift(fix(n)); persist(); draw(); toast('שוכפל'); }));
-  acts.appendChild(mkA('printer', 'להדפיס', () => printDeck(d)));
-  acts.appendChild(mkA('share', 'לשתף בקהילת המורים', () => shareDeck(d)));
-  acts.appendChild(mkA('trash', 'למחוק', () => confirmBox({
-    title: 'למחוק את המצגת “' + d.name + '”?',
-    text: d.slides.length + ' שקופיות יימחקו, ואי אפשר להחזיר אותן.',
-    yes: 'למחוק את המצגת', preview: d.slides[0], theme: d.theme,
-    ok: () => { LIB = LIB.filter(x => x !== d); if (D === d) D = null; persist(); cloudDel(d); draw(); toast('המצגת נמחקה'); } })));
+  /* one button on the card: pressing the card edits, the green button presents, and everything rarer waits behind the three dots */
+  const dots = document.createElement('button'); dots.type = 'button'; dots.title = 'עוד פעולות'; dots.setAttribute('aria-label', 'עוד פעולות: ' + d.name); dots.setAttribute('aria-haspopup', 'menu');
+  dots.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+  dots.onclick = e => { e.stopPropagation(); popMenu(dots, [
+    ['pen', 'לשנות', () => openDeck(d)],
+    ['copy', 'לשכפל', () => { const n = JSON.parse(JSON.stringify(d)); n.id = uid(); n.updated = Date.now();
+      n.name = d.name + ' – עותק'; LIB.unshift(fix(n)); persist(); draw(); toast('שוכפל'); }],
+    ['printer', 'להדפיס', () => printDeck(d)],
+    ['share', 'לשתף בקהילת המורים', () => shareDeck(d)], null,
+    ['trash', 'למחוק', () => confirmBox({
+      title: 'למחוק את המצגת “' + d.name + '”?',
+      text: d.slides.length + ' שקופיות יימחקו, ואי אפשר להחזיר אותן.',
+      yes: 'למחוק את המצגת', preview: d.slides[0], theme: d.theme,
+      ok: () => { LIB = LIB.filter(x => x !== d); if (D === d) D = null; persist(); cloudDel(d); draw(); toast('המצגת נמחקה'); } }), 'red']]); };
+  acts.appendChild(dots);
   c.onclick = () => openDeck(d);
   pvInto(pv, d);
   return c;
@@ -2890,17 +2907,13 @@ function openTemplate(t){
   scrim.appendChild(m); document.body.appendChild(scrim);
   wireDialog(scrim, m, 'תבנית ' + t.n);
   scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
-  const kinds = [...new Set(slides.map(s => (TYPES[s.type] || {}).n).filter(Boolean))];
   m.style.setProperty('--c', TPLC[t.th] || '#1cb0f6');
-  m.innerHTML = '<div class="mhead"><div><h2>' + esc(t.n) + '</h2><p>' + esc(t.d) + '</p></div><span style="flex-grow:1"></span>' +
+  m.innerHTML = '<div class="mhead"><div><h2>' + esc(t.n) + '</h2><p>' + slides.length + ' שקופיות: ' + esc(t.d) + '</p></div><span style="flex-grow:1"></span>' +
     '<button class="b iconbtn" id="x" aria-label="סגירה">' + ic('close') + '</button></div>' +
     '<div class="tpvb"><div class="tpvl"><div class="tbig"></div><div class="tthumbs" role="list"></div></div>' +
-    '<div class="tpvr"><div class="tfact"><b>' + slides.length + '</b><span>שקופיות</span></div>' +
-    '<div class="tlbl">מה יש במצגת</div><div class="tkinds">' + kinds.map(k => '<span>' + esc(k) + '</span>').join('') + '</div>' +
-    '<button class="pri" id="show">' + ic('play') + 'להציג עכשיו</button>' +
-    '<button class="b" id="walk">' + ic('swap') + 'להתאים לכיתה שלי</button>' +
-    '<p class="tnote">"להתאים" עובר איתכם שקופית אחרי שקופית: משנים שמות, תמונות ומה שצריך, ושומרים. התבנית עצמה לא משתנה.</p>' +
-    '<button class="link tdirect" id="use">או לפתוח ישר בעורך</button></div></div>';
+    '<div class="tpvr"><button class="pri tgo2" id="show">' + ic('play') + '<span><b>להציג עכשיו</b><i>כמו שהיא, בלי לשנות כלום</i></span></button>' +
+    '<button class="b tgo2" id="walk">' + ic('swap') + '<span><b>להתאים לכיתה שלי</b><i>שקופית אחרי שקופית, ושומרים עותק</i></span></button>' +
+    '<button class="b tgo2" id="use">' + ic('pen') + '<span><b>לפתוח בעורך</b><i>לשנות הכול בחופשיות</i></span></button></div></div>';
   const big = m.querySelector('.tbig'), th = m.querySelector('.tthumbs');
   function paint(){
     big.innerHTML = ''; miniInto(big, slides[at], t.th);
@@ -8677,6 +8690,26 @@ body.pwide .panel{width:480px}
 .sortit.held{box-shadow:0 0 0 6px #1cb0f6!important}
 .sortit.drag{position:relative;z-index:9;cursor:grabbing;box-shadow:0 14px 26px rgba(20,40,55,.28)!important}
 .drop.want{outline-color:#1cb0f6;cursor:pointer}
+/* deck card: one three-dots button, always there */
+.dcard .dacts{opacity:1!important;transform:none!important;pointer-events:auto}
+.dcard .dacts button{width:40px;height:40px;border-radius:13px}
+.dcard .dacts button svg{width:20px;height:20px}
+.menu button.red{color:#c0392b}
+/* template window: three ways in, each with a picture, a name and a few words */
+.tpvr .tgo2{display:flex!important;align-items:center;justify-content:flex-start!important;gap:14px!important;height:auto!important;min-height:74px;padding:12px 18px!important;text-align:start}
+.tpvr .tgo2 .ic{width:26px;height:26px;flex:none}
+.tpvr .tgo2 b{display:block;font-size:18px;font-weight:800;line-height:1.25}
+.tpvr .tgo2 i{display:block;font-style:normal;font-size:13.5px;font-weight:600;line-height:1.35;margin-top:2px}
+.tpvr .b.tgo2 .ic{color:#1c89c4}.tpvr .b.tgo2 i{color:#5b6b75}
+/* yes that deletes nothing is green, not red */
+.ask .yes.calm{background:var(--green)!important;border-color:#46a302!important;box-shadow:0 4px 0 #46a302!important}
+.vispick.prtper{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin-top:8px}
+@media(max-width:700px){.vispick.prtper .vis b{font-size:13px}}
+/* the last slide in the strip can scroll clear of the floating "?" */
+@media(min-width:701px){#strip{padding-bottom:84px}}
+.prtask .swrow .swv{display:none}.prtask .note{margin:8px 0 14px!important}
+/* the topics row rests at its true start, so the first tile is not faded */
+.tcats{scroll-padding-inline:6px}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
