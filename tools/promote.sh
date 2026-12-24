@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 git pull -q --rebase
 cp staging/index.html index.html
 cp staging/site-menu.js site-menu.js
+cp staging/a11y.js a11y.js
 cp staging/sw.js sw.js
 mkdir -p timer && cp staging/timer/index.html timer/index.html
 node tools/build-legacy.js

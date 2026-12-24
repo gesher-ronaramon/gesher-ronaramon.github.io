@@ -1267,6 +1267,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <body>
 <div class="app" id="app"></div>
 <script src="../site-menu.js"></script>
+<script src="../a11y.js"></script>
 <script>
 /* ============================= icons ============================= */
 const IC = {
@@ -1513,7 +1514,7 @@ function spinWheel(C, s, live){
   let at = 0, busy = false; const g = w.querySelector('.wg'); g.style.transformOrigin = '150px 150px';
   const go = () => { if (busy) return; busy = true; const old = w.querySelector('.wres'); if (old) old.remove();
     const k = Math.floor(Math.random() * n), base = at - (at % 360), to = base + 360 * 4 + (360 - k * a) % 360 + (n > 1 ? (Math.random() - .5) * a * .6 : 0);
-    const ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : 2600;
+    const ms = HKIT.calm() ? 300 : 2600;
     const an = g.animate([{ transform:'rotate(' + at + 'deg)' }, { transform:'rotate(' + to + 'deg)' }], { duration:ms, easing:'cubic-bezier(.15,.8,.25,1)', fill:'forwards' });
     at = to; an.onfinish = () => { busy = false; if (!w.isConnected) return; const c = document.createElement('span'); c.className = 'wres'; c.setAttribute('role', 'status'); c.textContent = L[k]; w.appendChild(c); say(L[k]); b.textContent = 'לסובב שוב'; }; };
   b.onclick = w.onclick = e => { e.stopPropagation(); go(); };
@@ -1527,7 +1528,7 @@ function rollDie(C, live){
   if (!live) { edBtn(C, BIGBTN, 'להטיל'); return; }
   const b = document.createElement('button'); b.className = 'pri'; b.style.cssText = BIGBTN; b.textContent = 'להטיל'; C.appendChild(b);
   let busy = false; const rnd = () => 1 + Math.floor(Math.random() * 6);
-  const go = () => { if (busy) return; busy = true; const v = rnd(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let k = 0;
+  const go = () => { if (busy) return; busy = true; const v = rnd(), calm = HKIT.calm(); let k = 0;
     if (!calm) d.animate([{ transform:'none' }, { transform:'translateY(-46px) rotate(200deg)' }, { transform:'translateY(0) rotate(360deg)' }], { duration:900, easing:'ease-in-out' });
     const t = setInterval(() => { if (++k < (calm ? 1 : 9)) return show(rnd()); clearInterval(t); show(v); busy = false; if (d.isConnected) { d.setAttribute('aria-label', 'יצא ' + v + '. להטיל שוב'); say(String(v)); b.textContent = 'להטיל שוב'; } }, 100); };
   b.onclick = d.onclick = e => { e.stopPropagation(); go(); };
@@ -2337,8 +2338,9 @@ async function sayCloud(t, my){
 }
 function hushSay(){ saySeq++; try { sayAud && sayAud.pause(); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} }
 function say(t){
+  const clean = sayClean(t).slice(0, 400); if (clean) HKIT.caption(clean);
   if (present && pMuted()) return;
-  const clean = sayClean(t).slice(0, 400); if (!clean || !/[\p{L}\p{N}]/u.test(clean)) return;
+  if (!clean || !/[\p{L}\p{N}]/u.test(clean)) return;
   hushSay(); const my = saySeq, spoken = sayFix(clean);
   if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); });
   else sayWeb(spoken);
@@ -2965,7 +2967,7 @@ function openTemplate(t){
 /* ============================= going over the slides one by one: keep, change, replace, remove, add ============================= */
 /* changing a background: the old one fades away over the new one, like the drawn wallpapers */
 function bgFade(host){
-  if (!host || !host.isConnected) return; try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch(e){}
+  if (!host || !host.isConnected) return; try { if (HKIT.calm()) return; } catch(e){}
   const r = host.getBoundingClientRect(); if (!r.width || !r.height) return;
   const g = host.cloneNode(true); g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); g.classList.add('bgfade'); g.setAttribute('aria-hidden', 'true');
   Object.assign(g.style, { position:'fixed', left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', margin:0, zIndex:9990, pointerEvents:'none' });
@@ -7060,15 +7062,16 @@ const HI = { words:'<path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a
 const hic = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + HI[k] + '</svg>';
 /* the same settings the games area keeps on this device; staging keeps its own copy */
 const HK = (location.pathname.indexOf('/staging/') === 0 ? 'stg:' : '');
-const HA_DEF = { size:100, contrast:false, font:false, motion:false, links:false, cursor:false, qw:true, qwSound:true, qwFab:true };
+/* the settings themselves, their window, captions and one-button scanning: ../a11y.js */
+const HKIT = window.A11yKit || { S:{ qw:true, qwSound:true, qwFab:true }, host:{}, set(o){ Object.assign(this.S, o); }, on(){}, caption(){}, open(){}, calm:() => matchMedia('(prefers-reduced-motion:reduce)').matches };
 const HQ_DEF = [['🙋','אני רוצה'],['➕','עוד'],['✋','די'],['🆘','עזרה'],['✅','כן'],['❌','לא']].map(([e, t]) => ({ e, t }));
-function hA(){ try { return Object.assign({}, HA_DEF, JSON.parse(localStorage.getItem(HK + 'mk_a11y') || '{}') || {}); } catch (e) { return Object.assign({}, HA_DEF); } }
-function hASet(o){ const a = Object.assign(hA(), o); try { localStorage.setItem(HK + 'mk_a11y', JSON.stringify(a)); } catch (e) {} window.dispatchEvent(new Event('a11ychange')); hQwShow(); return a; }
+function hA(){ return HKIT.S; }
+function hASet(o){ HKIT.set(o); hQwShow(); return HKIT.S; }
 function hQ(){ try { const q = JSON.parse(localStorage.getItem(HK + 'mk_qw') || 'null'); if (Array.isArray(q)) return q.filter(x => x && x.t); } catch (e) {} return HQ_DEF.slice(); }
 function hQSet(q){ try { localStorage.setItem(HK + 'mk_qw', JSON.stringify(q)); } catch (e) {} }
 function hQwShow(){ const a = hA(); document.documentElement.classList.toggle('no-qw', !(a.qw && a.qwFab !== false)); }
 hQwShow();
-window.addEventListener('storage', e => { if (e.key === HK + 'mk_a11y') hQwShow(); });
+HKIT.on(hQwShow);
 
 function hdrTools(t){
   if (!t) return;
@@ -7078,7 +7081,6 @@ function hdrTools(t){
   hAcct(t.querySelector('#acct'));
   t.querySelector('#acct').onclick = e => { e.stopPropagation(); hAcctMenu(); };
   t.querySelector('[data-qwopen]').onclick = e => { e.stopPropagation(); hQwToggle(e.currentTarget); };
-  t.querySelector('[data-a11y]').onclick = () => hA11yModal();
 }
 let hLogging = false;
 function hAcct(el){
@@ -7121,8 +7123,8 @@ function hAcctMenu(){
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('amenu'); if (m) m.remove(); if (document.getElementById('qwsheet')) hQwClose(true); } });
 
 /* fixed words: the same words, in the same place, as everywhere on the site */
-let hQwBtn = null, hQwEdit = false;
-function hQwClose(focus){ const sh = document.querySelector('#qwsheet:not(.out)'); hQwEdit = false;
+let hQwBtn = null, hQwEdit = false, hQwOld = null;
+function hQwClose(focus){ const sh = document.querySelector('#qwsheet:not(.out)'); hQwEdit = false; hQwOld = null;
   if (hQwBtn) { hQwBtn.classList.remove('open'); hQwBtn.setAttribute('aria-expanded', 'false'); if (focus && hQwBtn.isConnected) hQwBtn.focus({ preventScroll:true }); }
   if (sh) { sh.classList.add('out'); setTimeout(() => sh.remove(), 230); } }
 function hQwToggle(btn){ if (document.querySelector('#qwsheet:not(.out)')) return hQwClose(); hQwBtn = btn; hQwDraw(); btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); hQwPlace(); document.getElementById('qwsheet').focus({ preventScroll:true }); }
@@ -7138,13 +7140,14 @@ function hQwDraw(){
     '<button type="button" data-qwedit class="' + (hQwEdit ? 'on' : '') + '" aria-label="' + (hQwEdit ? 'סיום עריכה' : 'עריכה') + '">' + hic(hQwEdit ? 'chk' : 'edit') + '</button><button type="button" data-qwclose aria-label="סגירה">' + hic('x') + '</button></span></div>' +
     '<div class="qws-g">' + (Q.map((q, i) => '<div class="qwc"><button type="button" class="qwb" data-qwf="' + i + '"><span aria-hidden="true">' + (q.img && /^https:\/\//.test(q.img) ? '<img class="qwimg" src="' + q.img.replace(/"/g, '%22') + '" alt="">' : esc(q.e || '')) + '</span><b>' + esc(q.t) + '</b></button>' +
       (hQwEdit ? '<button type="button" class="qwx" data-qwdel="' + i + '" aria-label="מחיקה">' + hic('x') + '</button>' : '') + '</div>').join('') || '<small class="hint">אין עדיין מילים. לחצו על העיפרון כדי להוסיף.</small>') + '</div>' +
-    (hQwEdit ? '<div class="qws-add"><input id="qw-e" maxlength="4" value="🙂" aria-label="אימוג׳י"><input id="qw-t" maxlength="30" placeholder="מילה או משפט" aria-label="מילה"><button type="button" class="pri" data-qwadd>הוספה</button></div>' : '');
+    (hQwEdit ? '<div class="qws-add"><input id="qw-e" maxlength="4" value="🙂" aria-label="אימוג׳י"><input id="qw-t" maxlength="30" placeholder="מילה או משפט" aria-label="מילה"><button type="button" class="pri" data-qwadd>הוספה</button></div><button type="button" class="qws-r" data-qwreset>' + (hQwOld ? 'החזרת המילים שלי' : 'חזרה למילים המקוריות') + '</button>' : '');
   sh.onclick = e => {
     e.stopPropagation();
     const f = e.target.closest('[data-qwf]');
     if (f && !hQwEdit) { const w = hQ()[+f.dataset.qwf]; if (w) { if (hA().qwSound) say(w.t); else toast(w.t); f.classList.add('said'); setTimeout(() => f.classList.remove('said'), 500); } return; }
     if (e.target.closest('[data-qwclose]')) return hQwClose(true);
     if (e.target.closest('[data-qwsnd]')) { hASet({ qwSound:!hA().qwSound }); return hQwDraw(); }
+    if (e.target.closest('[data-qwreset]')) { if (hQwOld) { hQSet(hQwOld); hQwOld = null; } else { hQwOld = hQ(); hQSet(HQ_DEF.slice()); } return hQwDraw(); }
     if (e.target.closest('[data-qwedit]')) { hQwEdit = !hQwEdit; return hQwDraw(); }
     const d = e.target.closest('[data-qwdel]'); if (d) { const Q2 = hQ(); Q2.splice(+d.dataset.qwdel, 1); hQSet(Q2); return hQwDraw(); }
     if (e.target.closest('[data-qwadd]')) { const t = (document.getElementById('qw-t').value || '').trim(); if (!t) return toast('כתבו מילה קודם');
@@ -7154,37 +7157,15 @@ function hQwDraw(){
 }
 document.addEventListener('click', e => { if (document.getElementById('qwsheet') && e.target.isConnected && !e.target.closest('#qwsheet,[data-qwopen],.toast')) hQwClose(); });
 
-/* accessibility: the same window and the same settings as in the games area */
-const hAzOpen = { size:true };
-function hA11yModal(){
-  const old = document.querySelector('.scrim.azscrim'); if (old) old.remove();
-  const scrim = document.createElement('div'); scrim.className = 'scrim azscrim';
-  const m = document.createElement('div'); m.className = 'ask azm'; scrim.appendChild(m); document.body.appendChild(scrim);
-  const draw = () => { const A = hA(), Q = hQ();
-    const T_ = (k, l) => '<button type="button" class="az-opt' + (A[k] ? ' on' : '') + '" data-azt="' + k + '" aria-pressed="' + !!A[k] + '"><span class="az-sw"><i></i></span><span><b>' + l + '</b></span></button>';
-    const SEC = (key, title, inner) => '<details class="az-sec" data-azsec="' + key + '"' + (hAzOpen[key] ? ' open' : '') + '><summary><span>' + title + '</span><i class="az-chev" aria-hidden="true"></i></summary><div class="az-body">' + inner + '</div></details>';
-    m.innerHTML = '<div class="az-head"><div><h3>נגישות</h3><p>ההגדרות נשמרות במכשיר הזה ופועלות בכל האתר</p></div><button type="button" class="az-x" data-close aria-label="סגירה">✕</button></div>' +
-      SEC('size', 'גודל הטקסט', '<div class="az-seg">' + [[100,'רגיל',15],[115,'גדול',18],[130,'גדול מאוד',21],[150,'ענק',24]].map(([v, l, f]) => '<button type="button" class="' + (+A.size === v ? 'on' : '') + '" data-azs="' + v + '" aria-pressed="' + (+A.size === v) + '"><b style="font-size:' + f + 'px">א</b><span>' + l + '</span></button>').join('') + '</div>') +
-      SEC('view', 'תצוגה', T_('contrast', 'ניגודיות גבוהה') + T_('font', 'גופן קריא') + T_('motion', 'בלי אנימציות') + T_('links', 'קו תחתון לקישורים ומסגרת פוקוס בולטת') + T_('cursor', 'סמן עכבר גדול')) +
-      SEC('words', 'מילים קבועות', '<p class="hint">מילים שתמיד נמצאות באותו מקום, כדי שהילד יידע איפה למצוא "אני רוצה" או "עזרה".</p>' + T_('qwSound', 'עם צליל (הקראה בקול)') + T_('qwFab', 'כפתור מילים בראש המסך') +
-        '<div class="a11y-qw">' + (Q.map((q, i) => '<span class="a11y-chip"><span>' + esc(q.e || '') + '</span>' + esc(q.t) + '<button type="button" data-azdel="' + i + '" aria-label="הסרת ' + esc(q.t) + '">✕</button></span>').join('') || '<small class="hint">אין מילים. אפשר להוסיף למטה.</small>') + '</div>' +
-        '<div class="a11y-add"><input class="inp az-e" id="az-e" maxlength="4" value="🙂" aria-label="אימוג׳י"><input class="inp" id="az-t" maxlength="30" placeholder="מילה או משפט קצר" aria-label="מילה להוספה"><button type="button" class="pri" data-azadd>הוספה</button></div>') +
-      '<div class="az-foot"><button type="button" data-azreset>איפוס המילים הקבועות</button><button type="button" data-azall>איפוס כל הגדרות הנגישות</button><button type="button" data-azstmt>הצהרת נגישות</button></div>'; };
-  draw(); wireDialog(scrim, m, 'נגישות');
-  scrim.onclick = e => {
-    if (e.target === scrim || e.target.closest('[data-close]')) return shut(scrim);
-    const sm = e.target.closest('summary'); if (sm) { const d = sm.parentElement; setTimeout(() => { hAzOpen[d.dataset.azsec] = d.open; }, 0); return; }
-    const t = e.target.closest('[data-azt]'); if (t) { const k = t.dataset.azt, o = {}; o[k] = !hA()[k]; if (k === 'qwFab') o.qw = o.qwFab; hASet(o); return draw(); }
-    const s = e.target.closest('[data-azs]'); if (s) { hASet({ size:+s.dataset.azs }); return draw(); }
-    const d = e.target.closest('[data-azdel]'); if (d) { const Q = hQ(); Q.splice(+d.dataset.azdel, 1); hQSet(Q); return draw(); }
-    if (e.target.closest('[data-azadd]')) { const v = (m.querySelector('#az-t').value || '').trim(); if (!v) return toast('כתבו מילה קודם'); const Q = hQ(); Q.push({ e:(m.querySelector('#az-e').value || '').trim() || '🙂', t:v }); hQSet(Q); draw(); const n = m.querySelector('#az-t'); if (n) n.focus(); return; }
-    if (e.target.closest('[data-azreset]')) { hQSet(HQ_DEF.slice()); toast('המילים הקבועות חזרו להתחלה'); return draw(); }
-    if (e.target.closest('[data-azall]')) { try { localStorage.setItem(HK + 'mk_a11y', JSON.stringify(HA_DEF)); } catch (er) {} window.dispatchEvent(new Event('a11ychange')); hQwShow(); toast('הגדרות הנגישות חזרו להתחלה'); return draw(); }
-    if (e.target.closest('[data-azstmt]')) { m.innerHTML = '<div class="az-head"><div><h3>הצהרת נגישות</h3></div><button type="button" class="az-x" data-close aria-label="סגירה">✕</button></div><p class="azst">אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר. האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר, וכולל: שינוי גודל טקסט, ניגודיות גבוהה, גופן קריא, ביטול אנימציות, סמן גדול, ניווט מלא במקלדת, הקראה בקול ותמיכה בקוראי מסך.</p><p class="azst">ייתכן שעדיין יש חלקים שאינם נגישים במלואם. אם נתקלתם בבעיה, ספרו לנו דרך כפתור סימן השאלה ונתקן.</p><div class="az-foot"><button type="button" data-azback>חזרה</button></div>'; return; }
-    if (e.target.closest('[data-azback]')) return draw();
-  };
-  scrim.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shut(scrim); } else if (e.key === 'Enter' && e.target.id === 'az-t') m.querySelector('[data-azadd]').click(); });
-}
+/* accessibility: the window is shared with the whole site (../a11y.js). This page tells it where to scan, how to speak and how to open the words */
+Object.assign(HKIT.host, {
+  /* while a deck is shown: the slide and "next" first, the teacher's tools after them */
+  sort:l => { const late = e => e.closest('.ptop,header'); return l.filter(e => !late(e)).concat(l.filter(late)); },
+  before:() => { hQwClose(); const m = document.getElementById('amenu'); if (m) m.remove(); },
+  words:() => { const b = document.querySelector('.hpill [data-qwopen]'); if (!b || !b.offsetWidth) return; hQwClose(); setTimeout(() => { hQwToggle(b); hQwEdit = true; hQwDraw(); }, 240); },
+  speak:t => { hushSay(); if (SAY_CLOUD && isOff() === false) { const my = saySeq; sayCloud(sayFix(t), my).catch(() => { if (my === saySeq) sayWeb(t); }); } else sayWeb(t); },
+  root:() => { const l = [...document.querySelectorAll('#qwsheet:not(.out),#amenu,.scrim,.present')].filter(e => e.offsetWidth && !e.closest('[hidden]')); return l.pop() || null; }
+});
 
 /* ============================= everyday classroom moments ============================= */
 function renderDaily(s, C, th, live){
@@ -7763,31 +7744,10 @@ if (cfg && cfg.apiKey) { try {
 @media (max-width:760px){.shbody{flex-direction:column}.shpv{width:100%}.shgrid{grid-template-columns:repeat(2,1fr)}}
 </style>
 <style id="a11y">
-/* the site's accessibility settings (set in the site menu) apply here too */
-html[data-az="115"] body{zoom:1.15}html[data-az="130"] body{zoom:1.3}html[data-az="150"] body{zoom:1.5}
+/* the settings' own rules are in ../a11y.js. Here: a presented slide already fills the screen, so larger letters do not push it out */
 html[data-az] .present{zoom:calc(1 / var(--az,1))}
-html.a11y-contrast{--line:#111;--mute:#222}
-html.a11y-contrast body{color:#000}
-html.a11y-contrast p,html.a11y-contrast small,html.a11y-contrast .sub,html.a11y-contrast i{color:#111!important}
-html.a11y-contrast .b,html.a11y-contrast .act,html.a11y-contrast .dcard,html.a11y-contrast .tpl,html.a11y-contrast .inp{border-color:#111!important}
-html.a11y-font body,html.a11y-font button,html.a11y-font input{font-family:Arial,"Segoe UI",sans-serif!important;letter-spacing:.02em}
-html.a11y-nomotion *,html.a11y-nomotion *::before,html.a11y-nomotion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-html.a11y-links a{text-decoration:underline!important}
-html.a11y-links :focus-visible{outline:4px solid #1cb0f6!important;outline-offset:3px!important}
-html.a11y-cursor,html.a11y-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M5 3l26 14-11 3-5 11z' fill='%23000' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") 5 3,auto!important}
+.qws-r{display:block;min-height:44px;margin:6px auto 0;padding:0 8px;border:0;background:none;color:#146c96;font:700 15px Rubik,Arial,sans-serif;cursor:pointer}
 </style>
-<script id="a11yjs">
-(function () {
-  var K = (location.pathname.indexOf('/staging/') === 0 ? 'stg:' : '') + 'mk_a11y';
-  function apply(){ var A = {}; try { A = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) {}
-    var h = document.documentElement, z = +A.size || 100;
-    h.style.setProperty('--az', String(z / 100)); if (z > 100) h.dataset.az = String(z); else delete h.dataset.az;
-    h.classList.toggle('a11y-contrast', !!A.contrast); h.classList.toggle('a11y-font', !!A.font); h.classList.toggle('a11y-nomotion', !!A.motion);
-    h.classList.toggle('a11y-links', !!A.links); h.classList.toggle('a11y-cursor', !!A.cursor); }
-  apply(); window.addEventListener('storage', function (e) { if (e.key === K) apply(); });
-  window.addEventListener('a11ychange', apply);
-})();
-</script>
 <style id="catmob">
 /* the slide catalogue on a phone: topics become a sliding row, the types fill the width, the side preview waits */
 @media (max-width:760px){
@@ -8400,7 +8360,7 @@ body.rmtpage>*:not(.rmt):not(style):not(script):not(.toast){display:none!importa
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function () {
     navigator.serviceWorker.register('../sw.js', { scope:'../' }).then(function () { return navigator.serviceWorker.ready; }).then(function () {
       /* once the worker is in charge, ask for the files again through it so a copy is kept even on the first visit */
-      setTimeout(function () { [location.pathname, '../vendor/qrcode.min.js', '../site-menu.js', '../logo.svg'].forEach(function (u) { fetch(u, { cache:'no-cache' }).catch(function () {}); }); }, 1500);
+      setTimeout(function () { [location.pathname, '../vendor/qrcode.min.js', '../site-menu.js', '../a11y.js', '../logo.svg'].forEach(function (u) { fetch(u, { cache:'no-cache' }).catch(function () {}); }); }, 1500);
     }).catch(function () {});
   });
   var pill = null;
@@ -8501,39 +8461,6 @@ html.no-qw .hpill [data-qwopen]{display:none}html.no-qw .hpill button:last-child
 #qwsheet .hint{grid-column:1/-1;color:#6b7f8c;font-size:13.5px}
 body.presenting #qwsheet{display:none}
 /* accessibility window */
-.ask.azm{width:min(520px,100%);max-height:calc(100dvh - 44px);overflow:auto;padding:0 18px 20px;text-align:start;box-sizing:border-box;overscroll-behavior:contain}
-.azm .az-head{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;padding:20px 0 12px;border-bottom:1px solid #e8eef2}
-.azm .az-head h3{margin:0;font-size:22px}
-.azm .az-head p{margin:2px 0 0;color:#5f7686;font-size:13px}
-.azm .az-x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#f1f5f8;font-size:15px;cursor:pointer;color:#2f3a40}
-.azm .az-sec{border-bottom:1px solid #eef2f5}
-.azm .az-sec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:6px 2px;font:800 17px Rubik,Arial,sans-serif;color:#26323a;cursor:pointer}
-.azm .az-sec>summary::-webkit-details-marker{display:none}
-.azm .az-chev{width:10px;height:10px;border-inline-end:2.5px solid #6b7f8c;border-bottom:2.5px solid #6b7f8c;transform:rotate(135deg);transition:transform .25s;margin-inline-end:6px}
-.azm .az-sec[open]>summary .az-chev{transform:rotate(45deg)}
-.azm .az-body{padding:0 0 12px;animation:popIn .25s ease-out}
-.azm .az-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
-.azm .az-seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border:1.5px solid #dfe8ee;border-radius:14px;background:#fff;color:#33404a;cursor:pointer;font:600 13px Rubik,Arial,sans-serif}
-.azm .az-seg button b{font-weight:800;line-height:1}
-.azm .az-seg button.on{border-color:#1cb0f6;background:#eaf7ff;color:#0f6c99}
-.azm .az-opt{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:14px;width:100%;min-height:52px;margin:0;padding:12px 2px;border:0;border-bottom:1px solid #eef2f5;background:transparent;text-align:start;font:inherit;cursor:pointer}
-.azm .az-opt:last-of-type{border-bottom:0}
-.azm .az-opt>span:last-child{flex:1}
-.azm .az-opt b{font-size:16px;font-weight:600;color:#1f2d38}
-.azm .az-sw{width:46px;height:28px;border-radius:99px;background:#dfe8ee;position:relative;flex:none;transition:.2s}
-.azm .az-sw i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
-.azm .az-opt.on .az-sw{background:#1cb0f6}.azm .az-opt.on .az-sw i{right:21px}
-.azm .hint{font-size:13px;color:#6b7f8c;margin:6px 0;line-height:1.5}
-.azm .a11y-qw{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.azm .a11y-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:#f4f8fb;font-weight:600;font-size:14px}
-.azm .a11y-chip button{width:26px;height:26px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:12px;color:#5f7686}
-.azm .a11y-add{display:flex;gap:8px;margin-top:10px}
-.azm .a11y-add .inp{min-width:0;flex:1;height:44px;border:1.5px solid #dfe8ee;border-radius:12px;padding:0 10px;font:inherit;font-size:15px;box-sizing:border-box}
-.azm .a11y-add .az-e{flex:none;width:52px;text-align:center;font-size:22px;padding:0}
-.azm .a11y-add .pri{height:44px;padding:0 18px;border-radius:12px;box-shadow:none;font:800 15px Rubik,Arial,sans-serif}
-.azm .az-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:24px;padding-top:14px;border-top:1px solid #e8eef2}
-.azm .az-foot button{background:none;border:0;color:#5f7686;font:600 13px Rubik,Arial,sans-serif;text-decoration:underline;min-height:36px;padding:0 8px;cursor:pointer}
-.azm .azst{font-size:15px;line-height:1.6;color:#33404a;margin:14px 0 0}
 /* narrower screens, as in the games area */
 @media (max-width:1180px){.shead .hpill b{display:none}}
 @media (max-width:1100px){.shead .swrap{grid-template-columns:1fr auto!important}.shead .tact{grid-column:2}}

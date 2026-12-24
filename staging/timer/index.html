@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-az-own>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -157,9 +157,19 @@ body[data-s=pause] #num{opacity:.5}
 @keyframes fall{from{transform:none}to{transform:translate3d(var(--x),110vh,0) rotate(var(--r))}}
 
 /* the site's own accessibility choices, and the device's */
-html.a11y-contrast body{background:#fff;color:#000}html.a11y-contrast button{border-color:#111!important}html.a11y-contrast .step span{color:#111}
-html.a11y-font body,html.a11y-font .clock text{font-family:Arial,"Segoe UI",sans-serif}
-html.a11y-nomotion *{animation:none!important;transition:none!important}
+html.a11y-contrast main,html.a11y-contrast{background:#fff}html.a11y-contrast button{border-color:#111}html.a11y-contrast .step span{color:#111}html.a11y-contrast .desk{background:#fff;border-top-color:#111;box-shadow:none}html.a11y-contrast .prop,html.a11y-contrast .desk i{display:none}html.a11y-contrast #arc{stroke:#003f5c}
+html.a11y-font .clock text{font-family:Arial,"Segoe UI",sans-serif}
+/* larger letters: the words and buttons around the clock grow. The clock already fills its place */
+@media(min-width:1000px){html .shead .snav a{font-size:calc(14px*var(--az,1))}}
+.step span,.quick button,.acts button{zoom:var(--az,1)}
+/* on a narrow screen the ready times stand three in a row, none cut and none alone */
+@media(max-width:1000px){html:is([data-az="130"],[data-az="150"]) .quick{display:grid;grid-template-columns:repeat(3,auto);justify-content:center}html:is([data-az="130"],[data-az="150"]) .quick button:last-child{display:block}}
+@media(max-width:600px){html:is([data-az="130"],[data-az="150"]) .quick button{padding:0 10px;min-height:36px}.acts button{zoom:min(var(--az,1),1.15)}}
+.corner [data-a11y]{display:none}html body .corner [data-a11y]{background:none;border-color:transparent;box-shadow:none}
+@media(max-width:700px){.shead .hpill{display:none!important}.corner [data-a11y]{display:grid;margin-right:auto}}
+.hpill{grid-column:3;grid-row:1;display:inline-flex;height:48px;border:2px solid #e1e7eb;border-radius:16px;background:#fff;box-shadow:0 3px 0 #e1e7eb;justify-self:end}
+.hpill button{display:grid;place-items:center;width:48px;padding:0;border:0;border-radius:13px;background:none;color:#3f6a80}.hpill svg{width:25px;height:25px}.hpill button.open{background:#1cb0f6;color:#fff}
+@media(hover:hover){.hpill button:not(.open):hover{background:#eaf6fd}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* button weight: mute and full screen are helper actions, so they are plain icons */
@@ -215,6 +225,7 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
   <p id="say" class="vh" role="status"></p>
 </main>
 <script src="../site-menu.js"></script>
+<script src="../a11y.js"></script>
 <script>
 (function () {
   'use strict';
@@ -225,13 +236,16 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
   function put(k, v) { try { localStorage.setItem(P + k, v); } catch (e) {} }
 
   if (window.SiteMenu) SiteMenu.mount(document.querySelector('.snav'), { root: '../', current: function () { return 'timer'; } });
-  try {
-    var a = JSON.parse(get('mk_a11y') || '{}');
-    if (a.contrast) root.classList.add('a11y-contrast');
-    if (a.font) root.classList.add('a11y-font');
-    if (a.motion) root.classList.add('a11y-nomotion');
-  } catch (e) {}
-  var CALM = root.classList.contains('a11y-nomotion') || window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* accessibility is shared with the whole site: ../a11y.js. The button for it stands in the header, as everywhere */
+  var KIT = window.A11yKit;
+  if (KIT) {
+    KIT.host.root = function () { return null; };
+    var A11 = '<button type="button" data-a11y aria-label="נגישות" title="נגישות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5m0 0l-3.5 5.5M12 15l3.5 5.5"/></svg></button>';
+    document.querySelector('.swrap').insertAdjacentHTML('beforeend', '<div class="hpill">' + A11 + '</div>');
+    /* a phone's header is full: there the button joins the small icons above the clock */
+    $('full').insertAdjacentHTML('beforebegin', A11);
+  }
+  function CALM() { return KIT ? KIT.calm() : !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches); }
 
   function svg(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var I = {
@@ -290,7 +304,7 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
   var tall = 0, wide = 0, later = 0, leftAt = 0;
   function measure() {
     B.style.height = '';
-    tall = root.clientHeight; wide = root.clientWidth;
+    tall = root.clientHeight - (root.classList.contains('ax-scan') ? 88 : 0); wide = root.clientWidth;
     B.style.height = tall + 'px';
     place();
   }
@@ -316,6 +330,7 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
     M.style.paddingBottom = parseFloat(getComputedStyle(M).paddingBottom) + up + 'px';
     putH = S.clientHeight; putW = S.clientWidth;
   }
+  if (KIT) KIT.on(function () { if (wide) measure(); });
   if (window.ResizeObserver) new ResizeObserver(function () {
     var S = document.querySelector('.stage');
     if (wide && (S.clientHeight !== putH || S.clientWidth !== putW)) resized();
@@ -356,7 +371,7 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
   function finish() {
     left = 0; beat(false); to('done');
     B.classList.add('ringing'); ringing = setTimeout(function () { B.classList.remove('ringing'); goLabel(); }, RING * 1000); goLabel();
-    bell(); if (!CALM) confetti();
+    bell(); if (!CALM()) confetti();
     document.title = 'הזמן נגמר! · טיימר'; tell('הזמן נגמר');
   }
   var ringing = 0, RING = 20.25;  /* seconds: 15 rings, unless someone presses stop */
