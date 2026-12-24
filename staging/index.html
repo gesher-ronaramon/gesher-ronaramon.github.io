@@ -5824,7 +5824,7 @@ function playerHTML(g){
  const doc=new DOMParser().parseFromString(SRC,'text/html');
  doc.querySelectorAll('script:not(#app)').forEach(s=>s.remove());
  /* these styles sit after the app script, so SRC does not hold them; without them the preview and the downloaded file look different from the real game */
- ['worlds','polish'].forEach(id=>{const ws=document.getElementById(id);if(ws)doc.getElementById('app').before(doc.importNode(ws,true))});
+ ['worlds','polish','play-screens','book'].forEach(id=>{const ws=document.getElementById(id);if(ws)doc.getElementById('app').before(doc.importNode(ws,true))});
  const sc=doc.createElement('script');sc.id='emb';sc.type='application/json';sc.textContent=JSON.stringify(g).replace(/</g,'\\u003c');doc.head.append(sc);
  const t=doc.querySelector('title');if(t)t.textContent=g.title||'משחק';
  return '<!DOCTYPE html>\n'+doc.documentElement.outerHTML;
@@ -7111,7 +7111,7 @@ const dark=c=>{const m=/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(c||'').trim(
 function applyLook(pl,g){
  const th=THEMES[g.theme]||THEMES.fun;
  pl.className=`t-${g.theme} f-${g.font||'rubik'}${g.pattern?' pat-'+g.pattern:''}${g.showTitle===false?' no-title':''}${g.showBar===false?' no-bar':''}${document.body.classList.contains('pv')?' in-pv':''}`;
- const art=BGART[g.bgArt],bg=g.cBg||(art?art.bg:th.bg),pc=g.cCard||th.pc;
+ const art=BGART[g.bgArt];if((art||safeSrc(g.bgImg))&&!dark(g.cBg||(art?art.bg:th.bg))&&g.theme!=='hc')pl.classList.add('on-art');const bg=g.cBg||(art?art.bg:th.bg),pc=g.cCard||th.pc;
  const ink=g.cInk||(dark(pc)?(dark(th.pc)?th.ink:'#ffffff'):(dark(th.ink)?th.ink:'#26323a'));
  const hink=dark(bg)?(!g.cBg&&th.hink?th.hink:'#ffffff'):(g.cInk&&dark(g.cInk)?g.cInk:(dark(th.ink)?th.ink:'#26323a'));
  const flat=g.depth==='flat'||(g.depth!=='3d'&&th.flat);
@@ -7141,7 +7141,8 @@ const colr=(g,o,i)=>g.colorMode==='item'?(o.color||P[i%P.length]):g.colorMode===
 const cAttr=c=>c?`style="--c:${esc(c)}"`:'';
 const face=(o,txt=true)=>{const s=safeSrc(o.img);const vis=isSym(s)?symImg(o,'em',o.text||''):s?`<img src="${esc(s)}" alt="${esc(o.text||'')}" draggable="false">${vbadge(s)}`:o.emoji?`<span class="em">${esc(o.emoji)}</span>`:'';const showT=txt&&o.text&&(!vis||!S.g||S.g.showText!==false);const tx=showT?`<span class="tx">${esc(o.text)}</span>`:'';return `<div class="fc ${vis?'':'only'}">${vis}${tx}</div>`};
 const praise=()=>{const l=String(S.g.praise||'').split(/[,،]/).map(s=>s.trim()).filter(Boolean);return l.length?l[Math.floor(Math.random()*l.length)]:['יופי!','כל הכבוד!','מצוין!','נכון!','בדיוק!','איזה יופי!'][Math.floor(Math.random()*6)]};
-function bubble(m,ok){const b=document.createElement('div');b.className='bub'+(ok?' ok':'');b.textContent=m;$('#play').append(b);setTimeout(()=>b.remove(),1250)}
+/* a short word to the child stands on the instruction line, so it never hides the question or the picture; a longer one stays long enough to be read */
+function bubble(m,ok){document.querySelectorAll('#play>.bub').forEach(x=>x.remove());const b=document.createElement('div'),p=$('#pinw'),a=(p&&p.getClientRects().length?p:$('#play .ph')||$('#play')).getBoundingClientRect(),z=+getComputedStyle(document.documentElement).getPropertyValue('--az')||1,ms=Math.max(1250,650+String(m).length*60);b.className='bub'+(ok?' ok':'');b.textContent=m;b.style.setProperty('--bt',(p&&p.getClientRects().length?a.top+a.height/2:a.bottom+30)/z+'px');b.style.animationDuration=ms+'ms';$('#play').append(b);if(p)p.classList.add('hush');setTimeout(()=>{b.remove();if(p&&!$('#play>.bub'))p.classList.remove('hush')},ms+50)}
 function prog(){const i=$('#pbar'),n=S.all||S.total;i&&(i.style.width=(n?Math.min(100,((S.off||0)+S.done)/n*100):0)+'%')}
 function burst(el,n,cols,glyph){try{if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const g=S.g;if(g&&(g.theme==='calm'||g.confetti===false))return;const host=$('#play');if(!host||host.hidden)return;const r=el.getBoundingClientRect();if(!r.width)return;const cx=r.left+r.width/2,cy=r.top+r.height/2,C=cols||P;
  for(let i=0;i<(n||10);i++){const d=document.createElement('i');d.className='fxp'+(glyph&&i%4===0?' fxg':'');const a=Math.PI*2*i/(n||10)+Math.random()*.6,dist=(r.width*.55+30)+Math.random()*(r.width*.5+30);
@@ -7344,9 +7345,9 @@ function win(extra=''){
   const w=document.createElement('div');w.className='win';
   const top=g.sticker?`<div class="stk">${esc(g.sticker)}</div>`:`<div class="stars">${[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'':'dim'}"`)).join('')}</div>`;
   const rank=S.team?S.team.map(n=>[n,S.pts[n]||0]).sort((a,b)=>b[1]-a[1]):null,best=rank&&rank[0][1],wins=rank?rank.filter(r=>r[1]===best).map(r=>r[0]):[];
-  w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-other>שחקנים אחרים</button><button class="btn w" data-exit>סיום</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="row"><button class="btn g" data-again>${ic('rst')}לשחק שוב</button>${(META.students||[]).length||g.levels?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}<button class="btn w" data-exit>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</button></div></div>`;
+  w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-exit>סיום</button><button class="btn w" data-other>שחקנים אחרים</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="row"><button class="btn g" data-again>${ic('rst')}לשחק שוב</button><button class="btn w" data-exit>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</button>${(META.students||[]).length||g.levels?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}</div></div>`;
   $('#play').append(w);embedTell('done');playFocus(w.querySelector('.wc'));
-  if(g.confetti&&g.theme!=='calm'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=P[i%8];c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.4)+'s';$('#play').append(c);setTimeout(()=>c.remove(),4200)}}
+  if(g.confetti&&g.theme!=='calm'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=P[i%8];c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.4)+'s';w.prepend(c);setTimeout(()=>c.remove(),4200)}}
   say(S.team?(wins.length>1?'תיקו!':wins[0]+' ניצח!'):(S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'));
  },450);
 }
@@ -7489,7 +7490,7 @@ function sortWorld(g,st){
   const minS=H<330?46:small?52:60;if(best<minS){best=minS;cols=Math.max(1,Math.floor(usW*.86/wf/minS))}
   root.style.setProperty('--s',best.toFixed(1)+'px');$('#play').style.setProperty('--s',best.toFixed(1)+'px');root.style.setProperty('--bw',bw.toFixed(1)+'px');root.style.setProperty('--bh',bh.toFixed(1)+'px');root.style.setProperty('--gap',gap+'px');root.style.setProperty('--foot',foot+'px');bks.style.gridTemplateColumns=`repeat(${bc},var(--bw))`;
   const rows=[];order.forEach((it,i)=>{const q=Math.floor(i/cols);if(!rows[q]){rows[q]=document.createElement('div');rows[q].className='shr'}rows[q].append(slots[it.id])});
-  shf.textContent='';shf.append(...rows);shf.style.maxWidth=Math.min(usW,Math.max(cols*best*1.75*(words?1.3:1),usW*.6))+'px';bks.querySelectorAll('.bk').forEach((b,i)=>{b.classList.toggle('up',Math.floor(i/bc)<br-1);pile(b)});if(bks.firstElementChild)$('#play').style.setProperty('--bubt',Math.round((shf.getBoundingClientRect().bottom+bks.getBoundingClientRect().top+bh*.36)/2)+'px')};
+  shf.textContent='';shf.append(...rows);shf.style.maxWidth=Math.min(usW,Math.max(cols*best*1.75*(words?1.3:1),usW*.6))+'px';bks.querySelectorAll('.bk').forEach((b,i)=>{b.classList.toggle('up',Math.floor(i/bc)<br-1);pile(b)});};
  fit();if(window.ResizeObserver){let w0=st.clientWidth,h0=st.clientHeight;const ro=new ResizeObserver(()=>{if(st.clientWidth===w0&&st.clientHeight===h0)return;w0=st.clientWidth;h0=st.clientHeight;fit()});ro.observe(st);S.ro=ro}
  const react=(b,cls,ms)=>{b.classList.remove('land','nope','hop','openb');void b.offsetWidth;b.classList.add(cls);setTimeout(()=>b.classList.remove(cls),ms)};
  const mouth=(b,el)=>{const r=b.querySelector('.cbd').getBoundingClientRect(),s=parseFloat(root.style.getPropertyValue('--s'))*.86;return {left:r.left+r.width/2-s/2,top:r.top-s*.35,width:s,height:s}};
@@ -8810,7 +8811,6 @@ html body #play #stage .srt .dt.over{box-shadow:none!important}
 .wfly .wl2{display:none}
 @media(min-width:700px){html body.wplay #play #stage .tray{padding-inline:56px}}
 
-#play .wfull~.bub{top:var(--bubt,50%)}
 </style>
 <style id="polish">
 /* nav: always show what each tab is */
@@ -9545,7 +9545,27 @@ html.mopen body :is(.site-feedback,.fb-tip),html body.playing :is(.site-feedback
 function upd(){var m=c.scrollWidth-c.clientWidth,x=Math.abs(c.scrollLeft);w.classList.toggle('at-start',x<4);w.classList.toggle('at-end',x>m-4);w.classList.toggle('no-scroll',m<4)}
 c.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);new MutationObserver(upd).observe(c,{childList:true});
 c.addEventListener('wheel',function(e){if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||c.scrollWidth<=c.clientWidth)return;e.preventDefault();c.scrollBy({left:-e.deltaY,behavior:'auto'})},{passive:false});
-w.addEventListener('click',function(e){var b=e.target.closest('[data-tcs]');if(b)c.scrollBy({left:+b.dataset.tcs,behavior:'smooth'})});setTimeout(upd,500)})();</script><style id="book">
+w.addEventListener('click',function(e){var b=e.target.closest('[data-tcs]');if(b)c.scrollBy({left:+b.dataset.tcs,behavior:'smooth'})});setTimeout(upd,500)})();</script><style id="play-screens">
+/* the screens inside a game. Lives before the book; playerHTML copies it to the preview and to downloaded games */
+html body #play .bub{top:var(--bt,40%);width:max-content;max-width:calc(100% - 24px);white-space:normal;text-align:center;text-wrap:balance;line-height:1.25}
+html body #pinw{transition:opacity .15s}html body #pinw.hush{opacity:0}
+/* end screen: play again and finish side by side and equal, another student under them, and the teacher's settings as a quiet last line */
+html body #play .wc .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:420px;margin:18px auto 0}
+html body #play .wc .row .btn{width:100%;margin:0;min-width:0;justify-content:center;padding-inline:10px;min-height:60px}
+html body #play .wc .row [data-other]{grid-column:1/-1}
+html body #play .wc .row [data-gset]{grid-column:1/-1;justify-self:center;width:auto;min-height:44px;padding:0 14px;background:none;border:0;box-shadow:none;color:inherit;opacity:.75;font-size:15px}
+html body #play .wc .row [data-gset]:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+html body #play .win>.wc{position:relative;z-index:1}html body #play .win>.cf{z-index:0}
+/* the end card never runs off the screen; a phone on its side gets the praise and the buttons beside each other */
+html body #play .win{overflow:auto}html body #play .win>.wc{margin:auto}
+@media (max-height:520px) and (min-width:560px){html body #play .wc{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:center;max-width:720px;padding:16px 24px}html body #play .wc>*{grid-column:1;margin-block:2px}html body #play .wc>.row{grid-column:2;grid-row:1/9;margin:0;width:100%;align-self:center}html body #play .wc .stars svg{width:52px;height:52px}html body #play .wc .stk{font-size:60px;line-height:1.1}html body #play .wc h2{font-size:26px}}
+html body #play .podium .sav{display:grid;place-items:center;opacity:1;transform:none}
+/* over a drawn wallpaper the question and the game's name stand on a soft plate, like the instruction does */
+html body #play.on-art .qz>.qt,html body #play.on-art .qz>.clab{width:fit-content;max-width:100%;padding:8px 22px;border-radius:22px;background:color-mix(in srgb,var(--pbg) 22%,rgba(255,255,255,.86))}
+html body #play .qz>.mq{flex-wrap:nowrap;white-space:nowrap;gap:0;column-gap:.25em}html body #play .mq .blank{min-width:2em}
+html body #play.on-art .ph{background:linear-gradient(rgba(255,255,255,.72) 60%,rgba(255,255,255,0))}
+</style>
+<style id="book">
 /* DESIGN.md: one design language. This layer holds its tokens and brings the stragglers in line. Keep it last. */
 :root{--r-surface:22px;--r-button:16px;--r-button-sm:13px;--r-control:12px;--r-pill:99px;--hit:44px;--hit-child:56px;
 --fs-page:52px;--fs-section:26px;--fs-dialog:22px;--fs-card:19px;--fs-body:16px;--fs-small-button:15px;--fs-note:14px;--fs-tag:13px;
