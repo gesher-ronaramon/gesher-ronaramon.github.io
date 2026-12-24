@@ -8546,6 +8546,10 @@ body.pwide .panel{width:480px}
 .present .ptop .w:not(.px):not(.on):hover{background:rgba(20,30,38,.62)!important}
 .present .ptop .w.px{margin-inline-end:8px}
 @media(max-width:700px){.present .ptop .w .pl{display:none}.present .ptop .w:not(.px){width:46px!important;padding:0!important;justify-content:center}.present .ptop{gap:6px}}
+/* phone editor bar: the deck name needs room, so printing moves out (it stays on the deck card menu) and the buttons share one height */
+@media(max-width:700px){#printb{display:none!important}#deckName{flex:1 1 0!important;min-width:0!important;text-overflow:ellipsis;font-size:16px!important;padding-inline:4px!important}#saveb,#play{height:40px!important;min-height:40px!important}}
+/* no orphan card: when three columns would leave one card alone, an even count sits in two columns */
+@media(min-width:701px){.wz-parts:has(>:nth-child(3n+1):nth-child(even):last-child){grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin-inline:auto}}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
