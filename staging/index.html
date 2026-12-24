@@ -2716,6 +2716,40 @@ html body #play[data-game="more"] #stage .cmpb{min-height:min(var(--cw),46vh/var
  #play[data-game="listen"] .bigsay{padding-block:4px;padding-inline:6px 18px;font-size:18px}#play[data-game="listen"] .bigsay .i{width:44px;height:44px;padding:9px}
  .vwait .vcount{font-size:28px;padding:8px 20px}.vwait .vcount .i{width:32px;height:32px}
 }
+/* the blue cloth shares its name with the balloon sky, and must not take its height */
+.plt.sky{flex:none;min-height:0;overflow:visible}
+/* healthy plate: the count is shown at the bin. Each food that must leave has an empty place there, and lands in it */
+#play[data-game="plate"] .plq{--pw:min(540px,88vw/var(--az,1),max(42vh/var(--az,1),100vh/var(--az,1) - 380px))}
+#play[data-game="plate"] .pf{touch-action:none}
+.pf.dragging,.mlf.dragging{z-index:9;pointer-events:none;transition:none;animation:none}
+.plt:has(.dragging){z-index:2}
+#play .plbin{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;margin-top:8px;filter:none;font-size:46px;border-radius:22px;transition:background .15s}
+#play .plbin.over{background:rgba(255,255,255,.7)}
+.plbin i{width:52px;height:52px;box-sizing:border-box;display:grid;place-items:center;border:3px dashed rgba(60,80,95,.45);border-radius:50%;background:rgba(255,255,255,.6);font-style:normal}
+.plbin i.on{border:3px solid var(--good);background:#fff;animation:popin .35s .35s backwards}
+.plbin i .fc{padding:4px;background:none;border:0;box-shadow:none}.plbin i .fc .em{font-size:28px}.plbin i img{max-width:100%;max-height:100%;object-fit:contain}
+.plbin small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* build a meal: each part shows its group's picture until food lands on it, the food lands big and under the name, and nothing moves while playing */
+#play[data-game="meal"] .mlq{--pw:min(520px,88vw/var(--az,1),max(42vh/var(--az,1),100vh/var(--az,1) - 400px))}
+.mll{inset-inline:11%;top:11%;font-size:max(16px,calc(var(--pw)*.044));line-height:1.1;text-wrap:balance}
+.mld{inset:32% 8% 8%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 calc(var(--pw)*.012)}
+.mld>i{font-style:normal;font-size:calc(var(--pw)*.13);line-height:1.1;opacity:.3}.mlw.has .mld>i{display:none}
+.mld .mli{position:static;width:var(--mi);height:var(--mi);aspect-ratio:auto;transform:rotate(var(--r));animation:mlIn2 .35s}
+.mld .mli .em{font-size:calc(var(--mi)*.8)}
+@keyframes mlIn2{from{transform:translateY(-40px) scale(1.3);opacity:0}}
+.mlp{--mi:calc(var(--pw)*.14)}.mlp.p1{--mi:calc(var(--pw)*.18)}.mlp.p3{--mi:calc(var(--pw)*.105)}.n4 .mll{top:9%}
+.mlw.over{background:#eefbe2;box-shadow:0 0 0 5px var(--wc)}
+#play .mltray{--mf:clamp(64px,calc(var(--pw)*.18),92px);margin-top:14px;padding:12px;box-sizing:content-box;width:calc((var(--mf) + 12px)*var(--md) - 12px);max-width:calc(100vw/var(--az,1) - 60px);gap:12px;border-radius:22px;background:rgba(255,255,255,.62);border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(60,80,110,.1)}
+#play .mlf{width:var(--mf);height:var(--mf);border-radius:16px;touch-action:none}#play .mlf .em{font-size:calc(var(--mf)*.62)}
+.mlf.gone{visibility:hidden}
+@media(max-width:700px) and (orientation:portrait){#play .mltray{--mf:min(76px,calc((100vw/var(--az,1) - 60px - 12px*(var(--mp) - 1))/var(--mp)));width:calc((var(--mf) + 12px)*var(--mp) - 12px)}#play[data-game="meal"] .mlq{--pw:min(88vw/var(--az,1),max(36vh/var(--az,1),100vh/var(--az,1) - 440px))}}
+@media(max-height:520px){#play[data-game="meal"] .mlq,#play[data-game="plate"] .plt{flex-direction:row;justify-content:center;gap:20px}
+ #play[data-game="meal"] .mlq{--pw:min(300px,max(150px,100vh/var(--az,1) - var(--used,182px)))}#play[data-game="plate"] .plq{--pw:min(300px,max(150px,100vh/var(--az,1) - var(--used,182px) - 46px))}
+ #play:has(.pfocus){--used:212px}#play .pfocus{padding:4px 14px;font-size:16px;line-height:1.25;margin-bottom:0}.mll{font-size:12px;white-space:nowrap}.mld{inset-block:30% 4%}
+ .n4 .mll{top:7%}.n3 .mll{inset-inline:0;top:13%;letter-spacing:-.02em}.mlp.n3 .mlw:nth-child(n){border-radius:38%}.mlp.n3 .mlw:nth-child(1){left:4%;top:12%;width:45%;height:38%}.mlp.n3 .mlw:nth-child(2){left:51%;top:12%;width:45%;height:38%}
+ #play[data-game="plate"] .plt{display:flex;align-items:center;padding:10px 18px}#play .plbin{flex-wrap:wrap;max-width:150px;margin:0;font-size:40px}#play .plbin i{width:44px;height:44px}
+ #play .mltray{--mf:64px;margin:0;width:calc(76px*3 - 12px)}}
+@media(prefers-reduced-motion:reduce){.mld .mli,.plbin i.on{animation:none}}
 </style>
 <script src="site-menu.js"></script>
 <script id="guard">
@@ -4415,7 +4449,9 @@ const PLATES=[
  {tbl:'mint',r:{t:'r',x:26,y:26,w:48,h:48},svg:id=>`<svg viewBox="0 0 100 100" class="plsvg" aria-hidden="true"><rect x="10" y="12" width="86" height="86" rx="20" fill="#0003"/><rect x="6" y="6" width="88" height="88" rx="20" fill="#ff9ec0" stroke="#f06b9b" stroke-width="1.2"/><rect x="15" y="15" width="70" height="70" rx="13" fill="#fff" stroke="#ffc9dc" stroke-width="1.6"/><rect x="15" y="15" width="70" height="70" rx="13" fill="none" stroke="#fff0f5" stroke-width="3" opacity=".8"/><path d="M14 30a16 16 0 0 1 14-15" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".9"/></svg>`},
  {tbl:'sky',r:{t:'e',cx:50,cy:50,rx:30,ry:18},svg:id=>`<svg viewBox="0 0 100 100" class="plsvg" aria-hidden="true"><defs><linearGradient id="a${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde4ec"/></linearGradient></defs><ellipse cx="53" cy="58" rx="48" ry="35" fill="#0003"/><ellipse cx="50" cy="52" rx="48" ry="35" fill="url(#a${id})" stroke="#c9d2dc" stroke-width="1"/><ellipse cx="50" cy="52" rx="42" ry="29" fill="none" stroke="#2f8fe0" stroke-width="2.2"/><ellipse cx="50" cy="52" rx="37" ry="25" fill="#fff" stroke="#e1e8ef" stroke-width="1.2"/><path d="M14 42a40 28 0 0 1 22-16" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>`}
 ];
-function plateSpots(pl,n,fs){const R=pl.r,out=[],md=fs*.8;
+/* several tries, and the one where the foods stand farthest apart is used, so no food hides another */
+function plateSpots(pl,n,fs){let best=null,bd=-1;for(let k=0;k<60;k++){const o=plateTry(pl,n,fs);let d=999;for(let i=0;i<n;i++)for(let j=0;j<i;j++)d=Math.min(d,Math.hypot(o[i].x-o[j].x,o[i].y-o[j].y));if(d>bd){bd=d;best=o}if(d>=fs*.95)break}return best}
+function plateTry(pl,n,fs){const R=pl.r,out=[],md=fs*.95;
  const sample=k=>{const a=Math.random()*6.283,d=Math.sqrt(Math.random());
   if(R.t==='c')return[R.cx+Math.cos(a)*d*R.r,R.cy+Math.sin(a)*d*R.r];
   if(R.t==='r')return[R.x+Math.random()*R.w,R.y+Math.random()*R.h];
@@ -7324,6 +7360,14 @@ function begin(lv,who,team){
 WZC.stages=['כמה סיבובים',[[1,'הכול יחד'],[2,'2'],[3,'3'],[4,'4'],[5,'5']]];WZT.shadow=['stages'];WZH.stages='התמונות מתחלקות בין הסיבובים, וכל סיבוב מציג תמונות אחרות. בכל סיבוב יש לפחות 2 תמונות.';
 const stagesOf=(g,n)=>g.type==='shadow'?Math.max(1,Math.min(+g.stages||1,Math.floor(n/2))):1;
 const stageNote=(g,tag)=>{const n=g.items.filter(hasVis).length,k=stagesOf(g,n);return (+g.stages||1)>k?`<${tag} class="${tag==='p'?'hint':'wz-lim'}">יש כרגע ${n} תמונות, ולכן ${k<2?'הן יוצגו יחד':'יהיו '+k+' סיבובים'}. כדי להוסיף סיבובים צריך עוד תמונות.</${tag}>`:''};
+/* drag for games that also work with a press: the thing itself follows the finger, and drop() gets it with the target under it (or null) */
+function dragTo(host,sel,over,drop){host.addEventListener('pointerdown',e=>{const el=e.target.closest(sel);if(!el||e.button>0)return;const x=e.clientX,y=e.clientY,z=+getComputedStyle(document.body).zoom||1;let on=false,t=null;
+ const mv=ev=>{if(ev.pointerId!==e.pointerId)return;const dx=ev.clientX-x,dy=ev.clientY-y;if(!on&&Math.hypot(dx,dy)>10){on=true;el.classList.add('dragging');sfx('tap')}if(!on)return;
+  el.style.translate=`${dx/z}px ${dy/z}px`;const q=document.elementFromPoint(ev.clientX,ev.clientY),n=q&&q.closest(over);if(n!==t){t&&t.classList.remove('over');t=n;t&&t.classList.add('over')}};
+ const up=ev=>{if(ev.pointerId!==e.pointerId)return;['pointermove','pointerup','pointercancel'].forEach(k=>window.removeEventListener(k,k==='pointermove'?mv:up));t&&t.classList.remove('over');if(!on)return;
+  const sw=c=>{c.stopPropagation();c.preventDefault()};window.addEventListener('click',sw,true);setTimeout(()=>window.removeEventListener('click',sw,true),50);
+  el.classList.remove('dragging');el.style.translate='';if(ev.type==='pointerup'&&el.isConnected)drop(el,t,ev)};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)})}
 /* tiles: answers that are all pictures stand side by side as big squares (CSS: #play-types). Long words keep the full-width rows */
 const tilesCls=a=>a.every(hasVis)&&!(a.length===3&&a.some(o=>/[^\s-]{9,}/.test(o.text||'')))?` tiles t${a.length}`:'';
 /* the question changes while playing: it is shown once, in the line at the top, and the speaker beside it reads it */
@@ -7963,15 +8007,18 @@ const ENG={
    const foods=shuffle([...pb,...pg]),n=foods.length;
    const fs0=n<=3?30:n<=4?27:n<=5?24:n<=6?22:n<=7?20:n<=8?19:n<=10?17:15,fs=pl.r.t==='m'?fs0*.85:fs0;
    const pts=plateSpots(pl,n,fs),idx=foods.map((_,i)=>i).sort((a,b)=>pts[a].y-pts[b].y);let left=pb.length;
-   st.innerHTML=`<div class="qz plq">${ownAsk(g,g.plateQ||g.instr||'הוציאו מהצלחת את מה שלא בריא')}<div class="pllf" id="pllf" aria-live="polite"></div><div class="plt ${pl.tbl}"><div class="plw" id="plw">${pl.svg(ri+'x'+Math.floor(Math.random()*9999))}${idx.map(i=>{const f=foods[i],q=pts[i];return `<button class="pf" data-k="${f.id}" data-ok="${+f.ok?1:0}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--r:${q.r}deg;--s:${q.s};--fs:${fs.toFixed(1)}" aria-label="${esc(f.text||'מאכל')}">${face(f,false)}</button>`}).join('')}</div><div class="plbin" id="plbin" aria-hidden="true">🗑️</div></div></div>`;
-   const upd=()=>{const el=$('#pllf');if(el)el.innerHTML=left>0?`נשארו להוציא: <b>${left}</b>`:'<b>✓ הצלחת בריאה!</b>'};upd();
+   st.innerHTML=`<div class="qz plq">${ownAsk(g,g.plateQ||g.instr||'הוציאו מהצלחת את מה שלא בריא')}<div class="plt ${pl.tbl}"><div class="plw" id="plw">${pl.svg(ri+'x'+Math.floor(Math.random()*9999))}${idx.map(i=>{const f=foods[i],q=pts[i];return `<button class="pf" data-k="${f.id}" data-ok="${+f.ok?1:0}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--r:${q.r}deg;--s:${q.s};--fs:${fs.toFixed(1)}" aria-label="${esc(f.text||'מאכל')}">${face(f,false)}</button>`}).join('')}</div><div class="plbin" id="plbin"><span aria-hidden="true">🗑️</span>${'<i aria-hidden="true"></i>'.repeat(left)}<small id="pllf" aria-live="polite"></small></div></div></div>`;
+   const upd=()=>{const el=$('#pllf');if(el)el.textContent=left>0?`נשארו להוציא: ${left}`:'הצלחת בריאה!'};upd();
    if(g.speak&&ri>0)say(g.plateQ||g.instr||'הוציאו מהצלחת את מה שלא בריא');
    const s={busy:false};
-   $('#plw').onclick=e=>{const b=e.target.closest('.pf');if(!b||b.classList.contains('out')||s.busy)return;
+   /* a press takes the food out, and so does dragging it off the plate */
+   const out=b=>{if(!b||b.classList.contains('out')||s.busy)return;
     if(b.dataset.ok==='1'){S.mist++;sfx('no');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');{const f=its.find(x=>x.id===b.dataset.k);bubble('זה מאכל בריא, הוא נשאר בצלחת');if(f&&f.text)say(f.text+' הוא מאכל בריא, הוא נשאר בצלחת')}return}
-    sfx('flip');b.classList.add('out');const bin=$('#plbin');if(bin){bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump')}
+    sfx('flip');b.classList.add('out');const bin=$('#plbin');if(bin){bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump');const h=bin.querySelector('i:not(.on)');if(h){h.className='on';h.innerHTML=face(its.find(x=>x.id===b.dataset.k),false)}}
     const f=its.find(x=>x.id===b.dataset.k);if(f&&f.text)say(f.text);setTimeout(()=>b.remove(),700);left--;upd();
     if(left<=0){s.busy=true;setTimeout(()=>{const w=$('#plw');w&&w.classList.add('done');good(null);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})},450)}};
+   $('#plw').onclick=e=>out(e.target.closest('.pf'));
+   dragTo($('#plw'),'.pf:not(.out)','#plbin',(b,t,ev)=>{const q=$('#plw .plsvg').getBoundingClientRect();if(t||Math.hypot((ev.clientX-q.left)/q.width-.5,(ev.clientY-q.top)/q.height-.5)>.47)out(b)});
   };
   show();
  },
@@ -7982,18 +8029,19 @@ const ENG={
    const per=Math.max(1,Math.min(3,+g.mealPer||2)),n=use.length;
    const foods=shuffle(use.flatMap(c=>shuffle(by(c).slice()).slice(0,per)));
    let rm;do{rm=Math.floor(Math.random()*MEALRIM.length)}while(rm===lastRim&&MEALRIM.length>1);lastRim=rm;const rim=MEALRIM[rm];
-   st.innerHTML=`<div class="qz mlq"><div class="qt">${esc(g.mealQ||'מניחים כל מאכל בחלק הנכון של הצלחת')}</div><div class="mlp n${n}" style="--rim:${rim[0]};--rim2:${rim[1]}">${use.map((c,i)=>`<div class="mlw" data-c="${c.id}" style="--wc:${c.color||P[i%P.length]}" role="button" tabindex="0" aria-label="${esc(c.title)}"><span class="mll">${c.emoji?esc(c.emoji)+' ':''}${esc(c.title)}</span><div class="mld"></div></div>`).join('')}</div><div class="mltray" id="mltray">${foods.map(f=>`<button class="mlf" data-k="${f.id}" data-c="${f.col}" aria-label="${esc(f.text||'מאכל')}">${face(f,false)}</button>`).join('')}</div></div>`;
-   let sel=null,left=foods.length;const cnt={};
+   st.innerHTML=`<div class="qz mlq">${g.mealQ?ownAsk(g,g.mealQ):''}<div class="mlp n${n} p${per}" style="--rim:${rim[0]};--rim2:${rim[1]}">${use.map((c,i)=>`<div class="mlw" data-c="${c.id}" style="--wc:${c.color||P[i%P.length]}" role="button" tabindex="0" aria-label="${esc(c.title)}"><span class="mll">${esc(c.title)}</span><div class="mld">${c.emoji?`<i aria-hidden="true">${esc(c.emoji)}</i>`:''}</div></div>`).join('')}</div><div class="mltray" id="mltray" style="--mp:${foods.length>4?Math.ceil(foods.length/2):foods.length};--md:${foods.length>8?Math.ceil(foods.length/2):foods.length}">${foods.map(f=>`<button class="mlf" data-k="${f.id}" data-c="${f.col}" aria-label="${esc(f.text||'מאכל')}">${face(f,false)}</button>`).join('')}</div></div>`;
+   let sel=null,left=foods.length;
    const sayFood=b=>{const f=g.items.find(x=>x.id===b.dataset.k);if(f&&f.text)say(f.text)};
-   st.querySelector('.mlq').onclick=e=>{
-    const fb=e.target.closest('.mlf');
-    if(fb){st.querySelectorAll('.mlf.sel').forEach(x=>x.classList.remove('sel'));sel=fb===sel?null:fb;if(sel){sel.classList.add('sel');sfx('tap');sayFood(sel)}return}
-    const w=e.target.closest('.mlw');if(!w||!sel)return;
+   const put=(sel,w)=>{
     if(sel.dataset.c!==w.dataset.c){S.mist++;sfx('no');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');{const f=g.items.find(x=>x.id===sel.dataset.k),c=use.find(x=>x.id===f.col);bubble('לא כאן. נסו חלק אחר בצלחת');if(f&&f.text&&c&&c.title)say(f.text+' שייך ל'+c.title)}return}
-    const k=cnt[w.dataset.c]=(cnt[w.dataset.c]||0)+1,d=w.querySelector('.mld'),el=document.createElement('span');el.className='mli';
-    el.style.cssText=`left:${18+((k-1)%3)*30+Math.random()*8}%;top:${26+Math.floor((k-1)/3)*30+Math.random()*8}%;--r:${Math.round(Math.random()*30-15)}deg`;el.innerHTML=sel.innerHTML;d.append(el);
-    sel.remove();sel=null;left--;sfx('ok');
+    const d=w.querySelector('.mld'),el=document.createElement('span');el.className='mli';w.classList.add('has');
+    el.style.cssText=`--r:${Math.round(Math.random()*24-12)}deg`;el.innerHTML=sel.innerHTML;d.append(el);
+    sel.classList.remove('sel');sel.classList.add('gone');sel.disabled=true;left--;sfx('ok');
     if(left<=0){setTimeout(()=>{good(null);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})},350)}};
+   const q=st.querySelector('.mlq'),pick=b=>{st.querySelectorAll('.mlf.sel').forEach(x=>x.classList.remove('sel'));sel=b;if(b){b.classList.add('sel');sfx('tap');sayFood(b)}};
+   q.onclick=e=>{const fb=e.target.closest('.mlf');if(fb)return pick(fb===sel?null:fb);const w=e.target.closest('.mlw');if(!w||!sel)return;const b=sel;put(b,w);if(b.disabled)sel=null};
+   q.onkeydown=e=>{const w=(e.key==='Enter'||e.key===' ')&&e.target.closest('.mlw');if(w){e.preventDefault();w.click()}};
+   dragTo(q,'.mlf','.mlw',(b,w)=>{if(!w)return;pick(null);put(b,w)});
   };
   show();
  },
