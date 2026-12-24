@@ -5204,6 +5204,8 @@ function qm(t){ return '<span class="qm" tabindex="0" role="note" aria-label="' 
 /* the help bubble floats above everything, so a scrolling side panel or a window edge never cuts it */
 const qtip = document.createElement('div'); qtip.className = 'qtip'; qtip.setAttribute('aria-hidden', 'true');
 let qOn = null;
+/* while a bubble is open: if its "?" is redrawn, removed or folded away, no mouseout ever comes, so close it here */
+const qWatch = new MutationObserver(() => { if (qOn && !qOn.getClientRects().length) qHide(); });
 function qShow(q){
   if (!qtip.isConnected) document.body.appendChild(qtip);
   qOn = q; qtip.textContent = q.dataset.tip; qtip.classList.remove('on', 'up');
@@ -5213,9 +5215,11 @@ function qShow(q){
   const h = qtip.offsetHeight, below = r.bottom + 8 + h < innerHeight - 8;
   qtip.style.top = (below ? r.bottom + 8 : Math.max(8, r.top - 8 - h)) + 'px'; qtip.classList.toggle('up', !below);
   qtip.style.setProperty('--ax', Math.max(12, Math.min(W - 12, r.left + r.width / 2 - x)) + 'px');
-  requestAnimationFrame(() => qtip.classList.add('on'));
+  qWatch.observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['class', 'style', 'hidden'] });
+  /* the mouse may already have left by the next frame */
+  requestAnimationFrame(() => { if (qOn === q) qtip.classList.add('on'); });
 }
-function qHide(){ qOn = null; qtip.classList.remove('on'); document.querySelectorAll('.qm.show').forEach(n => n.classList.remove('show')); }
+function qHide(){ qOn = null; qWatch.disconnect(); qtip.classList.remove('on'); document.querySelectorAll('.qm.show').forEach(n => n.classList.remove('show')); }
 document.addEventListener('click', e => {
   const q = e.target.closest('.qm');
   document.querySelectorAll('.qm.show').forEach(n => { if (n !== q) n.classList.remove('show'); });
