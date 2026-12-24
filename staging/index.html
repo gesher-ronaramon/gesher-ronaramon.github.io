@@ -7311,7 +7311,7 @@ function begin(lv,who,team){
  $('.win')&&$('.win').remove();
  $('#play').classList.remove('pre');$('#pinw').hidden=false;$('#pinw').classList.toggle('in-game',g.type==='listen');$('#pin').textContent=g.instr;
  $('#pst').textContent=[who,g.levels&&SCORED(g.type)?LV[lv]:''].filter(Boolean).join(' · ');
- const st=$('#stage');st.onclick=null;st.style.removeProperty('--is');S.world='';S.gr=null;st.classList.remove('wfull','n4s');document.body.classList.remove('wplay');
+ const st=$('#stage');st.onclick=null;growBy(1);grownFor=null;S.world='';S.gr=null;st.classList.remove('wfull','n4s');document.body.classList.remove('wplay');
  teamBar(true);
  runGame(g,st);
  setupWait(g,st);
@@ -7426,7 +7426,7 @@ $('#play').addEventListener('pointerdown',e=>{
   if(ly<b.top+z)v=-Math.ceil((b.top+z-ly)/z*16);else if(ly>b.bottom-z)v=Math.ceil((ly-(b.bottom-z))/z*16);
   if(v&&((v<0&&st.scrollTop>0)||(v>0&&st.scrollTop+st.clientHeight<st.scrollHeight))){st.scrollTop+=v;hit();raf=requestAnimationFrame(auto)}};
  const mv=ev=>{lx=ev.clientX;ly=ev.clientY;if(gh&&!raf)raf=requestAnimationFrame(auto);const dx=ev.clientX-sx,dy=ev.clientY-sy;
-  if(!gh&&Math.hypot(dx,dy)>8){gh=it.cloneNode(true);gh.classList.remove('sel','shake','popin');gh.classList.add('ghost');gh.style.setProperty('--is',getComputedStyle(it).getPropertyValue('--is')||1);Object.assign(gh.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});$('#play').append(gh);it.classList.add('lift');unsel();if(S.world){gh.classList.add('wghost');wfx('pick')}}
+  if(!gh&&Math.hypot(dx,dy)>8){gh=it.cloneNode(true);gh.classList.remove('sel','shake','popin');gh.classList.add('ghost');const gc=getComputedStyle(it);['--is','--fs','--big'].forEach(p=>gh.style.setProperty(p,gc.getPropertyValue(p)||1));gh.style.fontSize=gc.fontSize;Object.assign(gh.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});$('#play').append(gh);it.classList.add('lift');unsel();if(S.world){gh.classList.add('wghost');wfx('pick')}}
   if(gh){if(S.world){tilt=tilt*.8+Math.max(-16,Math.min(16,(ev.clientX-px)*1.6))*.2;px=ev.clientX;gh.style.transform=`translate(${dx}px,${dy}px) rotate(${tilt.toFixed(1)}deg) scale(1.14)`}else gh.style.transform=`translate(${dx}px,${dy}px) rotate(-2deg) scale(1.05)`;const t=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.dt');if(t!==over){over&&over.classList.remove('over');over=t;t&&t.classList.add('over')}}};
  const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);raf&&cancelAnimationFrame(raf);raf=0;
   over&&over.classList.remove('over');
@@ -7442,22 +7442,59 @@ $('#play').addEventListener('keydown',e=>{
  const t=e.target.closest('#stage .dt');if(t&&S.sel){e.preventDefault();const el=S.sel;unsel();S.drop(el,t)}
 });
 
+/* a big screen: the game grows to use the room, but never so much that something has to be scrolled to; on a small one it shrinks a little before it scrolls. Types in GROWS also never leave one card alone on the last row */
+const GROWS=new Set(['order','match','quiz','tf','find','spell','count','flash','wheel','money','math','clock','puzzle']);
+const growMax=()=>S.g&&GROWS.has(S.g.type)&&!S.world&&innerWidth>=900&&innerHeight>=640?1.5:1;
+function growBy(k){const st=$('#stage'),pl=getComputedStyle($('#play')),v=n=>parseFloat(pl.getPropertyValue(n))||1;
+ if(k===1)return ['--big','--fs','--is','font-size'].forEach(p=>st.style.removeProperty(p));
+ st.style.setProperty('--big',k);st.style.setProperty('--fs',(v('--fs')*Math.sqrt(k)).toFixed(3));st.style.setProperty('--is',(v('--is')*k).toFixed(3));st.style.fontSize=(parseFloat(pl.fontSize)*k).toFixed(2)+'px'}
+/* the narrowest width that keeps the same number of rows gives rows of equal length; if one card is still alone, the cards get a little narrower so one more fits in a row */
+function evenRows(box){
+ if(!box||!box.isConnected)return;const kids=[...box.children].filter(e=>e.offsetWidth);box.classList.remove('cw');box.style.removeProperty('--cw');box.style.removeProperty('max-width');if(kids.length<3)return;
+ const rows=()=>{const m=new Map;kids.forEach(e=>{const t=Math.round(e.offsetTop/6);let k=[...m.keys()].find(x=>Math.abs(x-t)<=1);if(k==null)k=t;m.set(k,(m.get(k)||0)+1)});return [...m.values()]};
+ const full=box.clientWidth,cs=getComputedStyle(box),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),gap=parseFloat(cs.columnGap)||0;
+ let r=rows();if(r.length<2)return;
+ const even=()=>{const n=r.length;let lo=kids[0].offsetWidth+pad,hi=box.offsetWidth;while(hi-lo>3){const m=(lo+hi)/2;box.style.maxWidth=m+'px';rows().length<=n?hi=m:lo=m}box.style.maxWidth=Math.ceil(hi)+'px';r=rows()};
+ const all=box.matches('.slots')&&kids.length<5&&Math.floor((full-pad-gap*(kids.length-1))/kids.length)>=78;
+ if(!all)even();
+ if(all||r[r.length-1]===1&&r[0]>1){box.style.removeProperty('max-width');const c=all?kids.length:r[0]+1,w=Math.floor((full-pad-gap*(c-1))/c)-1;if(w<(box.matches('.slots,.fnd')?68:76))return;box.style.setProperty('--cw',w+'px');box.classList.add('cw');r=rows();if(r.length>1)even()}
+}
+/* the empty place already has the size of the card that will stand in it, so nothing jumps when a card lands */
+function landing(st){
+ const box=st.querySelector('.slots,.mts'),el=box&&box.querySelector('.slot,.ms');if(!el)return;
+ const h=Math.max(...[...st.querySelectorAll('.tray>.dr')].map(e=>e.offsetHeight));if(!(h>0))return;
+ const cs=getComputedStyle(el),n=el.querySelector('.sn'),num=n&&getComputedStyle(n).position!=='absolute'?n.offsetHeight+(parseFloat(cs.rowGap)||0):0;
+ box.style.setProperty('--sh',Math.ceil(h+num+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth))+'px')}
+const evenAll=()=>{const st=$('#stage');if(S.g&&GROWS.has(S.g.type)&&!S.world)st.querySelectorAll('.slots,.mts,.fnd,.cnt,.tray').forEach(evenRows);landing(st)};
+/* games without a card tray are measured here; games with one are measured by fitTray, together with the tray */
+let grownFor=null,grownBy=1;
+function growStage(again){
+ const st=$('#stage');if(!S.g||!GROWS.has(S.g.type)||S.world||!st.firstElementChild||st.querySelector('.start,[data-tray]')||$('#play').hidden)return;
+ if(again||grownFor!==S.g){grownFor=S.g;grownBy=growMax()}
+ for(let k=grownBy;;k=Math.max(.7,(Math.round(k*10)-1)/10)){growBy(k);evenAll();const el=st.firstElementChild;if(k<=.7||(k>1?st.scrollWidth<=st.clientWidth+1&&el.offsetHeight<=st.clientHeight-54:st.scrollHeight<=st.clientHeight+1)){grownBy=k;break}}
+}
+new MutationObserver(()=>growStage()).observe($('#stage')||$('#play'),{childList:true,subtree:true});
+addEventListener('resize',()=>growStage(true));
 /* draggable cards: one or two rows are always fully on screen (cards get a bit smaller if needed); from three rows the tray scrolls */
 function fitTray(tray){
  const host=$('#stage'),pz=tray.closest('.pzq'),pz0=pz&&pz.style.getPropertyValue('--pz');
  const fit=()=>{
   if(!tray.isConnected)return removeEventListener('resize',fit);
   const els=[...tray.querySelectorAll('.dr')];if(!els.length)return;
-  tray.style.position='relative';host.style.removeProperty('--is');if(pz)pz.style.setProperty('--pz',pz0);
+  tray.style.position='relative';growBy(1);host.style.removeProperty('--is');if(pz)pz.style.setProperty('--pz',pz0);
   const base=parseFloat(getComputedStyle(host).getPropertyValue('--is'))||1,piece=pz?els[0].offsetWidth:0;
   const size=k=>{if(pz)pz.style.setProperty('--pz',k<1?(piece*k).toFixed(1)+'px':pz0);else if(k<1)host.style.setProperty('--is',(base*k).toFixed(3));else host.style.removeProperty('--is')};
   const fits=()=>{
-   tray.style.maxHeight='none';
+   tray.style.maxHeight='none';evenAll();
    const tops=[...new Set(els.map(e=>e.offsetTop))].sort((a,b)=>a-b),cs=getComputedStyle(tray),edge=parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
    const bottom=Math.max(...els.filter(e=>e.offsetTop<=tops[Math.min(1,tops.length-1)]).map(e=>e.offsetTop+e.offsetHeight));
+   /* three rows are shown whole when the screen has room for them */
+   if(tops.length===3&&S.g&&GROWS.has(S.g.type)&&!S.world&&tray.getBoundingClientRect().bottom+host.scrollTop<=Math.min(innerHeight,host.getBoundingClientRect().bottom)-6)return true;
    /* a sliver of the third row shows there is more to scroll to */
    tray.style.maxHeight=Math.ceil(bottom+(tops.length>2?26:parseFloat(cs.paddingBottom))+edge)+'px';
    return tray.getBoundingClientRect().bottom+host.scrollTop<=Math.min(innerHeight,host.getBoundingClientRect().bottom)-6};
+  for(let k=growMax();k>1;k-=.1){growBy(k);if(pz)pz.style.setProperty('--pz',(piece*k).toFixed(1)+'px');if(fits()&&host.scrollHeight<=host.clientHeight+1)return}
+  growBy(1);
   for(let k=1;k>.59;k-=.05){size(k);if(fits())return}
   size(.8);fits();
  };
@@ -7825,7 +7862,7 @@ const ENG={
    const bg=k=>`background-image:url('${url}');background-size:${cols*100}% ${rows*100}%;background-position:${bp(k)}`;
    let ord=[...Array(n).keys()];if(n>1){let t=0;do{shuffle(ord);t++}while(t<20&&ord.every((v,i)=>v===i))}
    let got=0;
-   st.innerHTML=`<div class="qz pzq" style="--pz:min(${Math.floor(88/cols)}vw,${Math.floor((innerWidth<700?34:46)*(+g.imgScale||1)/rows)}vh,${Math.round(170*(+g.imgScale||1))}px)"><div class="pzb" dir="ltr" style="grid-template-columns:repeat(${cols},var(--pz))">${[...Array(n).keys()].map(k=>`<div class="pzs dt" tabindex="0" data-s="${k}">${g.ghost?`<i class="pgh" style="${bg(k)}"></i>`:''}</div>`).join('')}</div>${trayHtml(ord.map(k=>`<div class="dr pzp" tabindex="0" role="button" aria-label="חלק" data-k="${k}" style="${bg(k)}"></div>`).join(''),false)}</div>`;
+   st.innerHTML=`<div class="qz pzq" style="--pz:min(${Math.floor(88/cols)}vw,${Math.floor((innerHeight<521&&innerWidth>innerHeight?56:innerWidth<700?34:46)*(+g.imgScale||1)/rows)}vh,${Math.round(170*(+g.imgScale||1))}px)"><div class="pzb" dir="ltr" style="grid-template-columns:repeat(${cols},var(--pz))">${[...Array(n).keys()].map(k=>`<div class="pzs dt" tabindex="0" data-s="${k}">${g.ghost?`<i class="pgh" style="${bg(k)}"></i>`:''}</div>`).join('')}</div>${trayHtml(ord.map(k=>`<div class="dr pzp" tabindex="0" role="button" aria-label="חלק" data-k="${k}" style="${bg(k)}"></div>`).join(''),false)}</div>`;
    if(+g.pzPeek>0){const pb=st.querySelector('.pzb');if(pb){pb.style.position='relative';const pk=document.createElement('div');pk.className='pzpeek';pk.innerHTML=`<i style="${bg(0).replace(/background-size:[^;]*;background-position:[^;]*/,'background-size:100% 100%;background-position:0 0')}"></i><b>זו התמונה השלמה. זכרו איך היא נראית</b>`;pb.append(pk);pb.classList.add('pzlock');setTimeout(()=>{pk.classList.add('out');pb.classList.remove('pzlock');setTimeout(()=>pk.remove(),500)},(+g.pzPeek)*1000)}}
    board(st,{one:true,instant:true,body:t=>t,ok:(el,t)=>same(+el.dataset.k,+t.dataset.s)&&!t.querySelector('.pzp'),hint:el=>[...st.querySelectorAll('.pzs')].find(z=>same(+el.dataset.k,+z.dataset.s)&&!z.querySelector('.pzp'))||st.querySelector(`.pzs[data-s="${el.dataset.k}"]`),
     onOk:()=>{got++;if(got>=n){S.done++;prog();setTimeout(()=>st.querySelector('.pzb')?.classList.add('pzdone'),350);if(it.text)setTimeout(()=>say(it.text,true),500);setTimeout(()=>{if(S.g!==g)return;pi++;if(pi>=ims.length)win();else show()},3000)}}});
@@ -9655,6 +9692,65 @@ html body #play .win>.wc{position:relative;z-index:1}html body #play .win>.cf{z-
 html body #play .win{overflow:auto}html body #play .win>.wc{margin:auto}
 @media (max-height:520px) and (min-width:560px){html body #play .wc{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:center;max-width:720px;padding:16px 24px}html body #play .wc>*{grid-column:1;margin-block:2px}html body #play .wc>.row{grid-column:2;grid-row:1/9;margin:0;width:100%;align-self:center}html body #play .wc .stars svg{width:52px;height:52px}html body #play .wc .stk{font-size:60px;line-height:1.1}html body #play .wc h2{font-size:26px}}
 html body #play .podium .sav{display:grid;place-items:center;opacity:1;transform:none}
+/* room to grow on a big screen: every measure that was fixed follows --big */
+html body #stage .qz{width:min(calc(920px + (var(--big,1) - 1)*560px),100%)}
+html body #stage .fnd,html body #stage .cnt{max-width:calc(900px*var(--big,1))}
+html body #stage .tfb{width:min(calc(680px*var(--big,1)),100%)}
+html body #stage .paid{width:min(calc(640px*var(--big,1)),100%)}
+html body #stage .wh{width:min(calc(54vh / var(--az,1)*var(--big,1)),calc(86vw / var(--az,1)),calc(480px*var(--big,1)))}
+html body #play .dr .fc .tx{font-size:clamp(13px,1em,calc(18px*var(--big,1)))}
+html body #stage .tray .dr:not(:has(.em,img)) .tx{font-size:clamp(16px,1.2em,calc(24px*var(--big,1)))}
+html body #play #stage .mt .mtf .fc .em{font-size:clamp(40px,calc(13vw / var(--az,1)*var(--is)),calc(80px*var(--big,1)))}
+/* cards that were narrowed so that none is left alone on the last row */
+html body #stage .slots.cw>.slot,html body #stage .mts.cw>.mt{flex:0 0 var(--cw)}
+html body #stage .fnd.cw>.fo,html body #stage .cnt.cw>.ob{width:var(--cw);height:var(--cw)}
+html body #stage .tray.cw>.dr{width:var(--cw)!important;min-width:0!important}
+html body #play #stage .tray.cw>.dr.pzp{height:var(--cw)!important}
+html body #stage .tray.cw>.dr.word{padding-inline:6px}
+/* short answers (numbers, hours) sit side by side, never one alone on a row */
+html body #stage .opts.nums{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #stage .opts.nums:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+html body #stage .opts.nums:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+html body #stage .opts.nums:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
+html body #stage .opts:not(.nums):has(>:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}html body #stage .opts:not(.nums):has(>:nth-child(5):last-child)>*{grid-column:span 2}html body #stage .opts:not(.nums):has(>:nth-child(5):last-child)>:nth-child(4){grid-column:2/span 2}
+@media (max-width:700px){html body #stage .opts.nums{gap:10px}html body #stage .opts.nums .opt{font-size:2em;min-height:84px}
+html body #stage .opts.nums:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+html body #stage .opts.nums:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}html body #stage .opts.nums:has(>:nth-child(5):last-child)>*{grid-column:span 2}html body #stage .opts.nums:has(>:nth-child(5):last-child)>:nth-child(4){grid-column:2/span 2}
+html body #stage .opts:not(.nums):has(>:nth-child(5):last-child){grid-template-columns:1fr}html body #stage .opts:not(.nums):has(>:nth-child(5):last-child)>*{grid-column:auto!important}}
+html body #stage>.slots~.tray{align-items:stretch}
+/* a card in its place: as wide as the place, the words as big as they were in the tray */
+html body #play #stage .slots[style*="--sh"]>.slot{min-height:var(--sh);padding:5px}html body #play #stage .mts[style*="--sh"] .ms{min-height:var(--sh)}
+html body #play #stage :is(.slot,.ms) .dr{width:100%;min-width:0;max-width:100%;margin:0;padding-inline:4px;min-height:0;align-self:stretch}html body #play #stage :is(.slot,.ms) .dr.word{align-items:center;justify-content:center}
+html body #stage :is(.slot,.ms) .dr:not(:has(.em,img)) .tx{font-size:clamp(16px,1.2em,calc(24px*var(--big,1)))}
+@media (max-width:700px),(max-height:520px){html body #play #stage .slots:has(.sn){padding-top:9px}html body #play #stage .slot{position:relative}html body #play #stage .slot .sn{position:absolute;top:-9px;inset-inline-start:-7px;font-size:15px;z-index:2}
+html body #play #stage .slots[style*="--sh"]>.slot{padding:3px}html body #stage .mt{padding:6px}html body #play #stage .ms{padding:1px;border-width:2px}html body #play #stage :is(.slot,.ms) .dr{padding-inline:2px}html body #stage :is(.slot,.ms) .dr:not(:has(.em,img)) .tx{font-size:17px}}
+@media (max-width:700px){html body #play #stage .slots:not(.cw)>.slot{flex:0 0 calc((100vw / var(--az,1) - 72px)/3);min-width:0}html body #play #stage .slots~.tray:not(.cw)>.dr:has(.em,img){flex:0 0 auto;width:calc((100vw / var(--az,1) - 88px)/3);min-width:0;max-width:none}}
+/* a letter is as big as its place; a word of up to ten letters is never broken into two rows */
+html body #play #stage .ls,html body #play #stage .tray .dr.lt{width:calc(74px*var(--fs));height:calc(82px*var(--fs));min-width:0;min-height:0;padding:0}
+html body #play #stage .ls .dr.lt{width:100%;height:100%;padding:0}
+html body #stage .sps:not(:has(>:nth-child(11))){flex-wrap:nowrap;max-width:100%;gap:clamp(4px,1vw,10px)}html body #stage .sps:not(:has(>:nth-child(11)))>.ls{flex:0 1 calc(74px*var(--fs));min-width:0}
+html body #stage>.slots~.tray,html body #stage>.mts~.tray{min-width:0!important}
+@media (max-width:700px){html body #stage .mts~.tray .dr,html body #stage .tray .dr:not(:has(.em,img)){min-width:calc(100px*var(--fs)*var(--is));padding-inline:8px}html body #play #stage :is(.mts,.slots)~.tray:has(>.dr:nth-child(6))>.dr.word{width:calc((100vw / var(--az,1) - 92px)/3);min-width:min-content;padding-inline:3px}html body #play #stage .slots~.tray:is(:has(>.dr:nth-child(7):last-child),:has(>.dr:nth-child(8):last-child))>.dr.word{width:calc((100vw / var(--az,1) - 100px)/4)}html body #stage :is(.mts,.slots)~.tray:has(>.dr:nth-child(6))>.dr.word .tx{font-size:17px}}
+/* a small phone held upright: the same screen, a little tighter */
+@media (max-width:700px) and (max-height:720px){html body #play .pfocus{padding:4px 12px;margin-bottom:4px;font-size:16px}html body #play:not(.pre) #pinw{padding-block:4px;margin-bottom:4px}html body #play #stage :is(.slots~.tray>.dr,.sb .dr) img{max-height:34px}html body #play #stage :is(.slots,.mts)~.tray{padding:6px;row-gap:6px;margin-top:6px}html body #play #stage :is(.slots,.mts){gap:8px}html body #play #stage .slots~.tray>.dr{padding-block:2px}html body #play #stage :is(.slots~.tray>.dr,.sb .dr):has(.em,img) .tx{font-size:14px;line-height:1.1}html body #play #stage .fnd.cw>.fo{padding:2px}html body #play #stage .fnd.cw>.fo .tx{font-size:13px;line-height:1.05}html body #play #stage .fnd.cw>.fo img{min-height:30px}html body #play #stage :is(.mts,.slots)~.tray>.dr.word{min-height:46px}
+html body #play #stage .mt{min-height:0;gap:4px;padding:4px}html body #play #stage .mt .mtf{min-height:40px}html body #play #stage .mt .ms{min-height:var(--sh,48px)}html body #play #stage .mt .mtf .fc .em{font-size:32px}html body #play #stage .mt .mtf img{max-height:40px}html body #play #stage .mts:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+html body #stage .qz{gap:8px}html body #stage .qz>.qimg{height:min(150px,20vh)}html body #play #stage .opt{min-height:56px}}
+/* a phone on its side: the picture stands beside the question and the answers, so nothing waits below the fold */
+@media (max-height:520px) and (min-width:560px){html body #stage{padding-block:2px 8px}html body #stage:has(>.mts),html body #stage:has(>.slots){min-height:0}
+html body #play:not(.pre) .ph{padding-block:4px}html body #play:not(.pre) #pinw{padding:3px 14px;margin-bottom:4px}html body #play:not(.pre) #pin{font-size:18px}html body #play:not(.pre) .pfocus{padding-block:3px;margin-bottom:4px}
+html body #stage .qz{gap:10px}
+html body #stage .qz:has(>:is(.qimg,.clkw,.shop,.mvis)){display:grid;grid-template-columns:minmax(200px,36%) minmax(0,1fr);gap:0 22px;align-items:center;justify-items:center;align-content:center}
+html body #stage .qz:has(>:is(.qimg,.clkw,.shop,.mvis))>*{grid-column:2;margin-block:5px}
+html body #stage .qz>:is(.qimg,.clkw,.shop,.mvis){grid-column:1!important;grid-row:1/9;margin:0}
+html body #stage .qz>.qimg{width:220px;height:min(180px,46vh);max-width:100%}html body #stage .qz>.qimg .fc .em{font-size:min(110px,28vh)}html body #stage .qz>.clkw{width:min(200px,50vh)}
+html body #stage .qz .opts:not(.nums):has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html body #stage .qz .opts:not(.nums) .optw:has(.optsay) .opt{padding-inline:46px 6px}html body #stage .qz .optsay{width:36px;height:36px;margin-top:-18px;inset-inline-start:6px}
+html body #stage .mvis{flex-wrap:nowrap;gap:8px}html body #stage .mvis .mg{padding:6px 8px;font-size:.75em;letter-spacing:2px;min-width:0}html body #stage .mvis:has(.big){flex-direction:column}
+html body #stage .pzq{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px}html body #play #stage .pzq .tray{margin:0;padding-inline:10px;max-height:62vh;align-content:center}
+html body #stage .flc{height:min(210px,50vh)}html body #stage .wallet:has(.bill){flex-wrap:nowrap;gap:8px}html body #stage .wallet:has(.bill) .wbtn{zoom:.72}
+html body #stage .opt{min-height:64px}html body #stage .opts.nums .opt{font-size:2em;min-height:64px}html body #stage .tfb .opt{min-height:96px}html body #stage .tfb svg{width:40px;height:40px}
+html body #stage .paid{min-height:96px;padding:6px 12px}html body #stage .pcoins{min-height:54px}html body #stage .wallet{padding:6px 10px}
+html body #stage .tray{margin-top:6px;min-height:0;padding-block:5px;row-gap:6px}html body #stage .tray .dr:has(.em,img):not(.pzp){min-width:88px}html body #stage .slots>.slot{min-width:88px}html body #play #stage .ls,html body #play #stage .tray .dr.lt{height:62px;width:58px}html body #play #stage .slots:not(.cw)>.slot{flex:1 1 88px;max-width:150px}html body #play #stage .slots~.tray:not(.cw)>.dr:has(.em,img){flex:1 1 88px;max-width:150px;width:auto}html body #play #stage .slots~.tray{width:100%}html body #play #stage :is(.slot,.tray)>.dr img,html body #play #stage .sb .dr img{max-height:44px}html body #play:has(.pfocus) #stage :is(.tray>.dr,.sb .dr) img{max-height:26px}html body #play #stage .slots~.tray:has(>.word){width:fit-content}html body #play #stage .slots:has(.sn){padding-top:6px}html body #play #stage .slot .sn{top:-5px}html body #play #stage .dr{padding-block:3px}
+html body #stage .mt{min-height:0;padding:5px;gap:4px}html body #stage .mt .mtf{min-height:42px}html body #stage .mt .ms{min-height:46px}html body #play #stage .mt .mtf .fc .em{font-size:32px}html body #play #stage .mt .mtf img{max-height:42px}html body #stage :is(.mts,.slots)~.tray>.dr.word{min-height:44px}}
 /* over a drawn wallpaper the question and the game's name stand on a soft plate, like the instruction does */
 html body #play.on-art .qz>.qt,html body #play.on-art .qz>.clab{width:fit-content;max-width:100%;padding:8px 22px;border-radius:22px;background:color-mix(in srgb,var(--pbg) 22%,rgba(255,255,255,.86))}
 html body #play .qz>.mq{flex-wrap:nowrap;white-space:nowrap;gap:0;column-gap:.25em}html body #play .mq .blank{min-width:2em}
