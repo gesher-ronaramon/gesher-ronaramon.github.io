@@ -8562,6 +8562,11 @@ body.pwide .panel{width:480px}
 .fbar button:is([aria-label="מחיקה"],[title="מחיקה"]){margin-inline-start:10px;background:#5b2a30}
 .fbar button:is([aria-label="מחיקה"],[title="מחיקה"]):hover{background:#7a2f36}
 @media(max-width:700px){body:has(.fbar) .site-feedback{display:none!important}}
+/* wizard preview strip: no thumbnail alone on a second row */
+@media(min-width:701px){.wthumbs:has(>:nth-child(4n+1):last-child){grid-template-columns:repeat(5,1fr)}}
+@media(max-width:700px){.wthumbs:has(>:nth-child(6n+1):last-child){grid-template-columns:repeat(7,1fr)}
+/* phone wizard: the question comes before the preview, except where the step is about the look itself */
+[data-k]:not([data-k="look"]) .wz-split{flex-direction:column}}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
