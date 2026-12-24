@@ -1416,8 +1416,8 @@ const LAYOUTS = [
 ];
 const ACTIONS = [
   {k:'say',    n:'להשמיע',               d:'מקריא בקול את מה שכתוב, או משפט אחר',        i:'sound'},
-  {k:'msg',    n:'להראות הודעה',         d:'הודעה עם תמונה קופצת: באמצע, ליד הכפתור או למטה', i:'message'},
-  {k:'reveal', n:'לגלות משהו מוסתר',     d:'פריט אחר בשקופית מוסתר בהתחלה ומופיע בלחיצה', i:'eye'},
+  {k:'msg',    n:'הודעה',         d:'הודעה עם תמונה קופצת: באמצע, ליד הכפתור או למטה', i:'message'},
+  {k:'reveal', n:'לגלות מוסתר',     d:'פריט אחר בשקופית מוסתר בהתחלה ומופיע בלחיצה', i:'eye'},
   {k:'next',   n:'לעבור לשקופית',        d:'הבאה, הקודמת, או שקופית מסוימת שבוחרים',      i:'goto'},
   {k:'party',  n:'לחגוג',                d:'קונפטי וצליל שמח',                            i:'flag'},
   {k:'link',   n:'לפתוח קישור',          d:'אתר או סרטון בחלון חדש',                      i:'link'}
@@ -3642,7 +3642,8 @@ function placeBar(){
   bar.style.position = 'fixed';
   /* placed again once a just-added object has finished popping in */
   const place = () => { if (!bar.isConnected || !node.isConnected) return; const r = node.getBoundingClientRect(); if (!r.width) return;
-    bar.style.left = Math.max(10, Math.min(window.innerWidth - bar.offsetWidth - 10, r.left + r.width / 2 - bar.offsetWidth / 2)) + 'px';
+    const pe = window.innerWidth > 1000 && document.querySelector('.panel'), lo = pe ? pe.getBoundingClientRect().right + 8 : 10;   /* never over the side panel */
+    bar.style.left = Math.max(lo, Math.min(window.innerWidth - bar.offsetWidth - 10, r.left + r.width / 2 - bar.offsetWidth / 2)) + 'px';
     bar.style.top = Math.max(10, r.top - bar.offsetHeight - 10) + 'px'; };
   place(); requestAnimationFrame(place); setTimeout(place, 450); elFrame();
   function up(){ save(); draw(); }
@@ -3655,7 +3656,7 @@ const PNEXT = {
   action:  ['cursor', '\u05d1\u05d5\u05d7\u05e8\u05d9\u05dd \u05db\u05e4\u05ea\u05d5\u05e8 \u05d0\u05d5 \u05ea\u05de\u05d5\u05e0\u05d4 \u05d1\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea, \u05d5\u05d0\u05d6 \u05d1\u05d5\u05d7\u05e8\u05d9\u05dd \u05de\u05d4 \u05d9\u05e7\u05e8\u05d4', '', null]
 };
 function panelNext(p){
-  const d = PNEXT[panel]; if (!d || !p.isConnected) return;
+  const d = PNEXT[panel]; if (!d || !p.isConnected || (panel === 'action' && sel)) return;
   const [icn, txt, btn, fn] = d;
   const box = document.createElement('div'); box.className = 'pnext';
   box.innerHTML = '<span>' + ic(icn) + '</span><p>' + txt + '</p>';
@@ -3666,7 +3667,7 @@ function panelNext(p){
 function panelEl(){
   const p = panelElRaw();
   const s = slide();
-  if (panel === 'design' && s && ['word','sentence'].includes(s.type)) {
+  if (panel === 'design' && designScope === 'one' && s && ['word','sentence'].includes(s.type)) {
     panel = 'layout'; const lp = panelElRaw(); panel = 'design';
     const sec = document.createElement('div'); sec.className = 'laysec';
     sec.innerHTML = '<h3 class="dh">סידור השקופית</h3>'; const lay = lp.querySelector('.lay'); if (lay) sec.appendChild(lay);
@@ -3687,6 +3688,11 @@ function panelEl(){
   return p;
 }
 try { if (localStorage.getItem('gesher-slides-pwide') === '1') document.body.classList.add('pwide'); } catch (_) {}
+let shapesOpen = false;
+const SHPIC = { arrow:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  circle:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="currentColor"/></svg>',
+  bar:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="20" height="6" rx="3" fill="currentColor"/></svg>',
+  shapes:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="7.5" cy="16" r="4.8"/><path d="M12 3l4.6 7.4H7.4z"/><rect x="14.4" y="13" width="7" height="7" rx="1.4"/></svg>' };
 function panelElRaw(){
   const p = document.createElement('div'); p.className = 'panel' + (panelAnim ? ' anim' : '');
   p.setAttribute('role', 'region');
@@ -3714,15 +3720,13 @@ function panelElRaw(){
   }
   else if (panel === 'design') {
     const oneMode = designScope === 'one';
+    if (bgTabFor !== s.id + designScope) { bgTabFor = s.id + designScope; bgTab = null; }
     p.innerHTML = '<h2>עיצוב' + qm('אפשר לעצב את כל המצגת יחד, או לתת לשקופית אחת רקע משלה, למשל שקופית על ארוחה עם רקע של מטבח.') + '</h2>';
     const sc = document.createElement('div'); sc.className = 'seg scope pillseg'; sc.dataset.on = designScopePrev || designScope;
     [['all','כל המצגת'],['one','רק השקופית הזאת']].forEach(([v, n]) => { const b = document.createElement('button'); b.textContent = n; b.className = designScope === v ? 'on' : '';
       b.setAttribute('aria-pressed', designScope === v); b.onclick = () => { if (designScope === v) return; designScopePrev = designScope; designScope = v; draw(); }; sc.appendChild(b); });
     if (designScopePrev) { designScopePrev = null; requestAnimationFrame(() => requestAnimationFrame(() => { sc.dataset.on = designScope; })); }
     p.appendChild(sc);
-    const subp = document.createElement('p'); subp.className = 'sub';
-    subp.textContent = oneMode ? 'הרקע שתבחרו ישתנה רק בשקופית ' + (cur + 1) + '.' : 'לחיצה אחת משנה את כל השקופיות.';
-    p.appendChild(subp);
     const H = (t, q) => { const h = document.createElement('div'); h.className = 'fh'; h.innerHTML = t + (q ? qm(q) : ''); p.appendChild(h); };
     const st = D.style = D.style || {};
     const curTh = oneMode ? (s.th || '') : D.theme;
@@ -3742,10 +3746,19 @@ function panelElRaw(){
             preview:own[0], theme:D.theme, yes:'כן, להחליף בכולן', no:'לא, ביטול', ok:() => go(true) }); }; g.appendChild(b); });
       p.appendChild(g); };
     const ks = Object.keys(THEMES);
-    H('מקומות ומצבים', 'רקע שמספר איפה אנחנו: כיתה, חצר, בית, מטבח, ים ועוד. מתאים לשקופית על אותו מקום.'); grid(ks.filter(k => THEMES[k].g === 'place'), oneMode);
-    H('חוגים', 'רקע לכל חוג: גינה, שחייה, מוזיקה, ספורט, אמנות, בישול, רכיבה, טיולים, תיאטרון, יוגה, מחשבים וספרייה.'); grid(ks.filter(k => THEMES[k].g === 'club'));
-    H('צבעים ונופים'); grid(ks.filter(k => !THEMES[k].g));
+    /* one kind of background at a time; it opens on the kind that is in use now */
+    const G3 = [['place','מקומות'],['club','חוגים'],['','צבעים ונוף']], inG = (k, g) => (THEMES[k].g || '') === g;
+    const nowK = THEMES[curTh] ? curTh : D.theme;
+    if (bgTab === null) bgTab = (THEMES[nowK] || {}).g || '';
+    const h = document.createElement('div'); h.className = 'fh'; h.textContent = 'רקע'; p.appendChild(h);
+    const bt = document.createElement('div'); bt.className = 'seg bgtabs'; bt.setAttribute('role', 'group'); bt.setAttribute('aria-label', 'סוג הרקע');
+    G3.forEach(([g, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.className = bgTab === g ? 'on' : ''; b.setAttribute('aria-pressed', bgTab === g);
+      b.onclick = () => { if (bgTab === g) return; bgTab = g; draw(); }; bt.appendChild(b); });
+    p.appendChild(bt);
+    grid(ks.filter(k => inG(k, bgTab)), oneMode);
     if (oneMode) return p;
+    const fold = (key, title, opts, icn, build) => { const at = p.childNodes.length; build(); const nodes = [...p.childNodes].slice(at);
+      const o = opts.find(x => x[0] === st[key]) || opts[0]; p.appendChild(foldSec('d-' + key, title, o[1], nodes, false, icn)); };
     const seg = (key, opts) => { const r = document.createElement('div'); r.className = 'seg';
       opts.forEach(([v, n]) => { const b = document.createElement('button'); const on = (st[key] || opts[0][0]) === v; b.className = on ? 'on' : ''; b.textContent = n;
         b.setAttribute('aria-pressed', on); b.onclick = () => { st[key] = v; save(); draw(); }; r.appendChild(b); }); p.appendChild(r); };
@@ -3755,15 +3768,16 @@ function panelElRaw(){
         b.className = 'vis' + (on ? ' on' : ''); b.setAttribute('aria-pressed', on); b.innerHTML = '<span class="mini"></span><b>' + n + '</b>';
         miniInto(b.querySelector('.mini'), s, s.th || D.theme, Object.assign({}, st, { [key]: v }));
         b.onclick = () => { st[key] = v; save(); draw(); }; r.appendChild(b); }); p.appendChild(r); };
-    H('הכרטיסים', 'הכרטיס הוא המלבן שעליו יושב הכיתוב. "שקוף" נותן לרקע להיראות דרכו.'); vseg('card', DSTYLE.card);
-    H('קישוט ברקע'); vseg('deco', DSTYLE.deco);
-    H('גופן', '"כתב יד" מתאים לכותרות קצרות. לטקסט ארוך עדיף "עגול" או "כבד".'); seg('font', [['rubik','רגיל'],['round','עגול'],['hand','כתב יד']]);
-    p.lastChild.classList.add('fontseg'); p.lastChild.querySelectorAll('button').forEach((b, i) => { b.classList.add('ft-' + ['rubik','round','hand'][i]); b.innerHTML = '<i aria-hidden="true">אבג</i><b>' + b.textContent + '</b>'; });
+    fold('card', 'הכרטיס שמאחורי הכיתוב', DSTYLE.card, 'layout', () => vseg('card', DSTYLE.card));
+    fold('deco', 'הקישוט ברקע', DSTYLE.deco, 'image', () => vseg('deco', DSTYLE.deco));
+    const FONTS = [['rubik','רגיל'],['round','עגול'],['hand','כתב יד']];
+    fold('font', 'הגופן', FONTS, 'text', () => { seg('font', FONTS);
+    p.lastChild.classList.add('fontseg'); p.lastChild.querySelectorAll('button').forEach((b, i) => { b.classList.add('ft-' + ['rubik','round','hand'][i]); b.innerHTML = '<i aria-hidden="true">אבג</i><b>' + b.textContent + '</b>'; }); });
     if (st.acc) delete st.acc;   /* the highlight colour always comes from the background now */
   }
   else if (panel === 'add') {
-    p.innerHTML = '<h2>הוספה לשקופית' + qm('כיתוב, כפתור, מדבקה או צורה. כל דבר שמוסיפים אפשר לגרור, להגדיל ולצבוע. לכפתור אפשר לתת פעולה בלשונית "פעולות".') + '</h2><p class="sub">כל דבר שמוסיפים כאן נגרר חופשי לכל מקום.</p>';
-    const g = document.createElement('div'); g.className = 'tiles';
+    p.innerHTML = '<h2>הוספה לשקופית' + qm('כיתוב, כפתור, מדבקה או צורה. כל דבר שמוסיפים אפשר לגרור, להגדיל ולצבוע. מה קורה כשלוחצים עליו בוחרים בשלוש הנקודות שלידו.') + '</h2>';
+    const g = document.createElement('div'); g.className = 'tiles addt';
     const add = (kind, extra) => {
       const el = Object.assign({ id:uid(), kind, x:120, y:120, size:34, color:'#22323c', bold:true, text:'' }, extra);
       s.els = s.els || []; /* a new item never lands exactly on one that is already there: step it down and across until its spot is free */ for (let n = 0; n < 8 && s.els.some(o => Math.abs((o.x || 0) - el.x) < 12 && Math.abs((o.y || 0) - el.y) < 12); n++) { el.x += 30; el.y += 62; } s.els.push(el); sel = el.id; justAdded = el.id; save(); draw();
@@ -3771,24 +3785,23 @@ function panelElRaw(){
     };
     [['כיתוב','text',() => add('text',{text:'כיתוב חדש', size:34})],
      ['כפתור','cursor',() => add('button',{text:'לחצו כאן', color:'#7b4fd6', size:22, action:'say'})],
-     ['תמונות, סמלים או אימוג׳י','image',() => openPic({ title:'הוספת תמונות, סמלים או אימוג׳י', value:'', onPick:v => { if (v) add('sticker',{ text:v, size:isPic(v) ? 60 : 30 }); } })],
-     ['מדבקה','smile',() => openPic({ title:'איזו מדבקה?', value:'⭐', tab:'emo', onPick:v => { if (v) add('sticker',{ text:v, size:30 }); } })],
      ['סרטון','play',() => askVideo(null, v => add('video',{ url:v.url, text:v.text, w:420, x:270, y:150 }))],
-     ['חץ','goto',() => add('shape',{shape:'arrow', color:'#e2574c', size:26})],
-     ['עיגול','palette',() => add('shape',{shape:'circle', color:'#1c89c4', size:26})],
-     ['פס','note',() => add('shape',{shape:'bar', color:'#d98324', size:26})]
+     ['צורה','shapes',null]
     ].forEach(([n, i, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tile';
-      b.innerHTML = '<span>' + ic(i) + '</span><b>' + n + '</b>'; b.onclick = fn; g.appendChild(b); });
+      b.innerHTML = '<span>' + (i === 'shapes' ? SHPIC.shapes : ic(i)) + '</span><b>' + n + '</b>';
+      if (!fn) { b.setAttribute('aria-expanded', shapesOpen); b.classList.toggle('on', shapesOpen); b.onclick = () => { shapesOpen = !shapesOpen; draw(); }; } else b.onclick = fn; g.appendChild(b); });
     p.appendChild(g);
-    const em = document.createElement('div');
-    em.innerHTML = '<div style="font-size:13.5px;font-weight:800;margin:14px 0 7px">תמונות מהירות</div>';
-    const row = document.createElement('div');
-    row.style.cssText = 'display:grid;grid-template-columns:repeat(4,44px);gap:8px';
-    ['🧼','👐','🚰','🍎','🥕','🎒','📚','☀️','🌧️','🎉','⭐','😀','😴','🧺','🎲','🔔'].forEach(e => {
-      const b = document.createElement('button'); b.className = 'b';
-      b.style.cssText = 'width:44px;height:44px;font-size:21px;display:grid;place-items:center';
-      b.textContent = e; b.onclick = () => add('sticker', { text:e, size:30 }); row.appendChild(b); });
-    em.appendChild(row); p.appendChild(em);
+    if (shapesOpen) { const sr = document.createElement('div'); sr.className = 'shprow';
+      [['חץ','arrow','#e2574c'],['עיגול','circle','#1c89c4'],['פס','bar','#d98324']].forEach(([n, k, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.style.color = c;
+        b.innerHTML = '<span>' + SHPIC[k] + '</span><b>' + n + '</b>'; b.onclick = () => add('shape', { shape:k, color:c, size:26 }); sr.appendChild(b); });
+      p.appendChild(sr); }
+    const ph = document.createElement('div'); ph.className = 'fh'; ph.textContent = 'תמונה'; p.appendChild(ph);
+    const row = document.createElement('div'); row.className = 'wz-emos addpics'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'הוספת תמונה');
+    ['🧼','👐','🚰','🍎','🥕','🎒','📚','☀️','🌧️','🎉','⭐','😀','😴','🧺','🎲','🔔','👍','❤️'].forEach(e => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'wz-emo'; b.textContent = e; b.onclick = () => add('sticker', { text:e, size:30 }); row.appendChild(b); });
+    const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'b wz-more2'; mb.innerHTML = ic('image') + 'עוד תמונות, סמלים או אימוג׳י';
+    mb.onclick = () => openPic({ title:'הוספת תמונות, סמלים או אימוג׳י', value:'', onPick:v => { if (v) add('sticker', { text:v, size:isPic(v) ? 60 : 30 }); } });
+    row.appendChild(mb); p.appendChild(row);
   }
   else if (panel === 'action') {
     const el = (s.els || []).find(e => e.id === sel);
@@ -3813,12 +3826,14 @@ function actionPanel(p, s, el){
   const ch = () => { save(); draw(); };
   const list = isBtn ? ACTIONS : [{k:'', n:'שום דבר', d:'רק מוצג בשקופית', i:'close'}].concat(ACTIONS);
   const curA = el.action || (isBtn ? 'say' : '');
+  const AG = document.createElement('div'); AG.className = 'actg'; p.appendChild(AG);
   list.forEach(a => {
     const b = document.createElement('button'); b.type = 'button';
-    b.className = 'act' + (curA === a.k ? ' on' : ''); b.setAttribute('aria-pressed', curA === a.k);
-    b.innerHTML = '<span>' + ic(a.i) + '</span><div><b>' + a.n + '</b><i>' + a.d + '</i></div>';
+    b.className = 'actt' + (a.k ? '' : ' none') + (curA === a.k ? ' on' : ''); b.setAttribute('aria-pressed', curA === a.k);
+    b.title = a.d; b.innerHTML = '<span>' + ic(a.i) + '</span><b>' + a.n + '</b>';
     b.onclick = () => { if (a.k) el.action = a.k; else delete el.action; ch(); };
-    p.appendChild(b);
+    AG.appendChild(b); });
+  list.forEach(a => {
     if (curA === a.k && a.k) { const c = document.createElement('div'); c.className = 'actcfg'; actionCfg(c, s, el, ch); p.appendChild(c); }
   });
   if (curA) { const t = document.createElement('button'); t.type = 'button'; t.className = 'b acttry'; t.innerHTML = ic('play') + 'לנסות עכשיו';
@@ -3853,7 +3868,7 @@ function actionCfg(c, s, el, ch){
     c.appendChild(pr);
     H('איפה ההודעה מופיעה');
     const W = document.createElement('div'); W.className = 'wherepick';
-    [['center','באמצע, גדולה','<rect x="2" y="2" width="56" height="32" rx="4" class="s"/><rect x="16" y="9" width="28" height="18" rx="4" class="m"/>'],
+    [['center','באמצע','<rect x="2" y="2" width="56" height="32" rx="4" class="s"/><rect x="16" y="9" width="28" height="18" rx="4" class="m"/>'],
      ['near','ליד הכפתור','<rect x="2" y="2" width="56" height="32" rx="4" class="s"/><rect x="8" y="22" width="14" height="8" rx="3" class="k"/><path d="M8 8h26v9H18l-4 4v-4H8z" class="m"/>'],
      ['bottom','פס למטה','<rect x="2" y="2" width="56" height="32" rx="4" class="s"/><rect x="6" y="24" width="48" height="8" rx="3" class="m"/>']].forEach(([v, n, svg]) => {
       const on = (el.where || 'center') === v; const b = document.createElement('button'); b.type = 'button'; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on);
@@ -4232,10 +4247,9 @@ function myGames(){ return new Promise(res => { let r; try { r = indexedDB.open(
 function gamePics(g){ const out = []; (g.items || []).forEach(it => { [it, it.b].forEach(x => { if (x && x.emoji && out.length < 4 && !out.includes(x.emoji)) out.push(x.emoji); }); });
   (g.cols || []).forEach(c => { if (c.emoji && out.length < 4 && !out.includes(c.emoji)) out.push(c.emoji); }); return out; }
 function gameSlide(g){ return mk('sgame', { title:g.title || 'משחק', gid:g.id, gtype:g.type, pics:gamePics(g) }); }
-function gamePickGrid(grid, side, scrim, onGame){
+function gamePickGrid(grid, scrim, onGame){
   grid.classList.add('gpick');
   grid.innerHTML = '<button type="button" class="gpnew"><span class="gni">' + ic('plus') + '</span><b>ליצור משחק חדש</b><i>בונים אותו באזור המשחקים. הוא נשמר גם ב"המשחקים שלי", ונכנס לכאן לבד</i></button><div class="gload">טוענים את המשחקים שלכם…</div>';
-  side.innerHTML = '<div class="gside"><div class="gsart">' + ic('game') + '</div><b>משחק באמצע המצגת</b><p>בוחרים משחק שכבר הכנתם, או יוצרים חדש. בזמן ההצגה לוחצים "לשחק", המשחק נפתח על כל המסך, ובסיום חוזרים לשקופית.</p></div>';
   grid.querySelector(".gpnew").onclick = () => shut(scrim, newGameForDeck);
   myGames().then(list => { const l = grid.querySelector('.gload'); if (!l) return;
     if (!list.length) { l.outerHTML = '<div class="gnone">עוד אין משחקים ב"המשחקים שלי" בדפדפן הזה. יוצרים משחק חדש, או פותחים פעם אחת את אזור המשחקים כשאתם מחוברים.</div>'; return; }
@@ -4243,13 +4257,8 @@ function gamePickGrid(grid, side, scrim, onGame){
     list.forEach((g, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gcard'; b.style.animationDelay = Math.min(i * 25, 300) + 'ms';
       const pics = gamePics(g);
       b.innerHTML = '<span class="gcp">' + (pics.length ? pics : ['🎮']).map(e => '<u>' + picHTML(e, '🎮') + '</u>').join('') + '</span><b>' + esc(g.title || 'משחק בלי שם') + '</b><i>' + esc(GTN[g.type] || 'משחק') + '</i>';
-      b.onclick = () => { grid.querySelectorAll('.gcard').forEach(x => x.classList.toggle('on', x === b));
-        side.innerHTML = '<div style="font-size:13px;font-weight:800;color:var(--mute)">כך תיראה השקופית</div>';
-        const box = document.createElement('div'); box.style.cssText = 'border-radius:14px;overflow:hidden;position:relative;width:296px;height:' + Math.round(296 * SH / SW) + 'px;box-shadow:0 0 0 2px var(--line)';
-        side.appendChild(box); miniInto(box, gameSlide(g), D.theme);
-        const go = document.createElement('button'); go.className = 'pri'; go.id = 'add'; go.style.cssText = 'height:54px;margin-top:auto;font-size:17px'; go.textContent = onGame ? 'להחליף לזה' : 'להוסיף את המשחק';
-        go.onclick = () => shut(scrim, () => { if (onGame) return onGame(g); D.slides.splice(cur + 1, 0, gameSlide(g)); cur++; sel = null; panel = 'type'; save(); draw(); toast('המשחק נוסף למצגת'); });
-        side.appendChild(go); };
+      /* a press on a game puts it in the deck; the undo button takes it back */
+      b.onclick = () => shut(scrim, () => { if (onGame) return onGame(g); D.slides.splice(cur + 1, 0, gameSlide(g)); cur++; sel = null; panel = 'type'; save(); draw(); toast('המשחק נוסף למצגת'); });
       grid.appendChild(b); }); });
 }
 /* creating a new game: the deck is saved first, then the games area opens; it sends the new game back here */
@@ -4410,7 +4419,7 @@ function redrawStage(){
 function openCatalogue(startCat, onGame){
   ADDTAG = DAYADD; DAYADD = null;
   document.querySelectorAll('.fbar').forEach(n => n.remove());
-  let cat = typeof startCat === 'string' ? startCat : 'show', pick = null, q = '';
+  let cat = typeof startCat === 'string' ? startCat : 'show', q = '';
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const m = document.createElement('div'); m.className = 'modal';
   scrim.appendChild(m); document.body.appendChild(scrim);
@@ -4424,7 +4433,7 @@ function openCatalogue(startCat, onGame){
       '<span style="flex-grow:1"></span><button class="b iconbtn" id="x" aria-label="סגירה">' + ic('close') + '</button></div>' +
       '<div class="search">' + ic('search') + '<input id="q" placeholder="חיפוש: צעדים, שאלה, טיימר, מזג אוויר…" value="' + esc(q) + '"></div>' +
       '<div class="mbody catb"><div class="cats" id="cats"></div><div class="grid" id="grid"></div>' +
-      '<div class="mside" id="side"></div></div>';
+      '</div>';
     m.querySelector('#x').onclick = () => shut(scrim);
     const qi = m.querySelector('#q');
     qi.oninput = () => { q = qi.value.trim() ? qi.value : ''; render(); const n = m.querySelector('#q'); n.value = qi.value; n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (e) {} };
@@ -4436,18 +4445,18 @@ function openCatalogue(startCat, onGame){
       b.onclick = () => { cat = c.k; q = ''; render(); }; cats.appendChild(b); });
 
     const grid = m.querySelector('#grid');
-    if (cat === 'sitegame' && !q) { gamePickGrid(grid, m.querySelector('#side'), scrim, onGame); return; }
+    if (cat === 'sitegame' && !q) { gamePickGrid(grid, scrim, onGame); return; }
     Object.keys(TYPES).forEach(k => { if (k === 'sgame') return;
       const t = TYPES[k];
       const hit = q ? qHit(q, typeHay(k)) : t.c === cat;
       if (!hit) return;
       const b = document.createElement('button');
-      b.className = 'tcard' + (pick === k ? ' on' : '');
+      b.className = 'tcard';
       b.style.animationDelay = Math.min(grid.children.length * 22, 260) + 'ms';
       b.innerHTML = '<span class="pv"></span>' +
         '<span class="hd"><span class="i">' + ic(t.i) + '</span><b>' + t.n + '</b></span>' +
         '<i>' + t.d + '</i>';
-      b.onclick = () => { pick = k; if (window.matchMedia('(max-width:760px)').matches) { shut(scrim, () => askQuestions(k)); return; } render(); };
+      b.onclick = () => shut(scrim, () => askQuestions(k));   /* the next window shows the slide itself, large */
       grid.appendChild(b);
       miniInto(b.querySelector('.pv'), sample(k), D.theme);
     });
@@ -4458,28 +4467,6 @@ function openCatalogue(startCat, onGame){
       grid.appendChild(b); miniInto(b.querySelector('.pv'), sl[0], D.theme); });
     if (!grid.children.length) grid.innerHTML = '<div class="empty" style="padding:30px">לא מצאנו "' + esc(q) + '". נסו מילה אחרת, למשל: בוקר, שאלה, שיר, טיימר.</div>';
 
-    const side = m.querySelector('#side');
-    if (!pick) {
-      side.innerHTML = '<div class="empty" style="margin:auto;padding:20px;font-size:14px">בוחרים סוג כדי לראות איך הוא נראה ומה נשאל</div>';
-      return;
-    }
-    const t = TYPES[pick];
-    side.innerHTML = '<div style="font-size:13px;font-weight:800;color:var(--mute)">כך נראית שקופית "' + t.n + '"</div>';
-    const box = document.createElement('div');
-    box.style.cssText = 'border-radius:14px;overflow:hidden;position:relative;width:296px;height:' + Math.round(296 * SH / SW) + 'px;box-shadow:0 0 0 2px var(--line)';
-    side.appendChild(box); miniInto(box, sample(pick), D.theme);
-    const qs = QUESTIONS[pick] || [{ label:'כיתוב', key:'title', ph:'מה כתוב בשקופית' }];
-    const list = document.createElement('div');
-    list.innerHTML = '<div style="font-size:13.5px;font-weight:800;margin:4px 0 6px">נשאל אתכם ' +
-      (qs.length === 1 ? 'שאלה אחת' : qs.length + ' שאלות קצרות') + '</div>' +
-      qs.map((x, i) => '<div style="display:flex;gap:8px;font-size:14px;color:#3a4c58;margin-bottom:4px">' +
-        '<b style="color:var(--blue)">' + (i + 1) + '</b>' + esc(x.label) + '</div>').join('');
-    side.appendChild(list);
-    const go = document.createElement('button');
-    go.className = 'pri'; go.id = 'add'; go.style.cssText = 'height:54px;margin-top:auto;font-size:17px';
-    go.textContent = 'להוסיף שקופית ' + t.n;
-    go.onclick = () => shut(scrim, () => askQuestions(pick));
-    side.appendChild(go);
   }
   render();
 }
@@ -5895,6 +5882,7 @@ const DSTYLE = {
   font:[['rubik','עגול'],['bold','כבד'],['hand','כתב יד']]
 };
 const ACCS = ['','#1c89c4','#e2574c','#46a302','#7b4fd6','#d98324','#e0457b','#12a37f'];
+let bgTab = null, bgTabFor = '';
 let designScope = 'one', designScopePrev = null;   /* a background change touches only this slide unless the teacher asks for the whole deck */
 function dstyle(){ return (D && D.style) || {}; }
 
@@ -8710,6 +8698,32 @@ body.pwide .panel{width:480px}
 .prtask .swrow .swv{display:none}.prtask .note{margin:8px 0 14px!important}
 /* the topics row rests at its true start, so the first tile is not faded */
 .tcats{scroll-padding-inline:6px}
+/* design panel: scope as wide as the panel, one kind of background at a time */
+.panel .seg.scope,.panel .bgtabs{clear:both;width:100%;box-sizing:border-box}
+.panel .seg.scope button,.panel .bgtabs button{flex:1}
+.panel .bgtabs{margin:0 0 8px}
+.panel .themes+.fold{margin-top:16px}
+/* add panel: four things to add, then the picture tray */
+.tiles.addt{grid-template-columns:repeat(2,1fr);margin-top:12px;clear:both}
+.tiles .tile.on{border-color:#1cb0f6;background:#e4f5ff}
+.tile{font:inherit;color:inherit}
+.shprow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;padding:8px;border-radius:16px;background:#eef8fe;animation:fadeIn .18s ease}
+.shprow .tile b{color:#22323c}
+.panel .addpics{grid-template-columns:repeat(6,1fr)!important}
+.panel .addpics .wz-emo{width:100%;max-width:46px;height:42px;padding:0;display:grid!important;place-items:center}
+/* what happens on a press: pictures first, the settings of the chosen one under them */
+.actg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
+.actt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:9px 4px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+.actt span{font-size:22px;color:#1c89c4;display:grid}
+.actt b{font-size:13px;font-weight:800;line-height:1.2;text-align:center;text-wrap:balance}
+.actt.on{border-color:#1cb0f6;background:#e4f5ff}
+.actt.none{grid-column:1/-1;flex-direction:row;min-height:44px}
+.actt.none span{font-size:16px;color:#7d919d}
+.panel .actcfg{margin:0 0 12px;border:0;border-radius:16px;background:#f1f8fc}
+/* add a slide: three pictures in a row, no side column */
+.gcp>u:only-child{grid-column:1/-1}
+@media(min-width:761px){.mbody.catb .grid{grid-template-columns:repeat(3,1fr)}.mbody.catb{min-height:min(500px,62vh)}.mbody.catb .grid{padding-inline-end:18px}.mbody.catb .cats{width:204px}.mbody.catb .cats .c{white-space:nowrap}}
+@media(min-width:761px){.mbody.catb .grid:not(.gpick):has(>.tcard:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,250px))}}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
