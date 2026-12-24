@@ -1461,7 +1461,11 @@ function dayRepair(d){ const S = d.slides || [], ids = new Set(S.map(x => x.id))
     if (i == null || used.has(i)) i = keys.find(k => !used.has(k)); if (i == null) return;
     used.add(i); ws.dayGo[i] = x.id; });
   keys.forEach(k => { if (!ids.has(ws.dayGo[k])) delete ws.dayGo[k]; }); }
-function openDeck(d){ D = d; cur = 0; sel = null; panel = 'type'; view = 'studio'; U = []; R = []; snap = deckJSON(); dirty = false; lastPush = 0; draw(); }
+/* decks made before days could be spread along the deck: where pressing a day used to jump over slides, it keeps jumping (dayJump) */
+function dayOld(d){ const S = d.slides || []; S.forEach((ws, a) => { if (!ws.dayGo || ws.dayV) return; ws.dayV = 2; const seen = new Set();
+  S.forEach((z, b) => { const i = DAYN.findIndex((_, n) => ws.dayGo[n] === z.id); if (i < 0 || seen.has(i)) return; seen.add(i);
+    if (b < a || S.slice(a + 1, b).some(x => x._dayOf !== ws.id && !Object.values(ws.dayGo).includes(x.id))) ws.dayJump = 1; }); }); }
+function openDeck(d){ dayOld(d); D = d; cur = 0; sel = null; panel = 'type'; view = 'studio'; U = []; R = []; snap = deckJSON(); dirty = false; lastPush = 0; draw(); }
 function addDeck(name, slides, theme, kind){
   const d = fix({ name:name, slides:slides, theme:theme }); d._new = true; if (kind) d.kind = kind;
   D = d; return d;   /* a draft: it reaches "המצגות שלי" only when the teacher saves it */
@@ -2352,7 +2356,8 @@ function say(t, asked){
 const isOff = () => navigator.onLine === false;
 function toast(t, act){ /* announced to a screen reader too */
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
-  if (act) { document.querySelectorAll('.toast .tact').forEach(x => x.parentNode.remove()); const b = document.createElement('button'); b.type = 'button'; b.className = 'tact'; b.textContent = act[0]; b.onclick = () => { d.remove(); act[1](); }; d.append(b); }
+  document.querySelectorAll('.toast .tact').forEach(x => x.parentNode.remove());
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tact'; b.textContent = act[0]; b.onclick = () => { d.remove(); act[1](); }; d.append(b); }
   d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
   document.body.appendChild(d);
   setTimeout(() => { d.classList.add('closing'); setTimeout(() => d.remove(), 190); }, act ? 6000 : 1700);
@@ -2937,7 +2942,7 @@ function homeEl(){
 }
 
 /* ============================= template preview window ============================= */
-function presentTemp(d){ d._tmp = true; D = d; present = true; pIdx = 0; pDir = 'next'; drawPresent(); }
+function presentTemp(d){ dayOld(d); d._tmp = true; D = d; present = true; pIdx = 0; pDir = 'next'; drawPresent(); }
 function openTemplate(t){
   const slides = t.mk(); let at = 0;
   const scrim = document.createElement('div'); scrim.className = 'scrim';
@@ -3957,20 +3962,29 @@ const sideDay = x => x && x._dayOf && slideById(x._dayOf) >= 0;
 function dayI(ws, x){ if (!ws || !ws.dayGo || !x) return -1; const i = DAYN.findIndex((_, n) => ws.dayGo[n] === x.id); return i >= 0 ? i : (x._dayOf === ws.id && x._dayN != null ? +x._dayN : -1); }
 function daySeq(ws, i){ const f = ws.dayGo && ws.dayGo[i] ? D.slides.find(z => z.id === ws.dayGo[i]) : null;
   const rest = D.slides.filter(z => z !== f && z._dayOf === ws.id && z._dayN != null && +z._dayN === i);
-  return f ? [f].concat(rest) : rest; }
+  return f ? [f].concat(rest).sort((a, b) => D.slides.indexOf(a) - D.slides.indexOf(b)) : rest; }
 function seqOf(x){ if (!x) return null; const w = x._dayOf ? slideById(x._dayOf) : -1;
   const ws = w >= 0 ? D.slides[w] : D.slides.find(z => z.dayGo && Object.values(z.dayGo).includes(x.id));
   const i = dayI(ws, x); if (i < 0) return null; const list = daySeq(ws, i); return { ws, i, list, k:list.indexOf(x) }; }
 let DAYADD = null, ADDTAG = null;
 function dayTag(made){ if (!ADDTAG) return; const t = ADDTAG; ADDTAG = null; made.forEach(z => { z._dayOf = t.of; z._dayN = t.n; }); }
-function dayAddMore(ws, i){ const L = daySeq(ws, i); if (!L.length) return dayOpen(ws, i);
-  cur = D.slides.indexOf(L[L.length - 1]); DAYADD = { of:ws.id, n:i }; openCatalogue(); }
+function dayAddMore(ws, i, run){ const L = daySeq(ws, i); if (!L.length && !run) return dayOpen(ws, i);
+  /* in the box that was pressed: after that day's last slide there, or first in it when the day has none there yet */
+  const here = run ? L.filter(z => { const k = D.slides.indexOf(z); return k >= run[0] && k <= run[1]; }) : L;
+  cur = here.length ? D.slides.indexOf(here[here.length - 1]) : run[0] - 1; DAYADD = { of:ws.id, n:i }; openCatalogue(); }
+/* presenting follows the list from top to bottom: fixed slides always, and of the day slides only those of the day that was picked.
+   PDAY keeps the day picked on each "which day" slide; until one is picked it is today */
+let PDAY = {};
+function dayJumpy(ws, i){ if (!ws.dayJump) return false; const L = daySeq(ws, i); if (!L.length) return false;
+  const a = D.slides.indexOf(ws), b = D.slides.indexOf(L[0]); return b < a || D.slides.slice(a + 1, b).some(z => z._dayOf !== ws.id); }
+function dayOn(ws){ if (PDAY[ws.id] != null) return PDAY[ws.id]; const t = new Date().getDay(); return t > 5 || dayJumpy(ws, t) ? -1 : t; }
+function pSees(x){ if (!sideDay(x)) return true; const ws = D.slides[slideById(x._dayOf)]; if (!ws.dayGo) return false;
+  const i = dayOn(ws); return i >= 0 && daySeq(ws, i).includes(x); }
+function pLand(){ const x = D.slides[pIdx], q = sideDay(x) ? seqOf(x) : null; if (q && !pSees(x)) PDAY[q.ws.id] = q.i; }
 function pStep(d){
   const L = D.slides.length, here = D.slides[pIdx];
-  const q = seqOf(here);
-  if (q && q.k >= 0) { if (d > 0 && q.k < q.list.length - 1) return D.slides.indexOf(q.list[q.k + 1]); if (d < 0 && q.k > 0) return D.slides.indexOf(q.list[q.k - 1]); }
-  if (d < 0 && sideDay(here)) return slideById(here._dayOf);
-  let j = pIdx + d; while (j >= 0 && j < L && sideDay(D.slides[j])) j += d;
+  if (d < 0) { const q = seqOf(here); if (q && q.k === 0 && dayJumpy(q.ws, q.i)) return D.slides.indexOf(q.ws); }
+  let j = pIdx + d; while (j >= 0 && j < L && !pSees(D.slides[j])) j += d;
   return j < 0 || j >= L ? pIdx : j;
 }
 /* ============================= the teachers' community ============================= */
@@ -4142,35 +4156,32 @@ function dayJumps(s){
   const box = document.createElement('div'); box.className = 'djump';
   const on = !!s.dayGo;
   const ch = () => { save(); draw(); };
-  box.innerHTML = '<div class="swrow"><span class="swl">לחיצה על יום פותחת את סדר היום שלו' + qm('מכינים שקופית סדר יום לכל יום. בהצגה, כשבוחרים יום, המצגת עוברת לסדר היום של אותו יום. בכל שקופית כזאת יש כפתור "חזרה".') + '</span>' +
-    '<button type="button" class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="לחיצה על יום פותחת את סדר היום שלו"><i></i></button></div>';
-  box.querySelector('.sw').onclick = () => { if (on) delete s.dayGo; else s.dayGo = {}; ch(); };
+  box.innerHTML = '<div class="swrow"><span class="swl">לחיצה פותחת את היום' + qm('בהצגה, אחרי שבוחרים יום, רואים לפי הסדר את השקופיות של אותו יום ואת הקבועות. אם ממשיכים בלי לבחור, מוצג היום של היום.') + '</span>' +
+    '<button type="button" class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="לחיצה פותחת את היום"><i></i></button></div>';
+  box.querySelector('.sw').onclick = () => { if (on) delete s.dayGo; else { s.dayGo = {}; s.dayV = 2; } ch(); };
   if (!on) return box;
   /* any day can open its schedule, not only today (the default); off, only the right day leads on */
   { const any = s.dayAny !== false, w = document.createElement('div'); w.className = 'swrow';
-    w.innerHTML = '<span class="swl">אפשר להיכנס לכל יום, לא רק להיום' + qm('דולק: לוחצים על יום חמישי גם ביום רביעי, ונכנסים לסדר היום של חמישי. כבוי: רק היום הנכון פותח את סדר היום, ויום אחר מבקש לבדוק שוב.') + '</span>' +
-      '<button type="button" class="sw' + (any ? ' on' : '') + '" role="switch" aria-checked="' + any + '" aria-label="אפשר להיכנס לכל יום"><i></i></button>';
+    w.innerHTML = '<span class="swl">גם יום שהוא לא היום' + qm('דולק: לוחצים על יום חמישי גם ביום רביעי, ונכנסים לסדר היום של חמישי. כבוי: רק היום הנכון פותח את סדר היום, ויום אחר מבקש לבדוק שוב.') + '</span>' +
+      '<button type="button" class="sw' + (any ? ' on' : '') + '" role="switch" aria-checked="' + any + '" aria-label="גם יום שהוא לא היום"><i></i></button>';
     w.querySelector('.sw').onclick = () => { if (any) s.dayAny = false; else delete s.dayAny; ch(); }; box.appendChild(w); }
   const rows = document.createElement('div'); rows.className = 'djrows';
   DAYN.forEach((dn, i) => {
     const seq = daySeq(s, i), j = seq.length ? D.slides.indexOf(seq[0]) : -1;
     const r = document.createElement('div'); r.className = 'djrow';
-    r.innerHTML = '<span class="djd">' + dn + '</span><span class="djar" aria-hidden="true">\u2190</span>';
+    r.innerHTML = '<span class="djd" style="--dc:' + DCOL[i % DCOL.length] + '">' + dn + '</span>';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'djpick' + (j >= 0 ? ' has' : '');
     b.setAttribute('aria-label', 'השקופית של יום ' + dn);
-    b.innerHTML = j >= 0 ? '<span class="gm"></span><b>' + (seq.length > 1 ? seq.length + ' שקופיות' : 'שקופית ' + (j + 1)) + '</b><i class="djopen">לפתוח</i>' : ic('plus') + '<b>ליצור סדר יום</b>';
+    b.innerHTML = j >= 0 ? '<span class="gm"></span><b>' + (seq.length > 1 ? seq.length + ' שקופיות' : 'שקופית אחת') + '</b>' : ic('plus') + '<b>ליצור סדר יום</b>';
     if (j >= 0) { miniInto(b.querySelector('.gm'), D.slides[j], D.theme, D.style || {}); b.onclick = () => { cur = j; sel = null; panel = 'type'; panelAnim = true; draw(); }; }
     else { b.classList.add('mk'); b.onclick = () => dayOpen(s, i); }
     r.appendChild(b);
     if (j < 0) { const pk = document.createElement('button'); pk.type = 'button'; pk.className = 'b iconbtn djalt'; pk.innerHTML = ic('cards'); pk.title = 'או לבחור שקופית שכבר יש';
-      pk.setAttribute('aria-label', 'לבחור שקופית קיימת ליום ' + dn); pk.onclick = () => slidePick(pk, s, v => { s.dayGo[i] = v; ch(); }); r.appendChild(pk); }
-    if (j >= 0) { const more = document.createElement('button'); more.type = 'button'; more.className = 'b iconbtn djmore'; more.innerHTML = ic('plus');
-      more.title = 'עוד שקופית ליום ' + dn; more.setAttribute('aria-label', 'עוד שקופית ליום ' + dn); more.onclick = () => dayAddMore(s, i); r.appendChild(more);
-      const x = document.createElement('button'); x.type = 'button'; x.className = 'b iconbtn djx'; x.setAttribute('aria-label', 'בלי מעבר ביום ' + dn); x.innerHTML = ic('close');
-      x.onclick = () => { seq.slice(1).forEach(z => { delete z._dayOf; delete z._dayN; }); delete s.dayGo[i]; ch(); }; r.appendChild(x); }
+      pk.setAttribute('aria-label', 'לבחור שקופית קיימת ליום ' + dn); pk.onclick = () => slidePick(pk, s, v => { const x = D.slides[slideById(v)], c = D.slides[cur]; if (seqOf(x)) { s.dayGo[i] = v; dayNorm(); } else dayPut(x, s, i); cur = Math.max(0, D.slides.indexOf(c)); ch(); }); r.appendChild(pk); }
     rows.appendChild(r);
   });
   box.appendChild(rows);
+  if (!DAYN.some((_, i) => !daySeq(s, i).length)) return box;
   const mkb = document.createElement('button'); mkb.type = 'button'; mkb.className = 'b djmake';
   mkb.innerHTML = ic('plus') + 'ליצור סדר יום לכל יום שחסר';
   mkb.onclick = () => {
@@ -4302,7 +4313,7 @@ function gamePickGrid(grid, scrim, onGame){
       const pics = gamePics(g);
       b.innerHTML = '<span class="gcp">' + (pics.length ? pics : ['🎮']).map(e => '<u>' + picHTML(e, '🎮') + '</u>').join('') + '</span><b>' + esc(g.title || 'משחק בלי שם') + '</b><i>' + esc(GTN[g.type] || 'משחק') + '</i>';
       /* a press on a game puts it in the deck; the undo button takes it back */
-      b.onclick = () => shut(scrim, () => { if (onGame) return onGame(g); D.slides.splice(cur + 1, 0, gameSlide(g)); cur++; sel = null; panel = 'type'; save(); draw(); toast('המשחק נוסף למצגת'); });
+      b.onclick = () => shut(scrim, () => { if (onGame) return onGame(g); const gs = [gameSlide(g)]; dayTag(gs); D.slides.splice(cur + 1, 0, ...gs); cur++; daySettle(gs); sel = null; panel = 'type'; save(); draw(); toast('המשחק נוסף למצגת'); });
       grid.appendChild(b); }); });
 }
 /* creating a new game: the deck is saved first, then the games area opens; it sends the new game back here */
@@ -4358,13 +4369,12 @@ function playSiteGame(s){
 /* make (if missing) the schedule slide of day i, in day order, and open it to fill in */
 function dayMake(s, i){
   const L0 = daySeq(s, i); if (L0.length) return D.slides.indexOf(L0[0]);
-  let k = D.slides.indexOf(s) + 1;
-  while (k < D.slides.length && D.slides[k]._dayOf === s.id && DAYN.findIndex((_, x) => s.dayGo[x] === D.slides[k].id) < i) k++;
+  const c0 = D.slides[cur], k = dayFirstEnd(s);
   const dn = DAYN[i];
   const d = mk('day', { title:'סדר היום של יום ' + dn, items:[{e:'🧺',t:'מפגש בוקר'},{e:'📚',t:'שיעור'},{e:'🥪',t:'ארוחה'},{e:'⚽',t:'הפסקה'},{e:'🎨',t:'יצירה'}] });
   d._dayOf = s.id;
   d.els = [{ id:uid(), kind:'button', x:20, y:16, size:18, color:'#1c89c4', text:'חזרה לימים', action:'next', go:s.id, bold:true }];
-  D.slides.splice(k, 0, d); s.dayGo[i] = d.id; return k;
+  D.slides.splice(k, 0, d); s.dayGo[i] = d.id; s.dayV = 2; cur = Math.max(0, D.slides.indexOf(c0)); dayNorm(); return D.slides.indexOf(d);
 }
 function dayOpen(s, i){ const k = dayMake(s, i); cur = k; sel = null; panel = 'type'; panelAnim = true; save(); draw();
   requestAnimationFrame(() => document.querySelectorAll('.panel').forEach(p => { p.scrollTop = 0; })); }
@@ -4389,7 +4399,7 @@ function dayCopyAsk(ws, i, s, add){
 function dayCopyAdd(ws, i, s, days){
   days.forEach(n => { const c = freshIds(JSON.parse(JSON.stringify(s))); delete c._dayOf; delete c._dayN;
     if (i >= 0 && c.title) c.title = String(c.title).split('יום ' + DAYN[i]).join('יום ' + DAYN[n]);
-    D.slides.push(c); dayPut(c, ws, n); });
+    if (i >= 0) { D.slides.splice(dayRun(s)[1] + 1, 0, c); dayJoin(c, ws, n); } else { D.slides.push(c); dayPut(c, ws, n); } });
   cur = D.slides.indexOf(s); dayNorm(); save(); draw(); toast('השקופית הועתקה ל' + (days.length === 1 ? 'יום ' + DAYN[days[0]] : days.length + ' ימים') + '. אפשר לשנות כל אחת בנפרד.');
 }
 function dayCopyTo(ws, i, s, days){
@@ -4406,22 +4416,24 @@ function dayCopyTo(ws, i, s, days){
 function dayNav(s){
   const w = slideById(s._dayOf), ws = w >= 0 ? D.slides[w] : null; if (!ws || !ws.dayGo) return null;
   const i = dayI(ws, s); if (i < 0) return null;
-  const seq = daySeq(ws, i), k = seq.indexOf(s);
-  const box = document.createElement('div'); box.className = 'djnav';
-  box.innerHTML = '<div class="djnow"><span class="djd">' + DAYN[i] + '</span><div><b>' + (seq.length > 1 ? 'יום ' + DAYN[i] + ', שקופית ' + (k + 1) + ' מתוך ' + seq.length : 'סדר היום של יום ' + DAYN[i]) + '</b><i>' + (k > 0 ? 'בהצגה היא באה אחרי השקופית הקודמת של היום הזה' : 'משנים כאן את הפעילויות של היום הזה') + '</i></div></div>';
-  const add = document.createElement('button'); add.type = 'button'; add.className = 'b djadd'; add.innerHTML = ic('plus') + '<span>עוד שקופית ליום ' + DAYN[i] + '</span>';
-  add.onclick = () => dayAddMore(ws, i); box.appendChild(add);
-  { const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'b djcopy'; cp.innerHTML = ic('copy') + '<span>' + (s.type === 'day' ? 'להעתיק את סדר היום לימים אחרים' : 'להעתיק את השקופית לימים אחרים') + '</span>';
-    cp.onclick = () => dayCopyAsk(ws, i, s, s.type !== 'day'); box.appendChild(cp); }
-  const row = document.createElement('div'); row.className = 'djgo';
-  const back = document.createElement('button'); back.type = 'button'; back.className = 'b'; back.textContent = 'לכל הימים';
-  back.onclick = () => { cur = w; sel = null; panel = 'type'; panelAnim = true; draw(); }; row.appendChild(back);
-  if (i < DAYN.length - 1) { const nx = DAYN[i + 1], has = daySeq(ws, i + 1).length > 0;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'b pri djnext';
-    b.innerHTML = '<span>' + (has ? 'ליום ' + nx : 'ליצור יום ' + nx) + '</span><span aria-hidden="true">\u2190</span>';
-    b.onclick = () => dayOpen(ws, i + 1); row.appendChild(b); }
-  box.appendChild(row); return box;
+  /* one question (every day, or only this day) and one action. Moving between days and adding slides live in the coloured box of the list */
+  const box = document.createElement('div'); box.className = 'djnav'; box.style.setProperty('--dc', DCOL[i % DCOL.length]);
+  box.appendChild(dayWhen(s, ws, i));
+  const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'b djcopy'; cp.innerHTML = ic('copy') + '<span>להעתיק לימים אחרים</span>';
+  cp.onclick = () => dayCopyAsk(ws, i, s, s.type !== 'day'); box.appendChild(cp);
+  return box;
 }
+
+/* who sees this slide: every day, or only one day. The slide stays where it is in the list */
+function dayWhen(s, ws, i){
+  const on = i >= 0, n = on ? i : dayShown(ws), w = document.createElement('div'); w.className = 'djwhen';
+  w.innerHTML = '<div class="djwt">מתי השקופית מוצגת</div><div class="seg" role="group" aria-label="מתי השקופית מוצגת"><button type="button" class="' + (on ? '' : 'on') + '" aria-pressed="' + !on + '">בכל הימים</button>' +
+    '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">רק ביום ' + DAYN[n] + '</button></div>';
+  const [all, one] = w.querySelectorAll('button');
+  all.onclick = () => { if (on) dayEvery(s); }; one.onclick = () => { if (!on) dayOnly(s, ws, n); }; return w; }
+/* a slide for every day that stands next to slides of a day offers the choice right in its panel; further away it is in the slide's menu */
+function dayNear(s){ if (seqOf(s)) return null; const k = D.slides.indexOf(s), q = seqOf(D.slides[k + 1]) || seqOf(D.slides[k - 1]);
+  return q && q.ws !== s && D.slides.indexOf(q.ws) < k ? q.ws : null; }
 
 /* a picture row: what it is now, and a button that opens the picker */
 function picRow(label, get, set){
@@ -4507,7 +4519,7 @@ function openCatalogue(startCat, onGame){
     if (q) SETS.filter(x => qHit(q, setHay(x))).forEach(x => { const sl = x.mk(); if (sl.length < 2) return;
       const b = document.createElement('button'); b.className = 'tcard tset';
       b.innerHTML = '<span class="pv"></span><span class="hd"><span class="i">' + ic('copy') + '</span><b>' + esc(x.n) + '</b><em class="tsetn">סט, ' + sl.length + ' שקופיות</em></span><i>' + esc(x.d) + '</i>';
-      b.onclick = () => { const made = x.mk(); dayTag(made); D.slides.splice(cur + 1, 0, ...made); cur = cur + 1; sel = null; panel = 'type'; save(); shut(scrim, draw); toast(made.length + ' שקופיות של "' + x.n + '" נוספו'); };
+      b.onclick = () => { const made = x.mk(); dayTag(made); D.slides.splice(cur + 1, 0, ...made); cur = cur + 1; daySettle(made); sel = null; panel = 'type'; save(); shut(scrim, draw); toast(made.length + ' שקופיות של "' + x.n + '" נוספו'); };
       grid.appendChild(b); miniInto(b.querySelector('.pv'), sl[0], D.theme); });
     if (!grid.children.length) grid.innerHTML = '<div class="empty" style="padding:30px">לא מצאנו "' + esc(q) + '". נסו מילה אחרת, למשל: בוקר, שאלה, שיר, טיימר.</div>';
 
@@ -4778,7 +4790,7 @@ function askQuestions(type){
   function commit(){
     const made = makeSlides(type, ans); dayTag(made);
     D.slides.splice(cur + 1, 0, ...made);
-    cur = cur + 1; sel = null; panel = 'type'; save(); shut(scrim, draw);
+    cur = cur + 1; daySettle(made); sel = null; panel = 'type'; save(); shut(scrim, draw);
     toast(made.length > 1 ? (made.length + ' שקופיות נוספו') : 'השקופית נוספה');
   }
   render();
@@ -5001,6 +5013,7 @@ function drawPresent(){
   document.querySelectorAll('.present').forEach(n => n.remove());
   document.querySelectorAll('.fbar').forEach(n => n.remove());
   if (!present) { draw(); return; }
+  if (opening) PDAY = {}; pLand();
   const p = document.createElement('div'); p.className = 'present' + (opening ? '' : ' still') + (wasIdle ? ' idle' : '');
   const s = D.slides[pIdx];
   const holder = document.createElement('div');
@@ -5057,13 +5070,15 @@ function drawPresent(){
     const rb = document.createElement('button'); rb.className = 'w' + (RMT.on ? ' on' : ''); rb.title = 'להעביר שקופיות מהטלפון'; rb.setAttribute('aria-label', rb.title);
     rb.innerHTML = ic('phone') + '<span class="pl">טלפון</span>'; rb.onclick = e => { e.stopPropagation(); remoteOpen(); }; top.appendChild(rb); }
   const dots = document.createElement('div'); dots.className = 'dots';
-  D.slides.forEach((_, i) => { const d = document.createElement('i'); if (i === pIdx) d.className = 'on';
-    d.style.cursor = 'pointer'; d.title = '\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea ' + (i + 1);
+  /* only the slides of this day's lesson are counted */
+  const flow = D.slides.map((_, i) => i).filter(i => i === pIdx || pSees(D.slides[i]));
+  flow.forEach((i, n) => { const d = document.createElement('i'); if (i === pIdx) d.className = 'on';
+    d.style.cursor = 'pointer'; d.title = '\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea ' + (n + 1);
     d.onclick = () => { if (i === pIdx) return; pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent(); };
     dots.appendChild(d); });
   top.appendChild(dots);
   const cnt = document.createElement('span'); cnt.className = 'pcount';
-  cnt.textContent = (pIdx + 1) + ' / ' + D.slides.length;
+  cnt.textContent = (flow.indexOf(pIdx) + 1) + ' / ' + flow.length;
   top.appendChild(cnt);
   p.appendChild(top);
 
@@ -5355,11 +5370,11 @@ function sortable(list, sel, onMove, o){
     if (touch) timer = setTimeout(() => { start(); place(); }, 260);
   });
 }
+/* one step up or down, counted by what the list shows (slides of other days are skipped) */
 function moveSlide(i, j){
-  if (j < 0 || j >= D.slides.length || i === j) return;
-  const a = D.slides.splice(i, 1)[0]; D.slides.splice(j, 0, a);
-  if (cur === i) cur = j; else if (i < cur && j >= cur) cur--; else if (i > cur && j <= cur) cur++;
-  save(); draw();
+  const V = dayVis(), a = V.indexOf(D.slides[i]), b = a + (j > i ? 1 : -1);
+  if (a < 0 || b < 0 || b >= V.length) return;
+  moveThumb(i, D.slides.indexOf(V[b]));
 }
 /* slides that belong to a day ("which day" leads to them) are kept together in the list, one coloured box per day */
 const DCOL = ['#1cb0f6','#58cc02','#ff9600','#ff4b8b','#9b6bff','#00b5a3'];
@@ -5368,12 +5383,42 @@ function dayLeave(a){
   D.slides.forEach(ws => { if (!ws.dayGo) return; Object.keys(ws.dayGo).forEach(i => { if (ws.dayGo[i] !== a.id) return;
     const nx = daySeq(ws, +i).filter(z => z !== a)[0]; if (nx) { ws.dayGo[i] = nx.id; delete nx._dayN; nx._dayOf = ws.id; } else delete ws.dayGo[i]; }); });
   delete a._dayOf; delete a._dayN; }
-function dayJoin(a, ws, i){ dayLeave(a); ws.dayGo = ws.dayGo || {};
+function dayJoin(a, ws, i){ dayLeave(a); ws.dayGo = ws.dayGo || {}; ws.dayV = 2;
   if (!daySeq(ws, i).length) { ws.dayGo[i] = a.id; a._dayOf = ws.id; } else { a._dayOf = ws.id; a._dayN = i; } dayNorm(); }
 /* the first slide of a day in the list is the one "which day" opens */
-function dayNorm(){ D.slides.forEach(ws => { if (!ws.dayGo) return; DAYN.forEach((_, i) => { const L = daySeq(ws, i); if (!L.length) return;
-  L.sort((x, y) => D.slides.indexOf(x) - D.slides.indexOf(y)); ws.dayGo[i] = L[0].id; L[0]._dayOf = ws.id; delete L[0]._dayN;
-  L.slice(1).forEach(z => { z._dayOf = ws.id; z._dayN = i; }); }); }); }
+function dayNorm(){ const c = D.slides[cur];
+  /* inside one box the slides are kept by the order of the week */
+  for (let k = 0; k < D.slides.length; k++) { const q = seqOf(D.slides[k]); if (!q) continue; const [a, b] = dayRun(D.slides[k]);
+    const R = D.slides.slice(a, b + 1).map(z => [seqOf(z).i, z]); D.slides.splice(a, b - a + 1, ...R.sort((x, y) => x[0] - y[0]).map(x => x[1])); k = b; }
+  D.slides.forEach(ws => { if (!ws.dayGo) return; DAYN.forEach((_, i) => { const L = daySeq(ws, i); if (!L.length) return;
+    ws.dayGo[i] = L[0].id; L[0]._dayOf = ws.id; delete L[0]._dayN;
+    L.slice(1).forEach(z => { z._dayOf = ws.id; z._dayN = i; }); }); });
+  if (c) cur = Math.max(0, D.slides.indexOf(c)); }
+/* the box a day slide stands in: the first and last place of the day slides that touch it */
+function dayRun(x){ const w = seqOf(x).ws, same = k => { const q = seqOf(D.slides[k]); return q && q.ws === w; };
+  let a = D.slides.indexOf(x), b = a; while (same(a - 1)) a--; while (same(b + 1)) b++; return [a, b]; }
+/* where the first box of the days ends; with no box yet, right after "which day" */
+function dayFirstEnd(ws){ const f = D.slides.find(z => { const q = z !== ws && seqOf(z); return q && q.ws === ws; }); return f ? dayRun(f)[1] + 1 : D.slides.indexOf(ws) + 1; }
+/* what the list shows now: the fixed slides, and the slides of the day in view */
+function dayVis(){ const see = new Map(); return D.slides.filter(z => { const q = seqOf(z); if (!q) return true; if (!see.has(q.ws)) see.set(q.ws, dayShown(q.ws)); return see.get(q.ws) === q.i; }); }
+/* put slides for every day inside a box, after the k-th slide of day i: the box parts in two, and every day parts at the same place */
+function daySplit(run, i, k, list){ const [a, b] = run, R = D.slides.slice(a, b + 1).filter(z => !list.includes(z)), n = {}, pre = [], post = [];
+  const mine = R.filter(z => seqOf(z).i === i).length;
+  R.forEach(z => { const d = seqOf(z).i; n[d] = (n[d] || 0) + 1; (k > 0 && (k >= mine || n[d] <= k) ? pre : post).push(z); });
+  D.slides.splice(a, b - a + 1, ...pre, ...list, ...post); }
+/* "every day": the slide stays in its place and becomes fixed */
+function dayEvery(s){ const q = seqOf(s); if (!q) return; const run = dayRun(s);
+  const k = D.slides.slice(run[0], D.slides.indexOf(s)).filter(z => seqOf(z).i === q.i).length;
+  daySplit(run, q.i, k, [s]); dayLeave(s); cur = D.slides.indexOf(s); sel = null; dayNorm(); save(); draw(); toast('השקופית קבועה עכשיו, ומוצגת בכל הימים'); }
+/* "only on day n": the slide stays in its place and joins that day */
+function dayOnly(s, ws, n){ if (D.slides.indexOf(s) < D.slides.indexOf(ws)) dayPut(s, ws, n); else { cur = D.slides.indexOf(s); dayJoin(s, ws, n); }
+  DAYVIEW[ws.id + '@' + D.id] = n; sel = null; save(); draw(); toast('השקופית מוצגת עכשיו רק ביום ' + DAYN[n]); }
+/* new slides for every day that landed inside a box: part the box properly instead of cutting the week at that point */
+function daySettle(made){ const a = D.slides.indexOf(made[0]), p = seqOf(D.slides[a - 1]), n = seqOf(D.slides[a + made.length]);
+  if (!p || !n || p.ws !== n.ws || made.some(z => seqOf(z))) return;
+  const prev = D.slides[a - 1], c = D.slides[cur]; D.slides.splice(a, made.length); const run = dayRun(prev);
+  daySplit(run, p.i, D.slides.slice(run[0], D.slides.indexOf(prev) + 1).filter(z => seqOf(z).i === p.i).length, made);
+  if (c) cur = Math.max(0, D.slides.indexOf(c)); dayNorm(); }
 /* which day each "which day" box shows in the list */
 const DAYVIEW = {};
 function dayShown(ws){ const has = DAYN.map((_, n) => daySeq(ws, n).length > 0);
@@ -5386,8 +5431,8 @@ function dayShown(ws){ const has = DAYN.map((_, n) => daySeq(ws, n).length > 0);
   if (c) DAYVIEW[key + '#c'] = c.id;
   if (!has[DAYVIEW[key]]) DAYVIEW[key] = Math.max(0, has.indexOf(true));
   return DAYVIEW[key]; }
-function dayBox(w, ws){
-  const i = dayShown(ws), L = daySeq(ws, i), days = DAYN.map((_, n) => n).filter(n => daySeq(ws, n).length);
+function dayBox(w, ws, run){
+  const i = dayShown(ws), L = daySeq(ws, i).filter(z => { const k = D.slides.indexOf(z); return k >= run[0] && k <= run[1]; }), days = DAYN.map((_, n) => n).filter(n => daySeq(ws, n).length);
   const g = document.createElement('div'); g.className = 'dgrp'; g._ws = ws; g._day = i; g.style.setProperty('--dc', DCOL[i % DCOL.length]);
   g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'יום ' + DAYN[i]);
   const h = document.createElement('div'); h.className = 'dghd';
@@ -5395,22 +5440,23 @@ function dayBox(w, ws){
   h.innerHTML = '<button class="dgar" data-d="' + (pv ?? '') + '" ' + (pv == null ? 'disabled' : '') + ' aria-label="היום הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
     '<button class="dgday" aria-haspopup="menu" title="לראות יום אחר">יום ' + DAYN[i] + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
     '<button class="dgar" data-d="' + (nx ?? '') + '" ' + (nx == null ? 'disabled' : '') + ' aria-label="היום הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-  g.title = L.length + (L.length > 1 ? ' שקופיות ביום ' : ' שקופית ביום ') + DAYN[i];
+  g.title = !L.length ? 'אין כאן שקופית ביום ' + DAYN[i] : (L.length > 1 ? L.length + ' שקופיות ביום ' : 'שקופית אחת ביום ') + DAYN[i];
   h.querySelectorAll('.dgar').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.d !== '') dayView(g, ws, +b.dataset.d); });
   const hb = h.querySelector('.dgday'); hb.onclick = e => { e.stopPropagation(); dayViewMenu(hb, g, ws); };
   const rows = document.createElement('div'); rows.className = 'dgrows';
-  const ad = document.createElement('button'); ad.className = 'b dgadd'; ad.innerHTML = '<span class="bigplus">＋</span>עוד ליום ' + DAYN[i];
-  ad.onclick = e => { e.stopPropagation(); dayAddMore(ws, i); };
+  const ad = document.createElement('button'); ad.className = 'b dgadd'; ad.innerHTML = '<span class="bigplus">＋</span>' + (L.length ? 'עוד ליום ' : 'שקופית ליום ') + DAYN[i];
+  ad.onclick = e => { e.stopPropagation(); dayAddMore(ws, i, run); };
   rows.appendChild(ad); g.appendChild(h); g.appendChild(rows); g._rows = rows; g._add = ad; w.appendChild(g); return g;
 }
 /* another day in the box: the box grows or shrinks smoothly to that day's length, and the slides under it move with it */
 function dayView(g, ws, n){
-  const h0 = g.offsetHeight; DAYVIEW[ws.id + '@' + D.id] = n; const dir = n > g._day ? 1 : -1;
-  drawThumbs(); const g2 = [...document.querySelectorAll('#strip .dgrp')].find(x => x._ws === ws); if (!g2) return;
-  const h1 = g2.offsetHeight; g2.style.height = h0 + 'px'; g2.style.overflow = 'hidden'; g2.classList.add('dgsw', dir > 0 ? 'dgfw' : 'dgbk');
-  requestAnimationFrame(() => { g2.style.transition = 'height .34s cubic-bezier(.3,.8,.3,1), background-color .3s, border-color .3s'; g2.style.height = h1 + 'px'; });
-  setTimeout(() => { g2.style.height = ''; g2.style.overflow = ''; g2.style.transition = ''; g2.classList.remove('dgsw', 'dgfw', 'dgbk'); }, 380);
-  const hb = g2.querySelector('.dgday'); if (hb) hb.focus({ preventScroll:true });
+  /* every box of these days shows the new day together */
+  const boxes = () => [...document.querySelectorAll('#strip .dgrp')].filter(x => x._ws === ws), at = boxes().indexOf(g), H = boxes().map(x => x.offsetHeight);
+  DAYVIEW[ws.id + '@' + D.id] = n; const dir = n > g._day ? 1 : -1; drawThumbs();
+  boxes().forEach((g2, k) => { const h1 = g2.offsetHeight; g2.style.height = H[k] + 'px'; g2.style.overflow = 'hidden'; g2.classList.add('dgsw', dir > 0 ? 'dgfw' : 'dgbk');
+    requestAnimationFrame(() => { g2.style.transition = 'height .34s cubic-bezier(.3,.8,.3,1), background-color .3s, border-color .3s'; g2.style.height = h1 + 'px'; });
+    setTimeout(() => { g2.style.height = ''; g2.style.overflow = ''; g2.style.transition = ''; g2.classList.remove('dgsw', 'dgfw', 'dgbk'); }, 380);
+    if (k === at) { const hb = g2.querySelector('.dgday'); if (hb) hb.focus({ preventScroll:true }); } });
 }
 function dayViewMenu(btn, g, ws){
   const open = document.querySelector('.menu'); if (open) { open.remove(); if (open._for === btn) return; }
@@ -5437,30 +5483,42 @@ function daySwap(ws, a, b){
   /* a day's own schedule keeps its name in step */
   const ren = (L, from, to) => L.forEach(z => { if (z.type === 'day' && z.title === 'סדר היום של יום ' + DAYN[from]) z.title = 'סדר היום של יום ' + DAYN[to]; });
   ren(A, a, b); ren(B, b, a);
-  /* the list follows the week: each day's slides after the days before it */
-  const all = []; DAYN.forEach((_, n) => daySeq(ws, n).forEach(z => all.push(z)));
-  if (all.length) { const at = Math.min(...all.map(z => D.slides.indexOf(z))); const curS = D.slides[cur];
-    D.slides = D.slides.filter(z => !all.includes(z)); D.slides.splice(Math.min(at, D.slides.length), 0, ...all); cur = Math.max(0, D.slides.indexOf(curS)); }
   dayNorm(); save(); draw(); toast(B.length ? 'יום ' + DAYN[a] + ' ויום ' + DAYN[b] + ' התחלפו' : 'הכול עבר ליום ' + DAYN[b]);
 }
-/* from the menu: join day n and sit at the end of that day, or after the days before it */
+/* join day n and move next to it: after that day's last slide, or into the first box */
 function dayPut(s, ws, n){ dayLeave(s); D.slides.splice(D.slides.indexOf(s), 1);
-  let at = D.slides.indexOf(ws) + 1;
-  D.slides.forEach((z, k) => { const q = z !== ws && seqOf(z); if (q && q.ws === ws && q.i <= n) at = Math.max(at, k + 1); });
+  const L = daySeq(ws, n), at = L.length ? dayRun(L[L.length - 1])[1] + 1 : dayFirstEnd(ws);
   D.slides.splice(at, 0, s); cur = at; dayJoin(s, ws, n); }
-/* dragging in the list: dropped between two slides of a day, it joins that day; dropped away from its own day, it leaves it */
+/* dragging in the list only changes the order. Who sees the slide (every day, or one day) stays as it was, and a button in the message changes it */
 function moveThumb(f, t){
-  if (f === t) return; const a = D.slides[f], k0 = dayKey(a);
-  const rest = D.slides.filter(z => z !== a), prev = rest[t - 1], next = rest[t];
-  const kp = prev ? dayKey(prev) : '', kn = next ? dayKey(next) : '';
-  const a2 = D.slides.splice(f, 1)[0]; D.slides.splice(t, 0, a2);
-  if (cur === f) cur = t; else if (f < cur && t >= cur) cur--; else if (f > cur && t <= cur) cur++;
-  if (kp && kp === kn && kp !== k0) { const [wid, i] = kp.split(':'); const ws = D.slides.find(z => z.id === wid); if (ws) { dayJoin(a2, ws, +i); toast('השקופית עברה ליום ' + DAYN[+i]); } }
-  else if (k0 && kp !== k0 && kn !== k0) { dayLeave(a2); toast('השקופית כבר לא שייכת ליום'); }
-  dayNorm(); save(); draw();
+  if (f === t) return; const a = D.slides[f], q0 = seqOf(a), c = D.slides[cur], V = dayVis(), down = t > f;
+  const T = D.slides[t], W = V.filter(z => z !== a), at = W.indexOf(T) + (down ? 1 : 0), prev = W[at - 1], next = W[at];
+  const qp = prev && seqOf(prev), qn = next && seqOf(next), runOf = z => dayRun(z);
+  D.slides.splice(f, 1); let act = null, msg = '';
+  const after = z => D.slides.indexOf(z) + 1;
+  const beside = () => down ? (next ? (qn ? runOf(next)[0] : after(next) - 1) : D.slides.length) : (prev ? (qp ? runOf(prev)[1] + 1 : after(prev)) : 0);
+  if (!q0) {
+    if (qp && qn && qp.ws === qn.ws && runOf(prev)[0] === runOf(next)[0]) {
+      const run = runOf(prev), k = D.slides.slice(run[0], after(prev)).filter(z => seqOf(z).i === qp.i).length;
+      daySplit(run, qp.i, k, [a]); msg = 'השקופית קבועה, ומוצגת כאן בכל הימים'; act = ['רק ביום ' + DAYN[qp.i], () => { if (D.slides.includes(a)) dayOnly(a, qp.ws, qp.i); }]; }
+    else D.slides.splice(beside(), 0, a);
+  } else {
+    const mine = z => z && z.ws === q0.ws;
+    if (mine(qp)) D.slides.splice(after(prev), 0, a);
+    else if (mine(qn)) D.slides.splice(after(next) - 1, 0, a);
+    else D.slides.splice(beside(), 0, a);
+    if (D.slides.indexOf(a) < D.slides.indexOf(q0.ws)) { dayLeave(a); msg = 'לפני שבוחרים יום, השקופית מוצגת בכל הימים'; }
+    else if (!mine(qp) && !mine(qn)) { msg = 'השקופית זזה, והיא עדיין רק ביום ' + DAYN[q0.i]; act = ['בכל הימים', () => { if (D.slides.includes(a)) dayEvery(a); }]; }
+  }
+  /* "which day" that moved below slides of its days: they follow it */
+  if (a.dayGo) { const k = D.slides.indexOf(a), up = D.slides.filter((z, j) => { const q = j < k && seqOf(z); return q && q.ws === a; });
+    if (up.length) { D.slides = D.slides.filter(z => !up.includes(z)); D.slides.splice(D.slides.indexOf(a) + 1, 0, ...up); } }
+  cur = Math.max(0, D.slides.indexOf(c)); dayNorm(); save(); draw(); if (msg) toast(msg, act);
 }
-function dupSlide(i){ const c = JSON.parse(JSON.stringify(D.slides[i])); c.id = uid(); (c.els || []).forEach(e => e.id = uid());
-  D.slides.splice(i + 1, 0, c); cur = i + 1; sel = null; save(); draw(); toast('השקופית שוכפלה'); }
+/* a copied slide has ids of its own, and belongs to a day only when it is put next to that day's slides */
+function dayCopied(c, near){ delete c._dayOf; delete c._dayN; if (c.dayGo) c.dayGo = {}; const q = seqOf(near); if (q && c.type !== 'weather') { c._dayOf = q.ws.id; c._dayN = q.i; } }
+function dupSlide(i){ const c = JSON.parse(JSON.stringify(D.slides[i])); c.id = uid(); (c.els || []).forEach(e => e.id = uid()); dayCopied(c, D.slides[i]);
+  D.slides.splice(i + 1, 0, c); cur = i + 1; sel = null; dayNorm(); save(); draw(); toast('השקופית שוכפלה'); }
 /* copy and paste, like in any presentation program: slides and objects, also between presentations */
 const CLIPK = 'gesher-slides-clip';
 function clipSet(kind, data){ const c = { kind, data:JSON.parse(JSON.stringify(data)) }; try{ localStorage.setItem(CLIPK, JSON.stringify(c)); }catch(e){} clipSet.mem = c; }
@@ -5473,14 +5531,14 @@ function pasteClip(){
   if (c.kind === 'el') { const e = JSON.parse(JSON.stringify(c.data)); e.id = uid();
     const els = slide().els = slide().els || []; let n = 1; while (els.some(x => x.x === e.x && x.y === e.y) && n < 12) { e.x += 26; e.y += 26; n++; }
     els.push(e); sel = e.id; save(); draw(); toast('הודבק'); }
-  else { const sl = freshIds(JSON.parse(JSON.stringify(c.data))); D.slides.splice(cur + 1, 0, sl); cur = cur + 1; sel = null; save(); draw(); toast('השקופית הודבקה'); }
+  else { const sl = freshIds(JSON.parse(JSON.stringify(c.data))); dayCopied(sl, D.slides[cur]); D.slides.splice(cur + 1, 0, sl); cur = cur + 1; sel = null; dayNorm(); save(); draw(); toast('השקופית הודבקה'); }
 }
 function delSlide(i){
   if (D.slides.length === 1) { toast('במצגת צריכה להישאר לפחות שקופית אחת'); return; }
   const s = D.slides[i];
   confirmBox({ title:'למחוק את שקופית ' + (i + 1) + '?', text:'אפשר להחזיר אותה עם "ביטול" (Ctrl+Z).',
     yes:'למחוק את השקופית', preview:s, theme:D.theme,
-    ok: () => { D.slides.splice(i, 1); cur = Math.max(0, Math.min(cur - (i < cur ? 1 : 0), D.slides.length - 1)); sel = null; save(); draw(); toast('השקופית נמחקה'); } });
+    ok: () => { D.slides.splice(i, 1); cur = Math.max(0, Math.min(cur - (i < cur ? 1 : 0), D.slides.length - 1)); sel = null; dayNorm(); save(); draw(); toast('השקופית נמחקה'); } });
 }
 function slideMenu(btn, i){
   const open = document.querySelector('.menu'); if (open) { open.remove(); if (open._for === btn) return; }
@@ -5493,21 +5551,27 @@ function slideMenu(btn, i){
   const kb = matchMedia('(hover:hover)').matches, row = innerWidth <= 900 && !!document.querySelector('.strip') && getComputedStyle(document.querySelector('.strip')).flexDirection.indexOf('row') === 0;
   it('copy', 'העתקה' + (kb ? ' (Ctrl+C)' : ''), () => copySlide(i));
   { const c = clipGet(); if (c && c.kind === 'slide') it('plus', 'הדבקת שקופית אחריה' + (kb ? ' (Ctrl+V)' : ''), () => { cur = i; pasteClip(); }); }
-  it('up', row ? 'להזיז ימינה' : 'להזיז למעלה', () => moveSlide(i, i - 1), '', i === 0);
+  const V = dayVis();
+  it('up', row ? 'להזיז ימינה' : 'להזיז למעלה', () => moveSlide(i, i - 1), '', V[0] === D.slides[i]);
   if (row) m.lastChild.querySelector('svg').style.transform = 'rotate(90deg)';
-  it('down', row ? 'להזיז שמאלה' : 'להזיז למטה', () => moveSlide(i, i + 1), '', i === D.slides.length - 1);
+  it('down', row ? 'להזיז שמאלה' : 'להזיז למטה', () => moveSlide(i, i + 1), '', V[V.length - 1] === D.slides[i]);
   if (row) m.lastChild.querySelector('svg').style.transform = 'rotate(90deg)';
   it('plus', 'שקופית חדשה אחריה', () => { cur = i; openCatalogue(); });
   { const s = D.slides[i], q = seqOf(s), ws = D.slides.find(z => z.dayGo && z !== s);
-    if (q) it('close', 'להוציא מיום ' + DAYN[q.i], () => { dayLeave(s); dayNorm(); save(); draw(); toast('השקופית כבר לא שייכת ליום'); });
+    if (q) it('calendar', 'להציג בכל הימים', () => dayEvery(s));
+    /* after a fixed slide the days can go on: a new slide that belongs to the day in view */
+    else if (ws && i >= D.slides.indexOf(ws) && DAYN.some((_, n) => daySeq(ws, n).length)) { const n = dayShown(ws); it('plus', 'להוסיף אחריה שקופית ליום ' + DAYN[n], () => { cur = i; DAYADD = { of:ws.id, n }; openCatalogue(); }); }
     if (ws && s.type !== 'week') it('copy', 'להעתיק לימים אחרים…', () => dayCopyAsk(q ? q.ws : ws, q ? q.i : -1, s, true));
-    if (ws && s.type !== 'week') { m.appendChild(document.createElement('hr')); const l = document.createElement('div'); l.className = 'mlab'; l.textContent = q ? 'להעביר ליום אחר' : 'לשייך ליום'; m.appendChild(l);
-      DAYN.forEach((dn, n) => { if (q && q.i === n && q.ws === ws) return; it('calendar', 'יום ' + dn, () => { dayPut(s, ws, n); save(); draw(); toast('השקופית עברה ליום ' + dn); }); }); } }
+    if (ws && s.type !== 'week') { m.appendChild(document.createElement('hr')); const l = document.createElement('div'); l.className = 'mlab'; l.textContent = q ? 'להעביר ליום אחר' : 'להציג רק ביום אחד'; m.appendChild(l);
+      const dr = document.createElement('div'); dr.className = 'mdays'; m.appendChild(dr);
+      DAYN.forEach((dn, n) => { const on = !!q && q.i === n && q.ws === ws, b = document.createElement('button'); b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', on); b.setAttribute('aria-label', 'יום ' + dn); b.title = 'יום ' + dn;
+        b.style.setProperty('--dc', DCOL[n % DCOL.length]); b.textContent = 'אבגדהו'[n] + '׳'; b.onclick = e => { e.stopPropagation(); m.remove(); if (!on) dayOnly(s, ws, n); }; dr.appendChild(b); }); } }
   m.appendChild(document.createElement('hr'));
   it('trash', 'מחיקה', () => delSlide(i), 'red');
   document.body.appendChild(m);
   const r = btn.getBoundingClientRect();
-  m.style.top = Math.min(window.innerHeight - m.offsetHeight - 10, r.bottom + 6) + 'px';
+  m.style.maxHeight = (window.innerHeight - 20) + 'px'; m.style.overflowY = 'auto';
+  m.style.top = Math.max(10, Math.min(window.innerHeight - m.offsetHeight - 10, r.bottom + 6)) + 'px';
   m.style.left = Math.max(10, r.right - m.offsetWidth) + 'px';
   const items = [...m.querySelectorAll('button:not(:disabled)')]; items[0].focus();
   m.onkeydown = e => { const k = items.indexOf(document.activeElement);
@@ -5525,6 +5589,7 @@ function drawThumbs(host){
   w.appendChild(hd);
   let grp = null;
   if (!w._sortable) { w._sortable = true; sortable(w, '.sthumb', (f, t) => { const R = [...w.querySelectorAll('.sthumb')]; moveThumb(+R[f].dataset.i, +R[t].dataset.i); }, { skip:'.more,.ins,.dgadd,.dghd' }); }
+  const dspan = D.slides.filter(z => z.dayGo).map(z => { const at = D.slides.map((x, k) => { const q = seqOf(x); return q && q.ws === z ? k : -1; }).filter(k => k >= 0); return [Math.min(...at), Math.max(...at)]; });
   D.slides.forEach((s, i) => {
     const row = document.createElement('div');
     row.className = 'sthumb' + (i === cur ? ' on' : '');
@@ -5540,7 +5605,7 @@ function drawThumbs(host){
     box.appendChild(inner);
     box.onclick = () => selectSlide(i);
     box.onkeydown = e => { if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveSlide(i, i + (e.key === 'ArrowUp' ? -1 : 1));
-      setTimeout(() => { const b = document.querySelectorAll('.sthumb .box')[cur]; if (b) b.focus(); }, 30); } };
+      setTimeout(() => { const b = document.querySelector('.sthumb[data-i="' + cur + '"] .box'); if (b) b.focus(); }, 30); } };
     const more = document.createElement('button'); more.className = 'more';
     more.setAttribute('aria-label', 'אפשרויות לשקופית ' + (i + 1)); more.title = 'אפשרויות';
     more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg>';
@@ -5550,9 +5615,12 @@ function drawThumbs(host){
     row.appendChild(n); row.appendChild(box); row.appendChild(more); row.appendChild(ins);
     row.dataset.i = i;
     const q = seqOf(s);
-    if (!q) { grp = null; w.appendChild(row); return; }
+    if (!q) { grp = null; w.appendChild(row);
+      /* a fixed slide with day slides before and after it says so */
+      if (dspan.some(([a, b]) => a < i && i < b)) { row.classList.add('dfix'); const t = document.createElement('span'); t.className = 'dftag'; t.textContent = 'בכל הימים'; box.appendChild(t); }
+      return; }
     /* all the days of one "which day" sit in one box: its title is the day shown, and pressing it shows another day */
-    if (!grp || grp._ws !== q.ws) { grp = dayBox(w, q.ws); }
+    if (!grp || grp._ws !== q.ws) { grp = dayBox(w, q.ws, dayRun(s)); }
     if (q.i === grp._day) grp._rows.insertBefore(row, grp._add);
   });
   const add = document.createElement('button');
@@ -5569,7 +5637,7 @@ function selectSlide(i){
   if (i === cur && !sel) return;
   cur = i; sel = null; document.querySelectorAll('.fbar,.menu,.hintb').forEach(n => n.remove());
   const main = document.querySelector('.main'); if (!main) return draw();
-  document.querySelectorAll('.sthumb').forEach((r, j) => { r.classList.toggle('on', j === i);  const b = r.querySelector('.box'); if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.sthumb').forEach(r => { const j = +r.dataset.i; r.classList.toggle('on', j === i);  const b = r.querySelector('.box'); if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   const st = main.querySelector('.stage'), pn = main.querySelector('.panel');
   const ns = stageEl(), np = panelEl();
   st.replaceWith(ns); pn.replaceWith(np); fitStage();
@@ -6004,7 +6072,7 @@ window.addEventListener('keydown', e => {
     e.preventDefault(); if (el) copyEl(el); else copySlide(cur); }
   else if (mod && e.code === 'KeyX') { const el = sel && (slide().els || []).find(x => x.id === sel); e.preventDefault();
     if (el) { copyEl(el); slide().els = slide().els.filter(x => x.id !== sel); sel = null; save(); draw(); toast('נגזר. Ctrl+V מדביק'); }
-    else if (D.slides.length > 1) { copySlide(cur); D.slides.splice(cur, 1); cur = Math.min(cur, D.slides.length - 1); save(); draw(); toast('השקופית נגזרה. Ctrl+V מדביק'); } }
+    else if (D.slides.length > 1) { copySlide(cur); D.slides.splice(cur, 1); cur = Math.min(cur, D.slides.length - 1); dayNorm(); save(); draw(); toast('השקופית נגזרה. Ctrl+V מדביק'); } }
   else if (mod && e.code === 'KeyV') { e.preventDefault(); pasteClip(); }
   else if (mod && e.code === 'KeyD') { e.preventDefault(); const el = sel && (slide().els || []).find(x => x.id === sel);
     if (el) { const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 26; c.y += 26; slide().els.push(c); sel = c.id; save(); draw(); } else dupSlide(cur); }
@@ -6019,7 +6087,7 @@ function edgeArrows(p, go){
     b.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg></span>';
     b.onclick = e => { e.stopPropagation(); go(dir); }; p.appendChild(b); return b; };
   const nx = mk('left', 1, 'השקופית הבאה', 'M15 5l-7 7 7 7'), pv = mk('right', -1, 'השקופית הקודמת', 'M9 5l7 7-7 7');
-  if (pIdx >= D.slides.length - 1) nx.hidden = true; if (pIdx <= 0) pv.hidden = true;
+  if (pStep(1) === pIdx) nx.hidden = true; if (pStep(-1) === pIdx) pv.hidden = true;
   p.addEventListener('pointermove', e => { const z = Math.min(170, window.innerWidth * .14);
     nx.classList.toggle('show', e.clientX < z); pv.classList.toggle('show', e.clientX > window.innerWidth - z); });
   p.addEventListener('pointerleave', () => { nx.classList.remove('show'); pv.classList.remove('show'); });
@@ -6646,9 +6714,10 @@ renderSlide = function(s, mode, thKey, stArg){
       else say(c.dataset.say);
       /* the day leads on to its own schedule, once the right day is picked */
       const dq = s.dayGo && c.dataset.di != null ? daySeq(s, +c.dataset.di) : [];
-      if (dq.length && (free || !ask || c.dataset.today)) { const id = dq[0].id;
+      if (s.dayGo && c.dataset.di != null && !dq.length && (!ask || c.dataset.today)) PDAY[s.id] = +c.dataset.di;
+      if (dq.length && (free || !ask || c.dataset.today)) { const di = +c.dataset.di;
         clearTimeout(wrap._dayT); /* only the last day pressed counts */
-        wrap._dayT = setTimeout(() => { if (present && D.slides[pIdx] === s && wrap.isConnected) goSlide(slideById(id)); }, c.dataset.today ? 1500 : 900); }
+        wrap._dayT = setTimeout(() => { if (present && D.slides[pIdx] === s && wrap.isConnected) { PDAY[s.id] = di; goSlide(dayJumpy(s, di) ? D.slides.indexOf(daySeq(s, di)[0]) : pStep(1)); } }, c.dataset.today ? 1500 : 900); }
       else clearTimeout(wrap._dayT); };
     c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
   if (mode === 'present' && s.type === 'feel') wrap.querySelectorAll('[data-opts] button').forEach(b => b.addEventListener('click', () => {
@@ -6871,6 +6940,7 @@ function moreFields(s, out){
   if (s.type === 'month') out.push(monthFields(s));
   if (s.type === 'sgame') out.push(gameFields(s));
   if (s._dayOf) { const n = dayNav(s); if (n) out.unshift(n); }
+  { const w = dayNear(s); if (w) { const b = document.createElement('div'); b.className = 'djnav'; b.appendChild(dayWhen(s, w, -1)); out.unshift(b); } }
   const seg = (opts, val, on) => { const r = document.createElement('div'); r.className = 'seg';
     opts.forEach(([v, n]) => { const b = document.createElement('button'); b.className = (String(val) === String(v) ? 'on' : ''); b.textContent = n;
       b.setAttribute('aria-pressed', String(val) === String(v)); b.onclick = () => { on(v); save(); draw(); }; r.appendChild(b); }); out.push(r); };
@@ -7670,13 +7740,10 @@ button[aria-label="סגירה"]:hover .ic,.wz-x:hover .ic{stroke:#d64538;color:#
 .djump{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .djrows{display:flex;flex-direction:column;gap:6px}
 .djrow{display:flex;align-items:center;gap:8px}
-.djd{width:52px;font-weight:800;font-size:14px}
-.djar{color:#8aa0ad;font-weight:900}
+.djd{width:62px;flex:none;font-weight:800;font-size:14px;text-align:center;border-radius:99px;padding:5px 0;color:color-mix(in srgb,var(--dc,#8aa0ad) 60%,#123);background:color-mix(in srgb,var(--dc,#8aa0ad) 16%,#fff)}
 .djpick{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border:2px dashed var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:#3f5462}
-.djpick.has{border-style:solid}.djpick{min-width:0}.djpick b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.djrow .djpick.has .djopen{display:none}.djrow:has(.djmore) .djpick .gm{width:40px}.djrow:has(.djmore) .djpick b{font-size:12px}.djrow:has(.djmore) .djar{display:none}.djrow:has(.djmore) .djpick{padding:4px 6px;gap:6px}
+.djpick.has{border-style:solid}.djpick{min-width:0}.djpick b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .djpick .gm{position:relative;display:block;width:64px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;flex:none;background:#eef3f6}
-.djx,.djmore{width:34px;height:34px;padding:0;display:grid;place-items:center}.djmore{color:var(--blue)}
-.djadd{width:100%;height:42px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;margin-top:8px;color:var(--blue)}.djadd .ic{width:18px;height:18px}
 .djmake{height:42px;justify-content:center;gap:6px;display:flex;align-items:center;font-weight:800}
 .spop{position:fixed;z-index:9000;width:340px;max-height:60vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(20,40,55,.28);padding:12px;animation:cfgIn .22s ease}
 .spop .spt{display:block;margin:0 2px 8px;font-size:14px}
@@ -7849,13 +7916,8 @@ html[data-az] .present{zoom:calc(1 / var(--az,1))}
 <style id="dayflow">
 .djpick.mk{border-style:solid;border-color:#bfe0f1;background:#eef8fd;color:#1c6e9c;justify-content:center}
 .djpick.mk .ic{width:18px;height:18px}
-.djpick .djopen{font-style:normal;margin-inline-start:auto;font-size:12px;color:var(--blue);font-weight:800}
 .djalt{flex:none}
-.djnav{border:2px solid #bfe0f1;background:#eef8fd;border-radius:16px;padding:12px;margin:0 0 14px;display:grid;gap:10px;animation:riseIn .3s ease both}
-.djnow{display:flex;align-items:center;gap:10px}.djnow b{display:block;font-size:15px}.djnow i{font-style:normal;font-size:12.5px;color:var(--mute)}
-.djnow .djd{flex:none;min-width:58px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;font-weight:900;color:#1c6e9c;box-shadow:0 3px 0 #bfe0f1}
-.djgo{display:flex;gap:8px}.djgo .b{flex:1;height:42px;justify-content:center;font-weight:800;white-space:nowrap;font-size:14px;padding:0 10px}.djgo .djnext{flex:1.3}
-.djnext{display:flex;align-items:center;gap:8px}
+.djnav{border:2px solid color-mix(in srgb,var(--dc,#8aa0ad) 45%,#fff);background:color-mix(in srgb,var(--dc,#8aa0ad) 10%,#fff);border-radius:16px;padding:12px;margin:0 0 14px;display:grid;gap:10px;animation:riseIn .3s ease both}
 </style>
 <style id="ptools">
 .ptop .w.px{width:46px;padding:0}
@@ -8610,6 +8672,12 @@ html:is([data-az="130"],[data-az="150"]) .shead .acct{padding:4px}
 @keyframes dgin2{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.dgrp.dgsw .dgrows{animation:none}}
 .dgrp .dgday:hover{filter:brightness(1.06)}
+.dgrp .dgrows>.dgadd:first-child{margin-inline-start:0;width:100%}
+.dftag{position:absolute;bottom:5px;inset-inline-start:5px;z-index:2;font-size:11px;font-weight:800;line-height:1;color:#22323c;background:#fff;border-radius:99px;padding:5px 9px;box-shadow:0 1px 4px rgba(20,40,55,.3);pointer-events:none}
+.djwhen .djwt{font-size:13px;font-weight:800;margin-bottom:6px}.djwhen .seg{margin:0}.djwhen .seg button{min-height:44px;white-space:nowrap}.djwhen .seg{background:rgba(255,255,255,.7)}.djwhen .seg button.on{background:var(--dc,#1c89c4);color:#fff;box-shadow:none}
+.menu .mdays{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:2px 8px 6px}
+.menu .mdays button{min-width:0;min-height:44px;padding:0;justify-content:center;text-align:center;border-radius:12px;font-weight:800;color:color-mix(in srgb,var(--dc) 60%,#123);background:color-mix(in srgb,var(--dc) 16%,#fff)}
+.menu .mdays button[aria-checked="true"]{background:var(--dc);color:#fff}
 .menu .mdot{width:12px;height:12px;border-radius:50%;flex:none}
 .menu .mnow,.menu .mcnt{font-style:normal;font-size:11px;font-weight:700;color:var(--mute);margin-inline-start:auto}
 .menu [aria-checked="true"]{background:#eef8ff}
@@ -8655,7 +8723,7 @@ body.pwide .panel{width:480px}
 .symchips .b.on{background:var(--blue);color:#fff;border-color:#1899d6;box-shadow:0 3px 0 #1899d6}
 .symn{font-size:12px;font-weight:700;color:var(--mute);margin-inline-start:6px}
 .symmore{height:40px}
-.djcopy{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;margin-top:8px;font-weight:800;font-size:13.5px;line-height:1.2;padding:6px 10px}
+.djcopy{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:800;font-size:14px;line-height:1.2;padding:6px 10px}
 .ask.dcopy{max-width:460px}
 .ask.dcopy .dcall{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:99px;font-weight:800;margin:4px 0 10px}
 .ask.dcopy .dcall svg{width:16px;height:16px;opacity:.25}.ask.dcopy .dcall.on{background:#eef8ff;border-color:#9fd8f7;color:#1376a8}.ask.dcopy .dcall.on svg{opacity:1}
