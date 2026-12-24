@@ -9644,6 +9644,13 @@ html body:has(#editor:not([hidden]) .box>.btn.g[data-a="play"]) .edtop .btn.g[da
 
 /* headings and short lead texts never leave one word alone on the last line */
 html body :is(h1,h2,h3,.h3txt p,.slead,.sp-h small){text-wrap:balance}
+
+/* button weight: in a game, exit and restart keep the full button; helper actions (language, words, accessibility, full screen) are plain icons */
+html body #play .ph :is(#p-l,#p-f),html body #play .ph .hpill,html body #play .ph .hpill button{background:none;border-color:transparent;box-shadow:none}
+html body #play .ph .hpill button{color:var(--pink)}
+html body #play .ph :is(#p-l,#p-f):active{transform:none;opacity:.6}
+html body #play .ph :is(#p-l,#p-f,.hpill button):hover{background:rgba(255,255,255,.55)}
+html body #play .ph #p-r{margin-inline-end:6px}
 </style>
 </body>
 </html>
