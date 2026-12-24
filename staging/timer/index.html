@@ -1,523 +1,111 @@
 <!doctype html>
-<html lang="he" dir="rtl" data-az-own>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>טיימר · גשרים</title>
-<link rel="icon" type="image/svg+xml" href="../logo.svg?v=2"><link rel="icon" type="image/png" sizes="192x192" href="../logo-192.png?v=2"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
-<!-- The classroom timer. One file, plain ES5 and simple CSS on purpose: old iPads load it as is.
-     body[data-s] is the state: set (choosing a time), run, pause, done. -->
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>האתר עבר לכתובת חדשה</title><meta name="robots" content="noindex">
 <style>
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;font-family:Rubik,"Segoe UI",Arial,sans-serif;color:#22313b;background:#f2f7fb;display:flex;flex-direction:column;overflow:hidden}
-main{background:#e7f4fc}
-body{-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}::selection{background:#ffe08a;color:#22313b}
-button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button:focus{outline:none}button:focus-visible{outline:3px solid #1686b5;outline-offset:3px}
-[hidden]{display:none!important}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-
-/* header: the same as the presentations area, keep identical */
-.shead{flex:none;display:block;height:66px;background:#fff;border-bottom:2px solid #e1e7eb;box-shadow:0 1px 0 #e1e7eb;position:relative;z-index:30}
-.shead .swrap{max-width:1440px;margin:0 auto;height:64px;padding:0 56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px}
-.shead .slogo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:#2f3a40;text-decoration:none;justify-self:start}
-.shead .slogo img{width:40px;height:40px;flex:none}
-.shead .slogo small{font-size:13.64px;font-weight:700}
-.shead .snav{display:flex;gap:4px;justify-self:center}
-.shead .snav a{display:flex;align-items:center;gap:8px;height:45px;padding:10px 14px;border-radius:12px;color:#55707e;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .18s,color .18s}
-.shead .snav a:hover{background:#f2f7fa;color:#3f5a68}
-.shead .snav a.on{background:#e7f4fc;color:#146c96}
-.shead .site-nav-icon{display:grid;width:25px;height:25px}
-.shead .site-nav-icon svg{width:25px;height:25px;grid-area:1/1;transition:transform .2s}
-.shead .snav a .site-icon-filled{display:none}
-.shead .snav a.on .site-icon-filled{display:block}.shead .snav a.on .site-nav-icon svg:not(.site-icon-filled){display:none}
-.shead .snav a:hover .site-nav-icon svg{transform:translateY(-2px)}
-@media(max-width:1100px){.shead .site-nav-label{display:none}}
-@media(max-width:700px){.shead .swrap{padding:0 16px;gap:8px}.shead .slogo{font-size:0;gap:0}.shead .slogo small{display:none}}
-
-/* the page: clock on top, what you can press under it */
-main{overflow:hidden;flex:1;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;padding:18px 16px 26px;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
-.corner{position:absolute;top:16px;left:20px;display:flex;z-index:2}
-.corner button{width:48px;height:48px;margin-left:10px;display:grid;place-items:center;border:2px solid #dfe8ee;border-bottom-width:4px;border-radius:15px;background:#fff;color:#526674}
-.corner button:last-child{margin-left:0}
-.corner button:active{border-bottom-width:2px;transform:translateY(2px)}
-.corner svg{width:24px;height:24px}
-.stage{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;direction:ltr;z-index:1}
-.clock{position:relative;flex:0 1 560px;min-width:0;height:100%}
-.face{display:block;width:100%;height:100%;overflow:visible}
-.clock text{font-family:Rubik,"Segoe UI",Arial,sans-serif;font-weight:800;fill:#22313b}
-#arc{transition:stroke-dashoffset .3s linear,stroke .6s}
-body.last #arc{stroke:#ff9600}body[data-s=done] #arc{stroke:#58cc02}
-.bell{transition:transform .2s}
-/* while choosing, the digits on the clock are two fields: press and type. they are fastened to the clock, so they cannot drift from it */
-.type{position:absolute;left:50%;bottom:0;margin:0 0 calc(74px*var(--u,1)) calc(-100px*var(--u,1));width:calc(200px*var(--u,1));height:calc(200px*var(--u,1));font-size:calc(54px*var(--u,1));display:flex;align-items:center;justify-content:center;direction:ltr;font-weight:800;color:#22313b}
-.type b{width:.26em;margin-top:-.12em;text-align:center}
-.type input{width:1.46em;height:1.3em;padding:0;border:0;border-radius:.24em;background:#eef4f8;color:inherit;font:inherit;line-height:1.3;text-align:center;cursor:text;-webkit-appearance:none;appearance:none;transition:background .15s,box-shadow .15s}
-.type input:focus{outline:none;background:#e4f5ff;box-shadow:0 0 0 3px #1cb0f6}
-@media(hover:hover){.type input:hover{background:#e4f5ff}}
-body:not([data-s=set]) .type{display:none}body[data-s=set] #num{display:none}
-/* nothing shows until the clock is measured and the font is in, so it never jumps on opening */
-main,.snav{visibility:hidden}.ready main,.ready .snav{visibility:visible}
-
-.acts{position:relative;z-index:41}
-/* the table is fastened under the clock's feet, three screens wide so it always reaches both sides */
-.desk{position:absolute;z-index:-1;left:50%;width:300vw;margin-left:-150vw;top:calc(100% - 14px);height:200vh;background:#f8e6cc;border-top:20px solid #f0cf9d;box-shadow:inset 0 5px 0 #d9ae74}
-.desk i{position:absolute;top:-13px;left:50%;width:calc(292px*var(--u,1));height:15px;margin-left:calc(-146px*var(--u,1));border-radius:50%;background:#c99a5c;opacity:.45}
-.prop{position:absolute;bottom:100%;margin-bottom:8px;height:150px}
-.prop.a{left:105vw}.prop.b{right:105vw}
-@media(max-width:1080px),(max-height:620px){.prop{display:none}}
-body.ringing .prop{animation:hop 1.35s ease-in-out infinite}
-@keyframes hop{0%,55%,100%{transform:none}30%{transform:translateY(-9px)}}
-.step{flex:none;align-self:center;width:92px;display:flex;flex-direction:column;align-items:center;margin:0 18px}
-.step span{margin:12px 0;font-size:18px;font-weight:700;color:#526674}
-.step button{width:68px;height:62px;display:grid;place-items:center;border:2px solid #dfe8ee;border-bottom-width:6px;border-radius:20px;background:#fff;color:#22313b;transition:transform .12s,border-color .15s}
-.step button:active{border-bottom-width:2px;transform:translateY(4px)}
-.step svg{width:30px;height:30px}
-.step .less{order:3}
-body:not([data-s=set]) .step{visibility:hidden}
-
-.quick{flex:none;display:flex;flex-wrap:wrap;justify-content:center;margin:22px 0 0}
-.quick button{margin:5px;min-height:48px;padding:0 20px;border:2px solid #dfe8ee;border-bottom-width:4px;border-radius:16px;background:#fff;font-size:17px;font-weight:700}
-.quick button:active{border-bottom-width:2px;transform:translateY(2px)}
-.quick button.on{background:#e4f5ff;border-color:#1cb0f6;color:#146c96}
-/* hidden, not removed: the clock keeps its size and place from start to end */
-body:not([data-s=set]) .quick{visibility:hidden}
-.mid{position:relative;flex:none;width:100%;z-index:1}
-
-.acts{flex:none;display:flex;align-items:center;justify-content:center;margin-top:16px;direction:rtl}
-.acts button{margin:0 7px;height:64px;border-radius:20px;font-weight:800}
-#go{min-width:210px;padding:0 28px;display:flex;align-items:center;justify-content:center;border:0;background:#58cc02;box-shadow:0 6px 0 #46a302;color:#fff;font-size:24px;transition:transform .12s,box-shadow .12s,background .2s}
-#go svg{width:26px;height:26px;margin-left:10px}
-#go:active{transform:translateY(5px);box-shadow:0 1px 0 #46a302}
-#go:disabled{background:#d5dfe5;box-shadow:0 6px 0 #c0ccd3;cursor:default}
-body[data-s=run] #go,body.ringing #go{background:#1cb0f6;box-shadow:0 6px 0 #1289c3}
-.sec{padding:0 20px;border:2px solid #dfe8ee;border-bottom-width:6px;background:#fff;font-size:18px;white-space:nowrap}
-.sec:active{border-bottom-width:2px;transform:translateY(4px)}
-.over{position:absolute;left:0;right:0;bottom:0;margin:0;text-align:center;font-size:36px;font-weight:800;line-height:1.2;animation:over .5s cubic-bezier(.3,1.7,.5,1) both}
-body:not([data-s=done]) .over{display:none}
-@keyframes over{from{opacity:0;transform:scale(.6)}}
-@media(hover:hover){.step button:hover,.quick button:hover,.sec:hover,.corner button:hover{border-color:#9fc7dc}#go:not(:disabled):hover{transform:translateY(-2px)}}
-
-/* phones held upright: the two steppers sit side by side under the clock */
-@media(max-width:600px){
-  .corner{top:12px;left:14px;right:14px;justify-content:space-between}.corner button{margin:0}
-  .stage{flex-wrap:wrap;align-content:flex-end}
-  .clock{flex:0 0 100%;height:calc(100% - 92px);order:-1}
-  .step{width:auto;flex-direction:row-reverse;margin:24px 6px 0}
-  .step span{margin:0 9px;font-size:16px}
-  .step button{width:50px;height:54px;border-radius:17px}
-  .step svg{width:25px;height:25px}
-  .quick{flex-wrap:nowrap;margin-top:8px}.quick button{flex:1 1 auto;padding:0;margin:4px 3px;font-size:15px;white-space:nowrap}.quick button:last-child{display:none}
-  .acts{width:100%}.acts button{margin:0 5px}
-  #go{min-width:0;flex:1;max-width:260px;padding:0 12px;font-size:22px}
-  body:not([data-s=set]) #go{font-size:20px}
-  .sec{padding:0 13px;font-size:16px}
-}
-@media(max-width:379px){
-  .step{margin:22px 3px 0}.step span{margin:0 5px;font-size:15px}.step button{width:44px;height:48px}
-  .quick button{min-height:44px;font-size:14px}.acts{margin-top:10px}.acts button{height:58px}.sec{padding:0 9px;font-size:15px}
-}
-/* short screens (a phone on its side) */
-@media(min-width:601px) and (max-height:520px){
-  main{padding:8px 16px 12px}.clock{flex-basis:240px}.over{font-size:24px}
-  .step span{margin:6px 0;font-size:15px}.step button{height:44px;border-radius:15px}
-  .quick{margin-top:14px}.quick button{min-height:38px;margin:0 4px;font-size:15px;padding:0 14px}
-  .acts{margin-top:8px}.acts button{height:48px;border-radius:16px}#go{font-size:19px}
-}
-/* full screen: nothing but the clock and its buttons */
-html.full .shead{display:none}
-
-/* movement */
-.c-all,.bell,#hammer,#num{transform-origin:200px 232px}
-#hammer{transform-origin:200px 60px}
-@keyframes tk{0%,100%{transform:none}30%{transform:scale(1.09)}}
-body.last #num{animation:tk 1s infinite}
-body.last .c-all{animation:sway 1s ease-in-out infinite}
-@keyframes sway{0%,50%,100%{transform:none}25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}
-@keyframes ring{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-@keyframes jump{0%{transform:none}35%{transform:translateY(-26px) scale(1.05)}60%{transform:none}78%{transform:translateY(-9px)}100%{transform:none}}
-@keyframes ham{0%,100%{transform:rotate(-26deg)}50%{transform:rotate(26deg)}}
-@keyframes wave{0%{opacity:0;transform:scale(.86)}40%{opacity:1}100%{opacity:0;transform:scale(1.12)}}
-#waves{opacity:0;transform-origin:200px 160px}
-body.ringing .c-all{animation:ring .11s linear infinite}
-body.ringing #hammer{animation:ham .11s linear infinite}
-body.ringing #waves{animation:wave .55s ease-out infinite}
-body.ringing .c-jump{animation:jump 1.35s ease-in-out infinite}
-.c-jump{transform-origin:200px 400px}
-#face{opacity:0;transform:scale(.5);transform-origin:200px 232px;transition:opacity .2s,transform .45s cubic-bezier(.3,1.7,.5,1)}
-body[data-s=done] #face{opacity:1;transform:none}
-body[data-s=done] #num,body[data-s=done] #sub{display:none}
-body[data-s=pause] #num{opacity:.5}
-.bits{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none;z-index:40}
-.bits i{position:absolute;top:-30px;animation:fall 3s cubic-bezier(.3,.2,.7,1) both}
-@keyframes fall{from{transform:none}to{transform:translate3d(var(--x),110vh,0) rotate(var(--r))}}
-
-/* the site's own accessibility choices, and the device's */
-html.a11y-contrast main,html.a11y-contrast{background:#fff}html.a11y-contrast button{border-color:#111}html.a11y-contrast .step span{color:#111}html.a11y-contrast .desk{background:#fff;border-top-color:#111;box-shadow:none}html.a11y-contrast .prop,html.a11y-contrast .desk i{display:none}html.a11y-contrast #arc{stroke:#003f5c}
-html.a11y-font .clock text{font-family:Arial,"Segoe UI",sans-serif}
-/* larger letters: the words and buttons around the clock grow. The clock already fills its place */
-@media(min-width:1000px){html .shead .snav a{font-size:calc(14px*var(--az,1))}}
-.step span,.quick button,.acts button{zoom:var(--az,1)}
-/* on a narrow screen the ready times stand three in a row, none cut and none alone */
-@media(max-width:1000px){html:is([data-az="130"],[data-az="150"]) .quick{display:grid;grid-template-columns:repeat(3,auto);justify-content:center}html:is([data-az="130"],[data-az="150"]) .quick button:last-child{display:block}}
-@media(max-width:600px){html:is([data-az="130"],[data-az="150"]) .quick button{padding:0 10px;min-height:36px}.acts button{zoom:min(var(--az,1),1.15)}}
-/* large text, big buttons and the choosing bar together leave no room for the clock: then the steppers share one row and three ready times stay */
-@media(max-width:600px){html.tight .step{margin:14px 2px 0}html.tight .step span{zoom:1;font-size:16px;margin:0 4px}html.tight .step button{width:48px;min-width:0;height:54px}
-html.tight .clock{height:calc(100% - 78px)}html.tight .quick{display:flex!important;margin-top:6px}html.tight .quick button:nth-child(1),html.tight .quick button:nth-child(3),html.tight .quick button:nth-child(6){display:none!important}html.tight .quick button{flex:1 1 0;padding:0 4px}html.tight .acts{margin-top:8px}html.tight main{padding-bottom:14px}}
-@media(min-width:601px) and (max-height:520px){html.tight .quick{display:none!important}html.tight main{padding:6px 16px 8px}html.tight .step span{zoom:1;margin:3px 0;font-size:16px}html.tight .step button{height:48px!important;min-height:48px!important}html.tight .acts{margin-top:18px}html.tight .acts button{zoom:1;height:48px;min-height:48px!important}}
-@media(min-width:601px) and (max-width:740px) and (max-height:520px){html.tight .corner{left:4px}html.tight .corner button{margin:0}html.tight .step{width:60px;margin:0 2px}html.tight .step button{width:60px}}
-@media(max-width:600px){html.tight #go svg{flex:none;width:20px;height:20px;margin-left:6px}html.tight body:not([data-s=set]) #go{padding:0 6px;font-size:18px}}
-.corner [data-a11y]{display:none}html body .corner [data-a11y]{background:none;border-color:transparent;box-shadow:none}
-@media(max-width:700px){.shead .hpill{display:none!important}.corner [data-a11y]{display:grid;margin-right:auto}}
-.hpill{grid-column:3;grid-row:1;display:inline-flex;height:48px;border:2px solid #e1e7eb;border-radius:16px;background:#fff;box-shadow:0 3px 0 #e1e7eb;justify-self:end}
-.hpill button{display:grid;place-items:center;width:48px;padding:0;border:0;border-radius:13px;background:none;color:#3f6a80}.hpill svg{width:25px;height:25px}.hpill button.open{background:#1cb0f6;color:#fff}
-@media(hover:hover){.hpill button:not(.open):hover{background:#eaf6fd}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-/* button weight: mute and full screen are helper actions, so they are plain icons */
-html body #snd,html body #full{background:none;border-color:transparent;box-shadow:none}
-html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
-</style>
-</head>
-<body data-s="set">
-<header class="shead"><div class="swrap"><a class="slogo" href="../" aria-label="גשרים, לדף הבית"><img src="../logo.svg" alt="" width="40" height="40">גשרים</a>
-<nav class="snav site-nav" aria-label="ניווט ראשי"><!-- shown only when ../site-menu.js is missing --><a href="../#site-home" aria-label="בית" title="בית" data-site="home"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2h-3.5v-6h-5v6H6a2 2 0 0 1-2-2Z"></path></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2h-3.5v-6h-5v6H6a2 2 0 0 1-2-2Z"></path></svg></span><span class="site-nav-label">בית</span></a><a href="../#games" aria-label="משחקים" title="משחקים" data-site="games"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 6h9a5.5 5.5 0 0 1 5.4 6.5l-.8 4.3a2.5 2.5 0 0 1-4.3 1.2l-2.3-2.5h-5L7.2 18a2.5 2.5 0 0 1-4.3-1.2l-.8-4.3A5.5 5.5 0 0 1 7.5 6Z"></path><path d="M8 9.5v4M6 11.5h4"></path><circle cx="15.5" cy="10.3" r="1.1" fill="currentColor" stroke="none"></circle><circle cx="17.7" cy="12.7" r="1.1" fill="currentColor" stroke="none"></circle></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M7.5 6h9a5.5 5.5 0 0 1 5.4 6.5l-.8 4.3a2.5 2.5 0 0 1-4.3 1.2l-2.3-2.5h-5L7.2 18a2.5 2.5 0 0 1-4.3-1.2l-.8-4.3A5.5 5.5 0 0 1 7.5 6Z"></path><path stroke="#fff" d="M8 9.5v4M6 11.5h4"></path><circle cx="15.5" cy="10.3" r="1.1" fill="#fff" stroke="none"></circle><circle cx="17.7" cy="12.7" r="1.1" fill="#fff" stroke="none"></circle></svg></span><span class="site-nav-label">משחקים</span></a><a href="../#boards" aria-label="לוחות תקשורת" title="לוחות תקשורת" data-site="boards"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"></path><path d="M8 9h8M8 13h5"></path></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"></path><path stroke="#fff" d="M8 9h8M8 13h5"></path></svg></span><span class="site-nav-label">לוחות תקשורת</span></a><a href="../#updates" aria-label="עדכונים" title="עדכונים" data-site="updates"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15Z"></path><path d="M9.5 20.5a2.5 2.5 0 0 0 5 0Z"></path></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15Z"></path><path fill="currentColor" d="M9.5 20.5a2.5 2.5 0 0 0 5 0Z"></path></svg></span><span class="site-nav-label">עדכונים</span></a></nav><span></span></div></header>
-<main>
-  <h1 class="vh">טיימר</h1>
-  <div class="corner">
-    <button id="snd" type="button"></button>
-    <button id="full" type="button"></button>
-  </div>
-  <div class="stage">
-    <div class="step" role="group" aria-label="דקות"><button class="more" data-add="60" aria-label="עוד דקה"></button><span>דקות</span><button class="less" data-add="-60" aria-label="פחות דקה"></button></div>
-    <div class="clock">
-  <div class="desk" id="desk" aria-hidden="true"><i></i>
-    <svg class="prop a" viewBox="0 0 190 150"><path d="M20 112h142a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8H20Z" fill="#8443c4"/><path d="M26 119h140v24H26Z" fill="#fff"/><path d="M20 112h12v38H20a8 8 0 0 1-8-8v-22a8 8 0 0 1 8-8Z" fill="#a560e8"/><path d="M36 76h118a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H36Z" fill="#46a302"/><path d="M42 83h116v22H42Z" fill="#fff"/><path d="M36 76h12v36H36a8 8 0 0 1-8-8V84a8 8 0 0 1 8-8Z" fill="#58cc02"/><path d="M98 24c-19-13-34 6-26 27 6 16 17 25 26 20 10 5 21-4 27-20 8-21-8-40-27-27Z" fill="#ff746f"/><path d="M98 24q-1-12 7-18" stroke="#6d7052" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M102 16q14-14 22-6-4 12-22 6" fill="#79bd60"/><path d="M83 36q-5 6-2 14" stroke="#fff" stroke-opacity=".6" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-    <svg class="prop b" viewBox="0 0 130 150"><path d="M44 74 30 14l8-10 9 8 14 60Z" fill="#ffc83d"/><path d="M30 14 38 4l9 8Z" fill="#22313b"/><path d="M62 74V10l8-10 8 10v64Z" fill="#58cc02"/><path d="M62 10 70 0l8 10Z" fill="#fff"/><path d="m82 74 15-54 11-6 6 11-16 52Z" fill="#a560e8"/><path d="m97 20 11-6 6 11Z" fill="#fff"/><path d="M22 66h92l-8 76a9 9 0 0 1-9 8H39a9 9 0 0 1-9-8Z" fill="#1cb0f6"/><path d="M22 66h92l-2 16H24Z" fill="#1289c3"/><path d="M42 98l3 32" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/></svg>
-  </div>
-    <svg class="face" viewBox="0 0 400 406" preserveAspectRatio="xMidYMax meet" role="timer" aria-labelledby="left">
-      <title id="left">5:00</title>
-      <g class="c-jump"><g class="c-all">
-        <g id="waves" fill="none" stroke="#ffc83d" stroke-width="9" stroke-linecap="round"><path d="M22 96Q26 60 52 34M-4 88Q2 42 34 10M378 96Q374 60 348 34M404 88Q398 42 366 10"/></g>
-        <path d="M92 356 66 394M308 356l26 38" stroke="#c23a41" stroke-width="22" stroke-linecap="round"/>
-        <g id="hammer"><path d="M200 66V38" stroke="#526674" stroke-width="9" stroke-linecap="round"/><circle cx="200" cy="30" r="12" fill="#526674"/></g>
-        <g class="bell"><path d="M56 128a56 56 0 0 1 92-62Z" fill="#ffc83d" stroke="#e5a91a" stroke-width="7" stroke-linejoin="round"/><path d="M344 128a56 56 0 0 0-92-62Z" fill="#ffc83d" stroke="#e5a91a" stroke-width="7" stroke-linejoin="round"/><path d="M68 98a43 43 0 0 1 26-31M291 60a43 43 0 0 1 26 11" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/></g>
-        <circle cx="200" cy="240" r="168" fill="#c23a41"/><circle cx="200" cy="232" r="168" fill="#f2636a"/>
-        <path d="M54 196A150 150 0 0 1 112 110" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round" transform="translate(-10 -7)"/><circle cx="200" cy="237" r="152" fill="#d64a51"/><circle cx="200" cy="232" r="152" fill="#fff"/>
-        <path d="M200.0 90.5L200.0 85.5M270.8 109.5L273.2 105.1M322.5 161.2L326.9 158.8M341.5 232.0L346.5 232.0M322.5 302.8L326.9 305.2M270.8 354.5L273.2 358.9M200.0 373.5L200.0 378.5M129.3 354.5L126.8 358.9M77.5 302.8L73.1 305.3M58.5 232.0L53.5 232.0M77.5 161.2L73.1 158.8M129.2 109.5L126.7 105.1" stroke="#b9c9d3" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="232" r="100" fill="#fff"/><circle cx="200" cy="232" r="118" fill="none" stroke="#e8f0f4" stroke-width="36"/>
-        <circle id="arc" cx="200" cy="232" r="118" fill="none" stroke="#1cb0f6" stroke-width="36" transform="matrix(0 -1 -1 0 432 432)"/>
-        <g id="num" font-size="54" text-anchor="middle"><text x="153.6" y="250.7">05</text><text x="200" y="247">:</text><text x="246.4" y="250.7">00</text></g>
-        <g id="face"><circle cx="168" cy="212" r="10" fill="#22313b"/><circle cx="232" cy="212" r="10" fill="#22313b"/><path d="M158 244a44 40 0 0 0 84 0Z" fill="#22313b"/><path d="M178 270a24 17 0 0 1 44 0q-22 16-44 0Z" fill="#f2636a"/><circle cx="140" cy="240" r="11" fill="#ffd3d3"/><circle cx="260" cy="240" r="11" fill="#ffd3d3"/></g>
-      </g></g>
-    </svg>
-    <div class="type" id="type" role="group" aria-label="הקלדת זמן"><input id="mm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="דקות"><b aria-hidden="true">:</b><input id="ss" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="שניות"></div>
-    </div>
-    <div class="step" role="group" aria-label="שניות"><button class="more" data-add="10" aria-label="עוד 10 שניות"></button><span>שניות</span><button class="less" data-add="-10" aria-label="פחות 10 שניות"></button></div>
-  </div>
-  <div class="mid"><div class="quick" role="group" aria-label="זמנים מוכנים">
-    <button data-t="30">חצי דקה</button><button data-t="60">דקה</button><button data-t="120">2 דקות</button><button data-t="300">5 דקות</button><button data-t="600">10 דקות</button><button data-t="900">15 דקות</button>
-  </div>
-  <p class="over" aria-hidden="true">הזמן נגמר!</p></div>
-  <div class="acts">
-    <button id="again" class="sec" type="button">מהתחלה</button>
-    <button id="go" type="button"></button>
-    <button id="plus" class="sec" type="button">עוד דקה</button>
-    <button id="other" class="sec" type="button">זמן אחר</button>
-  </div>
-  <p id="say" class="vh" role="status"></p>
-</main>
-<script src="../site-menu.js"></script>
-<script src="../a11y.js"></script>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Rubik,"Segoe UI",Arial,sans-serif;background:#f3faff;color:#2b3a44;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+main{display:none;background:#fff;border:2px solid #dbe7ee;box-shadow:0 4px 0 #dbe7ee;border-radius:24px;padding:32px 28px;max-width:440px;width:100%}
+body.show main{display:block}
+img{width:72px;height:72px}h1{font-size:26px;margin:14px 0 8px}p{font-size:18px;line-height:1.5;margin:0 0 22px}
+button,a.go{display:block;width:100%;font:inherit;font-size:20px;font-weight:700;border:0;border-radius:14px;padding:16px;min-height:56px;cursor:pointer;text-decoration:none;background:#0b72a8;color:#fff;box-shadow:0 4px 0 #08557e}
+button:active,a.go:active{transform:translateY(3px);box-shadow:0 1px 0 #08557e}
+button:focus-visible,a:focus-visible{outline:3px solid #ff9600;outline-offset:3px}
+button[disabled]{opacity:.6;cursor:default}
+#alt{display:none;margin-top:18px;font-size:16px;color:#0b5f8c}
+</style></head><body>
+<main role="main"><img src="/logo.svg" alt=""><h1>האתר עבר לכתובת חדשה</h1><p id="msg" aria-live="polite">לחיצה אחת, והעבודה ששמורה במחשב הזה עוברת איתך.</p><button id="go" type="button">מעבר לאתר החדש</button><a id="alt" href="#">כניסה בלי להעביר</a></main>
+<noscript><p>האתר עבר לכתובת חדשה: <a href="https://gsharim.github.io/">gsharim.github.io</a></p></noscript>
 <script>
+/* The old address. Sends every link to the same place at the new one.
+   What a teacher saved in this browser belongs to the address, so it is handed over once, from window to window, inside her own browser. ES5 for old iPads. */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, root = document.documentElement, B = document.body;
-  /* the test copy keeps its own data, like the rest of /staging/ */
-  var P = /^\/staging(\/|$)/.test(location.pathname) ? 'stg:' : '';
-  function get(k) { try { return localStorage.getItem(P + k); } catch (e) { return null; } }
-  function put(k, v) { try { localStorage.setItem(P + k, v); } catch (e) {} }
-
-  if (window.SiteMenu) SiteMenu.mount(document.querySelector('.snav'), { root: '../', current: function () { return 'timer'; } });
-  /* accessibility is shared with the whole site: ../a11y.js. The button for it stands in the header, as everywhere */
-  var KIT = window.A11yKit;
-  if (KIT) {
-    KIT.host.root = function () { return null; };
-    var A11 = '<button type="button" data-a11y aria-label="נגישות" title="נגישות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5m0 0l-3.5 5.5M12 15l3.5 5.5"/></svg></button>';
-    document.querySelector('.swrap').insertAdjacentHTML('beforeend', '<div class="hpill">' + A11 + '</div>');
-    /* a phone's header is full: there the button joins the small icons above the clock */
-    $('full').insertAdjacentHTML('beforebegin', A11);
+  var NEW = 'https://gsharim.github.io', DONE = 'gesher-moved';
+  var DBS = ['mishakiya', 'gesher-private', 'gesher-draw', 'gesher-slides'];
+  var at = location.pathname + location.search + location.hash, to = NEW + at;
+  function $(i) { return document.getElementById(i); }
+  function leave() { location.replace(to); }
+  function show() { $('alt').href = to; document.body.className = 'show'; }
+  function lsAll() {
+    var o = {}, i, k;
+    try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k !== DONE && !/^(stg:|firebase:)/.test(k)) o[k] = localStorage.getItem(k); } } catch (e) {}
+    return o;
   }
-  function CALM() { return KIT ? KIT.calm() : !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches); }
-
-  function svg(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
-  var I = {
-    plus: svg('<path d="M12 5v14M5 12h14" stroke-width="3.4"/>'), minus: svg('<path d="M5 12h14" stroke-width="3.4"/>'),
-    play: svg('<path d="M7 4.5v15l12-7.5Z" fill="currentColor"/>'), stop: svg('<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>'), pause: svg('<path d="M8 5v14M16 5v14" stroke-width="4.5"/>'),
-    on: svg('<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/>'),
-    off: svg('<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" fill="currentColor"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>'),
-    big: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), small: svg('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>')
-  };
-
-  var MAX = 99 * 60 + 59, LEN = 2 * Math.PI * 118;
-  var time = +get('mk_timer'); if (!(time > 0 && time <= MAX)) time = 300;  /* what the teacher chose */
-  /* sounds switched off for the whole site silence the timer too. Its own speaker can still bring them back here ('only') */
-  var sound = false;
-  function sounds() { var v = get('mk_timer_sound'), all = !window.A11yKit || A11yKit.S.sounds !== false; if (all && v === 'only') put('mk_timer_sound', v = '1'); sound = v === 'only' || v !== '0' && all; }
-  sounds();
-  var state = 'set', full = time, left = time, end = 0, shown = -1;         /* full: what a whole ring means */
-
-  function two(n) { return ('0' + n).slice(-2); }
-  function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-  function words(s) {
-    var m = Math.floor(s / 60), r = s % 60, o = [];
-    if (m) o.push(m === 1 ? 'דקה' : m + ' דקות');
-    if (r) o.push(r + ' שניות');
-    return o.join(' ו־') || '0';
+  /* reads one database; null when it does not exist here (and it is not created) */
+  function readDb(name, cb) {
+    var q, made = false;
+    try { q = indexedDB.open(name); } catch (e) { return cb(null); }
+    q.onupgradeneeded = function () { made = true; q.transaction.abort(); };
+    q.onerror = function (e) { if (e.preventDefault) e.preventDefault(); cb(made ? null : { name: name, failed: true }); };
+    q.onsuccess = function () {
+      var db = q.result, names = [].slice.call(db.objectStoreNames), out = { name: name, version: db.version, stores: [] }, left = names.length, tx;
+      function end() { db.close(); cb(out); }
+      if (!left) return end();
+      try { tx = db.transaction(names, 'readonly'); } catch (e) { out.failed = true; return end(); }
+      tx.oncomplete = end;
+      tx.onabort = tx.onerror = function () { out.failed = true; end(); end = function () {}; };
+      names.forEach(function (n) {
+        var s = tx.objectStore(n), st = { name: n, keyPath: s.keyPath, auto: s.autoIncrement, rows: [] };
+        out.stores.push(st);
+        s.openCursor().onsuccess = function (e) { var c = e.target.result; if (c) { st.rows.push([c.primaryKey, c.value]); c['continue'](); } };
+      });
+    };
   }
-  function tell(t) { $('say').textContent = t; }
-
-  function draw() {
-    var s = Math.ceil(left - 0.02);
-    $('arc').style.strokeDashoffset = state === 'done' ? 0 : LEN * (1 - (full ? Math.max(0, left / full) : 0));
-    if (s === shown) return;
-    shown = s;
-    var n = $('num').childNodes;
-    n[0].textContent = two(Math.floor(s / 60)); n[2].textContent = two(s % 60); $('left').textContent = fmt(s);
-    document.title = (state === 'run' ? fmt(s) + ' · ' : '') + 'טיימר · גשרים';
+  function readAll(cb) {
+    var out = [], i = 0;
+    (function next() { if (i === DBS.length) return cb(out); readDb(DBS[i++], function (d) { if (d) out.push(d); next(); }); })();
   }
-  function to(s) {
-    state = s; B.setAttribute('data-s', s); shown = -1;
-    if (s !== 'run') B.classList.remove('last');
-    goLabel();
-    $('go').disabled = s === 'set' && !time;
-    $('again').hidden = s !== 'run' && s !== 'pause';
-    $('plus').hidden = s !== 'run' && s !== 'done';
-    $('other').hidden = s !== 'pause' && s !== 'done';
-    var q = document.querySelectorAll('.quick button');
-    for (var i = 0; i < q.length; i++) { var on = +q[i].getAttribute('data-t') === time; q[i].className = on ? 'on' : ''; q[i].setAttribute('aria-pressed', on); }
-    fields(); draw(); awake(s === 'run');
+  function hasWork(dbs, ls) {
+    var n = 0;
+    dbs.forEach(function (d) { if (d.failed) n++; (d.stores || []).forEach(function (s) { n += s.rows.length; }); });
+    return n > 0 || !!ls['gesher-proto-v1'] || !!ls['gesher-proto-v1:lib'];
   }
-
-  /* ---- the time as two fields on the clock ---- */
-  var typing = false;
-  function fields() {
-    if (typing) return;
-    $('mm').value = two(Math.floor(time / 60)); $('ss').value = two(time % 60);
-  }
-  /* measured on opening and when the window itself changes. Not when a state changes, and not while a
-     keyboard is open or closing: that only covers the bottom of the page, and the clock stays put */
-  var tall = 0, wide = 0, later = 0, leftAt = 0;
-  function measure() {
-    B.style.height = '';
-    tall = root.clientHeight - (root.classList.contains('ax-scan') ? 88 : 0); wide = root.clientWidth;
-    B.style.height = tall + 'px';
-    root.classList.remove('tight');
-    var k = document.querySelector('.clock'), st = document.querySelectorAll('.step');
-    if (wide <= 600 ? st[0].offsetTop !== st[1].offsetTop || k.clientHeight < 230 : k.clientHeight < 130) root.classList.add('tight');
-    place();
-  }
-  function resized() {
-    var now = document.activeElement, field = now === $('mm') || now === $('ss'), wait = leftAt + 700 - Date.now();
-    clearTimeout(later);
-    if (root.clientWidth === wide && field) return;
-    if (root.clientWidth === wide && wait > 0) { later = setTimeout(resized, wait); return; }
-    measure();
-  }
-  /* sizes only. Where things sit comes from the page itself, so a late change (an iPhone's safe area) moves all together */
-  var putH = 0, putW = 0;
-  function place() {
-    var M = document.querySelector('main'), k = document.querySelector('.clock'), S = k.parentNode, R = 406 / 400;
-    M.style.paddingBottom = '';
-    /* as wide as it is tall, so the steppers stay next to it (upright phones: the full row) */
-    k.style.flexBasis = getComputedStyle(S).flexWrap === 'wrap' ? '' : S.clientHeight / R + 'px';
-    var c = k.getBoundingClientRect(), H = Math.min(c.height, c.width * R), spare = c.height - H;
-    k.style.setProperty('--u', H / 406);
-    /* room to spare: bring the middle of the dial to the middle of the screen */
-    var up = Math.max(0, Math.min(spare, c.bottom - H * 174 / 406 - tall / 2));
-    /* always in fixed px: an iPhone changes its safe area when the keyboard or toolbar moves, and that must not move the clock */
-    M.style.paddingBottom = parseFloat(getComputedStyle(M).paddingBottom) + up + 'px';
-    putH = S.clientHeight; putW = S.clientWidth;
-  }
-  if (KIT) KIT.on(function () { if (wide) measure(); var w = sound; sounds(); if (w !== sound) { sndIcon(); if (!sound) hush(); } });
-  if (window.ResizeObserver) new ResizeObserver(function () {
-    var S = document.querySelector('.stage');
-    if (wide && (S.clientHeight !== putH || S.clientWidth !== putW)) resized();
-  }).observe(document.querySelector('.stage'));
-  ['mm', 'ss'].forEach(function (id) {
-    var i = $(id);
-    /* entering a field marks all of it, so the first digit replaces what was there */
-    var fresh = false;
-    function mark() { try { i.setSelectionRange(0, 9); } catch (e) {} }
-    i.addEventListener('focus', function () { fresh = true; mark(); });
-    i.addEventListener('click', function () { if (fresh) mark(); fresh = false; });
-    i.addEventListener('input', function () {
-      i.value = i.value.replace(/\D/g, '');
-      fresh = false; typing = true;
-      choose((+$('mm').value || 0) * 60 + (+$('ss').value || 0)); typing = false;
-    });
-    /* leaving a field tidies it: 90 seconds become 1:30 */
-    i.addEventListener('blur', function () { leftAt = Date.now(); clearTimeout(later); later = setTimeout(resized, 700); if (state === 'set') fields(); });
-    i.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); i.blur(); }
-      if (e.key === ':' && id === 'mm') { e.preventDefault(); $('ss').focus(); }
-    });
-  });
-  window.addEventListener('resize', resized);
-
-  /* ---- running. The clock is read from the real time, so it never drifts ---- */
-  function choose(t) { quiet(); time = Math.max(0, Math.min(MAX, t)); if (time) put('mk_timer', time); full = left = time; to('set'); }
-  function start(from) { quiet(); left = from; if (left > full) full = left; end = Date.now() + left * 1000; to('run'); beat(true); }
-  function pause() { left = Math.max(0, (end - Date.now()) / 1000); beat(false); to('pause'); }
-  function tick() {
-    if (state !== 'run') return;
-    var was = shown; left = Math.max(0, (end - Date.now()) / 1000);
-    if (left <= 0) return finish();
-    draw();
-    if (shown <= 10) { B.classList.add('last'); if (shown !== was) tock(shown); }
-    else B.classList.remove('last');
-  }
-  function finish() {
-    left = 0; beat(false); to('done');
-    B.classList.add('ringing'); ringing = setTimeout(function () { B.classList.remove('ringing'); goLabel(); }, RING * 1000); goLabel();
-    bell(); if (!CALM()) confetti();
-    document.title = 'הזמן נגמר! · טיימר'; tell('הזמן נגמר');
-  }
-  var ringing = 0, RING = 20.25;  /* seconds: 15 rings, unless someone presses stop */
-  function goLabel() {
-    var s = state, loud = B.classList.contains('ringing');
-    $('go').innerHTML = s === 'run' ? I.pause + 'עצירה' : s === 'pause' ? I.play + 'להמשיך' : loud ? I.stop + 'להפסיק' : s === 'done' ? I.play + 'עוד פעם' : I.play + 'להתחיל';
-  }
-  function quiet() { clearTimeout(ringing); B.classList.remove('ringing'); hush(); tell(''); var c = document.querySelector('.bits'); if (c) c.parentNode.removeChild(c); }
-
-  /* the beat comes from a worker: browsers slow a page's own timers when the teacher is in another tab */
-  var W = null, iv = 0;
-  try {
-    W = new Worker(URL.createObjectURL(new Blob(['var t;onmessage=function(e){clearInterval(t);if(e.data)t=setInterval(function(){postMessage(1)},100)}'], { type: 'text/javascript' })));
-    W.onmessage = tick; W.onerror = function () { W = null; if (state === 'run') beat(true); };
-  } catch (e) { W = null; }
-  function beat(on) { clearInterval(iv); if (W) W.postMessage(on ? 1 : 0); else if (on) iv = setInterval(tick, 100); }
-
-  /* keep the screen on while time is running, where the device allows it */
-  var lock = null;
-  function awake(on) {
-    if (!navigator.wakeLock) return;
-    if (!on) { if (lock) { lock.release(); lock = null; } return; }
-    if (lock || document.hidden) return;
-    navigator.wakeLock.request('screen').then(function (l) {
-      if (state !== 'run') return l.release();
-      lock = l; l.addEventListener('release', function () { if (lock === l) lock = null; });
-    }, function () {});
-  }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && state === 'run') { tick(); awake(state === 'run'); } });
-
-  /* ---- sound, made here: no files to load ---- */
-  var ac = null, out = null;
-  function audio() {
-    var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    if (!ac) ac = new C();
-    if (ac.state !== 'running' && ac.resume) ac.resume();
-  }
-  function bus() { if (!out) { out = ac.createGain(); out.gain.value = 1.6; out.connect(ac.destination); } return out; }
-  function note(f, at, len, vol, type) {
-    var o = ac.createOscillator(), g = ac.createGain();
-    o.type = type || 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(vol, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
-    o.connect(g); g.connect(bus()); o.start(at); o.stop(at + len + 0.02);
-  }
-  function strike(f, at, len) { note(f, at, len, 0.3); note(f * 2.76, at, len * 0.6, 0.12); note(f * 5.4, at, len * 0.3, 0.05); }
-  /* last ten seconds: tick-tock, and the last three climb */
-  function tock(n) {
-    if (!sound || !ac) return; var t = ac.currentTime + 0.01;
-    if (n > 3) note(n % 2 ? 620 : 830, t, 0.09, 0.2, 'triangle');
-    else { var f = [0, 1047, 880, 698][n]; note(f, t, 0.28, 0.26, 'triangle'); note(f * 2, t, 0.18, 0.12); }
-  }
-  /* an alarm clock: a small hammer between two bells. One ring is drawn once and looped, then a last ding */
-  var ringBuf = null;
-  function oneRing() {
-    var R = ac.sampleRate, d, i, k, n, at, len, f, v, P3 = [[1, 0.3, 0.2], [2.76, 0.12, 0.12], [5.4, 0.05, 0.06]];
-    ringBuf = ac.createBuffer(1, Math.floor(R * 1.35), R); d = ringBuf.getChannelData(0);
-    for (i = 0; i < 17; i++) for (k = 0; k < 3; k++) {
-      f = 2 * Math.PI * (i % 2 ? 1480 : 1245) * P3[k][0] / R; v = P3[k][1]; len = Math.floor(P3[k][2] * R); at = Math.floor(i * 0.055 * R);
-      for (n = 0; n < len; n++) d[at + n] += Math.sin(f * n) * v * Math.min(1, n / (0.004 * R)) * Math.exp(-7 * n / len);
+  /* after the new address read everything back and said it arrived: nothing about pupils stays here, and the account is signed out here */
+  function wipe(cb) {
+    var ended = false, left = 1, i, keys = [];
+    function end() { if (!ended) { ended = true; cb(); } }
+    function one() { if (!--left) end(); }
+    setTimeout(end, 4000);
+    try { for (i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); keys.forEach(function (k) { if (k !== DONE) localStorage.removeItem(k); }); } catch (e) {}
+    function drop(names) {
+      names.forEach(function (n) { left++; try { var q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = one; } catch (e) { one(); } });
+      one();
     }
+    if (window.caches) { left++; caches.keys().then(function (n) { return Promise.all(n.map(function (x) { return caches['delete'](x); })); }).then(one, one); }
+    var known = DBS.concat(DBS.map(function (n) { return n + '-stg'; }), 'firebaseLocalStorageDb');
+    if (indexedDB.databases) indexedDB.databases().then(function (l) { drop(l.map(function (d) { return d.name; })); }, function () { drop(known); }); else drop(known);
   }
-  function bell() {
-    if (!sound || !ac) return; var t = ac.currentTime + 0.02, b = ac.createBufferSource();
-    if (!ringBuf) oneRing();
-    b.buffer = ringBuf; b.loop = true; b.connect(bus()); b.start(t); b.stop(t + RING);
-    strike(1245, t + RING, 1.4);
-  }
-  function hush() { if (out) { out.disconnect(); out = null; } }
-
-  function confetti() {
-    var box = document.createElement('div'), C = ['#1cb0f6', '#58cc02', '#ffc83d', '#f2636a', '#a560e8', '#ff9600'], h = '', i, s;
-    for (i = 0; i < 70; i++) {
-      s = 9 + Math.random() * 10;
-      h += '<i style="left:' + Math.random() * 100 + '%;width:' + s + 'px;height:' + (i % 3 ? s * 0.6 : s) + 'px;border-radius:' + (i % 3 ? 3 : 50) + (i % 3 ? 'px' : '%') + ';background:' + C[i % 6] +
-        ';--x:' + (Math.random() * 160 - 80) + 'px;--r:' + (Math.random() * 1400 - 700) + 'deg;animation-duration:' + (2.2 + Math.random() * 1.8) + 's;animation-delay:' + Math.random() * 1.6 + 's"></i>';
-    }
-    box.className = 'bits'; box.innerHTML = h; B.appendChild(box);
-    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 6000);
-  }
-
-  /* ---- buttons ---- */
-  $('go').onclick = function () {
-    audio();
-    if (B.classList.contains('ringing')) { quiet(); goLabel(); }
-    else if (state === 'run') pause();
-    else if (state === 'pause') start(left);
-    else { full = time; start(time); }
-  };
-  /* like a real alarm clock: a tap on it stops the ringing */
-  document.querySelector('.clock').onclick = function () { if (B.classList.contains('ringing')) { quiet(); goLabel(); } };
-  $('again').onclick = function () { audio(); full = time; start(time); };
-  $('other').onclick = function () { choose(time); };
-  $('plus').onclick = function () {
-    audio();
-    if (state === 'done') { full = 60; return start(60); }
-    left = Math.min(MAX, Math.max(0, (end - Date.now()) / 1000) + 60); if (left > full) full = left; end = Date.now() + left * 1000; shown = -1; tick();
-  };
-  document.querySelector('.quick').onclick = function (e) { var t = e.target.getAttribute('data-t'); if (t) choose(+t); };
-  /* a stepper adds on every press, and keeps going while held */
-  function stepper(b) {
-    var add = +b.getAttribute('data-add'), wait = 0, held = false;
-    b.innerHTML = add > 0 ? I.plus : I.minus;
-    function one() { if (add === -60 && time < 60) return; choose(time + add); }
-    function stop() { clearTimeout(wait); wait = 0; }
-    function down() { held = false; stop(); wait = setTimeout(function go() { held = true; one(); wait = setTimeout(go, 110); }, 450); }
-    b.addEventListener('mousedown', down); b.addEventListener('touchstart', down, { passive: true });
-    ['mouseup', 'mouseleave', 'touchend', 'touchcancel', 'blur'].forEach(function (n) { b.addEventListener(n, stop); });
-    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    b.addEventListener('click', function () { stop(); if (!held) one(); held = false; tell(words(time)); });
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-add]'), stepper);
-
-  function sndIcon() { $('snd').innerHTML = sound ? I.on : I.off; $('snd').title = sound ? 'השתקה' : 'הפעלת צליל'; $('snd').setAttribute('aria-label', $('snd').title); }
-  $('snd').onclick = function () { sound = !sound; put('mk_timer_sound', !sound ? '0' : KIT && KIT.S.sounds === false ? 'only' : '1'); sndIcon(); if (!sound) hush(); else { audio(); if (ac) strike(1245, ac.currentTime + 0.05, 0.9); } };
-  sndIcon();
-
-  var canFull = root.requestFullscreen || root.webkitRequestFullscreen;
-  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-  function fullIcon() { root.classList.toggle('full', isFull()); $('full').innerHTML = isFull() ? I.small : I.big; $('full').title = isFull() ? 'יציאה ממסך מלא' : 'מסך מלא'; $('full').setAttribute('aria-label', $('full').title); if (wide) measure(); }
-  $('full').hidden = !canFull;
-  $('full').onclick = function () { if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else canFull.call(root); };
-  document.addEventListener('fullscreenchange', fullIcon); document.addEventListener('webkitfullscreenchange', fullIcon);
-  fullIcon();
-
-  /* space starts and stops, unless a button or the menu has the focus */
-  document.addEventListener('keydown', function (e) {
-    if (e.key === ' ' && !(e.target.closest && e.target.closest('button,a,input')) && !$('go').disabled) { e.preventDefault(); $('go').click(); }
+  var moved = false; try { moved = localStorage.getItem(DONE) === '1'; } catch (e) {}
+  /* a pupil who opens a game link never sees a question; an embedded page neither */
+  if (/^#play-/.test(location.hash) || /^\/staging(\/|$)/.test(location.pathname) || window.parent !== window || !window.indexedDB) return leave();
+  readAll(function (dbs) {
+    var ls = lsAll();
+    /* rows after a move: an old tab was still open and saved something, or the deletion was cut. They are moved again */
+    if (!hasWork(dbs, ls)) return moved ? wipe(leave) : leave();
+    show();
+    $('go').onclick = function () {
+      var win = window.open(NEW + '/move/?to=' + encodeURIComponent(at), '_blank'), timer;
+      if (!win) { $('msg').textContent = 'החלון החדש נחסם. צריך לאשר חלונות קופצים לאתר הזה וללחוץ שוב.'; $('alt').style.display = 'block'; return; }
+      $('go').disabled = true; $('msg').textContent = 'מעבירים את העבודה. לא סוגרים את החלון הזה.';
+      function on(e) {
+        if (e.origin !== NEW || e.source !== win || !e.data) return;
+        if (e.data.move === 'ready') { win.postMessage({ move: 'data', dbs: dbs, ls: ls }, NEW); clearTimeout(timer); timer = setTimeout(function () { fail(); }, 120000); }
+        if (e.data.move === 'done') {
+          clearTimeout(timer); window.removeEventListener('message', on);
+          try { localStorage.setItem(DONE, '1'); } catch (x) {}
+          $('go').style.display = 'none';
+          wipe(function () { $('msg').textContent = 'הכול עבר. אפשר לסגור את החלון הזה.'; });
+        }
+        if (e.data.move === 'other') { clearTimeout(timer); fail('באתר החדש מחובר במחשב הזה חשבון אחר. יוצאים ממנו שם, חוזרים לכאן ומנסים שוב.'); }
+        if (e.data.move === 'failed') { clearTimeout(timer); fail(); }
+      }
+      function fail(why) {
+        window.removeEventListener('message', on);
+        $('go').disabled = false; $('msg').textContent = why || 'ההעברה לא הסתיימה. שום דבר לא נמחק, ואפשר לנסות שוב.'; $('alt').style.display = 'block';
+      }
+      window.addEventListener('message', on);
+      timer = setTimeout(function () { fail(); }, 30000);
+    };
   });
-
-  $('arc').style.strokeDasharray = LEN; to('set');
-  function ready() { if (root.classList.contains('ready')) return; measure(); root.classList.add('ready'); }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (wide) measure(); else ready(); });
-  setTimeout(ready, document.fonts ? 700 : 0);
 })();
-</script>
-</body>
-</html>
+</script></body></html>

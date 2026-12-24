@@ -1,192 +1,111 @@
 <!doctype html>
-<html lang="he" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>פרטיות ותנאי שימוש · גשרים</title>
-<meta name="description" content="מדיניות הפרטיות, תנאי השימוש, מידע להורים, הצהרת הנגישות והקרדיטים של אתר גשרים.">
-<link rel="icon" type="image/svg+xml" href="../logo.svg?v=2"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
-<!-- Privacy, terms, parents, accessibility, credits and contact: one page, one tab at a time by the address (#privacy).
-     A change in what is promised here must match what the code does, and the other way round. When it changes in substance, raise V in ../legal.js.
-     The words inside [data-todo] wait for a detail from the owner and are seen only in /staging/. -->
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>האתר עבר לכתובת חדשה</title><meta name="robots" content="noindex">
 <style>
-*{box-sizing:border-box}
-:root{--ink:#22313b;--mut:#4f616c;--line:#e1e7eb;--hit:44px}
-body{margin:0;font:16px/1.65 Rubik,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f2f7fb}
-button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid #1686b5;outline-offset:2px}[hidden]{display:none!important}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-/* header: the same as the presentations area, keep identical */
-.shead{flex:none;display:block;height:66px;background:#fff;border-bottom:2px solid #e1e7eb;box-shadow:0 1px 0 #e1e7eb;position:relative;z-index:30}
-.shead .swrap{max-width:1440px;margin:0 auto;height:64px;padding:0 56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px}
-.shead .slogo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:#2f3a40;text-decoration:none;justify-self:start}
-.shead .slogo img{width:40px;height:40px;flex:none}
-.shead .slogo small{font-size:13.64px;font-weight:700}
-.shead .snav{display:flex;gap:4px;justify-self:center}
-.shead .snav a{display:flex;align-items:center;gap:8px;height:45px;padding:10px 14px;border-radius:12px;color:#55707e;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .18s,color .18s}
-.shead .snav a:hover{background:#f2f7fa;color:#3f5a68}
-.shead .snav a.on{background:#e7f4fc;color:#146c96}
-.shead .site-nav-icon{display:grid;width:25px;height:25px}
-.shead .site-nav-icon svg{width:25px;height:25px;grid-area:1/1;transition:transform .2s}
-.shead .snav a .site-icon-filled{display:none}
-.shead .snav a.on .site-icon-filled{display:block}.shead .snav a.on .site-nav-icon svg:not(.site-icon-filled){display:none}
-.shead .snav a:hover .site-nav-icon svg{transform:translateY(-2px)}
-@media(max-width:1100px){.shead .site-nav-label{display:none}}
-@media(max-width:700px){.shead .swrap{padding:0 16px;gap:8px}.shead .slogo{font-size:0;gap:0}.shead .slogo small{display:none}}
-
-
-.shead .hpill{grid-column:3;grid-row:1;justify-self:end}h1:focus{outline:none}.shead .hpill button{display:grid;place-items:center;width:46px;height:46px;padding:0;border:2px solid var(--line);border-bottom-width:4px;border-radius:15px;background:#fff;color:#526674}.shead .hpill svg{width:24px;height:24px}
-.lw{max-width:860px;margin:0 auto;padding:26px 16px 80px}
-.ltabs{display:grid;grid-template-columns:repeat(6,auto);justify-content:center;gap:8px;margin:0 0 20px}
-.ltabs a{display:grid;place-items:center;min-height:var(--hit);padding:4px 16px;border:2px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font-weight:700;text-decoration:none;white-space:nowrap}
-.ltabs a[aria-current]{border-color:#1cb0f6;background:#e7f4fc;color:#14618c}
-.lcard{padding:30px 34px 34px;border:2px solid var(--line);border-radius:22px;background:#fff;box-shadow:0 4px 0 var(--line)}
-h1{margin:0 0 6px;font-size:26px;line-height:1.3;font-weight:800;outline:none}h2{margin:28px 0 6px;font-size:19px;line-height:1.4;font-weight:800}h3{margin:18px 0 4px;font-size:16px}
-p{margin:0 0 10px}.when{color:var(--mut);font-size:14px}
-ul{margin:0 0 12px;padding:0 20px 0 0}li{margin:4px 0}
-.short{margin:14px 0 8px;padding:16px 20px;border-radius:16px;background:#eef7ea}.short ul{margin:0}.short b{display:block;margin-bottom:4px}
-.lcard a:not(.btn){color:#146c96;font-weight:600;text-underline-offset:3px}
-table{width:100%;margin:8px 0 14px;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{font-weight:800}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 22px;border:2px solid #58cc02;border-radius:16px;background:#58cc02;box-shadow:0 4px 0 #46a302;color:#fff;font-weight:800;text-decoration:none}.btn:active{transform:translateY(4px);box-shadow:none}.btn:disabled{opacity:.45}.btn svg{width:22px;height:22px}
-.f{display:block;margin:0 0 14px}.f>span{display:block;margin-bottom:5px;font-weight:700}.f input,.f textarea{width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
-.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;border:0}.pick button{min-height:var(--hit);padding:6px 16px;border:2px solid var(--line);border-radius:99px;background:#fff;font-weight:700}.pick button[aria-checked=true]{border-color:#1cb0f6;background:#e7f4fc;color:#14618c}
-#cst{min-height:26px;font-weight:700}
-.todo{padding:4px 10px;border-radius:8px;background:#ffe9a8;color:#5a4300;font-weight:700}
-.draft{margin:0 0 16px;padding:12px 18px;border-radius:16px;background:#fff3cf;color:#5a4300}
-.formbox{margin:14px 0 4px;padding:22px;border:2px solid var(--line);border-radius:16px}.formbox h2{margin-top:0}.formbox .ln{display:flex;flex-wrap:wrap;gap:10px 22px;margin:12px 0}.formbox .ln span{flex:1 1 220px;display:flex;align-items:flex-end;gap:8px;white-space:nowrap}.formbox .ln span:after{content:"";flex:1;border-bottom:1.500px solid #22313b;height:1.300em}
-.box{list-style:none;padding:0}.box li{position:relative;padding-right:32px;margin:9px 0}.box li:before{content:"";position:absolute;right:0;top:4px;width:17px;height:17px;border:2px solid #22313b;border-radius:4px}
-@media(max-width:820px){.ltabs{grid-template-columns:repeat(3,1fr)}.ltabs a{padding:4px 6px}}
-@media(max-width:560px){.lcard{padding:22px 18px 26px}.formbox{padding:16px}h1{font-size:22px}.ltabs a{font-size:15px}table,tbody,tr,td{display:block}thead{display:none}tr{padding:8px 0;border-bottom:1px solid var(--line)}td{padding:2px 0;border:0}td:first-child{font-weight:800}}
-@media(max-width:1000px){.shead .snav{gap:2px}}
-@media print{body{background:#fff}.shead,.ltabs,.draft,.noprint,.lcard>:not(.formbox){display:none!important}.lw,.lcard,.formbox{padding:0;border:0;box-shadow:none;max-width:none;margin:0}.formbox{font-size:14px;line-height:1.5}}
-</style>
-</head>
-<body>
-<header class="shead"><div class="swrap"><a class="slogo" href="../" aria-label="גשרים, לדף הבית"><img src="../logo.svg" alt="" width="40" height="40">גשרים</a>
-<nav class="snav site-nav" aria-label="ניווט ראשי"><!-- shown only when ../site-menu.js is missing --><a href="../#site-home" aria-label="בית" title="בית" data-site="home"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2h-3.5v-6h-5v6H6a2 2 0 0 1-2-2Z"></path></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2h-3.5v-6h-5v6H6a2 2 0 0 1-2-2Z"></path></svg></span><span class="site-nav-label">בית</span></a><a href="../#games" aria-label="משחקים" title="משחקים" data-site="games"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 6h9a5.5 5.5 0 0 1 5.4 6.5l-.8 4.3a2.5 2.5 0 0 1-4.3 1.2l-2.3-2.5h-5L7.2 18a2.5 2.5 0 0 1-4.3-1.2l-.8-4.3A5.5 5.5 0 0 1 7.5 6Z"></path><path d="M8 9.5v4M6 11.5h4"></path><circle cx="15.5" cy="10.3" r="1.1" fill="currentColor" stroke="none"></circle><circle cx="17.7" cy="12.7" r="1.1" fill="currentColor" stroke="none"></circle></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M7.5 6h9a5.5 5.5 0 0 1 5.4 6.5l-.8 4.3a2.5 2.5 0 0 1-4.3 1.2l-2.3-2.5h-5L7.2 18a2.5 2.5 0 0 1-4.3-1.2l-.8-4.3A5.5 5.5 0 0 1 7.5 6Z"></path><path stroke="#fff" d="M8 9.5v4M6 11.5h4"></path><circle cx="15.5" cy="10.3" r="1.1" fill="#fff" stroke="none"></circle><circle cx="17.7" cy="12.7" r="1.1" fill="#fff" stroke="none"></circle></svg></span><span class="site-nav-label">משחקים</span></a><a href="../#boards" aria-label="לוחות תקשורת" title="לוחות תקשורת" data-site="boards"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"></path><path d="M8 9h8M8 13h5"></path></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"></path><path stroke="#fff" d="M8 9h8M8 13h5"></path></svg></span><span class="site-nav-label">לוחות תקשורת</span></a><a href="../#updates" aria-label="עדכונים" title="עדכונים" data-site="updates"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15Z"></path><path d="M9.5 20.5a2.5 2.5 0 0 0 5 0Z"></path></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15Z"></path><path fill="currentColor" d="M9.5 20.5a2.5 2.5 0 0 0 5 0Z"></path></svg></span><span class="site-nav-label">עדכונים</span></a></nav><span></span></div></header>
-<main class="lw">
-<p class="draft" id="draft" hidden><b>טיוטה.</b> עורך או עורכת דין צריכים לעבור על הנוסח לפני שמסתמכים עליו. מה שמסומן בצהוב מחכה לפרט מכם, ולא יופיע באתר החי.</p>
-<nav class="ltabs" aria-label="מידע על האתר"><a href="#privacy">פרטיות</a><a href="#terms">תנאי שימוש</a><a href="#parents">להורים</a><a href="#access">נגישות</a><a href="#credits">קרדיטים</a><a href="#contact">יצירת קשר</a></nav>
-<section class="lcard" id="p-privacy"><h1>מדיניות הפרטיות</h1><p class="when">בתוקף מ־25.12.2026</p>
-<div class="short"><b>בקצרה</b><ul><li>פרטי תלמידים וקבצים אישיים נשמרים רק במחשב של המורה. הם לא מגיעים אלינו.</li><li>בחשבון נשמרים המשחקים, הלוח הכללי והמצגות, בלי השמות והתמונות של התלמידים.</li><li>לא מוכרים מידע, אין פרסומות ואין מעקב.</li><li>אפשר לראות, להוריד ולמחוק הכול בכל רגע.</li></ul></div>
-<h2>מי אחראי למידע</h2><p>איתי לאור, מפעיל האתר "גשרים". אפשר לפנות אלינו דרך <a href="#contact">יצירת קשר</a>, גם בלי חשבון.</p><p><b>לפניות בנושא פרטיות:</b> איתי לאור, טלפון <a href="tel:+972506488813"><bdi dir="ltr" style="white-space:nowrap">050-648-8813</bdi></a>, מייל <a href="mailto:itayleor1408@gmail.com"><bdi dir="ltr">itayleor1408@gmail.com</bdi></a>.</p>
-<p>אנחנו אחראים למידע שמגיע אלינו: פרטי החשבון, מה ששמור בו, מה ששותף ומה שכתבתם לנו.</p><p>פרטי תלמידים לא מגיעים אלינו. המורה, ובית הספר שבו המורה עובד או עובדת, מחליטים אם לכתוב אותם במחשב שלהם, ואחראים להם.</p>
-<h2>האם חייבים למסור מידע</h2><p>לא. שום חוק לא מחייב למסור לנו מידע, וזה תלוי רק ברצון שלכם. בלי חשבון אפשר לשחק במשחקים המוכנים ולהשתמש בטיימר. בלי חשבון אי אפשר ליצור משחקים ולשמור אותם, ובלי פרטי תלמידים לא רואים התקדמות לפי תלמיד.</p>
-<h2>מה נשמר רק במחשב של המורה</h2><p>המידע הזה נשמר בדפדפן של המורה. הוא לא נשלח לשרת, ולמנהלי האתר אין דרך לראות אותו או לשחזר אותו:</p>
-<ul><li><b>תלמידים:</b> שם, תמונה, סמל, צבע, הערות, קבצים ולוח אישי.</li><li><b>קבוצות:</b> שם, רשימת התלמידים, הערות וקבצים.</li><li><b>התקדמות:</b> באיזה משחק שיחקו ומתי, רמה, זמן, מספר טעויות וכוכבים.</li><li><b>האחסון שלי:</b> תמונות, סרטונים ותיקיות, וגם תמונות שהעליתם למשחקים, ללוחות ולמצגות.</li><li><b>שמות בתוך משחקים ומצגות:</b> שמות ותמונות בשקופיות של ילדים, צוות ואורחים, שמות על גלגל, ימי הולדת ושמות של שחקנים. בחשבון כתוב במקומם "תלמיד 1", "ילד 1" או טקסט דומה.</li></ul>
-<p>במחשב אחר המידע הזה לא מופיע לבד. מעבירים אותו בקובץ העברה, שאפשר לנעול בסיסמה. הקובץ נשאר אצלכם, ולא עובר דרכנו.</p>
-<h2>מה נשמר בחשבון, ולמה</h2><table><thead><tr><th>מה</th><th>למה</th></tr></thead><tbody>
-<tr><td>מורה</td><td>שם, כתובת מייל ותמונה מחשבון Google, תאריך הצטרפות, כניסה אחרונה, נפח הקבצים ששותפו ומועד האישור של התנאים. בשביל להתחבר, לאשר חשבון ולשמור על האתר.</td></tr>
-<tr><td>תוכן שיוצרים</td><td>המילים וההגדרות של משחקים, של הלוח הכללי ושל מצגות, וקיצורי הדרך. כדי שיחכו לכם בכל מחשב.</td></tr>
-<tr><td>מה ששיתפתם</td><td>משחק, לוח, מצגת או קובץ ששיתפתם בקהילה או בקישור, והתמונות שבחרתם לצרף. כדי שאחרים יוכלו לפתוח אותם.</td></tr>
-<tr><td>פניות ודיווחים</td><td>מה שכתבתם, וכתובת המייל שלכם אם מסרתם אותה. בפנייה מתוך האתר נשמרים גם העמוד וסוג הדפדפן. כדי לענות ולתקן.</td></tr></tbody></table>
-<p>האתר מזהה גם שמות מרשימת התלמידים שלכם בתוך כותרת, שאלה, כרטיס בלוח הכללי או פנייה אלינו. בחשבון כתובה במקומם המילה "תלמיד", והשם המלא נשאר במחשב. לכן השמות נשמרים במחשב לצורך הזיהוי גם אחרי שמוחקים תלמיד, עד שמוחקים את כל המידע מהמחשב.</p><p>האתר לא מזהה שם שלא נמצא ברשימה, כינוי, או פרט אחר שכותבים במילים. מה שלא זוהה נשמר בחשבון כמו שהוא. במה שמשתפים או מקריאים, שם שהוא גם מילה רגילה, כמו "שיר" או "ים", נשאר כמו שהוא. לכן לא כותבים פרטים של תלמידים במקומות האלה.</p>
-<p>שמרתם פרטי תלמידים או קבצים בחשבון לפני 24.12.2026? בכניסה הראשונה האתר מציע להעביר אותם למחשב שלכם, ואז מוחק אותם מהחשבון. עד שמעבירים הם נשארים בו.</p>
-<h2>מה לא מכניסים לאתר</h2><p>אבחנות, תרופות ומידע רפואי, תעודות זהות, כתובות, טלפונים ומידע על המשפחה. האתר לא בנוי למידע כזה, גם כשהוא נשמר רק במחשב שלכם.</p>
-<h2>מי רואה את המידע</h2><ul><li><b>פרטי תלמידים וקבצים אישיים</b> רואה רק מי שמשתמש במחשב של המורה, בדפדפן ובחשבון שלו או שלה.</li><li><b>מנהלי האתר</b> רואים את רשימת המורים: שם, מייל ונפח הקבצים ששותפו. יש להם גם גישה טכנית למה ששמור בחשבון, שאין בו פרטי תלמידים וקבצים אישיים, חוץ מפרטים שכתבתם במילים והאתר לא זיהה, ומידע ישן שעוד לא העברתם. משתמשים בה רק כדי לתקן תקלה, לטפל בבקשה שלכם או לקיים חובה בחוק.</li><li><b>מי שקיבל קישור או קובץ של משחק</b> רואה את המשחק. בקישור אין שמות מרשימת התלמידים, והתמונות שלכם מופיעות רק אם בחרתם לצרף אותן. קובץ שאתם מורידים ושולחים בעצמכם כולל את כל מה שרואים במשחק.</li><li><b>כל מי שנכנס לאתר</b> יכול לראות מה ששיתפתם בקהילה, עם השם והתמונה שלכם.</li></ul>
-<h2>שירותים שהאתר משתמש בהם</h2><table><thead><tr><th>שירות</th><th>מה עובר אליו</th></tr></thead><tbody>
-<tr><td>Google Firebase</td><td>התחברות, מה ששמור בחשבון ומה ששיתפתם.</td></tr>
-<tr><td>קול ותרגום של Google Cloud</td><td>המילים שמוקראות או מתורגמות, בלי שם המורה ובלי החשבון. גם מילים מלוח אישי של תלמיד, בלי שם התלמיד. שם של תלמיד לא נשלח לשירות הזה: קורא אותו הקול של המכשיר או הדפדפן, ואם אין קול כזה בעברית השם רק מוצג. יש דפדפנים שהקול שלהם עצמו פועל דרך האינטרנט.</td></tr>
-<tr><td>EmailJS</td><td>שולח למנהלי האתר בקשות הצטרפות, פניות ודיווחים, עם השם והמייל של מי שפנה.</td></tr>
-<tr><td>GitHub Pages</td><td>מגיש את דפי האתר, ורואה את כתובת ה־IP כמו כל אתר.</td></tr>
-<tr><td>Google Fonts, ARASAAC</td><td>גופנים וסמלים. נטענים ישר מהם, ולכן הם רואים כתובת IP. בחיפוש סמל נשלחת גם מילת החיפוש.</td></tr>
-<tr><td>YouTube</td><td>כשפותחים סרטון, במצב הפרטיות המוגברת של YouTube. כשמופיעה תמונה קטנה של סרטון היא נטענת משם, ולכן YouTube רואה כתובת IP.</td></tr></tbody></table>
-<p>השרתים של השירותים האלה יכולים להיות מחוץ לישראל. מי שמאשר את המדיניות מסכים שהמידע שלו או שלה יישמר גם שם.</p>
-<h2>לשמור על המידע שבמחשב</h2><p>אין באתר עוגיות של פרסום או מעקב. הדפדפן שומר גם עותק של המשחקים, ההגדרות, הקולות והסמלים, כדי שהאתר יעבוד בלי אינטרנט.</p><ul><li>המידע במחשב לא נעול בסיסמה של האתר. נועלים את המחשב עצמו, ולא נותנים לאחרים להשתמש במשתמש שלכם.</li><li>כשמתנתקים, פרטי התלמידים והאחסון מוסתרים, וחוזרים כשאותו חשבון מתחבר שוב. במחשב משותף בוחרים בהתנתקות גם למחוק אותם. המצגות נשארות במחשב בלי השמות והתמונות של אנשים, וציורים ששמרתם נשארים כמו שהם.</li><li>ניקוי נתוני הדפדפן, מחיקת הדפדפן או תקלה במחשב מוחקים את המידע. יש דפדפנים שמוחקים לבד מידע של אתר שלא נכנסו אליו זמן רב. לכן שומרים מדי פעם קובץ העברה.</li></ul>
-<h2>כמה זמן שומרים</h2><p>עד שמוחקים. מחיקת תלמיד מוחקת מהמחשב את התמונה, ההערות, הקבצים והלוח, וגם את ההתקדמות אם בוחרים בזה. מחיקת החשבון מוחקת את מה שבחשבון ואת מה שנשמר במחשב שממנו מוחקים. במחשבים אחרים מוחקים בנפרד. עותקים שמורים אחרים כבר לקחו מהקהילה נשארים אצלם. גיבויים של השירותים יכולים להישמר עוד זמן קצר לפי הכללים שלהם.</p>
-<h2>הזכויות שלכם</h2><ul><li><b>לראות</b> את המידע, ולקבל אותו בקובץ: הגדרות, "פרטיות וקרדיטים", "הורדת כל המידע שלי".</li><li><b>לתקן</b> מידע לא נכון.</li><li><b>למחוק</b> תלמיד, או את כל החשבון.</li><li><b>לבטל הסכמה</b> בכל רגע, ובלי הסבר.</li></ul><p>הורים שרוצים לראות, לתקן או למחוק מידע על הילד פונים למורה או לבית הספר, כי המידע נמצא רק אצלם. אם פרט על ילד מופיע במשהו ששותף באתר, <a href="#contact-parent">פונים אלינו</a> ונסיר אותו. עונים בתוך 30 יום. לפני שמוסרים מידע נבקש לוודא מי פונה. מי שלא קיבל מענה יכול לפנות לרשות להגנת הפרטיות.</p>
-<h2>אבטחה</h2><p>ההגנה הטובה ביותר היא לא להחזיק את המידע, ולכן פרטי תלמידים לא מגיעים אלינו. לפני כל שמירה בחשבון האתר בודק את התוכן, ומוציא ממנו את מה שצריך להישאר במחשב. החיבור לאתר מוצפן, הכניסה היא דרך Google, ומורה חדש מקבל גישה רק אחרי אישור. שום מערכת לא בטוחה לגמרי. אם יקרה אירוע שפוגע במידע, נודיע למי שנפגע ולרשויות לפי החוק.</p>
-<h2>ילדים</h2><p>ילדים משחקים דרך המורה או דרך קישור, ולא מתבקשים להירשם או למסור פרטים. מי שמתחת לגיל 18 ורוצה חשבון משלו, פותח אותו באישור הורה. בחשבון כזה נשמרים אותם פרטים כמו בכל חשבון, וההורה יכול לבקש לראות או למחוק אותם. אם גיליתם שילד פתח חשבון בלי אישור, <a href="#contact-parent">כתבו לנו</a> ונמחק אותו.</p>
-<h2>שינויים</h2><p>כשמשהו חשוב משתנה, מבקשים מכל מורה לאשר שוב בכניסה הבאה.</p></section>
-<section class="lcard" id="p-terms"><h1>תנאי השימוש</h1><p class="when">בתוקף מ־25.12.2026</p>
-<div class="short"><b>בקצרה</b><ul><li>האתר הוא כלי עזר למבוגרים שעובדים עם ילדים.</li><li>מעלים ומשתפים רק מה שמותר לכם.</li><li>מה שיצרתם נשאר שלכם.</li><li>האתר לא מחליף איש מקצוע, השגחה או שירותי חירום.</li></ul></div>
-<h2>מי משתמש</h2><p>החשבון מיועד לאנשי חינוך, מטפלים והורים. שימוש עם תלמידים, או הכנסה של פרטים שלהם, הוא מגיל 18 ומעלה. מי שמתחת לגיל 18 פותח חשבון באישור הורה, ולא מכניס פרטים של תלמידים. מנהלי האתר מאשרים כל חשבון, ויכולים לסרב או לחסום מי שלא שומר על הכללים.</p>
-<h2>מידע על תלמידים וקבצים אישיים</h2><p>המידע הזה נשמר רק במחשב שלכם. הוא לא נשלח אלינו, ואנחנו לא יכולים לראות, לשחזר או למחוק אותו. לכן האחריות עליו היא שלכם ושל בית הספר:</p><ul><li>לכתוב רק מה שצריך. כינוי או שם פרטי מספיקים כמעט תמיד.</li><li>לקיים את כללי בית הספר ומשרד החינוך, ולקבל את אישור ההורים כשצריך אותו. לצילום של ילד מבקשים אישור כתוב.</li><li>לשמור על המחשב ועל קובצי ההעברה, ולא לשלוח אותם למי שלא מורשה.</li><li>לשמור גיבוי. מידע שנמחק מהמחשב אבד, אם אין לכם קובץ העברה.</li><li>למחוק את המידע כשהוא כבר לא נחוץ, או כשהורה מבקש.</li><li>לא לכתוב פרטים של תלמידים בכותרות, בשאלות, בלוח הכללי, בפניות אלינו או במה שמשתפים.</li></ul>
-<h2>מה אסור</h2><ul><li>להעלות תוכן שאין לכם רשות להשתמש בו: תמונות, שירים, סרטונים, דפי עבודה וספרים.</li><li>לשתף בקהילה או בקישור פתוח שמות, תמונות או פרטים של תלמידים.</li><li>לפרסם תוכן פוגע, משפיל, מפלה, מיני, אלים, שקרי או לא חוקי.</li><li>לנסות להיכנס לחשבון של אחרים, להעמיס על האתר או לשאוב ממנו מידע.</li><li>להשתמש באתר למטרה מסחרית. סמלי ARASAAC מותרים רק בשימוש לא מסחרי.</li></ul>
-<h2>תוכן שלכם</h2><p>מה שיצרתם נשאר שלכם. אתם מרשים לנו לשמור ולהציג את מה שבחשבון ומה ששיתפתם רק כדי להפעיל את האתר. אם יצרתם אותו במסגרת העבודה, ייתכן שגם למעסיק יש בו זכויות. בודקים את זה לפני שמשתפים.</p><p>שיתוף בקהילה נותן לכל מי שנכנס לאתר רשות לצפות, לקחת עותק, לשנות ולהשתמש בו להוראה, בלי תשלום ולא למסחר. אפשר להסיר שיתוף בכל רגע. עותקים שכבר נלקחו נשארים.</p>
-<h2>דיווח והסרה</h2><p>על כל שיתוף של אחרים יש כפתור דגל לדיווח. אפשר גם <a href="#contact-copy">לכתוב לנו</a>, בלי חשבון. בודקים כל דיווח, ומסירים בהקדם תוכן שנראה פוגע, חושף ילד או מפר זכויות. מי שהתוכן שלו הוסר יכול לכתוב לנו ולבקש בדיקה נוספת. מי שמפר שוב ושוב נחסם.</p><p>מורים מעלים את התוכן בקהילה, ואנחנו לא בודקים אותו מראש. הדעות והתוכן הם של מי ששיתף.</p>
-<h2>בריאות, בטיחות וחירום</h2><p>המשחקים, הלוחות וההתקדמות הם כלי לימוד. הם לא אבחון, לא טיפול ולא חוות דעת מקצועית, ולא מחליטים לפיהם על ילד בלי איש מקצוע.</p><p>לוח תקשורת לא מזעיק עזרה. בחירום מתקשרים 101 למגן דוד אדום, 100 למשטרה או 102 לכבאות. מי שתלוי בלוח כדי לתקשר צריך תמיד גם לוח מודפס או אמצעי אחר, כי מכשיר יכול להתרוקן ואתר יכול לא לעבוד.</p><p>תוכן על אוכל, בטיחות או בריאות הוא כללי. בודקים שהוא מתאים לילד, לאלרגיות שלו ולהנחיות שקיבל. ילדים משתמשים באתר בהשגחת מבוגר. מי שרגיש לתנועה או להבהוב יכול לעצור אותם בחלון הנגישות.</p>
-<h2>האתר עצמו</h2><p>האתר ניתן בלי תשלום, כמו שהוא. משתדלים שיעבוד תמיד, אבל ייתכנו תקלות, שינויים או הפסקה. כדאי לשמור גיבוי של מה שחשוב. אם נחליט לסגור את האתר, נודיע מראש ככל האפשר כדי שתוכלו להוריד את המידע.</p><p>ככל שהחוק מתיר, איננו אחראים לנזק שנגרם מתקלה, מאובדן תוכן, מתוכן של משתמשים אחרים או משימוש שלא לפי התנאים. שום דבר כאן לא מבטל זכות שהחוק נותן לכם ואי אפשר לוותר עליה.</p>
-<p>העיצוב, הקוד והציורים המקוריים של האתר שייכים ליוצרים שלו. האתר אינו אתר רשמי של משרד החינוך.</p><p data-todo><span class="todo" data-todo>להשלמה: משפט על הקשר לבית הספר ועל הרשות להשתמש בשם "רונה רמון"</span></p>
-<h2>דין ושינויים</h2><p>על התנאים חלים חוקי מדינת ישראל. כשמשהו חשוב משתנה, מבקשים לאשר שוב בכניסה הבאה. מי שלא מסכים יכול להוריד את המידע ולמחוק את החשבון.</p></section>
-<section class="lcard" id="p-parents"><h1>להורים</h1><p>המורה משתמש או משתמשת באתר כדי לבנות משחקים ולוחות תקשורת לילד שלכם. הילד לא צריך חשבון.</p>
-<div class="short"><b>מה חשוב לדעת</b><ul><li>השם, התמונה, ההערות וההתקדמות של הילד נשמרים רק במחשב של המורה. למפעילי האתר אין אותם.</li><li>רוצים לראות, לתקן או למחוק? פונים למורה או לבית הספר.</li><li>ראיתם באתר משהו על הילד שלכם? <a href="#contact-parent">כותבים לנו</a>, ונסיר אותו.</li></ul></div>
-<p>הטופס כאן הוא הצעה לבית הספר, למי שמבקש אישור לשם מלא או לתמונה.</p>
-<div class="formbox"><h2>אישור הורים לשימוש בשם ובתמונה, במשחקים מהאתר "גשרים"</h2>
-<div class="ln"><span>שם הילד או הילדה:</span><span>כיתה:</span></div><div class="ln"><span>בית הספר או הגן:</span><span>שם המורה:</span></div>
-<p>האתר משמש לבניית משחקי לימוד ולוחות תקשורת. המידע נשמר רק במחשב של המורה, ומשמש רק ללימוד ולתקשורת של הילד.</p>
-<p><b>אנחנו מאשרים למורה לשמור במחשב</b> (מסמנים רק מה שמאשרים):</p>
-<ul class="box"><li>שם מלא</li><li>תמונה של הילד, לזיהוי במשחקים, בלוח ובמצגות של הכיתה</li></ul>
-<p>ידוע לנו ש:</p><ul><li>אין חובה לאשר. מי שלא מאשר לא נפגע, והילד משתתף כרגיל.</li><li>המידע לא נשלח לאתר, ולמפעילי האתר אין גישה אליו.</li><li>המידע לא נמכר, לא משמש לפרסום ולא מתפרסם בקהילת המורים.</li><li>אפשר לראות את המידע, לתקן אותו, למחוק אותו או לבטל את האישור בכל רגע, בפנייה למורה.</li><li>האישור הוא עד סוף שנת הלימודים, או עד שנבטל אותו. מדיניות הפרטיות המלאה: <bdi style="white-space:nowrap">gsharim.github.io/legal</bdi></li></ul>
-<div class="ln"><span>שם ההורה או האפוטרופוס:</span><span>חתימה:</span></div><div class="ln"><span>שם ההורה הנוסף:</span><span>חתימה:</span></div><div class="ln"><span>תאריך:</span><span>טלפון:</span></div>
-<p class="when">כשגם התלמיד יכול להבין ולהסכים, מבקשים גם את ההסכמה שלו. את הטופס החתום שומרים בבית הספר, ולא מעלים לאתר.</p></div>
-<p class="noprint" style="margin-top:18px"><button class="btn" type="button" id="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3.500h10V9M7 17H4.500A1.500 1.500 0 0 1 3 15.500v-5A1.500 1.500 0 0 1 4.500 9h15a1.500 1.500 0 0 1 1.500 1.500v5a1.500 1.500 0 0 1-1.500 1.500H17M7 14h10v6.500H7Z"/></svg>הדפסת הטופס</button></p></section>
-<section class="lcard" id="p-access"><h1>הצהרת נגישות</h1><p class="when">עודכנה ב־24.12.2026</p>
-<p>האתר מיועד לילדים עם צרכים שונים, ולכן הנגישות היא חלק מהעבודה עצמה. הוא נבנה לפי התקן הישראלי 5568 והנחיות WCAG ברמה AA, ככל האפשר.</p>
-<h2>מה יש באתר</h2><ul><li>כפתור נגישות בראש כל עמוד: גודל כתב, ניגודיות גבוהה, גופן ברור, סימון קישורים ועצירת תנועה.</li><li>הקראה בקול, כתוביות למה שמוקרא, וכיבוי צלילים.</li><li>כפתורים גדולים, ובחירה בכפתור אחד בסריקה.</li><li>עבודה במקלדת, ותיאורים לקורא מסך.</li></ul>
-<h2>מה עוד לא נגיש לגמרי</h2><ul><li>חלק מהמשחקים שבנויים על ראייה, כמו צללים, פאזל וציור, לא מתאימים לקורא מסך.</li><li>תמונות וקבצים שמורים העלו לא תמיד כוללים תיאור.</li><li>סרטוני YouTube לא תמיד כוללים כתוביות.</li><li>במראה הרגיל, הניגודיות של כתב לבן על כפתור ירוק נמוכה מהתקן. "ניגודיות גבוהה" בחלון הנגישות מחליפה את הכפתורים לירוק כהה, בכל האתר.</li><li>במשחק, בתרגום או בדפדפן ישן, חלק מהתיאורים יכולים להיות חסרים.</li></ul>
-<h2>איך בדקנו</h2><p>בדיקה אוטומטית ובדיקה במקלדת בדפדפן Chromium, במחשב ובגודל של טאבלט וטלפון. עוד לא נעשתה בדיקה של יועץ או יועצת נגישות, ולא בדיקה מלאה עם קוראי מסך.</p>
-<h2>נתקלתם בבעיה?</h2><p><a href="#contact-access">כתבו לנו</a> מה ניסיתם לעשות, באיזה עמוד ובאיזה מכשיר. נענה ונתקן בהקדם, ולא יאוחר מ־60 יום. אם צריך משהו מיד, נשלח אותו בדרך אחרת.</p><p><b>לפניות בנושא נגישות:</b> איתי לאור, טלפון <a href="tel:+972506488813"><bdi dir="ltr" style="white-space:nowrap">050-648-8813</bdi></a>, מייל <a href="mailto:itayleor1408@gmail.com"><bdi dir="ltr">itayleor1408@gmail.com</bdi></a>.</p></section>
-<section class="lcard" id="p-credits"><h1>קרדיטים וזכויות יוצרים</h1>
-<h2>סמלי התת״ח</h2><p>הסמלים צוירו על ידי סרחיו פלאו (Sergio Palao) עבור <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, בבעלות ממשלת אראגון (Gobierno de Aragón), ומופצים ברישיון <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA</a>: מותר להשתמש ולשנות, לא למסחר, עם קרדיט ובאותו רישיון.</p><p>חלק מהתמונות הן שילוב או ציור שלנו לפי הסמלים האלה: סוכה, ארבעת המינים, ממ״ד, חציית כביש עם מבוגר, ריצה ליד מכוניות, כדור בכביש, טיפוס על חלון, נגיעה באש, עט שבור, עייפות ועזרה בשירותים. הן מופצות באותו רישיון.</p>
-<h2>גופנים</h2><p>Rubik, Noto Sans Hebrew, Varela Round, Secular One, Amatic SC ועוד, מ־<a href="https://fonts.google.com" target="_blank" rel="noopener">Google Fonts</a>, ברישיונות פתוחים.</p>
-<h2>תוכנה</h2><ul><li>Firebase של Google.</li><li>QRCode.js, מאת davidshimjs, רישיון <a href="../vendor/qrcode-LICENSE.txt">MIT</a>.</li><li>sql.js, רישיון <a href="../vendor/sql-js-LICENSE.txt">MIT</a>.</li><li>שמות האימוג׳י מתוך Unicode CLDR, רישיון Unicode.</li></ul><p>האימוג׳י עצמם מצוירים על ידי המכשיר שלכם.</p>
-<h2>סימנים מסחריים</h2><p>Google, YouTube, TouchChat, PowerPoint ושמות אחרים שמופיעים באתר שייכים לבעלים שלהם. הם מוזכרים רק כדי לומר עם מה האתר עובד. אין קשר, חסות או אישור מצידם.</p>
-<h2>משהו כאן שייך לכם?</h2><p>אם תמונה, שיר, טקסט או משחק באתר שייכים לכם ולא נתתם רשות, <a href="#contact-copy">כתבו לנו</a>. כותבים מה התוכן ואיפה הוא מופיע, למה הוא שלכם ואיך לחזור אליכם. נבדוק ונסיר בהקדם. שכחנו קרדיט? נוסיף.</p></section>
-<section class="lcard" id="p-contact"><h1>יצירת קשר</h1><p>לא צריך חשבון. הפרטים משמשים רק כדי לענות לכם.</p>
-<form id="cf" novalidate><div class="pick" role="radiogroup" aria-label="על מה כותבים?"></div>
-<label class="f"><span>מה תרצו לכתוב?</span><textarea id="cm" rows="6" maxlength="3000"></textarea></label>
-<label class="f"><span>שם</span><input id="cn" maxlength="80" autocomplete="name"></label>
-<label class="f"><span>כתובת מייל לתשובה</span><input id="ce" type="email" dir="ltr" maxlength="120" autocomplete="email"></label>
-<p id="cst" role="status"></p><button class="btn" type="submit">שליחה</button></form><p style="margin-top:16px"><b>מעדיפים בלי טופס?</b> איתי לאור, טלפון <a href="tel:+972506488813"><bdi dir="ltr" style="white-space:nowrap">050-648-8813</bdi></a>, מייל <a href="mailto:itayleor1408@gmail.com"><bdi dir="ltr">itayleor1408@gmail.com</bdi></a>.</p></section>
-</main>
-<script src="../site-menu.js"></script>
-<script src="../a11y.js"></script>
-<script src="../legal.js"></script>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Rubik,"Segoe UI",Arial,sans-serif;background:#f3faff;color:#2b3a44;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+main{display:none;background:#fff;border:2px solid #dbe7ee;box-shadow:0 4px 0 #dbe7ee;border-radius:24px;padding:32px 28px;max-width:440px;width:100%}
+body.show main{display:block}
+img{width:72px;height:72px}h1{font-size:26px;margin:14px 0 8px}p{font-size:18px;line-height:1.5;margin:0 0 22px}
+button,a.go{display:block;width:100%;font:inherit;font-size:20px;font-weight:700;border:0;border-radius:14px;padding:16px;min-height:56px;cursor:pointer;text-decoration:none;background:#0b72a8;color:#fff;box-shadow:0 4px 0 #08557e}
+button:active,a.go:active{transform:translateY(3px);box-shadow:0 1px 0 #08557e}
+button:focus-visible,a:focus-visible{outline:3px solid #ff9600;outline-offset:3px}
+button[disabled]{opacity:.6;cursor:default}
+#alt{display:none;margin-top:18px;font-size:16px;color:#0b5f8c}
+</style></head><body>
+<main role="main"><img src="/logo.svg" alt=""><h1>האתר עבר לכתובת חדשה</h1><p id="msg" aria-live="polite">לחיצה אחת, והעבודה ששמורה במחשב הזה עוברת איתך.</p><button id="go" type="button">מעבר לאתר החדש</button><a id="alt" href="#">כניסה בלי להעביר</a></main>
+<noscript><p>האתר עבר לכתובת חדשה: <a href="https://gsharim.github.io/">gsharim.github.io</a></p></noscript>
 <script>
+/* The old address. Sends every link to the same place at the new one.
+   What a teacher saved in this browser belongs to the address, so it is handed over once, from window to window, inside her own browser. ES5 for old iPads. */
 (function () {
   'use strict';
-  var TEST = /^\/staging(\/|$)/.test(location.pathname), $ = function (i) { return document.getElementById(i); };
-  if (window.SiteMenu) SiteMenu.mount(document.querySelector('.snav'), { root: '../', current: function () { return ''; } });
-  if (window.A11yKit) document.querySelector('.swrap').insertAdjacentHTML('beforeend', '<div class="hpill"><button type="button" data-a11y aria-label="נגישות" title="נגישות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.500" r="2"/><path d="M5 8.500l7 1.500 7-1.500M12 10v5m0 0l-3.500 5.500M12 15l3.500 5.500"/></svg></button></div>');
-  /* rows that wait for a detail from the owner are seen only on the test copy, and never on the live page */
-  if (TEST) $('draft').hidden = false; else [].forEach.call(document.querySelectorAll('[data-todo]'), function (n) { n.parentNode && n.parentNode.removeChild(n); });
-
-  var ABOUT = [['parent', 'מידע על ילד או עליי'], ['copy', 'זכויות יוצרים'], ['access', 'נגישות'], ['bad', 'תוכן פוגע'], ['other', 'משהו אחר']], about = '';
-  var HINT = { parent: 'למשל: אני אבא או אמא של תלמיד בכיתה של..., ואני רוצה לראות או למחוק את המידע', copy: 'מה התוכן, איפה הוא מופיע באתר, ולמה הוא שלכם?', access: 'מה ניסיתם לעשות? באיזה עמוד ובאיזה מכשיר?', bad: 'מה התוכן, ואיפה הוא מופיע?', other: '' };
-  var box = document.querySelector('.pick');
-  box.innerHTML = ABOUT.map(function (a) { return '<button type="button" role="radio" aria-checked="false" data-a="' + a[0] + '">' + a[1] + '</button>'; }).join('');
-  function pick(k) { about = k; [].forEach.call(box.children, function (b) { b.setAttribute('aria-checked', b.getAttribute('data-a') === k); }); $('cm').placeholder = HINT[k] || ''; }
-  box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) pick(b.getAttribute('data-a')); });
-
-  var tabs = [].slice.call(document.querySelectorAll('.ltabs a')), first = true;
-  function show() {
-    var h = location.hash.slice(1), m = /^contact-(\w+)$/.exec(h), k = m ? 'contact' : h;
-    if (k === 'content' || !$('p-' + k)) k = k === 'content' ? 'credits' : 'privacy';
-    if (m) pick(m[1]);
-    [].forEach.call(document.querySelectorAll('.lcard'), function (s) { s.hidden = s.id !== 'p-' + k; });
-    tabs.forEach(function (a) { if (a.getAttribute('href') === '#' + k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    var t = $('p-' + k).querySelector('h1'); document.title = t.textContent + ' · גשרים';
-    window.scrollTo(0, 0); if (!first) { t.tabIndex = -1; t.focus({ preventScroll: true }); } first = false;
+  var NEW = 'https://gsharim.github.io', DONE = 'gesher-moved';
+  var DBS = ['mishakiya', 'gesher-private', 'gesher-draw', 'gesher-slides'];
+  var at = location.pathname + location.search + location.hash, to = NEW + at;
+  function $(i) { return document.getElementById(i); }
+  function leave() { location.replace(to); }
+  function show() { $('alt').href = to; document.body.className = 'show'; }
+  function lsAll() {
+    var o = {}, i, k;
+    try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k !== DONE && !/^(stg:|firebase:)/.test(k)) o[k] = localStorage.getItem(k); } } catch (e) {}
+    return o;
   }
-  window.addEventListener('hashchange', show); show();
-  $('print').addEventListener('click', function () { window.print(); });
-  $('cf').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var st = $('cst'), m = $('cm').value.trim(), mail = $('ce').value.trim(), b = this.querySelector('[type=submit]');
-    if (!about) { st.textContent = 'בוחרים קודם על מה כותבים.'; return box.firstChild.focus(); }
-    if (m.length < 5) { st.textContent = 'כותבים כמה מילים.'; return $('cm').focus(); }
-    if (!/^\S+@\S+\.\S+$/.test(mail)) { st.textContent = 'כדי שנוכל לענות צריך כתובת מייל.'; return $('ce').focus(); }
-    if (!window.SiteLegal) { st.textContent = 'הטופס לא נטען. מרעננים ומנסים שוב.'; return; }
-    b.disabled = true; st.textContent = 'שולחים…';
-    var name = ABOUT.filter(function (a) { return a[0] === about; })[0][1];
-    SiteLegal.send({ subject: '⚖️ פנייה מהאתר: ' + name, message: 'נושא: ' + name + '\nמאת: ' + $('cn').value.trim() + ' (' + mail + ')\n\n' + m, name: $('cn').value.trim(), email: mail })
-      .then(function (r) { b.disabled = false; st.textContent = r === 'test' ? 'בגרסת הבדיקה ההודעה לא נשלחת באמת.' : 'ההודעה נשלחה. נחזור אליכם במייל.'; if (r !== 'test') $('cm').value = ''; },
-        function () { b.disabled = false; st.textContent = 'ההודעה לא נשלחה. בודקים את החיבור ומנסים שוב.'; });
+  /* reads one database; null when it does not exist here (and it is not created) */
+  function readDb(name, cb) {
+    var q, made = false;
+    try { q = indexedDB.open(name); } catch (e) { return cb(null); }
+    q.onupgradeneeded = function () { made = true; q.transaction.abort(); };
+    q.onerror = function (e) { if (e.preventDefault) e.preventDefault(); cb(made ? null : { name: name, failed: true }); };
+    q.onsuccess = function () {
+      var db = q.result, names = [].slice.call(db.objectStoreNames), out = { name: name, version: db.version, stores: [] }, left = names.length, tx;
+      function end() { db.close(); cb(out); }
+      if (!left) return end();
+      try { tx = db.transaction(names, 'readonly'); } catch (e) { out.failed = true; return end(); }
+      tx.oncomplete = end;
+      tx.onabort = tx.onerror = function () { out.failed = true; end(); end = function () {}; };
+      names.forEach(function (n) {
+        var s = tx.objectStore(n), st = { name: n, keyPath: s.keyPath, auto: s.autoIncrement, rows: [] };
+        out.stores.push(st);
+        s.openCursor().onsuccess = function (e) { var c = e.target.result; if (c) { st.rows.push([c.primaryKey, c.value]); c['continue'](); } };
+      });
+    };
+  }
+  function readAll(cb) {
+    var out = [], i = 0;
+    (function next() { if (i === DBS.length) return cb(out); readDb(DBS[i++], function (d) { if (d) out.push(d); next(); }); })();
+  }
+  function hasWork(dbs, ls) {
+    var n = 0;
+    dbs.forEach(function (d) { if (d.failed) n++; (d.stores || []).forEach(function (s) { n += s.rows.length; }); });
+    return n > 0 || !!ls['gesher-proto-v1'] || !!ls['gesher-proto-v1:lib'];
+  }
+  /* after the new address read everything back and said it arrived: nothing about pupils stays here, and the account is signed out here */
+  function wipe(cb) {
+    var ended = false, left = 1, i, keys = [];
+    function end() { if (!ended) { ended = true; cb(); } }
+    function one() { if (!--left) end(); }
+    setTimeout(end, 4000);
+    try { for (i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); keys.forEach(function (k) { if (k !== DONE) localStorage.removeItem(k); }); } catch (e) {}
+    function drop(names) {
+      names.forEach(function (n) { left++; try { var q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = one; } catch (e) { one(); } });
+      one();
+    }
+    if (window.caches) { left++; caches.keys().then(function (n) { return Promise.all(n.map(function (x) { return caches['delete'](x); })); }).then(one, one); }
+    var known = DBS.concat(DBS.map(function (n) { return n + '-stg'; }), 'firebaseLocalStorageDb');
+    if (indexedDB.databases) indexedDB.databases().then(function (l) { drop(l.map(function (d) { return d.name; })); }, function () { drop(known); }); else drop(known);
+  }
+  var moved = false; try { moved = localStorage.getItem(DONE) === '1'; } catch (e) {}
+  /* a pupil who opens a game link never sees a question; an embedded page neither */
+  if (/^#play-/.test(location.hash) || /^\/staging(\/|$)/.test(location.pathname) || window.parent !== window || !window.indexedDB) return leave();
+  readAll(function (dbs) {
+    var ls = lsAll();
+    /* rows after a move: an old tab was still open and saved something, or the deletion was cut. They are moved again */
+    if (!hasWork(dbs, ls)) return moved ? wipe(leave) : leave();
+    show();
+    $('go').onclick = function () {
+      var win = window.open(NEW + '/move/?to=' + encodeURIComponent(at), '_blank'), timer;
+      if (!win) { $('msg').textContent = 'החלון החדש נחסם. צריך לאשר חלונות קופצים לאתר הזה וללחוץ שוב.'; $('alt').style.display = 'block'; return; }
+      $('go').disabled = true; $('msg').textContent = 'מעבירים את העבודה. לא סוגרים את החלון הזה.';
+      function on(e) {
+        if (e.origin !== NEW || e.source !== win || !e.data) return;
+        if (e.data.move === 'ready') { win.postMessage({ move: 'data', dbs: dbs, ls: ls }, NEW); clearTimeout(timer); timer = setTimeout(function () { fail(); }, 120000); }
+        if (e.data.move === 'done') {
+          clearTimeout(timer); window.removeEventListener('message', on);
+          try { localStorage.setItem(DONE, '1'); } catch (x) {}
+          $('go').style.display = 'none';
+          wipe(function () { $('msg').textContent = 'הכול עבר. אפשר לסגור את החלון הזה.'; });
+        }
+        if (e.data.move === 'other') { clearTimeout(timer); fail('באתר החדש מחובר במחשב הזה חשבון אחר. יוצאים ממנו שם, חוזרים לכאן ומנסים שוב.'); }
+        if (e.data.move === 'failed') { clearTimeout(timer); fail(); }
+      }
+      function fail(why) {
+        window.removeEventListener('message', on);
+        $('go').disabled = false; $('msg').textContent = why || 'ההעברה לא הסתיימה. שום דבר לא נמחק, ואפשר לנסות שוב.'; $('alt').style.display = 'block';
+      }
+      window.addEventListener('message', on);
+      timer = setTimeout(function () { fail(); }, 30000);
+    };
   });
 })();
-</script>
-</body>
-</html>
+</script></body></html>

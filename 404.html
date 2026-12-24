@@ -60,12 +60,28 @@ button[disabled]{opacity:.6;cursor:default}
     dbs.forEach(function (d) { if (d.failed) n++; (d.stores || []).forEach(function (s) { n += s.rows.length; }); });
     return n > 0 || !!ls['gesher-proto-v1'] || !!ls['gesher-proto-v1:lib'];
   }
+  /* after the new address read everything back and said it arrived: nothing about pupils stays here, and the account is signed out here */
+  function wipe(cb) {
+    var ended = false, left = 1, i, keys = [];
+    function end() { if (!ended) { ended = true; cb(); } }
+    function one() { if (!--left) end(); }
+    setTimeout(end, 4000);
+    try { for (i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); keys.forEach(function (k) { if (k !== DONE) localStorage.removeItem(k); }); } catch (e) {}
+    function drop(names) {
+      names.forEach(function (n) { left++; try { var q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = one; } catch (e) { one(); } });
+      one();
+    }
+    if (window.caches) { left++; caches.keys().then(function (n) { return Promise.all(n.map(function (x) { return caches['delete'](x); })); }).then(one, one); }
+    var known = DBS.concat(DBS.map(function (n) { return n + '-stg'; }), 'firebaseLocalStorageDb');
+    if (indexedDB.databases) indexedDB.databases().then(function (l) { drop(l.map(function (d) { return d.name; })); }, function () { drop(known); }); else drop(known);
+  }
   var moved = false; try { moved = localStorage.getItem(DONE) === '1'; } catch (e) {}
   /* a pupil who opens a game link never sees a question; an embedded page neither */
-  if (moved || /^#play-/.test(location.hash) || /^\/staging(\/|$)/.test(location.pathname) || window.parent !== window || !window.indexedDB) return leave();
+  if (/^#play-/.test(location.hash) || /^\/staging(\/|$)/.test(location.pathname) || window.parent !== window || !window.indexedDB) return leave();
   readAll(function (dbs) {
     var ls = lsAll();
-    if (!hasWork(dbs, ls)) return leave();
+    /* rows after a move: an old tab was still open and saved something, or the deletion was cut. They are moved again */
+    if (!hasWork(dbs, ls)) return moved ? wipe(leave) : leave();
     show();
     $('go').onclick = function () {
       var win = window.open(NEW + '/move/?to=' + encodeURIComponent(at), '_blank'), timer;
@@ -77,7 +93,8 @@ button[disabled]{opacity:.6;cursor:default}
         if (e.data.move === 'done') {
           clearTimeout(timer); window.removeEventListener('message', on);
           try { localStorage.setItem(DONE, '1'); } catch (x) {}
-          $('msg').textContent = 'הכול עבר. אפשר לסגור את החלון הזה.'; $('go').style.display = 'none';
+          $('go').style.display = 'none';
+          wipe(function () { $('msg').textContent = 'הכול עבר. אפשר לסגור את החלון הזה.'; });
         }
         if (e.data.move === 'other') { clearTimeout(timer); fail('באתר החדש מחובר במחשב הזה חשבון אחר. יוצאים ממנו שם, חוזרים לכאן ומנסים שוב.'); }
         if (e.data.move === 'failed') { clearTimeout(timer); fail(); }
