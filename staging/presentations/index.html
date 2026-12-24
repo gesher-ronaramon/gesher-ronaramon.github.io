@@ -6065,16 +6065,19 @@ function symRemember(v, n){ const m = /arasaac\.org\/pictograms\/(\d+)\//.exec(S
 /* the symbols the teacher starred: the same list as in the rest of the site. The site keeps it in meta/main (symFav) and syncs it;
    from here only meta/symfav is written, never the main record, and the newer of the two wins */
 let SYMFAV = { t:0, list:[] };
+let MEDFAV = { t:0, list:[] };   /* files of the storage: only their ids, never a picture or a name. mediaFav there, meta/mediafav here */
 let EMOFAV = { t:0, list:[] };   /* the same for emoji: {e, n}, in emoFav there and meta/emofav here */
 async function symFavLoad(){
   const d = await mdb(); if (!d || !d.objectStoreNames.contains('meta')) return;
   return new Promise(res => { try { const q = d.transaction('meta').objectStore('meta').getAll();
     q.onsuccess = () => { const by = k => (q.result || []).find(x => x.id === k) || {}; [by('main').symFav, by('symfav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > SYMFAV.t) SYMFAV = { t:x.t, list:x.list }; });
-      [by('main').emoFav, by('emofav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > EMOFAV.t) EMOFAV = { t:x.t, list:x.list }; }); res(); };
+      [by('main').emoFav, by('emofav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > EMOFAV.t) EMOFAV = { t:x.t, list:x.list }; });
+      [by('main').mediaFav, by('mediafav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > MEDFAV.t) MEDFAV = { t:x.t, list:x.list }; }); res(); };
     q.onerror = () => res(); } catch (e) { res(); } });
 }
 function symFavPut(list){ SYMFAV = { t:Date.now(), list }; return favWrite('symfav', SYMFAV); }
 function emoFavPut(list){ EMOFAV = { t:Date.now(), list }; return favWrite('emofav', EMOFAV); }
+function medFavPut(list){ MEDFAV = { t:Date.now(), list }; return favWrite('mediafav', MEDFAV); }
 async function favWrite(id, F){
   const d = await mdb(); if (!d || !d.objectStoreNames.contains('meta')) return;
   try { d.transaction('meta', 'readwrite').objectStore('meta').put({ id, t:F.t, list:F.list }); } catch (e) {}
@@ -6082,6 +6085,17 @@ async function favWrite(id, F){
 const symFavs = () => SYMFAV.list.filter(x => x && /^\d+$/.test(String(x.id)));   /* the site's own composite symbols are not drawn here */
 const emoFavs = () => EMOFAV.list.filter(x => x && x.e), isEmoFav = e => EMOFAV.list.some(x => x.e === e);
 const isSymFav = id => SYMFAV.list.some(x => String(x.id) === String(id));
+/* holding a picture stars it, without choosing it. Returns a check: was the press that just ended such a hold */
+function favHold(G, favToggle){
+  let hold = 0, held = false, from = null;
+  const drop = () => { clearTimeout(hold); hold = 0; const p = G.querySelector('.symw.press'); if (p) p.classList.remove('press'); };
+  G.onpointerdown = e => { held = false; drop(); const b = e.target.closest('[data-sid]'); if (!b || e.button || !e.isPrimary) return; from = [e.clientX, e.clientY]; b.parentNode.classList.add('press');
+    hold = setTimeout(() => { drop(); if (!b.isConnected) return; held = true; if (navigator.vibrate) navigator.vibrate(15); favToggle(b); }, 550); };
+  G.onpointermove = e => { if (hold && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) drop(); };
+  G.onpointerup = G.onpointercancel = G.onpointerleave = drop;
+  G.oncontextmenu = e => { if ((hold || held) && e.target.closest('[data-sid]')) e.preventDefault(); };
+  return () => { const was = held; held = false; return was; };
+}
 let picTab = 'emo', stFolder = '';
 const PTABS = [['up','האחסון שלי'],['emo','אימוג׳ים'],['sym','סמלים']];
 function openPic(o){
@@ -6154,6 +6168,22 @@ function openPic(o){
             catch (er) { toast('האתר הזה לא מאפשר להעתיק את התמונה. שומרים אותה במחשב ומעלים מכאן'); } }); };
         p.querySelector('button').focus(); });
       let items = [], fresh = new Set();
+      /* starred files come first, above everything, also those that are inside folders */
+      let favAll = false;
+      const stBtn = (m, i) => { const on = MEDFAV.list.includes(m.id), n = esc(m.name || 'תמונה'); return '<div class="symw"><button class="pk st' + (fresh.has(m.id) ? ' rv' : '') + '" style="--i:' + i + '" data-v="' + m.img + '" data-sid="' + esc(m.id) + '" title="' + esc(m.name || '') + '" aria-label="' + n + '"><img src="' + m.img + '" alt="" loading="lazy" draggable="false"><small>' + esc(m.name || '') + '</small></button>' +
+        '<button type="button" class="symstar' + (on ? ' on' : '') + '" data-symfav="' + esc(m.id) + '" aria-pressed="' + on + '" aria-label="' + n + ', מועדפים" title="' + (on ? 'הסרה מהמועדפים' : 'שמירה במועדפים') + '">' + ic('star') + '</button></div>'; };
+      const favIn = () => { const L = MEDFAV.list.map(id => items.find(m => m.id === id)).filter(Boolean), cut = !favAll && L.length > 10;
+        return L.length ? '<h4>המועדפים שלי</h4><div class="pgr stg">' + (cut ? L.slice(0, 8) : L).map(stBtn).join('') + '</div>' + (cut ? '<button type="button" class="b symfav-all" data-favall>כל המועדפים (' + L.length + ')</button>' : '') + '<h4>כל התמונות</h4>' : '<p class="symfav-tip">' + ic('star') + '<span>לוחצים על תמונה ואז על הכוכב, והיא תחכה לכם כאן.</span></p>'; };
+      const favPaint = anchor => { const box = G.querySelector('.symfavs'), at = anchor && anchor.isConnected && !(box && box.contains(anchor)) ? anchor.getBoundingClientRect().top : null;
+        if (box) box.innerHTML = favIn();
+        G.querySelectorAll('[data-symfav]').forEach(b => { const on = MEDFAV.list.includes(b.dataset.symfav); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'הסרה מהמועדפים' : 'שמירה במועדפים'; });
+        if (at === null) return; const off = () => anchor.getBoundingClientRect().top - at; B.scrollTop += off();
+        if (off() > 1) { G.style.paddingBottom = (parseFloat(G.style.paddingBottom) || 0) + off() + 'px'; B.scrollTop += off(); } };   /* a short list has no room to scroll: make some */
+      const favToggle = b => { const id = b.dataset.sid, n = b.getAttribute('aria-label'), was = MEDFAV.list, on = !was.includes(id), inRow = !!b.closest('.symfavs'), foc = b.parentNode.contains(document.activeElement);
+        medFavPut(on ? [id, ...was] : was.filter(x => x !== id)); favPaint(b);
+        if (foc && inRow) (G.querySelector('.symfavs [data-sid]') || I).focus({ preventScroll:true });
+        toast(on ? '"' + n + '" נשמר במועדפים' : '"' + n + '" הוסר מהמועדפים', ['ביטול', () => { medFavPut(was); favPaint(); }]); };
+      const wasHold = favHold(G, favToggle);
       const paintS = () => {
         const fs = [...new Set(items.map(m => m.folder || 'כללי').concat(extraF))].sort((a, b) => a === 'כללי' ? -1 : b === 'כללי' ? 1 : a.localeCompare(b, 'he'));
         if (stFolder && !fs.includes(stFolder)) stFolder = '';
@@ -6161,10 +6191,10 @@ function openPic(o){
         const t = q.trim(), L = items.filter(m => (!stFolder || (m.folder || 'כללי') === stFolder) && (!t || (m.name || '').includes(t)));
         if (!items.length) { G.innerHTML = '<label class="picdrop stempty"><input type="file" accept="image/*" multiple hidden>' + ic('image') + '<b>האחסון עוד ריק</b><span>מעלים לכאן תמונות מהמחשב, ואז בוחרים מהן. אפשר גם לגרור לכאן.</span></label>';
           G.querySelector('input').onchange = e => take(e.target.files); return; }
-        G.innerHTML = L.length ? '<div class="pgr stg">' + L.map((m, i) => '<button class="pk st' + (fresh.has(m.id) ? ' rv' : '') + '" style="--i:' + i + '" data-v="' + m.img + '" title="' + esc(m.name || '') + '" aria-label="' + esc(m.name || 'תמונה') + '"><img src="' + m.img + '" alt="" loading="lazy"><small>' + esc(m.name || '') + '</small></button>').join('') + '</div>'
+        G.innerHTML = L.length ? (stFolder || t ? '' : '<div class="symfavs">' + favIn() + '</div>') + '<div class="pgr stg">' + L.map(stBtn).join('') + '</div>'
           : '<p class="picnone">לא נמצאה תמונה בשם הזה.</p>';
         fresh.clear(); };
-      const load = async () => { items = await mediaList(); paintS(); };
+      const load = async () => { [items] = await Promise.all([mediaList(), symFavLoad()]); paintS(); };
       const take = async files => {
         const L = [...(files || [])].filter(f => /^image\//.test(f.type)).slice(0, 20); if (!L.length) return;
         G.insertAdjacentHTML('afterbegin', '<p class="picnone">מעלים לאחסון…</p>');
@@ -6177,7 +6207,9 @@ function openPic(o){
       I.oninput = () => { q = I.value; paintS(); };
       up.onchange = () => { take(up.files); up.value = ''; };
       F.onclick = e => { const b = e.target.closest('[data-f]'); if (b) { stFolder = b.dataset.f; paintS(); } };
-      G.onclick = markClick; G.ondblclick = bigView;
+      G.onclick = e => { if (e.target.closest('[data-favall]')) { favAll = true; favPaint(); const f = G.querySelector('.symfavs [data-sid]'); if (f) f.focus({ preventScroll:true }); return; }
+        const s = e.target.closest('[data-symfav]'); if (s) return favToggle(s.parentNode.querySelector('[data-sid]')); if (e.target.closest('[data-sid]') && wasHold()) return; markClick(e); };
+      G.ondblclick = e => { if (!e.target.closest('[data-symfav]')) bigView(e); };
       B.ondragover = e => { e.preventDefault(); B.classList.add('over'); }; B.ondragleave = e => { if (!B.contains(e.relatedTarget)) B.classList.remove('over'); };
       B.ondrop = e => { e.preventDefault(); B.classList.remove('over'); take(e.dataTransfer.files); };
       G.innerHTML = '<p class="picnone">פותחים את האחסון…</p>'; load(); setTimeout(() => I.focus(), 60);
@@ -6206,14 +6238,7 @@ function openPic(o){
       favPut(on ? [emo ? { e:id, n } : { id:+id, n }, ...was] : was.filter(x => String(emo ? x.e : x.id) !== id)); favPaint(b);
       if (foc && inRow) { const nx = G.querySelector('.symfavs [data-symfav]') || I; nx.focus({ preventScroll:true }); }
       toast(on ? '"' + n + '" נשמר במועדפים' : '"' + n + '" הוסר מהמועדפים', ['ביטול', () => { favPut(was); favPaint(); }]); };
-    /* holding a symbol or an emoji stars it, without choosing it */
-    let hold = 0, held = false, from = null;
-    const drop = () => { clearTimeout(hold); hold = 0; const p = G.querySelector('.symw.press'); if (p) p.classList.remove('press'); };
-    G.onpointerdown = e => { held = false; drop(); const b = e.target.closest('[data-sid]'); if (!b || e.button || !e.isPrimary) return; from = [e.clientX, e.clientY]; b.parentNode.classList.add('press');
-      hold = setTimeout(() => { drop(); if (!b.isConnected) return; held = true; if (navigator.vibrate) navigator.vibrate(15); favToggle(b); }, 550); };
-    G.onpointermove = e => { if (hold && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) drop(); };
-    G.onpointerup = G.onpointercancel = G.onpointerleave = drop;
-    G.oncontextmenu = e => { if ((hold || held) && e.target.closest('[data-sid]')) e.preventDefault(); };
+    const wasHold = favHold(G, favToggle);
     async function paint(){
       const t = q.trim(), my = ++seq;
       if (picTab === 'emo') {
@@ -6252,7 +6277,7 @@ function openPic(o){
       G.innerHTML = all.length ? sec('תוצאות', all.map(symBtn).join('')) : '<p class="picnone">' + (found ? 'לא נמצא סמל. נסו מילה קצרה או אחרת.' : 'החיפוש לא זמין כרגע. בדקו שיש חיבור לאינטרנט.') + '</p>';
     }
     I.oninput = () => { q = I.value; paint(); };
-    G.onclick = e => { if (e.target.closest('[data-favall]')) { favAll = true; favPaint(); const f = G.querySelector('.symfavs [data-sid]'); if (f) f.focus({ preventScroll:true }); return; } const st = e.target.closest('[data-symfav]'); if (st) return favToggle(st.parentNode.querySelector('[data-sid]')); if (held) { held = false; return; } markClick(e); };
+    G.onclick = e => { if (e.target.closest('[data-favall]')) { favAll = true; favPaint(); const f = G.querySelector('.symfavs [data-sid]'); if (f) f.focus({ preventScroll:true }); return; } const st = e.target.closest('[data-symfav]'); if (st) return favToggle(st.parentNode.querySelector('[data-sid]')); if (e.target.closest('[data-sid]') && wasHold()) return; markClick(e); };
     G.ondblclick = e => { if (!e.target.closest('[data-symfav]')) bigView(e); };
     paint(); { const F = () => (emo ? EMOFAV : SYMFAV).t, t0 = F(); symFavLoad().then(() => { if (F() !== t0 && G.isConnected) favPaint(); }); } setTimeout(() => I.focus(), 60);
   }
@@ -8246,11 +8271,12 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 .symstar{position:absolute;top:0;inset-inline-end:0;width:44px;height:44px;display:grid;place-items:center;border:0;padding:0;background:none;cursor:pointer;opacity:0;pointer-events:none;touch-action:manipulation}
 .symstar svg{width:28px;height:28px;padding:4px;box-sizing:border-box;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--line);fill:none;stroke:#6b7c86;stroke-width:2;stroke-linejoin:round}
 .symstar.on svg{fill:#ffc800;stroke:#b98900;box-shadow:0 0 0 2px #f0d58a}
-.symstar.on,.symstar:focus-visible,.pk.sym.on+.symstar{opacity:1;pointer-events:auto}@media(hover:hover){.symw:hover .symstar{opacity:1;pointer-events:auto}.symstar:hover svg{stroke:#b98900;box-shadow:0 0 0 2px #f0d58a}}
+.symstar.on,.symstar:focus-visible,.pk.st.on+.symstar,.pk.sym.on+.symstar{opacity:1;pointer-events:auto}@media(hover:hover){.symw:hover .symstar{opacity:1;pointer-events:auto}.symstar:hover svg{stroke:#b98900;box-shadow:0 0 0 2px #f0d58a}}
 .toast .tact{margin-inline-start:12px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#fff;color:#1f2d35;font:inherit;font-weight:800;cursor:pointer;pointer-events:auto}
 .symfav-tip{display:flex;align-items:center;gap:8px;margin:6px 0 12px;font-size:14px;color:var(--ink)}
 @media(max-width:700px){body:has(.picm) .toast:has(.tact){bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}}
 .toast:has(.tact){display:flex;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}.toast .tact{flex:none}.symfavs{margin-bottom:12px}.symfav-all{margin-top:8px;min-height:44px}.symfav-tip svg{flex:none;width:20px;height:20px;fill:#ffc800;stroke:#b98900;stroke-width:2;stroke-linejoin:round}
+.symw .pk.st{width:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}.stgrid .symfavs h4{margin:6px 2px 8px;font-size:14px}
 /* emoji tiles are small: the star sits on the corner, partly outside, and on a tile that is not chosen it is only a mark */
 .pgr:has(.emow){grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.emow .pk{width:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .emow .symstar{top:-13px;inset-inline-end:-13px;z-index:1}.emow .symstar svg{width:24px;height:24px;padding:3px}.emow .symstar.on{pointer-events:none}
