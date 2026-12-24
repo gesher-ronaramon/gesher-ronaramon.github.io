@@ -4049,7 +4049,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           const over = needs && typeof v === "number" && v > N && v !== 0;
           return `<button class="wz-chip ${String(cur) === String(v) ? "on" : ""}${over ? " off" : ""}" ${over ? 'disabled title="\u05D0\u05D9\u05DF \u05DE\u05E1\u05E4\u05D9\u05E7 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD. \u05D4\u05D5\u05E1\u05D9\u05E4\u05D5 \u05E2\u05D5\u05D3 \u05D1\u05E9\u05DC\u05D1 \u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA"' : ""} data-wzk="${key}" data-v="${v}">${t}</button>`;
         }).join("")}${lim ? `<button class="wz-chip wz-cu ${!known && cur ? "on" : ""}" data-numo="${key}" data-lo="${lo}" data-hi="${hi}" data-cur="${!known && cur ? cur : ""}" data-label="${esc(l)}"><span>\u05D0\u05D7\u05E8${!known && cur ? ": " + cur : ""}</span></button>` : ""}</div>${needs && N < (o.map((x) => x[0]).filter((v) => typeof v === "number").pop() || 0) ? `<small class="wz-lim">\u05D9\u05E9 \u05DB\u05E8\u05D2\u05E2 ${N} \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD, \u05D5\u05DC\u05DB\u05DF \u05D0\u05D9 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D9\u05D5\u05EA\u05E8. <button class="wz-lk" data-wz="more">\u05DC\u05D4\u05D5\u05E1\u05E4\u05EA \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD</button></small>` : ""}${key === "stages" ? stageNote(E, "small") : ""}</div>`;
-      }).join("")}</div>`;
+      }).join("")}${E.type === "puzzle" ? `<div class="wz-gopt wz-pzg"><b>\u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D4\u05E9\u05DC\u05DE\u05D4?</b>${pzHelp(E)}</div>` : ""}</div>`;
       foot = `<button class="btn g wz-next" data-wz="next">\u05D4\u05D1\u05D0</button>`;
     } else if (k === "opts") {
       const TG = (key, label, sub) => `<button class="wz-opt ${E[key] ? "on" : ""}" data-wzo="${key}" aria-pressed="${!!E[key]}"><span class="wz-sw"><i></i></span><span><b>${label}</b><small>${sub}</small></span></button>`;
@@ -4087,6 +4087,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (!WZ || !E && WZ.step > 0) return;
     const pf = e.target.closest("[data-pzfit]");
     if (pf) return puzzleCrop2(E.items.filter((x) => x.id === pf.dataset.pzfit));
+    const pg = e.target.closest("[data-pzg]");
+    if (pg) {
+      pzHelpSet(E, pg.dataset.pzg);
+      return change2();
+    }
+    const pk = e.target.closest('[data-set="pzPeek"]');
+    if (pk) {
+      E.pzPeek = +pk.dataset.v;
+      return change2();
+    }
     {
       const y = e.target.closest("[data-wzup],[data-wzdn],[data-wzok],[data-wzqx],[data-wzqa],[data-wzans],[data-wztf]");
       if (y) {
@@ -4593,6 +4603,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       case "puzzle":
         g.pieces = by(4, 6, 12);
         g.ghost = i < 1;
+        g.pzSide = 0;
         g.pzPeek = by(0, 5, 0);
         break;
       case "shadow":
@@ -5358,7 +5369,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       h += `<div class="add"><span class="hint" style="margin:0;align-self:center">\u05D4\u05D5\u05E1\u05E4\u05EA 4 \u05E9\u05E2\u05D5\u05EA \u05D0\u05E7\u05E8\u05D0\u05D9\u05D5\u05EA:</span><button class="btn w sm" data-a="clkgen" data-v="0">\u05E2\u05D2\u05D5\u05DC\u05D5\u05EA</button><button class="btn w sm" data-a="clkgen" data-v="30">\u05D5\u05D7\u05E6\u05D9</button><button class="btn w sm" data-a="clkgen" data-v="15">\u05D5\u05E8\u05D1\u05E2</button></div>`;
     }
     if (g.type === "puzzle") {
-      h += `${H4("\u05DB\u05DE\u05D4 \u05D7\u05DC\u05E7\u05D9\u05DD", "pieces")}${chipSet("pieces", [[4, "4"], [6, "6"], [9, "9"], [12, "12"]])}<h4>\u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</h4><p class="hint">\u05DE\u05D5\u05DE\u05DC\u05E6\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D1\u05E8\u05D5\u05E8\u05D4. \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05D4\u05D5\u05E4\u05DA \u05DC\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D2\u05D3\u05D5\u05DC\u05D4 \u05E2\u05DC \u05E8\u05E7\u05E2 \u05D1\u05E6\u05D1\u05E2.</p>` + rows((it, i) => `<div class="it">${dot(P_ + i, it, i)}${thumb(P_ + i, it)}${isPhoto(it) ? `<button class="btn w sm pzfit" data-a="pzfit" data-v="${it.id}">${ic("image")}\u05D4\u05EA\u05D0\u05DE\u05D4</button>` : ""}${inp(`items.${i}.text`, it.text, "\u05E9\u05DD (\u05DE\u05D5\u05E7\u05E8\u05D0 \u05D1\u05E1\u05D5\u05E3, \u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)")}${tools(P_ + i, i, n)}</div>`);
+      h += `${H4("\u05DB\u05DE\u05D4 \u05D7\u05DC\u05E7\u05D9\u05DD", "pieces")}${chipSet("pieces", [[4, "4"], [6, "6"], [9, "9"], [12, "12"]])}<h4>\u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D4\u05E9\u05DC\u05DE\u05D4?</h4>${pzHelp(g)}<h4>\u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</h4><p class="hint">\u05DE\u05D5\u05DE\u05DC\u05E6\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D1\u05E8\u05D5\u05E8\u05D4. \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05D4\u05D5\u05E4\u05DA \u05DC\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D2\u05D3\u05D5\u05DC\u05D4 \u05E2\u05DC \u05E8\u05E7\u05E2 \u05D1\u05E6\u05D1\u05E2.</p>` + rows((it, i) => `<div class="it">${dot(P_ + i, it, i)}${thumb(P_ + i, it)}${isPhoto(it) ? `<button class="btn w sm pzfit" data-a="pzfit" data-v="${it.id}">${ic("image")}\u05D4\u05EA\u05D0\u05DE\u05D4</button>` : ""}${inp(`items.${i}.text`, it.text, "\u05E9\u05DD (\u05DE\u05D5\u05E7\u05E8\u05D0 \u05D1\u05E1\u05D5\u05E3, \u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)")}${tools(P_ + i, i, n)}</div>`);
     }
     if (g.type === "snakes") {
       h += `${sec("board", "\u05D4\u05DC\u05D5\u05D7 \u05D5\u05D4\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD", `<h4 style="margin-top:0">\u05D2\u05D5\u05D3\u05DC \u05D4\u05DC\u05D5\u05D7</h4>${chipSet("board", [[20, "20 \u05DE\u05E9\u05D1\u05E6\u05D5\u05EA"], [30, "30"], [40, "40"]])}${H4("\u05E1\u05D5\u05DC\u05DE\u05D5\u05EA \u05D5\u05E0\u05D7\u05E9\u05D9\u05DD", "ladders")}${chipSet("ladders", [["both", "\u05D2\u05DD \u05D5\u05D2\u05DD"], ["ladders", "\u05E8\u05E7 \u05E1\u05D5\u05DC\u05DE\u05D5\u05EA"], ["none", "\u05D1\u05DC\u05D9"]])}${H4("\u05E7\u05D5\u05D1\u05D9\u05D9\u05D4", "dice")}${chipSet("dice", [[3, "1 \u05E2\u05D3 3"], [6, "1 \u05E2\u05D3 6"]])}<h4>\u05DB\u05DE\u05D4 \u05E9\u05D7\u05E7\u05E0\u05D9\u05DD</h4>${chipSet("players", [[1, "1"], [2, "2"], [3, "3"], [4, "4"]])}<label class="fld" style="margin:10px 0 0"><span>\u05E9\u05DE\u05D5\u05EA \u05D4\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD (\u05DE\u05D5\u05E4\u05E8\u05D3\u05D9\u05DD \u05D1\u05E4\u05E1\u05D9\u05E7, \u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)</span>${inp("pnames", g.pnames, "\u05DC\u05DE\u05E9\u05DC: \u05E0\u05D5\u05E2\u05D4, \u05D0\u05D9\u05EA\u05D9")}</label>`, "\u05D2\u05D5\u05D3\u05DC, \u05E7\u05D5\u05D1\u05D9\u05D9\u05D4 \u05D5\u05DE\u05D9 \u05DE\u05E9\u05D7\u05E7")}${H4("\u05E9\u05D0\u05DC\u05D5\u05EA \u05E2\u05DC \u05D4\u05DC\u05D5\u05D7 (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)", "qcells")}`;
@@ -7420,7 +7431,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       growBy2(1);
       host.style.removeProperty("--is");
       if (pz) pz.style.setProperty("--pz", pz0);
-      const base = parseFloat(getComputedStyle(host).getPropertyValue("--is")) || 1, piece = pz ? els[0].offsetWidth : 0;
+      const base = parseFloat(getComputedStyle(host).getPropertyValue("--is")) || 1, piece = pz ? pz.querySelector(".pzs").offsetWidth : 0;
       const size = (k) => {
         if (pz) pz.style.setProperty("--pz", k < 1 ? (piece * k).toFixed(1) + "px" : pz0);
         else if (k < 1) host.style.setProperty("--is", (base * k).toFixed(3));
@@ -7438,7 +7449,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       for (let k = growMax(); k > 1; k -= 0.1) {
         growBy2(k);
         if (pz) pz.style.setProperty("--pz", (piece * k).toFixed(1) + "px");
-        if (fits() && host.scrollHeight <= host.clientHeight + 1) return;
+        if (fits() && host.scrollHeight <= host.clientHeight + 1 && !(pz && host.scrollWidth > host.clientWidth + 1)) return;
       }
       growBy2(1);
       for (let k = 1; k > 0.59; k -= 0.05) {
@@ -9062,7 +9073,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     meal: '<svg viewBox="0 0 120 80"><circle cx="60" cy="40" r="34"/><path d="M60 8v64M26 40h68" stroke="#fff" stroke-width="4" opacity=".8"/><circle cx="44" cy="26" r="6" fill="var(--c)"/><circle cx="76" cy="54" r="6" fill="var(--c)" opacity=".7"/><circle cx="76" cy="26" r="6" fill="var(--c)" opacity=".45"/></svg>',
     snakes: '<svg viewBox="0 0 120 80"><rect x="12" y="6" width="96" height="68" rx="9" opacity=".3"/><path d="M34 66L56 16M47 70L69 20M39 55l13 5M44 44l13 5M49 33l13 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M88 16c-12 8 12 14 0 23s12 14 0 23" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="88" cy="14" r="6"/></svg>'
   };
-  const DEF = { spotMode: "ask", spotDots: 1, place: "super", listN: 3, shopPay: 1, shopList: "pics", act: "fire", tcDay: 0, design: "", pick: 0, stages: 1, pzPeek: 0, type: "memory", kind: "game", title: "", folder: "", instr: "", focus: "", endMsg: "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", theme: "fun", bgArt: "", colorMode: "item", color: "#1cb0f6", size: 2, font: "rubik", feedback: "instant", shuffle: true, speak: true, rate: 1, sound: true, music: false, confetti: true, hints: true, autoSolve: 0, levels: false, startScreen: true, showText: true, starsByMist: false, lockExit: false, sticker: "", praise: "\u05D9\u05D5\u05E4\u05D9!, \u05DE\u05E6\u05D5\u05D9\u05DF!, \u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!, \u05E0\u05D4\u05D3\u05E8!", tryMsg: "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1", preview: 0, memPair: "same", countOpts: 3, showNums: true, extraLetters: 0, ghost: false, removeAfter: false, pub: false, cBg: "", cCard: "", cInk: "", cGood: "", pattern: "", bgImg: "", shape: "", depth: "", scale: 0, imgScale: 1, showTitle: true, showBar: true, coins: [1, 2, 5, 10], showSum: true, op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", mathVis: true, pieces: 4, board: 30, players: 2, pnames: "", ladders: "both", dice: 6, pkinds: ["AB", "AAB", "ABC"], pmiss: "last", vshow: 4, vsec: 5, bspeed: "slow", cmode: "more", fav: false, wait: 0, rep: 1, oddN: 4, paper: "", dtools: "all", dsay: false, plateBad: 3, plateN: 6, mealPer: 2, optSay: true };
+  const DEF = { spotMode: "ask", spotDots: 1, place: "super", listN: 3, shopPay: 1, shopList: "pics", act: "fire", tcDay: 0, design: "", pick: 0, stages: 1, pzPeek: 0, pzSide: 0, type: "memory", kind: "game", title: "", folder: "", instr: "", focus: "", endMsg: "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", theme: "fun", bgArt: "", colorMode: "item", color: "#1cb0f6", size: 2, font: "rubik", feedback: "instant", shuffle: true, speak: true, rate: 1, sound: true, music: false, confetti: true, hints: true, autoSolve: 0, levels: false, startScreen: true, showText: true, starsByMist: false, lockExit: false, sticker: "", praise: "\u05D9\u05D5\u05E4\u05D9!, \u05DE\u05E6\u05D5\u05D9\u05DF!, \u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!, \u05E0\u05D4\u05D3\u05E8!", tryMsg: "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1", preview: 0, memPair: "same", countOpts: 3, showNums: true, extraLetters: 0, ghost: false, removeAfter: false, pub: false, cBg: "", cCard: "", cInk: "", cGood: "", pattern: "", bgImg: "", shape: "", depth: "", scale: 0, imgScale: 1, showTitle: true, showBar: true, coins: [1, 2, 5, 10], showSum: true, op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", mathVis: true, pieces: 4, board: 30, players: 2, pnames: "", ladders: "both", dice: 6, pkinds: ["AB", "AAB", "ABC"], pmiss: "last", vshow: 4, vsec: 5, bspeed: "slow", cmode: "more", fav: false, wait: 0, rep: 1, oddN: 4, paper: "", dtools: "all", dsay: false, plateBad: 3, plateN: 6, mealPer: 2, optSay: true };
   const pzGrid = (g) => {
     const n = Math.max(2, Math.min(48, +g.pieces || 4)), rows = Math.max(1, Math.round(Math.sqrt(n * 3 / 4)));
     return { rows, cols: Math.ceil(n / rows) };
@@ -13304,7 +13315,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         g.type === "odd" ? `<h4>\u05DB\u05DE\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D1\u05DB\u05DC \u05E1\u05D9\u05D1\u05D5\u05D1</h4>${chipSet("oddN", [[3, "3"], [4, "4"], [5, "5"], [6, "6"]])}` : "",
         ["quiz", "tf", "count", "math", "clock", "listen", "odd", "more", "pattern"].includes(g.type) ? `${H4("\u05DC\u05D4\u05DE\u05EA\u05D9\u05DF \u05DC\u05E4\u05E0\u05D9 \u05E9\u05DE\u05D5\u05EA\u05E8 \u05DC\u05E2\u05E0\u05D5\u05EA", "wait")}${chipSet("wait", [[0, "\u05D1\u05DC\u05D9"], [3, "3 \u05E9\u05E0\u05D9\u05D5\u05EA"], [5, "5 \u05E9\u05E0\u05D9\u05D5\u05EA"], [8, "8 \u05E9\u05E0\u05D9\u05D5\u05EA"], [12, "12 \u05E9\u05E0\u05D9\u05D5\u05EA"]])}` : "",
         g.type === "spell" ? `${H4("\u05DB\u05DE\u05D4 \u05D0\u05D5\u05EA\u05D9\u05D5\u05EA \u05E0\u05D5\u05E1\u05E4\u05D5\u05EA \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05DC\u05D1\u05D7\u05D9\u05E8\u05D4?", "extraLetters")}${chipSet("extraLetters", [[0, "\u05D1\u05DC\u05D9"], [2, "2"], [4, "4"]])}<div style="height:6px"></div>${tog("ghost", "\u05D0\u05D5\u05EA\u05D9\u05D5\u05EA \u05E8\u05DE\u05D6 \u05E9\u05E7\u05D5\u05E4\u05D5\u05EA \u05D1\u05DE\u05E9\u05D1\u05E6\u05D5\u05EA", "ghost")}` : "",
-        g.type === "puzzle" ? `${H4("\u05E2\u05D6\u05E8\u05D4 \u05D1\u05EA\u05D7\u05D9\u05DC\u05EA \u05D4\u05E4\u05D0\u05D6\u05DC", "pzg")}<div class="pzg">${[["none", "\u05D1\u05DC\u05D9 \u05E2\u05D6\u05E8\u05D4", "\u05D4\u05DC\u05D5\u05D7 \u05E8\u05D9\u05E7 \u05D5\u05D4\u05D9\u05DC\u05D3 \u05DE\u05E0\u05D7\u05E9 \u05DC\u05D1\u05D3", !g.ghost && !(+g.pzPeek > 0)], ["peek", "\u05D4\u05E6\u05E6\u05D4 \u05D1\u05D4\u05EA\u05D7\u05DC\u05D4", "\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D4\u05E9\u05DC\u05DE\u05D4 \u05DE\u05D5\u05E4\u05D9\u05E2\u05D4 \u05DB\u05DE\u05D4 \u05E9\u05E0\u05D9\u05D5\u05EA \u05D5\u05E0\u05E2\u05DC\u05DE\u05EA", +g.pzPeek > 0], ["always", "\u05EA\u05DE\u05D9\u05D3 \u05E2\u05DC \u05D4\u05DC\u05D5\u05D7", "\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DE\u05D5\u05E4\u05D9\u05E2\u05D4 \u05E9\u05E7\u05D5\u05E4\u05D4 \u05E2\u05DC \u05D4\u05DC\u05D5\u05D7 \u05DB\u05DC \u05D4\u05D6\u05DE\u05DF", !!g.ghost && !(+g.pzPeek > 0)]].map(([v, l, d, on]) => `<button class="pzg-o ${on ? "on" : ""}" data-pzg="${v}" aria-pressed="${on}"><span class="pzg-i pzg-${v}"><i></i><i></i><i></i><i></i></span><b>${l}</b><small>${d}</small></button>`).join("")}</div>${+g.pzPeek > 0 ? `${H4("\u05DB\u05DE\u05D4 \u05E9\u05E0\u05D9\u05D5\u05EA \u05DC\u05E8\u05D0\u05D5\u05EA", "pzPeek")}${chipSet("pzPeek", [[2, "2"], [4, "4"], [6, "6"], [10, "10"]])}` : ""}` : "",
         g.type === "money" ? tog("showSum", "\u05DC\u05D4\u05E6\u05D9\u05D2 \u05DB\u05DE\u05D4 \u05DB\u05D1\u05E8 \u05E9\u05D9\u05DC\u05DE\u05D5", "showSum") : "",
         g.type === "wheel" ? tog("removeAfter", "\u05DC\u05D4\u05D5\u05E6\u05D9\u05D0 \u05DE\u05D4\u05D2\u05DC\u05D2\u05DC \u05DE\u05D4 \u05E9\u05DB\u05D1\u05E8 \u05E0\u05D1\u05D7\u05E8", "removeAfter") : "",
         g.type === "order" ? tog("showNums", "\u05DE\u05E1\u05E4\u05E8\u05D9\u05DD \u05E2\u05DC \u05D4\u05DE\u05E9\u05D1\u05E6\u05D5\u05EA") : "",
@@ -13527,6 +13537,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }
   const pickTabOf = (o) => isSym(o.img) ? "sym" : safeSrc(o.img) ? "mine" : o.emoji ? "lib" : MEDIA.size ? "mine" : "lib";
+  const pzHelpOf = (g) => +g.pzPeek > 0 ? "peek" : +g.pzSide ? "side" : g.ghost ? "always" : "none";
+  const pzHelpSet = (g, v) => {
+    g.pzSide = v === "side" ? 1 : 0;
+    g.ghost = v === "always";
+    g.pzPeek = v === "peek" ? +g.pzPeek > 0 ? +g.pzPeek : 4 : 0;
+  };
+  const pzHelp = (g) => {
+    const on = pzHelpOf(g);
+    return `<div class="pzg">${[["side", "\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D1\u05E6\u05D3", "\u05DC\u05D9\u05D3 \u05D4\u05DC\u05D5\u05D7, \u05DB\u05DC \u05D4\u05D6\u05DE\u05DF"], ["always", "\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05E7\u05D5\u05E4\u05D4 \u05D1\u05E8\u05E7\u05E2", "\u05DE\u05EA\u05D7\u05EA \u05DC\u05DE\u05E7\u05D5\u05DD \u05E9\u05DC \u05D4\u05D7\u05DC\u05E7\u05D9\u05DD"], ["peek", "\u05D4\u05E6\u05E6\u05D4 \u05D1\u05D4\u05EA\u05D7\u05DC\u05D4", "\u05DB\u05DE\u05D4 \u05E9\u05E0\u05D9\u05D5\u05EA, \u05D5\u05E0\u05E2\u05DC\u05DE\u05EA"], ["none", "\u05D1\u05DC\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D4", "\u05D4\u05DC\u05D5\u05D7 \u05E8\u05D9\u05E7"]].map(([v, l, d]) => `<button class="pzg-o ${on === v ? "on" : ""}" data-pzg="${v}" aria-pressed="${on === v}"><span class="pzg-i pzg-${v}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>${l}</b><small>${d}</small></button>`).join("")}</div>${on === "peek" ? `<h4>\u05DB\u05DE\u05D4 \u05E9\u05E0\u05D9\u05D5\u05EA \u05DC\u05E8\u05D0\u05D5\u05EA?</h4>${chipSet("pzPeek", [[2, "2"], [4, "4"], [6, "6"], [10, "10"]])}` : ""}`;
+  };
   const askCrop = (list) => {
     const game = E;
     if (game && game.type === "puzzle" && list.some(isPhoto)) setTimeout(() => {
@@ -14153,9 +14173,7 @@ ${printCSS}</style>
     if (e.target.closest("[data-pvr]")) return pvSend2(true);
     const pg = e.target.closest("[data-pzg]");
     if (pg) {
-      const v = pg.dataset.pzg;
-      E.ghost = v === "always";
-      E.pzPeek = v === "peek" ? +E.pzPeek > 0 ? +E.pzPeek : 4 : 0;
+      pzHelpSet(E, pg.dataset.pzg);
       return change2();
     }
     const ss = e.target.closest("[data-ssub]");
@@ -15692,7 +15710,8 @@ ${printCSS}</style>
           } while (t < 20 && ord.every((v, i) => v === i));
         }
         let got = 0;
-        st.innerHTML = `<div class="qz pzq" style="--pz:min(${Math.floor(88 / cols)}vw,${Math.floor((innerHeight < 521 && innerWidth > innerHeight ? 56 : innerWidth < 700 ? 34 : 46) * (+g.imgScale || 1) / rows)}vh,${Math.round(170 * (+g.imgScale || 1))}px)"><div class="pzb" dir="ltr" style="grid-template-columns:repeat(${cols},var(--pz))">${[...Array(n).keys()].map((k) => `<div class="pzs dt" tabindex="0" data-s="${k}">${g.ghost ? `<i class="pgh" style="${bg(k)}"></i>` : ""}</div>`).join("")}</div>${trayHtml(ord.map((k) => `<div class="dr pzp" tabindex="0" role="button" aria-label="\u05D7\u05DC\u05E7" data-k="${k}" style="${bg(k)}"></div>`).join(""), false)}</div>`;
+        const side = pzHelpOf(g) === "side", flat = innerHeight < 521 && innerWidth > innerHeight, high = innerWidth < 700 && innerHeight > 720;
+        st.innerHTML = `<div class="qz pzq${side ? " pzwith" : ""}" style="--pzc:${cols};--pzr:${rows};--pz:min(${((side && !high ? flat ? 34 : 60 : 88) / cols).toFixed(2)}vw,${Math.floor((innerHeight < 521 && innerWidth > innerHeight ? 56 : innerWidth < 700 ? side ? 30 : 34 : 46) * (+g.imgScale || 1) / rows)}vh,${Math.round(170 * (+g.imgScale || 1))}px)">${side ? `<div class="pzrow"><div class="pzside" role="img" aria-label="${esc("\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D4\u05E9\u05DC\u05DE\u05D4" + (it.text ? ": " + it.text : ""))}" style="background-image:url('${url}')"></div>` : ""}<div class="pzb" dir="ltr" style="grid-template-columns:repeat(${cols},var(--pz))">${[...Array(n).keys()].map((k) => `<div class="pzs dt" tabindex="0" data-s="${k}">${g.ghost ? `<i class="pgh" style="${bg(k)}"></i>` : ""}</div>`).join("")}</div>${side ? "</div>" : ""}${trayHtml(ord.map((k) => `<div class="dr pzp" tabindex="0" role="button" aria-label="\u05D7\u05DC\u05E7" data-k="${k}" style="${bg(k)}"></div>`).join(""), false)}</div>`;
         if (+g.pzPeek > 0) {
           const pb = st.querySelector(".pzb");
           if (pb) {
@@ -15721,8 +15740,9 @@ ${printCSS}</style>
               S.done++;
               prog2();
               setTimeout(() => {
-                var _a2;
-                return (_a2 = st.querySelector(".pzb")) == null ? void 0 : _a2.classList.add("pzdone");
+                var _a2, _b2;
+                (_a2 = st.querySelector(".pzb")) == null ? void 0 : _a2.classList.add("pzdone");
+                (_b2 = st.querySelector(".pzside")) == null ? void 0 : _b2.classList.add("out");
               }, 350);
               if (it.text) setTimeout(() => say2(it.text, true), 500);
               setTimeout(() => {
