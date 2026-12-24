@@ -165,6 +165,12 @@ html.a11y-font .clock text{font-family:Arial,"Segoe UI",sans-serif}
 /* on a narrow screen the ready times stand three in a row, none cut and none alone */
 @media(max-width:1000px){html:is([data-az="130"],[data-az="150"]) .quick{display:grid;grid-template-columns:repeat(3,auto);justify-content:center}html:is([data-az="130"],[data-az="150"]) .quick button:last-child{display:block}}
 @media(max-width:600px){html:is([data-az="130"],[data-az="150"]) .quick button{padding:0 10px;min-height:36px}.acts button{zoom:min(var(--az,1),1.15)}}
+/* large text, big buttons and the choosing bar together leave no room for the clock: then the steppers share one row and three ready times stay */
+@media(max-width:600px){html.tight .step{margin:14px 2px 0}html.tight .step span{zoom:1;font-size:16px;margin:0 4px}html.tight .step button{width:48px;min-width:0;height:54px}
+html.tight .clock{height:calc(100% - 78px)}html.tight .quick{display:flex!important;margin-top:6px}html.tight .quick button:nth-child(1),html.tight .quick button:nth-child(3),html.tight .quick button:nth-child(6){display:none!important}html.tight .quick button{flex:1 1 0;padding:0 4px}html.tight .acts{margin-top:8px}html.tight main{padding-bottom:14px}}
+@media(min-width:601px) and (max-height:520px){html.tight .quick{display:none!important}html.tight main{padding:6px 16px 8px}html.tight .step span{zoom:1;margin:3px 0;font-size:16px}html.tight .step button{height:48px!important;min-height:48px!important}html.tight .acts{margin-top:18px}html.tight .acts button{zoom:1;height:48px;min-height:48px!important}}
+@media(min-width:601px) and (max-width:740px) and (max-height:520px){html.tight .corner{left:4px}html.tight .corner button{margin:0}html.tight .step{width:60px;margin:0 2px}html.tight .step button{width:60px}}
+@media(max-width:600px){html.tight #go svg{flex:none;width:20px;height:20px;margin-left:6px}html.tight body:not([data-s=set]) #go{padding:0 6px;font-size:18px}}
 .corner [data-a11y]{display:none}html body .corner [data-a11y]{background:none;border-color:transparent;box-shadow:none}
 @media(max-width:700px){.shead .hpill{display:none!important}.corner [data-a11y]{display:grid;margin-right:auto}}
 .hpill{grid-column:3;grid-row:1;display:inline-flex;height:48px;border:2px solid #e1e7eb;border-radius:16px;background:#fff;box-shadow:0 3px 0 #e1e7eb;justify-self:end}
@@ -306,6 +312,9 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
     B.style.height = '';
     tall = root.clientHeight - (root.classList.contains('ax-scan') ? 88 : 0); wide = root.clientWidth;
     B.style.height = tall + 'px';
+    root.classList.remove('tight');
+    var k = document.querySelector('.clock'), st = document.querySelectorAll('.step');
+    if (wide <= 600 ? st[0].offsetTop !== st[1].offsetTop || k.clientHeight < 230 : k.clientHeight < 130) root.classList.add('tight');
     place();
   }
   function resized() {
