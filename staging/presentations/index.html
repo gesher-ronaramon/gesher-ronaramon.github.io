@@ -3565,6 +3565,7 @@ function fitStage(){
 window.addEventListener('resize', () => { if (!present) fitStage(); });
 
 /* floating toolbar over the selected element */
+let fbarOpen = null, fbarFor = null;
 function placeBar(){
   document.querySelectorAll('.fbar').forEach(n => n.remove());
   if (!sel || present) return;
@@ -3576,7 +3577,6 @@ function placeBar(){
   const bar = document.createElement('div'); bar.className = 'fbar';
   const B = (html, fn, title) => { const b = document.createElement('button');
     b.innerHTML = html; b.title = title || ''; b.onclick = e => { e.stopPropagation(); fn(); }; bar.appendChild(b); return b; };
-  if (el.kind === 'text' || el.kind === 'button') B(ic('pencil') + '<span class="fbl">לשנות מה כתוב</span>', () => editElText(el, node), 'לשנות את מה שכתוב (או לחיצה כפולה)');
   if (el.kind === 'video') { B(ic('link') + '<span class="fbl">הקישור</span>', () => askVideo(el, v => { el.url = v.url; el.text = v.text; up(); }), 'שינוי הקישור לסרטון');
     B('+', () => { el.w = Math.min((el.w || 420) + 60, 900); up(); }, 'גדול יותר'); B('−', () => { el.w = Math.max((el.w || 420) - 60, 160); up(); }, 'קטן יותר'); }
   else {
@@ -3590,19 +3590,33 @@ function placeBar(){
   }
   if (el.kind === 'sticker' && isPhotoV(el.text)) B(ic('layout') + '<span class="fbl">חיתוך</span>', () => fitPic(el.text, v => { if (v) { el.text = v; up(); } }), 'חיתוך ומיקום התמונה');
   if (el.kind === 'sticker') B(ic('image') + '<span class="fbl">החלפה</span>', () => openPic({ title:'במה להחליף?', value:el.text, onPick:v => { if (v) { el.text = v; up(); } } }), 'החלפת התמונה');
-  const sw = document.createElement('div');
-  sw.style.cssText = 'display:flex;gap:5px;align-items:center;background:#354855;border-radius:9px;height:34px;padding:0 9px';
-  PALETTE.forEach(c => { const d = document.createElement('button');
-    d.className = 'sw'; d.style.background = c;
-    if (el.color === c) d.style.boxShadow = '0 0 0 2px #fff';
-    d.onclick = e => { e.stopPropagation(); el.color = c; up(); }; sw.appendChild(d); });
-  if (el.kind !== 'sticker' && el.kind !== 'video') { bar.appendChild(sw); B(ic('sound'), () => say(el.text), 'להשמיע'); }
-  { const a = B(ic('cursor') + '<span class="fbl">מה קורה בלחיצה</span>', () => { panel = 'action'; panelAnim = true; draw(); }, 'מה קורה כשלוחצים על זה בהצגה'); a.classList.add('fba'); }
-  B(ic('copy'), () => { const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 26; c.y += 26;
-    slide().els.push(c); sel = c.id; up(); }, 'שכפול (Ctrl+D)');
-  B('<span class="fbl">העתקה</span>', () => { copyEl(el); draw(); }, 'העתקה, כדי להדביק בשקופית אחרת (Ctrl+C)');
+  /* shown only when asked for: the colours open from one button, the rarer actions from the three dots */
+  if (fbarFor !== el.id) { fbarFor = el.id; fbarOpen = null; }
+  const tog = k => { fbarOpen = fbarOpen === k ? null : k; placeBar(); };
+  let sw = null, more = null;
+  if (el.kind !== 'sticker' && el.kind !== 'video') {
+    const cb = B('<i class="fcol" style="background:' + (el.color || PALETTE[0]) + '"></i><span class="fbl">צבע</span>', () => tog('color'), 'צבע');
+    cb.setAttribute('aria-expanded', fbarOpen === 'color'); if (fbarOpen === 'color') cb.classList.add('on');
+    if (fbarOpen === 'color') { sw = document.createElement('div'); sw.className = 'fcols'; bar.appendChild(sw);
+      PALETTE.forEach(c => { const d = document.createElement('button');
+        d.className = 'sw'; d.style.background = c; d.setAttribute('aria-label', 'צבע');
+        if (el.color === c) d.style.boxShadow = '0 0 0 2px #22323c, 0 0 0 4px #fff';
+        d.onclick = e => { e.stopPropagation(); el.color = c; up(); }; sw.appendChild(d); }); }
+  }
+  { const mb = B('<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>', () => tog('more'), 'עוד פעולות');
+    mb.setAttribute('aria-label', 'עוד פעולות'); mb.setAttribute('aria-expanded', fbarOpen === 'more'); if (fbarOpen === 'more') mb.classList.add('on');
+    if (fbarOpen === 'more') { more = document.createElement('div'); more.className = 'fpop fmore'; more.setAttribute('role', 'menu');
+      const M = (icn, n, fn) => { const b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.innerHTML = ic(icn) + '<span>' + n + '</span>';
+        b.onclick = e => { e.stopPropagation(); fbarOpen = null; fn(); }; more.appendChild(b); };
+      M('cursor', 'מה קורה בלחיצה', () => { panel = 'action'; panelAnim = true; draw(); });
+      if (el.kind === 'text' || el.kind === 'button') M('pencil', 'לשנות מה כתוב', () => { placeBar(); editElText(el, node); });
+      if (el.kind !== 'sticker' && el.kind !== 'video') M('sound', 'להשמיע', () => { placeBar(); say(el.text); });
+      M('copy', 'שכפול כאן', () => { const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 26; c.y += 26; slide().els.push(c); sel = c.id; up(); });
+      M('goto', 'העתקה לשקופית אחרת', () => { copyEl(el); draw(); }); }
+  }
   const del = B(ic('trash'), () => { slide().els = slide().els.filter(e => e.id !== el.id); sel = null; up(); }, 'מחיקה');
   del.style.color = '#ffb4b4';
+  if (more) bar.appendChild(more);
   document.body.appendChild(bar);
   bar.style.position = 'fixed';
   /* placed again once a just-added object has finished popping in */
@@ -8578,6 +8592,16 @@ body.pwide .panel{width:480px}
 @media(max-width:700px){.present .ptop .dots{display:none!important}.present .ptop .w{flex:none!important;width:40px!important;min-width:40px}.present .ptop .pcount{white-space:nowrap;margin-inline-start:auto}}
 /* a phone on its side: icons only, so the bar does not cover the slide */
 @media(max-height:500px){.present .ptop .w .pl{display:none!important}.present .ptop .w:not(.px){width:40px!important;min-width:40px;padding:0!important;justify-content:center}}
+/* item toolbar: one colour button and a three-dots menu, each opening under the bar */
+.fbar .fcol{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px #fff;flex:none}
+.fbar button.on{background:#1c89c4!important}
+.fbar .fpop{position:absolute;top:calc(100% + 6px);inset-inline-end:0;background:#22323c;border-radius:13px;padding:8px;box-shadow:0 8px 20px rgba(20,40,55,.26);z-index:2;animation:popIn .14s ease}
+.fbar .fcols{display:flex;gap:8px;align-items:center;padding:0 6px;animation:fadeIn .16s ease}
+.fbar .fcols .sw{width:26px!important;height:26px!important;min-width:26px!important;margin:0!important;border:1.5px solid rgba(255,255,255,.55)!important}
+.fbar .fmore{display:flex;flex-direction:column;gap:4px;min-width:210px}
+.fbar .fmore button{justify-content:flex-start;gap:10px;padding:0 12px;width:100%;font-size:15px;background:transparent}
+.fbar .fmore button:hover{background:#354855}
+@media(max-width:700px){.fbar .fbl{display:none}.fbar .fcols{order:9;flex-basis:100%;justify-content:center;padding:4px 0;gap:12px}}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
