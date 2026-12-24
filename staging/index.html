@@ -2808,6 +2808,8 @@ html body #play #stage .shd .ms .dr.done .fc:has(.tx) :is(.em,img){display:none}
  #play .sw-list>div{position:relative;flex-direction:column;justify-content:center;gap:2px;min-height:0;font-size:16px;text-align:center}
  #play .sw-list .fc{width:44px;height:40px}#play .sw-list img{max-width:40px;max-height:40px}#play .sw-list .em{font-size:34px}
  #play .sw-list>div>i{position:absolute;top:-4px;inset-inline-end:0;width:24px;height:24px;margin:0;border-radius:50%;opacity:0;z-index:1}#play .sw-list .ok>i{opacity:1}}
+/* large letters on a phone: four pictures stay in one row, and the snakes board keeps its width */
+@media(max-width:700px) and (orientation:portrait){html body #play[data-game="vanish"] #stage .vcell{--vc:min(84px,calc((100vw/var(--az,1) - 76px)/4))}#play .snb{--bw:min(calc(100vw/var(--az,1) - 32px),calc((100vh/var(--az,1) - 375px)*1.2))!important}}
 /* touch and see, at night: the small icons at the top are light, like the title */
 #play.play-touch:not(.tc-day) .ph button:not(#p-x):not(#p-r){color:#eaf2fb!important}
 /* a place in a picture: on a phone the picture stands near its question and not far below it */
