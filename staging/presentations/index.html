@@ -5393,10 +5393,14 @@ function slideMenu(btn, i){
     b.className = cls || ''; b.disabled = !!dis; b.innerHTML = ic(icn) + n;
     b.onclick = e => { e.stopPropagation(); m.remove(); fn(); }; m.appendChild(b); };
   it('copy', 'שכפול', () => dupSlide(i));
-  it('copy', 'העתקה (Ctrl+C)', () => copySlide(i));
-  { const c = clipGet(); if (c && c.kind === 'slide') it('plus', 'הדבקת שקופית אחריה (Ctrl+V)', () => { cur = i; pasteClip(); }); }
-  it('up', 'להזיז למעלה', () => moveSlide(i, i - 1), '', i === 0);
-  it('down', 'להזיז למטה', () => moveSlide(i, i + 1), '', i === D.slides.length - 1);
+  /* a phone has no keyboard, and its slides lie in a row: no shortcut names, and the arrows point sideways */
+  const kb = matchMedia('(hover:hover)').matches, row = innerWidth <= 900 && !!document.querySelector('.strip') && getComputedStyle(document.querySelector('.strip')).flexDirection.indexOf('row') === 0;
+  it('copy', 'העתקה' + (kb ? ' (Ctrl+C)' : ''), () => copySlide(i));
+  { const c = clipGet(); if (c && c.kind === 'slide') it('plus', 'הדבקת שקופית אחריה' + (kb ? ' (Ctrl+V)' : ''), () => { cur = i; pasteClip(); }); }
+  it('up', row ? 'להזיז ימינה' : 'להזיז למעלה', () => moveSlide(i, i - 1), '', i === 0);
+  if (row) m.lastChild.querySelector('svg').style.transform = 'rotate(90deg)';
+  it('down', row ? 'להזיז שמאלה' : 'להזיז למטה', () => moveSlide(i, i + 1), '', i === D.slides.length - 1);
+  if (row) m.lastChild.querySelector('svg').style.transform = 'rotate(90deg)';
   it('plus', 'שקופית חדשה אחריה', () => { cur = i; openCatalogue(); });
   { const s = D.slides[i], q = seqOf(s), ws = D.slides.find(z => z.dayGo && z !== s);
     if (q) it('close', 'להוציא מיום ' + DAYN[q.i], () => { dayLeave(s); dayNorm(); save(); draw(); toast('השקופית כבר לא שייכת ליום'); });
