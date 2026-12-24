@@ -262,7 +262,7 @@ body.guest [data-newgame],body.guest #b-new{opacity:.92}
    
    
    
-  <button role="tab" data-ht="prog">התקדמות</button></nav><button class="btn g sm" data-game-create aria-label="יצירת משחק"><span class="bigplus" aria-hidden="true"></span><span class="game-create-label">יצירת משחק</span></button></div></div>
+  <button role="tab" data-ht="prog">התקדמות</button></nav><button class="btn g sm" data-game-create aria-label="משחק חדש"><span class="bigplus" aria-hidden="true"></span><span class="game-create-label">משחק חדש</span></button></div></div>
 <section class="hp" data-hp="home">
  <div class="hero3"><div class="wrap h3row">
   <div class="h3txt"><h1 id="hhello">משחקים</h1><p id="hsub">בונים משחקים לכיתה בכמה דקות, ומשחקים על כל המסך.</p>
@@ -4641,7 +4641,7 @@ function renderBoard(){
  aac.classList.toggle('aac-in-category',!!category);const boardTitle=aacScope==='general'?'לוח כללי':'הלוח של '+aacScope;
  aac.innerHTML=`<div class="wrap surface-wrap">
  <div class="aac-board-toolbar"><nav class="aac-board-context">${category?`<button class="settings-back" data-aac-back aria-label="${category.parentId?'חזרה ל'+esc(categories.find(c=>c.id===category.parentId)?.text||'קטגוריה'):general?'חזרה ללוח הכללי':'חזרה לכל הקטגוריות'}">${ic('back')}<span>חזרה</span></button>`:`<button class="settings-back" data-aac-scope-back aria-label="${general?'כל הלוחות':'לוחות התלמידים'}">${ic('back')}<span>${general?'כל הלוחות':'<i>לוחות </i>התלמידים'}</span></button>`}<h1 class="aac-bar-title" tabindex="-1">${category?boardLabel(category.text):esc(boardTitle)}</h1></nav><div class="aac-board-actions">
- ${category||aacEditing?'':`<button class="aac-tool ${aacWriting?'is-active':''}" data-aac-write aria-expanded="${aacWriting}" aria-label="כתיבה והקראה" title="כתיבה והקראה">${KBD_IC}<span>כתיבה</span></button>`}
+ ${category||aacEditing?'':`<button class="aac-tool ${aacWriting?'is-active':''}" data-aac-write aria-expanded="${aacWriting}" aria-label="כתיבה והקראה" title="כתיבה והקראה">${KBD_IC}<span>כתיבת משפט</span></button>`}
  ${aacEditing?`<button class="aac-tool is-active" data-aac-edit aria-label="סיום עריכת הלוח">${ic('chk')}<span>סיום</span></button>`:''}
  <details class="aac-menu"><summary aria-label="אפשרויות הלוח: עריכה, שפה והקראה${aacBoard()?.muted?' (ההקראה כבויה)':''}" title="עריכה, שפה והקראה">${aacBoard()?.muted?ic('mute'):'<svg class="i" viewBox="0 0 24 24"><path d="M4 7.5h7M18 7.5h2M4 16.5h2M13 16.5h7M14.5 7.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M9.5 16.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg>'}<span>אפשרויות</span>${ic('dn')}</summary><div class="aac-menu-box">
  ${aacEditing||aacPresenting?'':`<button type="button" class="aac-menu-row" data-aac-edit>${ic('edit')}<b>עריכת הלוח</b></button>${category&&general?`<button type="button" class="aac-menu-row" data-aac-to-student>${ic('people')}<b>הוספה ללוח של תלמיד</b></button>`:''}`}
@@ -5681,7 +5681,7 @@ function renderDash(mineAll,TP){
  const tile=k=>`<button class="dty" aria-label="יצירת משחק: ${T[k].n}" data-new="${k}" style="--c:${T[k].c}"><span class="art">${ART[k]}</span><b>${T[k].n}</b><small>${T[k].d}</small></button>`;
  d.innerHTML=`
  <section class="ds"><h2 class="dh2">המשחקים שלי</h2>
-  ${mineAll.length?hrow(mineAll.slice(0,8).map(card).join(''),'mine','לכל המשחקים שלי',mineAll.length>8):`<div class="dempty"><span class="dei">🎲</span><div><b>עוד אין לך משחקים</b><span>בוחרים סוג, מוסיפים תמונות או מילים, ומשחקים.</span></div><button class="btn g" data-goto="new"><span class="bigplus" aria-hidden="true"></span>משחק ראשון</button></div>`}
+  ${mineAll.length?hrow(mineAll.slice(0,8).map(card).join(''),'mine','לכל המשחקים שלי',mineAll.length>8):`<div class="dempty"><span class="dei">🎲</span><div><b>עוד אין לך משחקים</b><span>בוחרים סוג, מוסיפים תמונות או מילים, ומשחקים.</span></div></div>`}
  </section>
  <section class="ds"><h2 class="dh2">מה בונים היום?</h2>${hrow(POP.map(tile).join(''),'new','כל הסוגים')}</section>
  <section class="ds"><h2 class="dh2">תבניות מוכנות</h2>${hrow(FEAT.map(card).join(''),'tpl','לכל התבניות')}</section>
