@@ -9641,6 +9641,9 @@ html body #modal .copick+.row:has(>[data-close]:only-child){display:none}
 
 /* run-and-share tab: one green action; the top Play turns white while the big green one is on screen */
 html body:has(#editor:not([hidden]) .box>.btn.g[data-a="play"]) .edtop .btn.g[data-a="play"]{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+
+/* headings and short lead texts never leave one word alone on the last line */
+html body :is(h1,h2,h3,.h3txt p,.slead,.sp-h small){text-wrap:balance}
 </style>
 </body>
 </html>
