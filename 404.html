@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>האתר עבר לכתובת חדשה</title><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Rubik,"Segoe UI",Arial,sans-serif;background:#f3faff;color:#2b3a44;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+main{display:none;background:#fff;border:2px solid #dbe7ee;box-shadow:0 4px 0 #dbe7ee;border-radius:24px;padding:32px 28px;max-width:440px;width:100%}
+body.show main{display:block}
+img{width:72px;height:72px}h1{font-size:26px;margin:14px 0 8px}p{font-size:18px;line-height:1.5;margin:0 0 22px}
+button,a.go{display:block;width:100%;font:inherit;font-size:20px;font-weight:700;border:0;border-radius:14px;padding:16px;min-height:56px;cursor:pointer;text-decoration:none;background:#0b72a8;color:#fff;box-shadow:0 4px 0 #08557e}
+button:active,a.go:active{transform:translateY(3px);box-shadow:0 1px 0 #08557e}
+button:focus-visible,a:focus-visible{outline:3px solid #ff9600;outline-offset:3px}
+button[disabled]{opacity:.6;cursor:default}
+#alt{display:none;margin-top:18px;font-size:16px;color:#0b5f8c}
+</style></head><body>
+<main role="main"><img src="/logo.svg" alt=""><h1>האתר עבר לכתובת חדשה</h1><p id="msg" aria-live="polite">לחיצה אחת, והעבודה ששמורה במחשב הזה עוברת איתך.</p><button id="go" type="button">מעבר לאתר החדש</button><a id="alt" href="#">כניסה בלי להעביר</a></main>
+<noscript><p>האתר עבר לכתובת חדשה: <a href="https://gsharim.github.io/">gsharim.github.io</a></p></noscript>
+<script>
+/* The old address. Sends every link to the same place at the new one.
+   What a teacher saved in this browser belongs to the address, so it is handed over once, from window to window, inside her own browser. ES5 for old iPads. */
+(function () {
+  'use strict';
+  var NEW = 'https://gsharim.github.io', DONE = 'gesher-moved';
+  var DBS = ['mishakiya', 'gesher-private', 'gesher-draw', 'gesher-slides'];
+  var at = location.pathname + location.search + location.hash, to = NEW + at;
+  function $(i) { return document.getElementById(i); }
+  function leave() { location.replace(to); }
+  function show() { $('alt').href = to; document.body.className = 'show'; }
+  function lsAll() {
+    var o = {}, i, k;
+    try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k !== DONE && !/^(stg:|firebase:)/.test(k)) o[k] = localStorage.getItem(k); } } catch (e) {}
+    return o;
+  }
+  /* reads one database; null when it does not exist here (and it is not created) */
+  function readDb(name, cb) {
+    var q, made = false;
+    try { q = indexedDB.open(name); } catch (e) { return cb(null); }
+    q.onupgradeneeded = function () { made = true; q.transaction.abort(); };
+    q.onerror = function (e) { if (e.preventDefault) e.preventDefault(); cb(made ? null : { name: name, failed: true }); };
+    q.onsuccess = function () {
+      var db = q.result, names = [].slice.call(db.objectStoreNames), out = { name: name, version: db.version, stores: [] }, left = names.length, tx;
+      function end() { db.close(); cb(out); }
+      if (!left) return end();
+      try { tx = db.transaction(names, 'readonly'); } catch (e) { out.failed = true; return end(); }
+      tx.oncomplete = end;
+      tx.onabort = tx.onerror = function () { out.failed = true; end(); end = function () {}; };
+      names.forEach(function (n) {
+        var s = tx.objectStore(n), st = { name: n, keyPath: s.keyPath, auto: s.autoIncrement, rows: [] };
+        out.stores.push(st);
+        s.openCursor().onsuccess = function (e) { var c = e.target.result; if (c) { st.rows.push([c.primaryKey, c.value]); c['continue'](); } };
+      });
+    };
+  }
+  function readAll(cb) {
+    var out = [], i = 0;
+    (function next() { if (i === DBS.length) return cb(out); readDb(DBS[i++], function (d) { if (d) out.push(d); next(); }); })();
+  }
+  function hasWork(dbs, ls) {
+    var n = 0;
+    dbs.forEach(function (d) { if (d.failed) n++; (d.stores || []).forEach(function (s) { n += s.rows.length; }); });
+    return n > 0 || !!ls['gesher-proto-v1'] || !!ls['gesher-proto-v1:lib'];
+  }
+  /* after the new address read everything back and said it arrived: nothing about pupils stays here, and the account is signed out here */
+  function wipe(cb) {
+    var ended = false, left = 1, i, keys = [];
+    function end() { if (!ended) { ended = true; cb(); } }
+    function one() { if (!--left) end(); }
+    setTimeout(end, 4000);
+    try { for (i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); keys.forEach(function (k) { if (k !== DONE) localStorage.removeItem(k); }); } catch (e) {}
+    function drop(names) {
+      names.forEach(function (n) { left++; try { var q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = one; } catch (e) { one(); } });
+      one();
+    }
+    if (window.caches) { left++; caches.keys().then(function (n) { return Promise.all(n.map(function (x) { return caches['delete'](x); })); }).then(one, one); }
+    var known = DBS.concat(DBS.map(function (n) { return n + '-stg'; }), 'firebaseLocalStorageDb');
+    if (indexedDB.databases) indexedDB.databases().then(function (l) { drop(l.map(function (d) { return d.name; })); }, function () { drop(known); }); else drop(known);
+  }
+  var moved = false; try { moved = localStorage.getItem(DONE) === '1'; } catch (e) {}
+  /* a pupil who opens a game link never sees a question; an embedded page neither */
+  if (/^#play-/.test(location.hash) || /^\/staging(\/|$)/.test(location.pathname) || window.parent !== window || !window.indexedDB) return leave();
+  readAll(function (dbs) {
+    var ls = lsAll();
+    /* rows after a move: an old tab was still open and saved something, or the deletion was cut. They are moved again */
+    if (!hasWork(dbs, ls)) return moved ? wipe(leave) : leave();
+    show();
+    $('go').onclick = function () {
+      var win = window.open(NEW + '/move/?to=' + encodeURIComponent(at), '_blank'), timer;
+      if (!win) { $('msg').textContent = 'החלון החדש נחסם. צריך לאשר חלונות קופצים לאתר הזה וללחוץ שוב.'; $('alt').style.display = 'block'; return; }
+      $('go').disabled = true; $('msg').textContent = 'מעבירים את העבודה. לא סוגרים את החלון הזה.';
+      function on(e) {
+        if (e.origin !== NEW || e.source !== win || !e.data) return;
+        if (e.data.move === 'ready') { win.postMessage({ move: 'data', dbs: dbs, ls: ls }, NEW); clearTimeout(timer); timer = setTimeout(function () { fail(); }, 120000); }
+        if (e.data.move === 'done') {
+          clearTimeout(timer); window.removeEventListener('message', on);
+          try { localStorage.setItem(DONE, '1'); } catch (x) {}
+          $('go').style.display = 'none';
+          wipe(function () { $('msg').textContent = 'הכול עבר. אפשר לסגור את החלון הזה.'; });
+        }
+        if (e.data.move === 'other') { clearTimeout(timer); fail('באתר החדש מחובר במחשב הזה חשבון אחר. יוצאים ממנו שם, חוזרים לכאן ומנסים שוב.'); }
+        if (e.data.move === 'failed') { clearTimeout(timer); fail(); }
+      }
+      function fail(why) {
+        window.removeEventListener('message', on);
+        $('go').disabled = false; $('msg').textContent = why || 'ההעברה לא הסתיימה. שום דבר לא נמחק, ואפשר לנסות שוב.'; $('alt').style.display = 'block';
+      }
+      window.addEventListener('message', on);
+      timer = setTimeout(function () { fail(); }, 30000);
+    };
+  });
+})();
+</script></body></html>
