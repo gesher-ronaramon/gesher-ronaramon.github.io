@@ -70,6 +70,8 @@
     'html.a11y-contrast .sm-tile,html.a11y-contrast .sm-panel{border-color:#111}html.a11y-contrast .sm-tx small{color:#222}',
     '.sm-back.closing{animation:sm-fade .15s ease reverse forwards}.sm-back.closing .sm-panel{animation:sm-out .15s ease forwards}.sm-back.closing .sm-tile{animation:none}',
     '@media(max-width:600px){.sm-panel{padding:12px;border-radius:26px}.sm-grid{gap:10px}.sm-tile{flex-direction:column;justify-content:flex-start;gap:12px;padding:16px 8px 12px;text-align:center}.sm-tx{flex:none;width:100%}.sm-tx b{font-size:17px}.sm-tx small{font-size:13px}.sm-n{position:absolute;top:8px;inset-inline-start:8px}}',
+    /* an odd last area takes the whole row, so no tile stands alone */
+    '.sm-tile:last-child:nth-child(odd){grid-column:1/-1}@media(max-width:600px){.sm-tile:last-child:nth-child(odd){flex-direction:row;justify-content:center;padding:14px;text-align:start}.sm-tile:last-child:nth-child(odd) .sm-tx{width:auto}}',
     '@keyframes sm-fade{from{opacity:0}}',
     '@keyframes sm-pop{from{opacity:0;transform:scale(.72)}}',
     '@keyframes sm-out{to{opacity:0;transform:scale(.88)}}',
