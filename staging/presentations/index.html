@@ -83,7 +83,6 @@ button{font:inherit;color:inherit}
 .sbadge .num{width:26px;height:26px;border-radius:50%;background:var(--blue-l);color:#14618c;font-size:13px;font-weight:800;display:grid;place-items:center}
 .sbadge .nm{font-size:13.5px;font-weight:800}
 .sbadge .nm small{font-weight:700;color:var(--mute);margin-inline-start:6px}
-.shint{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
 
 /* slide strip */
 .strip{width:214px;flex:none;background:#fff;border-right:2px solid var(--line);padding:12px 10px 16px;overflow:auto}
@@ -217,9 +216,8 @@ button{font:inherit;color:inherit}
 .present.closing{animation:fadeOut .18s ease forwards}
 .present.still{animation:none}
 .fbar{animation:popIn .14s ease}
-.panel.anim{animation:fadeIn .18s ease}
-.stage .in{animation:slideSwap .22s ease}
-@keyframes slideSwap{from{opacity:.25;transform:translateY(6px)}}
+.panel.anim{animation:panelIn .2s ease}
+@keyframes panelIn{from{opacity:.7}}
 .el.fresh{animation:popIn .24s cubic-bezier(.2,.9,.3,1.3)}
 .sthumb .box{transition:box-shadow .14s ease,transform .14s ease}
 .sthumb:hover .box{transform:translateY(-2px)}
@@ -571,7 +569,7 @@ button{font:inherit;color:inherit}
 .hs.few .hs-track{-webkit-mask-image:none;mask-image:none;padding-inline-end:4px}
 
 /* the creation wizard sits on its own soft background, like the game wizard */
-#wiz.scrim{background:radial-gradient(circle at 12% 18%,#d6efff 0,transparent 32%),radial-gradient(circle at 88% 82%,#ffe7c2 0,transparent 30%),radial-gradient(circle at 85% 12%,#efe1ff 0,transparent 26%),radial-gradient(circle at 10% 90%,#dff6cf 0,transparent 28%),#f6fafd}
+#wiz.scrim,.scrim.wzgone{background:radial-gradient(circle at 12% 18%,#d6efff 0,transparent 32%),radial-gradient(circle at 88% 82%,#ffe7c2 0,transparent 30%),radial-gradient(circle at 85% 12%,#efe1ff 0,transparent 26%),radial-gradient(circle at 10% 90%,#dff6cf 0,transparent 28%),#f6fafd}
 #wiz.scrim.closing{animation:fadeOut .16s ease forwards}
 
 /* ===== game-like motion for every chunky button ===== */
@@ -937,10 +935,8 @@ button{font:inherit;color:inherit}
   .edtop .sbtn{padding:0 10px;font-size:0;gap:0;flex:none}.edtop .sbtn .ic{width:20px;height:20px}
   .edtop .pbtn{flex:none;font-size:0;gap:0;padding:0 14px}.edtop .pbtn .ic{width:22px;height:22px}
   .main{flex-direction:column;overflow-y:auto;overflow-x:hidden}
-  .stage{order:1;flex:none;height:calc((100vw - 12px) * .5625 + 52px);padding:8px 6px 6px;gap:6px}
-  .stage .shint{display:none}
-  .stage .sbadge{font-size:13px;padding:4px 10px;white-space:nowrap;max-width:94%}
-  .stage .sbadge .nm{display:none}
+  .stage{order:1;flex:none;height:calc((100vw - 12px) * .5625 + 68px);padding:6px;gap:6px}
+  .stage .sbadge .nm small{display:none}
   .strip{order:2;width:auto;flex:none;display:flex;align-items:center;gap:12px;overflow-x:auto;overflow-y:hidden;border:0;border-top:2px solid var(--line);padding:10px 12px 14px}
   .strip .head{display:none}
   .strip .sthumb{flex:none;margin:0;flex-direction:column;gap:2px}
@@ -1465,7 +1461,7 @@ function dayRepair(d){ const S = d.slides || [], ids = new Set(S.map(x => x.id))
 function dayOld(d){ const S = d.slides || []; S.forEach((ws, a) => { if (!ws.dayGo || ws.dayV) return; ws.dayV = 2; const seen = new Set();
   S.forEach((z, b) => { const i = DAYN.findIndex((_, n) => ws.dayGo[n] === z.id); if (i < 0 || seen.has(i)) return; seen.add(i);
     if (b < a || S.slice(a + 1, b).some(x => x._dayOf !== ws.id && !Object.values(ws.dayGo).includes(x.id))) ws.dayJump = 1; }); }); }
-function openDeck(d){ dayOld(d); D = d; cur = 0; sel = null; panel = 'type'; view = 'studio'; U = []; R = []; snap = deckJSON(); dirty = false; lastPush = 0; draw(); }
+function openDeck(d){ dayOld(d); ADDTAG = DAYADD = null; ZOOM = 1; D = d; cur = 0; sel = null; panel = 'type'; view = 'studio'; U = []; R = []; snap = deckJSON(); dirty = false; lastPush = 0; draw(); }
 function addDeck(name, slides, theme, kind){
   const d = fix({ name:name, slides:slides, theme:theme }); d._new = true; if (kind) d.kind = kind;
   D = d; return d;   /* a draft: it reaches "המצגות שלי" only when the teacher saves it */
@@ -1882,6 +1878,8 @@ function renderSlide(s, mode, thKey, stArg){
   C.classList.add('sc'); layApply(C, s);
   /* free elements on top */
   (s.els || []).forEach(el => wrap.appendChild(renderEl(s, el, mode)));
+  /* a picture that was already loaded is painted together with the slide, never a moment after it */
+  wrap.querySelectorAll('img').forEach(n => { n.decoding = 'sync'; });
   return wrap;
 }
 
@@ -2257,7 +2255,7 @@ window.addEventListener('pointerup', () => {
   if (!dragging) return;
   const was = dragging; dragging = null;
   { const sl = was.node.closest('.slide'); if (sl) guides(sl, false, false); }
-  was.node.classList.remove('drag'); save(); drawThumbs(); if (was.moved) elFrame();
+  was.node.classList.remove('drag'); save(); stripSync(); if (was.moved) elFrame();
   if (!was.moved && panel === 'action') draw();
 });
 
@@ -2301,6 +2299,15 @@ function shut(scrim, after){
   const back = lastFocus;
   setTimeout(() => { scrim.remove(); if (after) after();
     if (back && back.isConnected && typeof back.focus === 'function') back.focus(); }, 165);
+}
+/* one window that leads to the next: the background behind them stays, so the page does not flash between the two */
+function swapWin(scrim, after){
+  if (!scrim || scrim.classList.contains('closing')) return;
+  /* the wizard has a look of its own: the next window comes in over it, and only then it fades away */
+  if (scrim.id === 'wiz') { scrim.id = 'wizgone'; scrim.classList.add('wzgone'); after(); setTimeout(() => { scrim.classList.add('closing'); setTimeout(() => scrim.remove(), 150); }, 180); return; }
+  scrim.classList.add('closing', 'keepbg');
+  setTimeout(() => { after(); const L = [...document.querySelectorAll('.scrim')].filter(n => n !== scrim && !n.classList.contains('closing')), n = L[L.length - 1];
+    if (n) { n.classList.add('bgon'); scrim.remove(); } else { scrim.classList.remove('keepbg'); setTimeout(() => scrim.remove(), 160); } }, 150);
 }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 /* reading aloud: the same clear Hebrew voice as the rest of the site (on the site's own address),
@@ -2377,20 +2384,135 @@ function burst(){
 }
 
 /* ============================= app shell ============================= */
+/* The editor is updated in place. Only what a change really touched is replaced, so nothing blinks,
+   jumps to the top or plays its entrance again when a button is pressed. */
 function draw(){
   const app = document.getElementById('app');
-  const keep = {}; ['.strip','.panel','.home'].forEach(q => { const n = app.querySelector(q); if (n) keep[q] = n.scrollTop; });
-  setTimeout(() => Object.keys(keep).forEach(q => { const n = app.querySelector(q); if (n && view === 'studio') n.scrollTop = keep[q]; }), 0);
-  app.innerHTML = '';
-  if (view === 'home' || !D) { app.appendChild(homeEl()); return; }
-  app.appendChild(topBar());
-  const main = document.createElement('div'); main.className = 'main';
-  main.appendChild(stripEl());
-  main.appendChild(stageEl());
-  main.appendChild(panelEl());
-  main.appendChild(railEl());
-  app.appendChild(main);
+  if (view === 'home' || !D) { homeSync(app); return; }
+  let main = app.querySelector(':scope > .main');
+  if (!main || main._deck !== D.id) {
+    app.innerHTML = '';
+    app.appendChild(topBar());
+    main = document.createElement('div'); main.className = 'main enter'; main._deck = D.id;
+    const st = document.createElement('div'); st.className = 'strip'; st.id = 'strip';
+    main.appendChild(st); main.appendChild(stageEl()); main.appendChild(panelEl()); main.appendChild(railEl());
+    app.appendChild(main); stripSync(); fitStage(); fadeScan(); placeBar(); return;
+  }
+  { const n = document.getElementById('deckName'); if (n && n !== document.activeElement && n.value !== D.name) n.value = D.name; statUI(); }
+  stripSync(); stageSync(main.querySelector('.stage')); panelSync(main); railSync(main);
   placeBar();
+}
+const calmNow = () => { try { return HKIT.calm(); } catch (e) { return false; } };
+/* things that were already on the screen do not play their entrance again */
+function noEntry(root){ if (!root.getAnimations) return;
+  root.getAnimations({ subtree:true }).forEach(a => { try { const T = a.effect.getComputedTiming(); if (T.endTime !== Infinity) a.finish(); } catch (e) {} }); }
+/* opening and closing a part: it grows and shrinks in height, and what is under it moves along */
+function slideOpen(n, done){ if (calmNow() || !n.animate || !n.offsetHeight) { done && done(); return; }
+  const c = getComputedStyle(n), h = n.offsetHeight, o = n.style.overflow; n.style.overflow = 'hidden';
+  const a = n.animate([{ height:0, opacity:0, paddingTop:0, paddingBottom:0, marginTop:0, marginBottom:0 },
+    { height:h + 'px', opacity:1, paddingTop:c.paddingTop, paddingBottom:c.paddingBottom, marginTop:c.marginTop, marginBottom:c.marginBottom }], { duration:230, easing:'cubic-bezier(.2,.8,.3,1)' });
+  n._ani = a; a.onfinish = a.oncancel = () => { n.style.overflow = o; if (n._ani === a) n._ani = null; done && done(); }; }
+function slideShut(n, done){ if (calmNow() || !n.animate || !n.offsetHeight) { done && done(); return; }
+  const c = getComputedStyle(n), h = n.offsetHeight, o = n.style.overflow; n.style.overflow = 'hidden'; n.style.pointerEvents = 'none';
+  const a = n.animate([{ height:h + 'px', opacity:1, paddingTop:c.paddingTop, paddingBottom:c.paddingBottom, marginTop:c.marginTop, marginBottom:c.marginBottom },
+    { height:0, opacity:0, paddingTop:0, paddingBottom:0, marginTop:0, marginBottom:0 }], { duration:190, easing:'cubic-bezier(.4,0,.6,1)' });
+  n._ani = a; a.onfinish = a.oncancel = () => { n.style.overflow = o; n.style.pointerEvents = ''; if (n._ani === a) { n._ani = null; done && done(); } }; }
+/* menus and small windows leave softly too, whichever way they were closed */
+{ const BYE = '.menu,.tpop,.pmenu,.spop,#amenu';
+  new MutationObserver(L => { if (calmNow()) return; L.forEach(r => r.removedNodes.forEach(n => {
+    if (n.nodeType !== 1 || n._bye || n.isConnected || !n.matches(BYE) || !r.target.isConnected || !n.animate) return;
+    const g = n.cloneNode(true); g._bye = true; g._for = document.body; g.setAttribute('aria-hidden', 'true'); g.inert = true; g.style.pointerEvents = 'none'; g.style.animation = 'none';
+    r.target.appendChild(g); const kill = () => g.remove();
+    g.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'scale(.97) translateY(-4px)' }], { duration:130, easing:'ease-in' }).onfinish = kill; setTimeout(kill, 220); })); }).observe(document.body, { childList:true, subtree:true }); }
+
+/* ---- putting a new version of a part into the one on the screen ---- */
+const isMini = n => n.classList && (n.classList.contains('mini') || n.classList.contains('thmini') || n.classList.contains('gm'));
+const PTEXT = '.swv,.foldh .ft i,.picbtn .pv,.picbtn b,.ebtn';
+function patchable(o, n){
+  if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) return false;
+  if (o.nodeType === 3) return o.data === n.data;
+  if (o.nodeType !== 1) return true;
+  if (o._ani || (o.classList[0] || '') !== (n.classList[0] || '')) return false;
+  if (isMini(o)) return isMini(n);
+  if (o.matches(PTEXT)) return n.matches(PTEXT);
+  if (o.classList.contains('foldb')) return true;
+  const a = o.childNodes, b = n.childNodes; if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (!patchable(a[i], b[i])) return false;
+  return true;
+}
+function patchAttrs(o, n){
+  for (const a of [...o.attributes]) if (!n.hasAttribute(a.name)) o.removeAttribute(a.name);
+  for (const a of [...n.attributes]) if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
+  if (/^(INPUT|TEXTAREA)$/.test(o.tagName) && o !== document.activeElement && o.value !== n.value) o.value = n.value;
+}
+function patchMini(o, n){ const x = o.firstElementChild, y = n.firstElementChild;
+  if (!y || x && x._k && x._k === y._k) return; o.replaceChildren(...n.childNodes); miniFit(o, y); }
+function patchTo(o, n){
+  if (o.nodeType !== 1) return;
+  if (isMini(o)) return patchMini(o, n);
+  patchAttrs(o, n);
+  if (o.matches(PTEXT)) { if (o.innerHTML !== n.innerHTML) o.replaceChildren(...n.childNodes); return; }
+  if (o.classList.contains('foldb')) return patchKids(o, n);
+  const b = [...n.childNodes]; [...o.childNodes].forEach((x, i) => patchTo(x, b[i]));
+}
+/* the parts of a side panel: the same part stays, a new one opens, one that is gone closes */
+function patchKids(o, n){
+  const A = [...o.childNodes].filter(x => !x._gone && !(x.classList && x.classList.contains('pnext'))), B = [...n.childNodes]; let i = 0;
+  const wasN = A.length, same = wasN === B.length;
+  B.forEach((y, j) => { let k = i; while (k < A.length && k < i + 6 && !patchable(A[k], y)) k++;
+    if (k < A.length && k < i + 6) { for (; i < k; i++) kidOut(A[i], same); patchTo(A[k], y); i = k + 1; }
+    else { o.insertBefore(y, A[i] || null); if (!same && y.nodeType === 1) slideOpen(y); else if (y.nodeType === 1) noEntry(y); } });
+  for (; i < A.length; i++) kidOut(A[i], same);
+}
+function kidOut(x, now){ x._gone = true; if (now || x.nodeType !== 1) x.remove(); else slideShut(x, () => x.remove()); }
+
+/* everything the handlers of the panel hold on to. As long as these are the very same objects, the panel on the screen can stay */
+function panelHold(s){
+  const L = [D, D.style, s, panel + '|' + designScope + '|' + sel + '|' + cur + '|' + D.slides.map(z => z.id + (z._dayOf || '') + (z._dayN == null ? '' : z._dayN) + JSON.stringify(z.dayGo || 0)).join()];
+  Object.values(s).forEach(v => { if (Array.isArray(v)) L.push(v, ...v); else if (v && typeof v === 'object') L.push(v); });
+  return L;
+}
+function panelSync(main){
+  const o = main.querySelector('.panel'), anim = panelAnim, n = panelEl();
+  const top = o.scrollTop;
+  if (o._part !== n._part || anim) { n.classList.add('anim'); o.replaceWith(n); n.scrollTop = 0; fadeScan(); return; }
+  if (o._hold.length === n._hold.length && o._hold.every((x, i) => x === n._hold[i])) patchKids(o, n);
+  else {
+    const f = o.contains(document.activeElement) ? document.activeElement : null, path = [];
+    for (let x = f; x && x !== o; x = x.parentNode) path.unshift([...x.parentNode.childNodes].indexOf(x));
+    const rows = o.querySelectorAll('.irow').length;
+    o.classList.add('notr'); o.replaceChildren(...n.childNodes); noEntry(o); setTimeout(() => o.classList.remove('notr'), 160);
+    const R = o.querySelectorAll('.irow'); if (R.length === rows + 1 && !R[R.length - 1].classList.contains('sort-src')) slideOpen(R[R.length - 1]);
+    if (f) { const g = path.reduce((a, i) => a && a.childNodes[i], o); if (g && g.nodeName === f.nodeName && g.focus) g.focus({ preventScroll:true }); }
+  }
+  n._to = o; o._hold = n._hold; o.scrollTop = top;
+}
+function railSync(main){ const o = main.querySelector('.rail'), n = railEl(); [...o.children].forEach((b, i) => { patchAttrs(b, n.children[i]); }); }
+
+/* ---- the slide list ---- */
+let stripDry = false;
+const thumbMem = new Map();
+/* the small picture of a slide is drawn once, and again only when that slide changes */
+function thumbNode(s, box){
+  if (stripDry) return document.createElement('i');
+  const k = thumbKey(s); let n = thumbMem.get(s.id);
+  if (!n || n._k !== k) { const was = n && n.style.transform; n = renderSlide(s, 'thumb'); n._k = k; n.style.transform = was || 'scale(' + (126 / SW) + ')';
+    n.style.transformOrigin = 'top right'; n.style.position = 'absolute'; n.style.top = '0'; n.style.right = '0'; thumbMem.set(s.id, n);
+    if (thumbMem.size > 160) thumbMem.delete(thumbMem.keys().next().value); }
+  if (box) miniFit(box, n);
+  return n;
+}
+const thumbKey = s => JSON.stringify(s) + '|' + D.theme + '|' + JSON.stringify(D.style || 0);
+function stripSync(){
+  const w = document.getElementById('strip'); if (!w || !D) return;
+  stripDry = true; const d = document.createElement('div'); try { drawThumbs(d); } finally { stripDry = false; }
+  const html = d.innerHTML.replace(/class="sthumb on"/g, 'class="sthumb"').replace(/ aria-current="true"/g, '');
+  if (w._html !== html || !w._of || w._of.length !== D.slides.length || w._of.some((x, i) => x !== D.slides[i])) {
+    const y = w.scrollTop, x = w.scrollLeft; w.classList.add('notr'); drawThumbs(w); w.scrollTop = y; w.scrollLeft = x; w._html = html; w._of = D.slides.slice();
+    setTimeout(() => w.classList.remove('notr'), 160); fadeScan(); return; }
+  w.querySelectorAll('.sthumb').forEach(r => { const i = +r.dataset.i, s = D.slides[i], b = r.querySelector('.box'); if (!s || !b) return;
+    r.classList.toggle('on', i === cur); if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    const n = thumbNode(s, b); const o = b.firstElementChild; if (o !== n) { if (o) o.replaceWith(n); else b.appendChild(n); } });
 }
 
 /* ============================= presentations home ============================= */
@@ -2423,15 +2545,24 @@ const BANNER_ART = `<svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg
   <g fill="#f4c75d"><path d="m300 44 3.4-9 3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4Z"/><path d="m44 58 2.6-7 2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6Z"/></g>
 </svg>`;
 
+/* a slide drawn small always fills its box, also when the box opens later or changes its size */
+const miniRO = window.ResizeObserver ? new ResizeObserver(L => L.forEach(e => miniScale(e.target))) : null;
+function miniScale(box){ const w = box.clientWidth; if (!w) return false; [...box.children].forEach(n => { if (n._s) n.style.transform = 'scale(' + (w / SW) + ')'; }); return true; }
+function miniFit(box, inner){ miniScale(box);
+  if (miniRO) { miniRO.observe(box); return; }
+  let k = 0; const fit = () => { const b = inner.parentNode; if (b && !miniScale(b) && k++ < 600) requestAnimationFrame(fit); }; requestAnimationFrame(fit); }
 function miniInto(box, sl, thKey, st, force){
   /* force: a background tile shows ITS background, even on a slide that has its own */
   const inner = renderSlide(force && sl.th ? Object.assign({}, sl, { th:thKey }) : sl, 'thumb', thKey, st);
+  inner._k = miniKey(sl, thKey, st, force);
   inner.style.position = 'absolute'; inner.style.top = '0'; inner.style.right = '0';
   inner.style.transformOrigin = 'top right';
-  box.appendChild(inner);
-  const fit = () => { const w = box.clientWidth; if (w) inner.style.transform = 'scale(' + (w / SW) + ')'; else requestAnimationFrame(fit); };
-  requestAnimationFrame(fit);
+  box.appendChild(inner); miniFit(box, inner);
 }
+const miniKey = (sl, thKey, st, force) => JSON.stringify(sl) + '|' + thKey + '|' + JSON.stringify(st || (thKey ? 0 : dstyle())) + '|' + !!force;
+/* the same picture is left alone; another one takes its place at once */
+function miniPut(box, sl, thKey, st, force){ const x = box.firstElementChild; if (x && x._k === miniKey(sl, thKey, st, force)) return;
+  const old = [...box.children]; miniInto(box, sl, thKey, st, force); old.forEach(n => n.remove()); }
 function pvInto(box, d){ miniInto(box, d.slides[0], d.theme, d.style || {}); }
 
 /* ============================= ready-made presentations ============================= */
@@ -2817,8 +2948,19 @@ function tabHero(title, sub, art, color, cta){
     '</div><div class="art" aria-hidden="true">' + art + '</div></div></div>';
   return hero;
 }
-function homeEl(){
-  const h = document.createElement('div'); h.className = 'home';
+/* the home of the area: the header and the tabs stay, and only what is under them changes */
+function homeSync(app){
+  const h = app.querySelector(':scope > .home');
+  if (!h) { app.innerHTML = ''; app.appendChild(homeEl()); return; }
+  const same = h._ht === HT, y = h.scrollTop, n = homeEl(true), nav = h.querySelector(':scope > .gnav');
+  if (!same) { nav.querySelectorAll('[data-ht]').forEach(b => { const on = b.dataset.ht === HT; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); nav._put(); }
+  [...h.children].forEach(x => { if (x !== nav && !x.classList.contains('shead')) x.remove(); });
+  h.append(...n.childNodes); h._ht = HT;
+  if (same) { noEntry(h); h.scrollTop = y; }
+}
+function homeEl(part){
+  const h = document.createElement('div'); h.className = 'home'; h._ht = HT;
+  if (!part) {
   /* the area's own tab bar: same order and words as the games area */
   const nav = document.createElement('div'); nav.className = 'gnav';
   h.appendChild(siteHeader());
@@ -2839,8 +2981,9 @@ function homeEl(){
       ind.style.left = on.offsetLeft + 'px'; ind.style.width = on.offsetWidth + 'px'; };
     const from = homeEl.lastTab && tabs.querySelector('[data-ht="' + homeEl.lastTab + '"]');
     requestAnimationFrame(() => { if (from && from.offsetWidth) { ind.style.transition = 'none'; ind.style.left = from.offsetLeft + 'px'; ind.style.width = from.offsetWidth + 'px'; void ind.offsetWidth; ind.style.transition = ''; } requestAnimationFrame(put); });
-    homeEl.lastTab = HT; window.addEventListener('resize', put); }
+    homeEl.lastTab = HT; nav._put = () => { homeEl.lastTab = HT; put(); }; window.addEventListener('resize', put); }
   h.appendChild(nav);
+  }
 
   const w = document.createElement('div'); w.className = 'hwrap tabin';
   if (HT === 'home') {
@@ -2903,7 +3046,7 @@ function homeEl(){
     TGRP.forEach(([k, n]) => { const c = document.createElement('button'); const [e, col] = TGI[k] || ['✨', '#1cb0f6'];
       c.className = 'tcat' + (TF === k ? ' on' : ''); c.setAttribute('role', 'listitem'); c.setAttribute('aria-pressed', TF === k); c.style.setProperty('--c', col);
       c.innerHTML = '<i aria-hidden="true">' + e + '</i><b>' + n + '</b>';
-      c.onclick = () => { TF = k; draw(); }; row.appendChild(c); });
+      c.dataset.tf = k; c.onclick = () => { TF = k; refilter(); c.scrollIntoView({ inline:'center', block:'nearest', behavior:calmNow() ? 'auto' : 'smooth' }); }; row.appendChild(c); });
     const edges = () => { const max = row.scrollWidth - row.clientWidth, x = Math.abs(row.scrollLeft);
       cw.classList.toggle('no-scroll', max < 4); cw.classList.toggle('at-start', x < 4); cw.classList.toggle('at-end', x > max - 4); };
     row.addEventListener('scroll', edges, { passive:true }); setTimeout(edges, 50); setTimeout(edges, 400); window.addEventListener('resize', edges);
@@ -2922,14 +3065,21 @@ function homeEl(){
     const pick = filt.querySelector('.filter-pick');
     pick.addEventListener('toggle', () => { if (pick.open) { const away = e => { if (!pick.contains(e.target)) { pick.open = false; document.removeEventListener('pointerdown', away); } }; setTimeout(() => document.addEventListener('pointerdown', away), 0); } });
     pick.onkeydown = e => { if (e.key === 'Escape') { pick.open = false; pick.querySelector('summary').focus(); e.stopPropagation(); } };
-    filt.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { TT = b.dataset.tt; draw(); });
+    filt.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { TT = b.dataset.tt; pick.open = false; refilter(); });
     const g = document.createElement('div'); g.className = 'tplrow';
     const fitT = t => (TF === 'all' || t.g === TF) && (!TT || t.mk().some(x => x.type === TT)) &&
       (!TQ.trim() || (t.n + ' ' + t.d).includes(TQ.trim()));
-    const paintT = () => { g.innerHTML = ''; const L = TPL.filter(fitT); L.forEach((t, i) => g.appendChild(tplCard(t, i)));
-      if (!L.length) { const e = document.createElement('div'); e.className = 'tnone'; e.innerHTML = '<b>לא מצאנו תבנית כזאת</b><span>אפשר לנקות את הסינון, או לבנות מצגת משלכם.</span><button class="b" id="tclr">ניקוי הסינון</button>';
-        e.querySelector('#tclr').onclick = () => { TF = 'all'; TT = ''; TQ = ''; draw(); }; g.appendChild(e); } };
-    paintT();
+    /* every card is made once. Filtering hides and shows them, so the ones that stay do not blink */
+    const cards = TPL.map((t, i) => { const c = tplCard(t, i); c._t = t; g.appendChild(c); return c; });
+    const none = document.createElement('div'); none.className = 'tnone'; none.innerHTML = '<b>לא מצאנו תבנית כזאת</b><span>אפשר לנקות את הסינון, או לבנות מצגת משלכם.</span><button class="b" id="tclr">ניקוי הסינון</button>';
+    none.querySelector('#tclr').onclick = () => { TF = 'all'; TT = ''; TQ = ''; filt.querySelector('#tq').value = ''; refilter(); }; g.appendChild(none);
+    const paintT = first => { let any = false, n = 0; cards.forEach(c => { const on = fitT(c._t), was = !c.hidden; any = any || on; c.hidden = !on;
+        if (!first) { c.style.animation = 'none'; if (on && !was && !calmNow() && c.animate) c.animate([{ opacity:0, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], { duration:220, delay:Math.min(n * 18, 160), fill:'backwards', easing:'cubic-bezier(.2,.85,.3,1)' }); if (on) n++; } });
+      none.hidden = any; };
+    const refilter = () => { row.querySelectorAll('.tcat').forEach(c => { const on = c.dataset.tf === TF; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+      const nm = TT ? (TYPES[TT] || {}).n : 'הכול', sm = pick.querySelector('summary'); sm.textContent = nm; sm.setAttribute('aria-label', 'מה יש בתוכה: ' + nm);
+      filt.querySelectorAll('[data-tt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tt === TT)); paintT(); };
+    paintT(true);
     filt.querySelector('#tq').oninput = e => { TQ = e.target.value; paintT(); };
     w.appendChild(g);
     const more = document.createElement('div'); more.className = 'tmore';
@@ -2959,7 +3109,7 @@ function openTemplate(t){
     '<button class="b tgo2" id="use">' + ic('pen') + '<span><b>לפתוח בעורך</b><i>לשנות הכול בחופשיות</i></span></button></div></div>';
   const big = m.querySelector('.tbig'), th = m.querySelector('.tthumbs');
   function paint(){
-    big.innerHTML = ''; miniInto(big, slides[at], t.th);
+    const c0 = big.querySelector('.tcap'); if (c0) c0.remove(); miniPut(big, slides[at], t.th);
     const cap = document.createElement('span'); cap.className = 'tcap'; cap.textContent = (at + 1) + ' / ' + slides.length; big.appendChild(cap);
     th.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === at); b.setAttribute('aria-current', i === at); });
   }
@@ -2969,7 +3119,7 @@ function openTemplate(t){
   paint();
   m.querySelector('#x').onclick = () => shut(scrim);
   m.querySelector('#use').onclick = () => shut(scrim, () => { addDeck(t.n, t.mk(), t.th, ({morning:'morning',routine:'routine',learn:'words',quiz:'quiz',social:'story'})[t.g]); openDeck(D); toast('משנים מה שרוצים, ולוחצים "שמירה"'); });
-  m.querySelector('#walk').onclick = () => shut(scrim, () => walkSlides(t.mk(), { name:t.n, theme:t.th, kind:({morning:'morning',routine:'routine',learn:'words',quiz:'quiz',social:'story'})[t.g] }));
+  m.querySelector('#walk').onclick = () => swapWin(scrim, () => walkSlides(t.mk(), { name:t.n, theme:t.th, kind:({morning:'morning',routine:'routine',learn:'words',quiz:'quiz',social:'story'})[t.g] }));
   m.querySelector('#show').onclick = () => shut(scrim, () => presentTemp(fix({ name:t.n, slides:t.mk(), theme:t.th })));
 }
 
@@ -3013,7 +3163,6 @@ function walkSlides(slides, o){
         else if (op.vis && s.type !== 'month') { LK.push(n); if (!lkO.includes(op)) lkO.push(op); }
         else box.appendChild(n); }, dn, s.th || o.theme);
       if (box.children.length) host.appendChild(box); }
-    if (s.type === 'day' && s.mark === 'time') host.appendChild(timeFill(s, draw2));
     if ('answer' in s) row(s.type === 'guest' ? 'מי זה' : 'התשובה', inp(s.answer, v => s.answer = v, ''));
     if ('emoji' in s && !(s.type === 'music' && (s.songs || []).length > 1)) { const r = document.createElement('div'); r.className = 'wkf'; r.innerHTML = '<span>תמונה</span>'; const bb = emo(s.emoji, v => s.emoji = v); bb.classList.add('wkbig1'); r.appendChild(bb); host.appendChild(r); }
     const list = (arr, lab, max, mkNew, ok) => { if (!arr) return; const h = document.createElement('div'); h.className = 'wkh'; h.textContent = lab; host.appendChild(h);
@@ -3064,7 +3213,17 @@ function walkSlides(slides, o){
       g.appendChild(r); });
     host.appendChild(g);
   }
+  let drawnAt = null;
   function draw2(){
+    /* the same slide again (a choice was changed): everything stays where it was, nothing enters again */
+    const key = at + '|' + picking + '|' + (slides[at] ? slides[at].id : ''), same = drawnAt === key, sd = m.querySelector('.wkside'), bd = m.querySelector('.wkbody'), st0 = m.querySelector('.wkstrip');
+    const y = sd ? sd.scrollTop : 0, y2 = bd ? bd.scrollTop : 0, x = st0 ? st0.scrollLeft : 0; drawnAt = key;
+    build2();
+    const st1 = m.querySelector('.wkstrip'); if (st0 && st1) st1.scrollLeft = x;
+    if (same) { const s1 = m.querySelector('.wkside'), b1 = m.querySelector('.wkbody'); if (s1) s1.scrollTop = y; if (b1) b1.scrollTop = y2; noEntry(m); }
+    else if (st0) { const s1 = m.querySelector('.wkbody'); if (s1) s1.classList.add('wkin'); }
+  }
+  function build2(){
     const last = at >= slides.length;
     const s = slides[at];
     m.innerHTML = '<div class="mhead"><div><small class="wkstage">' + (o.fresh ? 'שלב ' + o.step + ' מתוך ' + o.step + ': בונים את השקופיות' : 'מתאימים את המצגת לכיתה') + '</small><h2>' + (last ? 'המצגת מוכנה' : 'שקופית ' + (at + 1) + ' מתוך ' + slides.length + ': ' + esc(tn(s))) + '</h2><p>' +
@@ -3102,8 +3261,7 @@ function walkSlides(slides, o){
     const side = document.createElement('div'); side.className = 'wkside';
     body.appendChild(pv); body.appendChild(side);
     const big = document.createElement('div'); big.className = 'wkbig'; pv.appendChild(big);
-    const repaint = () => { big.innerHTML = ''; miniInto(big, s, o.theme);
-      const th = st.children[at] && st.children[at].querySelector('.mini'); if (th) { th.innerHTML = ''; miniInto(th, s, o.theme); } };
+    const repaint = () => { miniPut(big, s, o.theme); const th = st.querySelectorAll('.wkth')[at], tm = th && th.querySelector('.mini'); if (tm) miniPut(tm, s, o.theme); };
     repaint();
     if (picking) {
       side.innerHTML = '<div class="wkchip">' + (picking === 'swap' ? 'במקום "' + esc(tn(s)) + '", איזו שקופית?' : 'איזו שקופית להוסיף אחרי זאת?') + '</div>';
@@ -3118,7 +3276,7 @@ function walkSlides(slides, o){
         }
         slides.splice(at + 1, 0, ns); at++; picking = null; draw2(); };
       typeGrid(side, k => put(sample(k), TYPES[k].n),
-        (k, sl) => { big.innerHTML = ''; miniInto(big, sl || sample(k), o.theme); }, () => repaint(), picking === 'swap' ? s.type : null,
+        (k, sl) => miniPut(big, sl || sample(k), o.theme), () => repaint(), picking === 'swap' ? s.type : null,
         gm => { if (gm) return put(gameSlide(gm), gm.title || 'משחק');
           /* a new game: remember this walk exactly as it is, build the game, and come back here */
           try { localStorage.setItem('gesher-slides-pendgame', JSON.stringify({ walk:{ slides, o:Object.assign({}, o, { name }), at, mode:picking }, t:Date.now() })); } catch(e){ return toast('אין מקום לשמור את המצגת בזמן יצירת המשחק'); }
@@ -3467,24 +3625,27 @@ function wzRender(soft){
     : '<button class="pri wz-next" data-w="next" ' + (why ? 'disabled' : '') + '>הבא</button>';
   const foot = k === 'kind' ? '' : '<div class="wz-foot">' + back + '<span class="wz-why" aria-live="polite">' + why + '</span><span class="wz-sp"></span>' + next + '</div>';
   const main = side ? '<div class="wz-split"><div class="wz-main">' + body + '</div><aside class="wz-prev" aria-label="תצוגה מקדימה"></aside></div>' : body;
-  card.innerHTML = top + '<div class="wz-body' + (soft ? '' : ' wz-in') + '" data-k="' + k + '">' + main + '</div>' + foot;
-  card.querySelectorAll('.pp[data-pp]').forEach(b => miniInto(b, b.dataset.pp === 'title' ? mk('title', {title:'בוקר טוב', sub:'', emoji:'☀️'}) : sample(b.dataset.pp), W.theme));
-  card.querySelectorAll('.pp[data-thp]').forEach(b => miniInto(b, W._lookSlide, b.dataset.thp, undefined, true));
-  card.querySelectorAll('.pp[data-chi]').forEach(b => miniInto(b, blockOf(W.chain[+b.dataset.chi])[0], W.theme));
+  const html = top + '<div class="wz-body' + (soft ? '' : ' wz-in') + '" data-k="' + k + '">' + main + '</div>' + foot, b0 = card.querySelector('.wz-body');
+  /* a press inside a step changes only what it touched: the window, the scroll and the pictures stay */
+  if (soft && b0 && b0.dataset.k === k) { const n = document.createElement('div'); n.innerHTML = html; const inn = b0.classList.contains('wz-in'); wzPatch(card, n, true); if (inn) b0.classList.add('wz-in'); }
+  else card.innerHTML = html;
+  card.querySelectorAll('.pp[data-pp]').forEach(b => miniPut(b, b.dataset.pp === 'title' ? mk('title', {title:'בוקר טוב', sub:'', emoji:'☀️'}) : sample(b.dataset.pp), W.theme));
+  card.querySelectorAll('.pp[data-thp]').forEach(b => miniPut(b, W._lookSlide, b.dataset.thp, undefined, true));
+  card.querySelectorAll('.pp[data-chi]').forEach(b => miniPut(b, blockOf(W.chain[+b.dataset.chi])[0], W.theme));
   card.querySelectorAll('[data-addset]').forEach(c => { const sl = SETS.find(z => z.k === c.dataset.addset).mk();
-    miniInto(c.querySelector('.pp'), sl[0], W.theme); const b2 = c.querySelector('.pp2'); if (b2 && sl[1]) miniInto(b2, sl[1], W.theme); });
-  card.querySelectorAll('[data-addone] .pp').forEach(b => miniInto(b, sample(b.closest('[data-addone]').dataset.addone), W.theme));
-  { const rw = card.querySelector('.wz-rows'); if (rw && W.rows[k]) sortable(rw, '.wz-row', (f, t) => { const L = W.rows[k]; const [x] = L.splice(f, 1); L.splice(t, 0, x); wzRender(true); }, { skip:'.wz-t,button', tilt:false, scroller:() => card.querySelector('.wz-body') }); }
+    miniPut(c.querySelector('.pp'), sl[0], W.theme); const b2 = c.querySelector('.pp2'); if (b2 && sl[1]) miniPut(b2, sl[1], W.theme); });
+  card.querySelectorAll('[data-addone] .pp').forEach(b => miniPut(b, sample(b.closest('[data-addone]').dataset.addone), W.theme));
+  { const rw = card.querySelector('.wz-rows'); if (rw && W.rows[k] && !rw._srt) { rw._srt = true; sortable(rw, '.wz-row', (f, t) => { const L = W.rows[k]; const [x] = L.splice(f, 1); L.splice(t, 0, x); wzRender(true); }, { skip:'.wz-t,button', tilt:false, scroller:() => card.querySelector('.wz-body') }); } }
   if (k === 'chain') { const qi = card.querySelector('#chq');
-    if (qi) qi.oninput = () => { W.chq = qi.value; wzRender(true); const n = document.querySelector('#wiz #chq'); if (n) { n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (e) {} } }; }
+    if (qi) qi.oninput = () => { W.chq = qi.value; wzRender(true); }; }
   if (k === 'chain') { const row = card.querySelector('.ch-row'); let from = null;
-    sortable(row, '.ch-link', (f, t) => { const [x] = W.chain.splice(f, 1); W.chain.splice(t, 0, x); wzRender(true); }, { skip:'.ch-tools' });
+    if (!row._srt) { row._srt = true; sortable(row, '.ch-link', (f, t) => { const [x] = W.chain.splice(f, 1); W.chain.splice(t, 0, x); wzRender(true); }, { skip:'.ch-tools' }); }
     if (W._chainAdded) { const last = row.querySelector('.ch-link:last-of-type'); if (last) { last.classList.add('fresh'); last.scrollIntoView({ inline:'end', block:'nearest', behavior:'smooth' }); } W._chainAdded = false; } }
   if (side) wzPrev();
   wzWire(card, k);
   const bd = card.querySelector('.wz-body');
   const fade = () => { bd.classList.toggle('fade-t', bd.scrollTop > 4); bd.classList.toggle('fade-b', bd.scrollTop + bd.clientHeight < bd.scrollHeight - 4); };
-  bd.addEventListener('scroll', fade, {passive:true}); setTimeout(fade, 40);
+  if (!bd._f) { bd._f = true; bd.addEventListener('scroll', fade, {passive:true}); } if (soft) fade(); setTimeout(fade, 40);
   if (soft && wzFocus) { const f = card.querySelector(wzFocus); if (f) f.focus(); wzFocus = null; }
   if (!soft) setTimeout(() => { const f = card.querySelector(k === 'kind' ? '.wz-ty' : '.wz-body input, .wz-body button'); if (f) f.focus(); }, 60);
 }
@@ -3495,16 +3656,26 @@ function wzPrev(){
   let at = W.pv;
   if (W._pvStep !== W.step) { W._pvStep = W.step; const f = WFOCUS[k]; const j = f ? S.findIndex(s => s.type === f) : (k === 'wshow' ? 1 : 0); at = W.pv = j < 0 ? 0 : j; }
   at = Math.min(at, S.length - 1);
-  box.innerHTML = '<div class="wpl">' + ic('eye') + 'כך המצגת תיראה</div><div class="wbig"></div>' +
-    '<div class="wpl2"><b>' + S.length + '</b> שקופיות</div><div class="wthumbs"></div>';
-  miniInto(box.querySelector('.wbig'), S[at], W.theme);
+  if (!box.querySelector('.wbig')) box.innerHTML = '<div class="wpl">' + ic('eye') + 'כך המצגת תיראה</div><div class="wbig"></div>' +
+    '<div class="wpl2"><b></b> שקופיות</div><div class="wthumbs"></div>';
+  box.querySelector('.wpl2 b').textContent = S.length;
+  miniPut(box.querySelector('.wbig'), S[at], W.theme);
   /* on the look step, every background card shows the same slide as the big preview */
   if (k === 'look' && W._lookAt !== at) { W._lookAt = at; W._lookSlide = S[at];
-    document.querySelectorAll('#wiz .pp[data-thp]').forEach(b => { b.innerHTML = ''; miniInto(b, S[at], b.dataset.thp, undefined, true); }); }
+    document.querySelectorAll('#wiz .pp[data-thp]').forEach(b => miniPut(b, S[at], b.dataset.thp, undefined, true)); }
   const th = box.querySelector('.wthumbs');
-  S.forEach((s, i) => { const b = document.createElement('button'); b.className = i === at ? 'on' : '';
-    b.setAttribute('aria-label', 'שקופית ' + (i + 1)); b.onclick = () => { W.pv = i; wzPrev(); };
-    th.appendChild(b); miniInto(b, s, W.theme); });
+  while (th.children.length > S.length) th.lastChild.remove();
+  S.forEach((s, i) => { let b = th.children[i]; if (!b) { b = document.createElement('button'); b.setAttribute('aria-label', 'שקופית ' + (i + 1)); b.onclick = () => { W.pv = i; wzPrev(); }; th.appendChild(b); }
+    b.className = i === at ? 'on' : ''; miniPut(b, s, W.theme); });
+}
+/* the wizard listens on the whole window, so its parts can simply be brought up to date one by one */
+function wzPatch(o, n, top){
+  if (!top) { patchAttrs(o, n); if (o.classList.contains('wz-prev') || o.classList.contains('pp') && !n.childNodes.length) return; }
+  const A = [...o.childNodes], B = [...n.childNodes];
+  B.forEach((y, i) => { const x = A[i]; if (!x) return o.appendChild(y);
+    if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || x.nodeType === 1 && (x.classList[0] || '') !== (y.classList[0] || '')) return x.replaceWith(y);
+    if (x.nodeType === 1) wzPatch(x, y); else if (x.data !== y.data) x.data = y.data; });
+  A.slice(B.length).forEach(x => x.remove());
 }
 let wzT = null;
 function wzSoft(){ clearTimeout(wzT); wzT = setTimeout(() => { if (!W) return; wzPrev();
@@ -3530,7 +3701,7 @@ function wzWire(card, k){
     if (d.cmv !== undefined) { const i = +d.cmv, j = i + +d.d; [W.chain[i], W.chain[j]] = [W.chain[j], W.chain[i]]; wzFocus = null; return wzRender(true); }
     if (d.w === 'done' || d.w === 'show') {
       if (d.w === 'done') { const o = { name:(W.name || W.title || '').trim() || (W.kind && W.kind !== 'blank' && W.kind !== 'chain' ? KINDS[W.kind].n : 'המצגת שלי'), theme:W.theme, kind:W.kind === 'blank' ? null : W.kind, fresh:true, step:W.step + 2 }, sl = buildDeck();
-        W = null; shut(document.getElementById('wiz'), () => walkSlides(sl, o)); return; }
+        W = null; swapWin(document.getElementById('wiz'), () => walkSlides(sl, o)); return; }
       const dk = addDeck(W.name.trim() || 'מצגת חדשה', buildDeck(), W.theme, W.kind === 'blank' ? null : W.kind); const showNow = d.w === 'show';
       W = null; shut(document.getElementById('wiz'), () => { openDeck(dk); if (showNow) { present = true; pIdx = 0; drawPresent(); } else { burst(); toast('המצגת מוכנה. לוחצים על כל כיתוב כדי לשנות, ובסוף "שמירה"'); } });
       return;
@@ -3579,60 +3750,75 @@ function wzWire(card, k){
   };
 }
 
-function stripEl(){
-  const w = document.createElement('div'); w.className = 'strip'; w.id = 'strip';
-  drawThumbs(w);
-  return w;
-}
+let ZOOM = 1;
+const ZSTEPS = [.5, .75, 1, 1.25, 1.5, 2, 3, 4];
 function stageEl(){
   const st = document.createElement('div'); st.className = 'stage';
-  const badge = document.createElement('div'); badge.className = 'sbadge';
-  const tp = TYPES[slide().type];
-  badge.innerHTML = '<span class="num">' + (cur + 1) + '</span>' +
-    '<span class="nm">' + (tp ? tp.n : slide().type) + '<small>' + (tp ? tp.d : '') + '</small></span>';
-  st.appendChild(badge);
-  const wrap = document.createElement('div');
-  wrap.id = 'canvasWrap';
-  wrap.style.cssText = 'position:relative;box-shadow:0 7px 0 #c9d6de,0 0 0 2px var(--line);border-radius:20px';
-  const s = slide();
-  if (lastSlideId !== s.id) { wrap.classList.add('in'); lastSlideId = s.id; }
-  const node = renderSlide(s, 'edit');
-  wireInline(node, s); wireLay(node, s);
-  wrap.appendChild(node);
-  st.appendChild(wrap);
-  const hint = document.createElement('div');
-  hint.className = 'shint';
-  hint.innerHTML = ic('cursor') + ((s.els && s.els.length)
-    ? 'לוחצים על כיתוב או תמונה כדי לשנות. את מה שהוספתם אפשר לגרור לכל מקום'
-    : 'לוחצים על כיתוב או תמונה בשקופית כדי לשנות אותם');
-  st.appendChild(hint);
-  /* what was copied can be pasted here with one press, not only with Ctrl+V */
-  { const c = clipGet(); if (c) { const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'b pastebtn';
-      pb.innerHTML = ic('copy') + (c.kind === 'el' ? 'הדבקה לשקופית הזאת' : 'הדבקת השקופית אחרי הזאת') + '<small>Ctrl+V</small>';
-      pb.onclick = e => { e.stopPropagation(); pasteClip(); }; hint.appendChild(pb); } }
+  st.innerHTML = '<div class="sthead"><div class="sbadge"></div><div class="szm" role="group" aria-label="גודל התצוגה של השקופית">' +
+    '<button type="button" data-z="-1" title="להקטין את התצוגה" aria-label="להקטין את התצוגה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>' +
+    '<button type="button" class="szn" data-z="0" title="חזרה לגודל הרגיל"></button>' +
+    '<button type="button" data-z="1" title="להגדיל את התצוגה" aria-label="להגדיל את התצוגה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button></div></div>' +
+    '<div class="szoom"><div id="canvasWrap"></div></div>';
+  st.querySelectorAll('.szm button').forEach(b => b.onclick = e => { e.stopPropagation(); const d = +b.dataset.z;
+    zoomTo(!d ? 1 : d > 0 ? ZSTEPS.find(z => z > ZOOM + .01) || 4 : ZSTEPS.slice().reverse().find(z => z < ZOOM - .01) || .5); });
+  const sz = st.querySelector('.szoom');
+  /* Ctrl and the wheel, or a pinch on a touchpad, zoom on the spot under the pointer */
+  st.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomSet(ZOOM * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .006), e.clientX, e.clientY); }, { passive:false });
+  sz.addEventListener('scroll', () => { const b = document.querySelector('.fbar'); if (b && b._place) b._place(); }, { passive:true });
   st.onclick = e => { if (e.target.closest('.lblk,.lfr')) return; if (lsel) { lsel = null; document.querySelectorAll('.lfr').forEach(n => n.remove()); document.querySelectorAll('#canvasWrap .lblk.lsel').forEach(n => n.classList.remove('lsel')); } if (sel) { sel = null; draw(); } };
-  requestAnimationFrame(fitStage);
+  stageSync(st);
   return st;
+}
+/* the slide on the work area: drawn again only when it changed. Going to another slide, the old one fades out over the new */
+const stageKey = s => thumbKey(s) + '|' + JSON.stringify(lsel) + '|' + (s.type === 'weather' ? D.slides.map(z => z.id + (z._dayOf || '') + (z._dayN == null ? '' : z._dayN)).join() : '');
+function stageSync(st, force){
+  const s = slide(), wrap = st.querySelector('#canvasWrap'), tp = TYPES[s.type];
+  const bh = '<span class="num">' + (cur + 1) + '</span><span class="nm">' + (tp ? tp.n : s.type) + '<small>' + (tp ? tp.d : '') + '</small></span>', bd = st.querySelector('.sbadge');
+  if (bd._h !== bh) { bd._h = bh; bd.innerHTML = bh; }
+  const old = [...wrap.children].find(n => n._s && !n._out), k = stageKey(s);
+  if (!force && old && old._s === s && wrap._key === k) { old.querySelectorAll('.el').forEach(n => n.classList.toggle('sel', n.dataset.id === sel)); return; }
+  wrap._key = k;
+  const node = renderSlide(s, 'edit'), go = old && old._s && old._s.id !== s.id && !calmNow();
+  wireInline(node, s); wireLay(node, s);
+  if (old) node.style.cssText += ';position:absolute;top:0;right:0;transform-origin:top right;transform:' + old.style.transform;
+  if (go) { old._out = true; old.inert = true; old.style.pointerEvents = 'none'; old.querySelectorAll('.lfr,.efr').forEach(n => n.remove()); wrap.replaceChildren(node, old);
+    old.animate([{ opacity:1 }, { opacity:0 }], { duration:200, easing:'ease-out' }).onfinish = () => old.remove(); setTimeout(() => old.remove(), 320); }
+  else { wrap.replaceChildren(node); if (old) { const fresh = node.querySelector('.el.fresh'); if (!fresh) noEntry(node); } }
+  if (st.isConnected) fitStage();
 }
 function fitStage(){
   const wrap = document.getElementById('canvasWrap');
   if (!wrap) return;
-  const st = wrap.parentElement;
-  const narrow = innerWidth <= 760; const availW = st.clientWidth - (narrow ? 12 : 40), availH = st.clientHeight - (narrow ? 44 : 70);
-  const sc = Math.min(availW / SW, availH / SH, 1);
-  wrap.style.width = Math.round(SW * sc) + 'px';
-  wrap.style.height = Math.round(SH * sc) + 'px';
-  const inner = wrap.firstElementChild;
-  inner.style.transform = 'scale(' + sc + ')';
-  inner.style.transformOrigin = 'top right';
-  inner.style.position = 'absolute'; inner.style.top = '0'; inner.style.right = '0';
+  const sz = wrap.parentElement, st = sz.parentElement, hd = st.querySelector('.sthead'), narrow = innerWidth <= 760;
+  const availW = st.clientWidth - (narrow ? 12 : 40), availH = st.clientHeight - hd.offsetHeight - (narrow ? 26 : 56);
+  const base = Math.min(availW / SW, availH / SH, 1), sc = base * ZOOM, W = Math.round(SW * sc), H = Math.round(SH * sc), big = W > availW + 1 || H > availH + 1;
+  wrap.style.width = W + 'px'; wrap.style.height = H + 'px';
+  sz.style.width = Math.min(W, availW) + 'px'; sz.style.height = Math.min(H, availH) + 'px'; sz.classList.toggle('scr', big);
+  hd.style.width = Math.max(Math.min(W, availW), Math.min(availW, SW * base)) + 'px';
+  [...wrap.children].forEach(n => { if (n._s) Object.assign(n.style, { transform:'scale(' + sc + ')', transformOrigin:'top right', position:'absolute', top:'0', right:'0' }); });
+  const zn = st.querySelector('.szn'), pc = Math.round(ZOOM * 100) + '%'; if (zn.textContent !== pc) { zn.textContent = pc; zn.setAttribute('aria-label', 'גודל התצוגה ' + pc + '. לחיצה מחזירה לגודל הרגיל'); }
+  zn.disabled = Math.abs(ZOOM - 1) < .005; st.querySelector('[data-z="1"]').disabled = ZOOM >= 4; st.querySelector('[data-z="-1"]').disabled = ZOOM <= .5;
+  const f = wrap.querySelector('.lfr'); if (f) f.style.setProperty('--ik', String(Math.min(2, 1 / sc)));
   placeBar();
 }
+/* the same spot of the slide stays under the pointer (or in the middle) while it grows */
+function zoomSet(z, cx, cy){
+  const wrap = document.getElementById('canvasWrap'); if (!wrap) return; const sz = wrap.parentElement, v = sz.getBoundingClientRect();
+  if (cx == null) { cx = v.left + v.width / 2; cy = v.top + v.height / 2; }
+  const a = wrap.getBoundingClientRect(), fx = (cx - a.left) / a.width, fy = (cy - a.top) / a.height;
+  ZOOM = Math.max(.5, Math.min(4, z)); if (Math.abs(ZOOM - 1) < .02) ZOOM = 1; fitStage();
+  const b = wrap.getBoundingClientRect(); sz.scrollLeft += b.left + fx * b.width - cx; sz.scrollTop += b.top + fy * b.height - cy;
+}
+let zoomRun = 0;
+function zoomTo(z){ const from = ZOOM, my = ++zoomRun; if (calmNow()) return zoomSet(z); const t0 = performance.now();
+  const step = t => { if (my !== zoomRun || view !== 'studio') return; const p = Math.min(1, Math.max(0, (t - t0) / 200)), e = 1 - Math.pow(1 - p, 3); zoomSet(from + (z - from) * e); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step); }
 window.addEventListener('resize', () => { if (!present) fitStage(); });
 
 /* floating toolbar over the selected element */
 let fbarOpen = null, fbarFor = null;
 function placeBar(){
+  const was = document.querySelector('.fbar'), wasFor = was && was._for;
   document.querySelectorAll('.fbar').forEach(n => n.remove());
   if (!sel || present) return;
   const wrap = document.getElementById('canvasWrap');
@@ -3640,7 +3826,7 @@ function placeBar(){
   if (!node || !wrap) return;
   const el = (slide().els || []).find(e => e.id === sel);
   if (!el) return;
-  const bar = document.createElement('div'); bar.className = 'fbar';
+  const bar = document.createElement('div'); bar.className = 'fbar' + (wasFor === el.id ? ' still' : ''); bar._for = el.id;
   const B = (html, fn, title) => { const b = document.createElement('button');
     b.innerHTML = html; b.title = title || ''; b.onclick = e => { e.stopPropagation(); fn(); }; bar.appendChild(b); return b; };
   if (el.kind === 'video') { B(ic('link') + '<span class="fbl">הקישור</span>', () => askVideo(el, v => { el.url = v.url; el.text = v.text; up(); }), 'שינוי הקישור לסרטון');
@@ -3690,7 +3876,7 @@ function placeBar(){
     const pe = window.innerWidth > 1000 && document.querySelector('.panel'), lo = pe ? pe.getBoundingClientRect().right + 8 : 10;   /* never over the side panel */
     bar.style.left = Math.max(lo, Math.min(window.innerWidth - bar.offsetWidth - 10, r.left + r.width / 2 - bar.offsetWidth / 2)) + 'px';
     bar.style.top = Math.max(10, r.top - bar.offsetHeight - 10) + 'px'; };
-  place(); requestAnimationFrame(place); setTimeout(place, 450); elFrame();
+  bar._place = place; place(); requestAnimationFrame(place); setTimeout(place, 450); elFrame();
   function up(){ save(); draw(); }
 }
 
@@ -3701,7 +3887,7 @@ const PNEXT = {
   action:  ['cursor', '\u05d1\u05d5\u05d7\u05e8\u05d9\u05dd \u05db\u05e4\u05ea\u05d5\u05e8 \u05d0\u05d5 \u05ea\u05de\u05d5\u05e0\u05d4 \u05d1\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea, \u05d5\u05d0\u05d6 \u05d1\u05d5\u05d7\u05e8\u05d9\u05dd \u05de\u05d4 \u05d9\u05e7\u05e8\u05d4', '', null]
 };
 function panelNext(p){
-  const d = PNEXT[panel]; if (!d || !p.isConnected || (panel === 'action' && sel)) return;
+  const d = PNEXT[panel], was = p.querySelector(':scope > .pnext'); if (was) { if (d && !(panel === 'action' && sel)) return; was.remove(); } if (!d || !p.isConnected || (panel === 'action' && sel)) return;
   const [icn, txt, btn, fn] = d;
   const box = document.createElement('div'); box.className = 'pnext';
   box.innerHTML = '<span>' + ic(icn) + '</span><p>' + txt + '</p>';
@@ -3730,6 +3916,7 @@ function panelEl(){
     p.prepend(ex); }
   if (panel === 'action') { const bk = document.createElement('button'); bk.className = 'b pback'; bk.innerHTML = ic('back') + 'חזרה לתוכן השקופית';
     bk.onclick = () => { panel = 'type'; panelAnim = true; draw(); }; p.prepend(bk); }
+  p._part = panel + '|' + s.id + '|' + (panel === 'action' ? sel : ''); p._hold = panelHold(s);
   return p;
 }
 try { if (localStorage.getItem('gesher-slides-pwide') === '1') document.body.classList.add('pwide'); } catch (_) {}
@@ -3742,7 +3929,7 @@ function panelElRaw(){
   const p = document.createElement('div'); p.className = 'panel' + (panelAnim ? ' anim' : '');
   p.setAttribute('role', 'region');
   panelAnim = false;
-  setTimeout(() => panelNext(p), 0);
+  setTimeout(() => panelNext(p._to || p), 0);
   const s = slide();
   if (panel === 'layout') {
     p.innerHTML = '<h2>סידור השקופית' + qm('הסידור קובע איפה התמונה ואיפה הכיתוב. התוכן עצמו לא משתנה.') + '</h2><p class="sub">בוחרים איפה יושבים התמונה והכיתוב. התוכן נשאר.</p>';
@@ -3889,13 +4076,13 @@ function actionPanel(p, s, el){
 function actionCfg(c, s, el, ch){
   const H = (t, q) => { const h = document.createElement('div'); h.className = 'fh'; h.innerHTML = t + (q ? qm(q) : ''); c.appendChild(h); };
   const inp = (val, ph, on) => { const i = document.createElement('input'); i.className = 'inp'; i.value = val || ''; i.placeholder = ph || '';
-    i.oninput = () => { on(i.value); save(); }; i.onchange = () => drawThumbs(); c.appendChild(i); return i; };
+    i.oninput = () => { on(i.value); save(); }; i.onchange = stripSync; c.appendChild(i); return i; };
   const seg = (opts, val, on) => { const r = document.createElement('div'); r.className = 'seg';
     opts.forEach(([v, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.className = val === v ? 'on' : ''; b.setAttribute('aria-pressed', val === v);
       b.onclick = () => { on(v); ch(); }; r.appendChild(b); }); c.appendChild(r); };
   const sw = (label, on, set) => { const r = document.createElement('div'); r.className = 'swrow';
     r.innerHTML = '<span class="swl">' + label + '</span><button type="button" class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(label) + '"><i></i></button>';
-    r.querySelector('.sw').onclick = () => { set(!on); ch(); }; c.appendChild(r); };
+    const b = r.querySelector('.sw'); b.onclick = () => { set(!b.classList.contains('on')); ch(); }; c.appendChild(r); };
   const a = el.action;
   if (a === 'say') {
     H('מה להשמיע');
@@ -3967,6 +4154,8 @@ function seqOf(x){ if (!x) return null; const w = x._dayOf ? slideById(x._dayOf)
   const ws = w >= 0 ? D.slides[w] : D.slides.find(z => z.dayGo && Object.values(z.dayGo).includes(x.id));
   const i = dayI(ws, x); if (i < 0) return null; const list = daySeq(ws, i); return { ws, i, list, k:list.indexOf(x) }; }
 let DAYADD = null, ADDTAG = null;
+/* a new slide right after slide i. When slide i belongs to a day, the new one belongs to the same day */
+function addAfter(i){ cur = i; const q = seqOf(D.slides[i]); DAYADD = q ? { of:q.ws.id, n:q.i } : null; openCatalogue(); }
 function dayTag(made){ if (!ADDTAG) return; const t = ADDTAG; ADDTAG = null; made.forEach(z => { z._dayOf = t.of; z._dayN = t.n; }); }
 function dayAddMore(ws, i, run){ const L = daySeq(ws, i); if (!L.length && !run) return dayOpen(ws, i);
   /* in the box that was pressed: after that day's last slide there, or first in it when the day has none there yet */
@@ -4272,7 +4461,7 @@ function monthFields(s){
     const dp = ddPick((D0 ? [] : [['', 'יום']]).concat(Array.from({ length:31 }, (_, k) => [k + 1, String(k + 1)])), D0 || '', v => { D0 = +v; setD(); }, 'יום בחודש'); dp.addEventListener('click', () => { const m = document.querySelector('.menu.ddm'); if (m && m._for === dp) { m.classList.add('d31'); if (!D0) m.firstChild.remove(); const r = dp.getBoundingClientRect(); m.style.top = Math.max(10, Math.min(innerHeight - m.offsetHeight - 10, r.bottom + 6)) + 'px'; m.style.left = Math.max(10, Math.min(innerWidth - m.offsetWidth - 10, r.right - m.offsetWidth)) + 'px'; } });
     const mp = ddPick((M0 ? [] : [['', 'חודש']]).concat(HMON.map((n, k) => [k + 1, 'ב' + n])), M0 || '', v => { M0 = +v; setD(); }, 'חודש'); d.append(dp, mp);
     const tx = document.createElement('input'); tx.className = 'inp t'; tx.value = ev.t || ''; tx.placeholder = ev.y ? 'יום הולדת ל...' : 'מה יהיה'; tx.setAttribute('aria-label', 'מה יהיה');
-    tx.oninput = () => { ev.t = tx.value; save(); drawThumbs(); redrawStage(); };
+    tx.oninput = () => { ev.t = tx.value; save(); stripSync(); redrawStage(); };
     const rp = document.createElement('button'); rp.type = 'button'; rp.className = 'b mfy' + (ev.y ? ' on' : ''); rp.textContent = ev.y ? 'כל שנה' : 'פעם אחת';
     rp.title = 'לחיצה מחליפה בין "כל שנה" ל"פעם אחת"'; rp.onclick = () => { ev.y = ev.y ? 0 : 1; ch(); };
     const x = document.createElement('button'); x.type = 'button'; x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרה');
@@ -4318,7 +4507,7 @@ function gamePickGrid(grid, scrim, onGame){
 }
 /* creating a new game: the deck is saved first, then the games area opens; it sends the new game back here */
 function newGameForDeck(){
-  const go = () => { try { localStorage.setItem('gesher-slides-pendgame', JSON.stringify({ deck:D.id, at:cur, t:Date.now() })); } catch(e){}
+  const go = () => { try { localStorage.setItem('gesher-slides-pendgame', JSON.stringify({ deck:D.id, at:cur, day:ADDTAG, t:Date.now() })); } catch(e){}
     location.href = '../?fordeck=1#games-new'; };
   if (dirty || D._new) confirmBox({ title:'לשמור את המצגת ולעבור ליצירת משחק?', text:'המצגת נשמרת ב"המצגות שלי". כשהמשחק מוכן, חוזרים לכאן והוא כבר בתוך המצגת.', yes:'לשמור ולהמשיך', no:'לא עכשיו', ok:() => { saveDeck(true); go(); } });
   else go();
@@ -4342,7 +4531,7 @@ function newGameForDeck(){
   setTimeout(() => myGames().then(list => { const g = list.find(x => x.id === id); const d = pend && LIB.find(x => x.id === pend.deck);
     if (!d) { toast('המשחק נשמר ב"המשחקים שלי". פותחים מצגת ומוסיפים אותו מ"משחק מהאתר"'); return; }
     openDeck(d); const at = Math.min(Math.max(+pend.at || 0, 0), D.slides.length - 1);
-    D.slides.splice(at + 1, 0, g ? gameSlide(g) : mk('sgame', { title:'המשחק החדש', gid:id, gtype:'', pics:[] })); cur = at + 1; panel = 'type'; save(); draw(); toast('המשחק החדש נכנס למצגת. שומרים כשמוכנים'); }), 500); })();
+    const ns = g ? gameSlide(g) : mk('sgame', { title:'המשחק החדש', gid:id, gtype:'', pics:[] }); ADDTAG = pend.day || null; dayTag([ns]); D.slides.splice(at + 1, 0, ns); cur = at + 1; panel = 'type'; save(); draw(); toast('המשחק החדש נכנס למצגת. שומרים כשמוכנים'); }), 500); })();
 function gameFields(s){
   const box = document.createElement('div'); box.className = 'gfield';
   box.innerHTML = '<div class="fh">המשחק</div><div class="gfrow"><span class="gcp sm">' + ((s.pics || []).length ? s.pics : ['🎮']).slice(0, 4).map(e => '<u>' + picHTML(e, '🎮') + '</u>').join('') + '</span><div><b>' + esc(s.title || 'משחק') + '</b><i>' + esc(GTN[s.gtype] || 'משחק') + '</i></div></div>';
@@ -4451,7 +4640,7 @@ function typeFields(s){
     l.style.cssText = 'font-size:13px;font-weight:800;width:62px;flex:none';
     l.textContent = label;
     const i = document.createElement('input'); i.className = 'inp'; i.value = val || ''; i.placeholder = ph || '';
-    i.oninput = () => { on(i.value); save(); drawThumbs(); redrawStage(); };
+    i.oninput = () => { on(i.value); save(); stripSync(); redrawStage(); };
     r.appendChild(l); r.appendChild(i); out.push(r); return i;
   };
   field('כיתוב', s.title, v => s.title = v, 'מה כתוב בשקופית');
@@ -4462,14 +4651,7 @@ function typeFields(s){
   if (s.type === 'reveal') field('התשובה', s.answer, v => s.answer = v, 'מה מתגלה');
   return out;
 }
-function redrawStage(){
-  const wrap = document.getElementById('canvasWrap');
-  if (!wrap) return;
-  wrap.innerHTML = '';
-  const node = renderSlide(slide(), 'edit'); wireInline(node, slide());
-  wrap.appendChild(node);
-  fitStage();
-}
+function redrawStage(){ const st = document.querySelector('.main .stage'); if (st) stageSync(st); }
 
 /* ============================= add-slide catalogue ============================= */
 function openCatalogue(startCat, onGame){
@@ -4492,15 +4674,19 @@ function openCatalogue(startCat, onGame){
       '</div>';
     m.querySelector('#x').onclick = () => shut(scrim);
     const qi = m.querySelector('#q');
-    qi.oninput = () => { q = qi.value.trim() ? qi.value : ''; render(); const n = m.querySelector('#q'); n.value = qi.value; n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (e) {} };
+    qi.oninput = () => { q = qi.value.trim() ? qi.value : ''; fill(true); };
 
     const cats = m.querySelector('#cats');
     CATS.forEach(c => { const b = document.createElement('button');
-      b.className = 'c' + (cat === c.k && !q ? ' on' : '') + (c.hot ? ' hot' : '');
+      b.className = 'c' + (c.hot ? ' hot' : ''); b.dataset.k = c.k;
       b.innerHTML = '<span>' + ic(c.i) + '</span>' + c.n + (c.hot ? '<em class="cnew">חדש</em>' : '');
-      b.onclick = () => { cat = c.k; q = ''; render(); }; cats.appendChild(b); });
-
-    const grid = m.querySelector('#grid');
+      b.onclick = () => { if (cat === c.k && !q) return; cat = c.k; q = qi.value = ''; fill(); }; cats.appendChild(b); });
+    fill();
+  }
+  /* only the cards change: the search field, the topics and the window itself stay as they are */
+  function fill(typing){
+    m.querySelectorAll('#cats .c').forEach(b => b.classList.toggle('on', b.dataset.k === cat && !q));
+    const grid = m.querySelector('#grid'); grid.innerHTML = ''; grid.className = 'grid' + (typing ? ' quiet' : ''); grid.scrollTop = 0;
     if (cat === 'sitegame' && !q) { gamePickGrid(grid, scrim, onGame); return; }
     Object.keys(TYPES).forEach(k => { if (k === 'sgame') return;
       const t = TYPES[k];
@@ -4512,7 +4698,7 @@ function openCatalogue(startCat, onGame){
       b.innerHTML = '<span class="pv"></span>' +
         '<span class="hd"><span class="i">' + ic(t.i) + '</span><b>' + t.n + '</b></span>' +
         '<i>' + t.d + '</i>';
-      b.onclick = () => shut(scrim, () => askQuestions(k));   /* the next window shows the slide itself, large */
+      b.onclick = () => swapWin(scrim, () => askQuestions(k));   /* the next window shows the slide itself, large */
       grid.appendChild(b);
       miniInto(b.querySelector('.pv'), sample(k), D.theme);
     });
@@ -4643,6 +4829,11 @@ function askQuestions(type){
   }
 
   function render(){
+    const again = m.childElementCount > 0, was = m._step, y = again && m.querySelector('#qs') ? m.querySelector('#qs').scrollTop : 0; m._step = step;
+    build();
+    if (again && was === step) { noEntry(m); m.querySelector('#qs').scrollTop = y; }
+  }
+  function build(){
     m.innerHTML =
       '<div class="mhead"><div><h2>' + TYPES[type].n + '</h2>' +
       '</div>' +
@@ -4872,7 +5063,7 @@ let pAuto = +(localStorage.getItem('gesher-slides-auto') || 0) || 0, autoPause =
 const autoName = v => (AUTOS.find(a => a[0] === v) || [0, v + ' שניות'])[1];
 function pGo(d){ if (!present) return; const n = pStep(d); if (n === pIdx) { if (d > 0 && pAuto) { autoPause = true; drawPresent(); } return; } pDir = d > 0 ? 'next' : 'prev'; pIdx = n; drawPresent(); }
 function armAuto(holder){ clearTimeout(autoT); if (!present || !pAuto || autoPause || !holder) return;
-  const bar = document.createElement('div'); bar.className = 'pautobar'; bar.style.animationDuration = pAuto + 's'; holder.appendChild(bar);
+  const bar = document.createElement('div'); bar.className = 'pautobar'; holder.querySelectorAll(':scope > .pautobar').forEach(n => n.remove()); bar.style.animationDuration = pAuto + 's'; holder.appendChild(bar);
   autoT = setTimeout(() => { if (present && holder.isConnected) pGo(1); }, pAuto * 1000); }
 function autoMenu(btn){
   document.querySelectorAll('.pmenu').forEach(n => n.remove());
@@ -5004,94 +5195,114 @@ function closePresent(){
   p.classList.add('closing');
   setTimeout(() => { p.remove(); draw(); }, 190);
 }
+/* The show is one screen that stays. Moving on changes only the slide, and a tool changes only the tool:
+   the slide, what was pressed on it and what was drawn on it stay as they are */
 function drawPresent(){
-  const opening = !document.querySelector('.present');
-  const wasIdle = !opening && document.querySelector('.present.idle');
-  /* the slide that was showing stays underneath while the new one comes in, so there is never a black frame between them */
-  const oldSl = !opening && present ? document.querySelector('.present .pslide') : null, oldR = oldSl && oldSl.getBoundingClientRect();
-  if (oldSl) { oldSl.remove(); oldSl.querySelectorAll('iframe,video,audio').forEach(n => n.remove()); }
-  document.querySelectorAll('.present').forEach(n => n.remove());
-  document.querySelectorAll('.fbar').forEach(n => n.remove());
-  if (!present) { draw(); return; }
+  document.querySelectorAll('.fbar,.pmenu').forEach(n => n.remove());
+  let p = [...document.querySelectorAll('.present')].find(n => !n.classList.contains('closing'));
+  if (!present) { document.querySelectorAll('.present').forEach(n => n.remove()); draw(); return; }
+  const opening = !p;
+  if (opening) { document.querySelectorAll('.present').forEach(n => n.remove()); p = presentShell(); }
   if (opening) PDAY = {}; pLand();
-  const p = document.createElement('div'); p.className = 'present' + (opening ? '' : ' still') + (wasIdle ? ' idle' : '');
-  const s = D.slides[pIdx];
-  const holder = document.createElement('div');
-  holder.className = 'pslide ' + pDir;
+  const moved = p._s !== D.slides[pIdx] || p._i !== pIdx;
+  if (moved) presentSlide(p);
+  presentTools(p);
+  if (opening) { document.body.appendChild(p); p._wake();
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen)
+      document.documentElement.requestFullscreen().then(() => { drawPresent.fs = true; }).catch(() => {}); }
+  else if (!moved) p._wake();
+  armAuto(p._holder); remoteState();
+}
+function presentFit(p){
+  const h = p._holder; if (!h) return; const node = h._node, sc = Math.min((window.innerWidth - 24) / SW, (window.innerHeight - 24) / SH);
+  h.style.width = Math.round(SW * sc) + 'px'; h.style.height = Math.round(SH * sc) + 'px';
+  Object.assign(node.style, { transform:'scale(' + sc + ')', transformOrigin:'top right', position:'absolute', top:0, right:0 });
+}
+const presentGo = d => { const n = pStep(d); if (n === pIdx) return; pDir = d > 0 ? 'next' : 'prev'; pIdx = n; drawPresent(); };
+function presentSlide(p){
+  const s = D.slides[pIdx], oldSl = p._holder, oldR = oldSl && oldSl.getBoundingClientRect();
+  const holder = document.createElement('div'); holder.className = 'pslide ' + pDir;
   holder.style.cssText = 'position:relative;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)';
-  const node = renderSlide(s, 'present');
-  const sc = Math.min((window.innerWidth - 24) / SW, (window.innerHeight - 24) / SH);
-  holder.style.width = Math.round(SW * sc) + 'px';
-  holder.style.height = Math.round(SH * sc) + 'px';
-  node.style.transform = 'scale(' + sc + ')'; node.style.transformOrigin = 'top right';
-  node.style.position = 'absolute'; node.style.top = 0; node.style.right = 0;
-  holder.appendChild(node);
-
-  /* spotlight: everything dims except where the teacher points */
-  if (pTool === 'spot') {
-    const sp = document.createElement('div');
-    const paint = (x, y) => sp.style.background = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, rgba(8,18,24,0) 0, rgba(8,18,24,0) 115px, rgba(8,18,24,.82) 215px)';
-    sp.style.cssText = 'position:absolute;inset:0;pointer-events:none;transition:background .06s linear';
-    paint(holder.clientWidth / 2 || 400, holder.clientHeight / 2 || 240);
-    holder.appendChild(sp);
-    holder.addEventListener('pointermove', e => { const r = holder.getBoundingClientRect(); paint(e.clientX - r.left, e.clientY - r.top); });
-  }
-  /* pen: drawing straight on the slide */
-  let penCv = null;
-  if (pTool === 'pen') {
-    penCv = document.createElement('canvas');
-    penCv.width = Math.round(SW * sc); penCv.height = Math.round(SH * sc);
-    penCv.style.cssText = 'position:absolute;inset:0;cursor:crosshair;touch-action:none';
-    const ctx = penCv.getContext('2d');
-    ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#e2574c';
-    let down = false;
-    const at = e => { const r = penCv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    penCv.onpointerdown = e => { down = true; penCv.setPointerCapture(e.pointerId);
-      const [x, y] = at(e); ctx.beginPath(); ctx.moveTo(x, y); };
-    penCv.onpointermove = e => { if (!down) return; const [x, y] = at(e); ctx.lineTo(x, y); ctx.stroke(); };
-    penCv.onpointerup = penCv.onpointercancel = () => { down = false; };
-    holder.appendChild(penCv);
-  }
-  p.appendChild(holder);
-
-  const top = document.createElement('div'); top.className = 'ptop';
-  const tool = k => { pTool = (pTool === k) ? null : k; drawPresent(); };
-  [['close','\u05d9\u05e6\u05d9\u05d0\u05d4', closePresent, false],
-   ['pencil','\u05e2\u05d9\u05e4\u05e8\u05d5\u05df \u05dc\u05e1\u05d9\u05de\u05d5\u05df \u05e2\u05dc \u05d4\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea', () => tool('pen'), pTool === 'pen'],
-   ['spot','\u05d6\u05e8\u05e7\u05d5\u05e8: \u05de\u05d0\u05d9\u05e8 \u05e8\u05e7 \u05d0\u05ea \u05de\u05d4 \u05e9\u05de\u05e8\u05d0\u05d9\u05dd', () => tool('spot'), pTool === 'spot']
-  ].forEach(([i, a, fn, on]) => { const b = document.createElement('button'); b.className = 'w' + (on ? ' on' : '');
-    b.title = a; b.setAttribute('aria-label', a); b.innerHTML = ic(i) + (i === 'close' ? '' : '<span class="pl">' + ({pencil:'עיפרון', spot:'זרקור'})[i] + '</span>'); if (i === 'close') b.classList.add('px'); b.onclick = fn; top.appendChild(b); });
-  if (pTool === 'pen') { const cl = document.createElement('button');
-    cl.className = 'w pclean'; cl.style.width = 'auto'; cl.style.padding = '0 14px'; cl.style.fontWeight = '800'; cl.style.fontSize = '15px';
-    cl.textContent = '\u05dc\u05e0\u05e7\u05d5\u05ea'; cl.onclick = () => drawPresent(); top.insertBefore(cl, top.children[2] || null); }
-  /* hands off the computer: slides move on by themselves, or from the teacher's phone */
-  { const ab = document.createElement('button'); ab.className = 'w' + (pAuto ? ' on' : ''); const a = pAuto ? 'עוברים לבד כל ' + autoName(pAuto) + '. לחיצה לשינוי' : 'מעבר לבד בין השקופיות';
-    ab.title = a; ab.setAttribute('aria-label', a); ab.innerHTML = ic(pAuto && autoPause ? 'pause' : 'sand') + '<span class="pl">' + (pAuto ? autoName(pAuto) : 'לבד') + '</span>'; ab.onclick = e => { e.stopPropagation(); autoMenu(ab); }; top.appendChild(ab);
-    const rb = document.createElement('button'); rb.className = 'w' + (RMT.on ? ' on' : ''); rb.title = 'להעביר שקופיות מהטלפון'; rb.setAttribute('aria-label', rb.title);
-    rb.innerHTML = ic('phone') + '<span class="pl">טלפון</span>'; rb.onclick = e => { e.stopPropagation(); remoteOpen(); }; top.appendChild(rb); }
-  const dots = document.createElement('div'); dots.className = 'dots';
-  /* only the slides of this day's lesson are counted */
-  const flow = D.slides.map((_, i) => i).filter(i => i === pIdx || pSees(D.slides[i]));
-  flow.forEach((i, n) => { const d = document.createElement('i'); if (i === pIdx) d.className = 'on';
-    d.style.cursor = 'pointer'; d.title = '\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea ' + (n + 1);
-    d.onclick = () => { if (i === pIdx) return; pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent(); };
-    dots.appendChild(d); });
-  top.appendChild(dots);
-  const cnt = document.createElement('span'); cnt.className = 'pcount';
-  cnt.textContent = (flow.indexOf(pIdx) + 1) + ' / ' + flow.length;
-  top.appendChild(cnt);
-  p.appendChild(top);
-
-  const go = d => { const n = pStep(d);
-    if (n === pIdx) return; pDir = d > 0 ? 'next' : 'prev'; pIdx = n; drawPresent(); };
-  edgeArrows(p, go);
+  holder._node = renderSlide(s, 'present'); holder.appendChild(holder._node);
+  p._holder = holder; p._s = s; p._i = pIdx; presentFit(p);
   /* like PowerPoint: a click on an empty spot of the slide moves on. Anything that does something keeps its own click */
   let pdn = null; holder.addEventListener('pointerdown', e => { pdn = [e.clientX, e.clientY, Date.now()]; }, true);
   holder.addEventListener('click', e => { if (!pdn || Math.hypot(e.clientX - pdn[0], e.clientY - pdn[1]) > 8 || Date.now() - pdn[2] > 800) return; if (pTool || e.defaultPrevented || window.getSelection && String(window.getSelection())) return;
     for (let n = e.target; n && n !== holder; n = n.parentElement) {
       if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT|IFRAME|VIDEO|AUDIO|LABEL)$/.test(n.tagName) || n.onclick || n.onpointerdown || n.isContentEditable || n.hasAttribute('data-say') || n.draggable) return;
       const c = getComputedStyle(n).cursor; if (c === 'pointer' || c === 'grab' || c === 'move') return; }
-    go(1); });
+    presentGo(1); });
+  /* the slide that was showing stays underneath while the new one comes in, so there is never a black frame between them */
+  if (oldSl) { oldSl.querySelectorAll('iframe,video,audio').forEach(n => n.remove());
+    if (oldR.width) { oldSl.className = 'pslide pgone'; Object.assign(oldSl.style, { position:'fixed', left:oldR.left + 'px', top:oldR.top + 'px', margin:0, zIndex:0, pointerEvents:'none' }); holder.style.zIndex = 1; setTimeout(() => oldSl.remove(), 360); }
+    else oldSl.remove();
+    oldSl.after(holder); if (!oldR.width) oldSl.remove(); }
+  else p.insertBefore(holder, p.firstChild);
+}
+function presentTools(p){
+  const holder = p._holder;
+  /* spotlight: everything dims except where the teacher points */
+  let sp = holder.querySelector(':scope > .pspot');
+  if (pTool !== 'spot') { if (sp) sp.remove(); }
+  else if (!sp) {
+    sp = document.createElement('div'); sp.className = 'pspot';
+    const paint = (x, y) => sp.style.background = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, rgba(8,18,24,0) 0, rgba(8,18,24,0) 115px, rgba(8,18,24,.82) 215px)';
+    paint(holder.clientWidth / 2 || 400, holder.clientHeight / 2 || 240);
+    holder.appendChild(sp);
+    if (!holder._spot) { holder._spot = true; holder.addEventListener('pointermove', e => { const n = holder.querySelector(':scope > .pspot'); if (!n) return; const r = holder.getBoundingClientRect();
+      n.style.background = 'radial-gradient(circle at ' + (e.clientX - r.left) + 'px ' + (e.clientY - r.top) + 'px, rgba(8,18,24,0) 0, rgba(8,18,24,0) 115px, rgba(8,18,24,.82) 215px)'; }); }
+  }
+  /* pen: drawing straight on the slide */
+  let cv = holder.querySelector(':scope > .ppen');
+  if (pTool !== 'pen') { if (cv) cv.remove(); }
+  else if (!cv) {
+    cv = document.createElement('canvas'); cv.className = 'ppen'; cv.width = parseInt(holder.style.width); cv.height = parseInt(holder.style.height);
+    const ctx = cv.getContext('2d');
+    ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#e2574c';
+    let down = false;
+    const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); const [x, y] = at(e); ctx.beginPath(); ctx.moveTo(x, y); };
+    cv.onpointermove = e => { if (!down) return; const [x, y] = at(e); ctx.lineTo(x, y); ctx.stroke(); };
+    cv.onpointerup = cv.onpointercancel = () => { down = false; };
+    holder.appendChild(cv);
+  }
+  const top = p.querySelector('.ptop');
+  top.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', pTool === b.dataset.tool));
+  let cl = top.querySelector('.pclean');
+  if (pTool !== 'pen') { if (cl) cl.remove(); }
+  else if (!cl) { cl = document.createElement('button');
+    cl.className = 'w pclean'; cl.style.width = 'auto'; cl.style.padding = '0 14px'; cl.style.fontWeight = '800'; cl.style.fontSize = '15px';
+    cl.textContent = 'לנקות'; cl.onclick = () => { const c = p.querySelector('.ppen'); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); }; top.querySelector('[data-tool="pen"]').after(cl); }
+  const ab = top.querySelector('.pautob'), a = pAuto ? 'עוברים לבד כל ' + autoName(pAuto) + '. לחיצה לשינוי' : 'מעבר לבד בין השקופיות';
+  ab.classList.toggle('on', !!pAuto); ab.title = a; ab.setAttribute('aria-label', a); ab.innerHTML = ic(pAuto && autoPause ? 'pause' : 'sand') + '<span class="pl">' + (pAuto ? autoName(pAuto) : 'לבד') + '</span>';
+  top.querySelector('.prmt').classList.toggle('on', RMT.on);
+  const dots = top.querySelector('.dots');
+  /* only the slides of this day's lesson are counted */
+  const flow = D.slides.map((_, i) => i).filter(i => i === pIdx || pSees(D.slides[i]));
+  while (dots.children.length > flow.length) dots.lastChild.remove();
+  flow.forEach((i, n) => { let d = dots.children[n]; if (!d) { d = document.createElement('i'); d.style.cursor = 'pointer'; d.title = 'שקופית ' + (n + 1); dots.appendChild(d); }
+    d.onclick = () => { if (i === pIdx) return; pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent(); };
+    d.className = i === pIdx ? 'on' : ''; });
+  top.querySelector('.pcount').textContent = (flow.indexOf(pIdx) + 1) + ' / ' + flow.length;
+  p.querySelector('.pedge.left').hidden = pIdx >= D.slides.length - 1; p.querySelector('.pedge.right').hidden = pIdx <= 0;
+}
+function presentShell(){
+  const p = document.createElement('div'); p.className = 'present';
+  const top = document.createElement('div'); top.className = 'ptop';
+  const tool = k => { pTool = (pTool === k) ? null : k; drawPresent(); };
+  [['close','יציאה', closePresent],
+   ['pencil','עיפרון לסימון על השקופית', () => tool('pen'), 'pen'],
+   ['spot','זרקור: מאיר רק את מה שמראים', () => tool('spot'), 'spot']
+  ].forEach(([i, a, fn, tk]) => { const b = document.createElement('button'); b.className = 'w'; if (tk) b.dataset.tool = tk;
+    b.title = a; b.setAttribute('aria-label', a); b.innerHTML = ic(i) + (i === 'close' ? '' : '<span class="pl">' + ({pencil:'עיפרון', spot:'זרקור'})[i] + '</span>'); if (i === 'close') b.classList.add('px'); b.onclick = fn; top.appendChild(b); });
+  /* hands off the computer: slides move on by themselves, or from the teacher's phone */
+  { const ab = document.createElement('button'); ab.className = 'w pautob'; ab.onclick = e => { e.stopPropagation(); autoMenu(ab); }; top.appendChild(ab);
+    const rb = document.createElement('button'); rb.className = 'w prmt'; rb.title = 'להעביר שקופיות מהטלפון'; rb.setAttribute('aria-label', rb.title);
+    rb.innerHTML = ic('phone') + '<span class="pl">טלפון</span>'; rb.onclick = e => { e.stopPropagation(); remoteOpen(); }; top.appendChild(rb); }
+  const dots = document.createElement('div'); dots.className = 'dots'; top.appendChild(dots);
+  const cnt = document.createElement('span'); cnt.className = 'pcount'; top.appendChild(cnt);
+  p.appendChild(top);
+  edgeArrows(p, presentGo);
   const spk = document.createElement('button'); spk.className = 'w pmute';
   const allOff = () => sOff() && vOff(), spkSet = () => { const m = pMuted() || allOff(); spk.classList.toggle('on', m); spk.innerHTML = ic(m ? 'mute' : 'sound');
     const a = m ? 'הצלילים מושתקים. לחיצה מחזירה אותם' : 'השתקת הצלילים במצגת'; spk.title = a; spk.setAttribute('aria-label', a); spk.setAttribute('aria-pressed', String(m)); };
@@ -5100,19 +5311,14 @@ function drawPresent(){
     if (m) { try { hushSay(); } catch(e){} } spkSet(); toast(m ? 'הצלילים במצגת מושתקים' : 'הצלילים חזרו'); };
   spkNow = spkSet; top.insertBefore(spk, top.children[1]);
 
-  document.body.appendChild(p);
-  if (oldSl && oldR && oldR.width) { oldSl.className = 'pslide pgone'; Object.assign(oldSl.style, { position:'fixed', left:oldR.left + 'px', top:oldR.top + 'px', margin:0, zIndex:0, pointerEvents:'none' });
-    p.insertBefore(oldSl, p.firstChild); holder.style.zIndex = 1; setTimeout(() => oldSl.remove(), 360); }
-  if (opening && !document.fullscreenElement && document.documentElement.requestFullscreen)
-    document.documentElement.requestFullscreen().then(() => { drawPresent.fs = true; }).catch(() => {});
   /* after a few quiet seconds the buttons fade out, and any movement brings them back */
   let idleT = null;
   const wake = () => { p.classList.remove('idle'); clearTimeout(idleT);
     idleT = setTimeout(() => { if (!pTool) p.classList.add('idle'); }, 3200); };
   p.addEventListener('pointermove', wake);
   p.addEventListener('pointerdown', wake);
-  wake();
-  armAuto(holder); remoteState();
+  p._wake = wake;
+  return p;
 }
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !present) { const all = document.querySelectorAll('.scrim:not(.closing)'); const sc = all[all.length - 1]; if (sc) { if (sc._esc) sc._esc(); else shut(sc); return; } }
@@ -5123,7 +5329,8 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' || e.key === ' ') { const n = pStep(1); if (n !== pIdx) { pDir = 'next'; pIdx = n; drawPresent(); } }
   if (e.key === 'ArrowRight') { const n = pStep(-1); if (n !== pIdx) { pDir = 'prev'; pIdx = n; drawPresent(); } }
 });
-window.addEventListener('resize', () => { if (present) { const d = pDir; pDir = ''; drawPresent(); pDir = d; } });
+/* a new screen size (going full screen, turning a tablet) only resizes: what was pressed on the slide stays */
+window.addEventListener('resize', () => { if (present) { const p = document.querySelector('.present:not(.closing)'); if (p) presentFit(p); } });
 
 /* ============================= saving only when asked, and undo ============================= */
 let dirty = false, U = [], R = [], snap = '', lastPush = 0;
@@ -5525,7 +5732,7 @@ function clipSet(kind, data){ const c = { kind, data:JSON.parse(JSON.stringify(d
 function clipGet(){ try{ const c = JSON.parse(localStorage.getItem(CLIPK) || 'null'); if (c) return c; }catch(e){} return clipSet.mem || null; }
 function freshIds(sl){ sl.id = uid(); (sl.els || []).forEach(e => e.id = uid()); return sl; }
 function copySlide(i){ clipSet('slide', D.slides[i]); toast('השקופית הועתקה. Ctrl+V מדביק אותה'); }
-function copyEl(el){ clipSet('el', el); toast('הועתק. Ctrl+V מדביק'); }
+function copyEl(el){ clipSet('el', el); toast('הועתק. מדביקים בשלוש הנקודות שעל השקופית, או עם Ctrl+V'); }
 function pasteClip(){
   const c = clipGet(); if (!c) return toast('עוד לא העתקתם כלום');
   if (c.kind === 'el') { const e = JSON.parse(JSON.stringify(c.data)); e.id = uid();
@@ -5550,13 +5757,14 @@ function slideMenu(btn, i){
   /* a phone has no keyboard, and its slides lie in a row: no shortcut names, and the arrows point sideways */
   const kb = matchMedia('(hover:hover)').matches, row = innerWidth <= 900 && !!document.querySelector('.strip') && getComputedStyle(document.querySelector('.strip')).flexDirection.indexOf('row') === 0;
   it('copy', 'העתקה' + (kb ? ' (Ctrl+C)' : ''), () => copySlide(i));
-  { const c = clipGet(); if (c && c.kind === 'slide') it('plus', 'הדבקת שקופית אחריה' + (kb ? ' (Ctrl+V)' : ''), () => { cur = i; pasteClip(); }); }
+  { const c = clipGet(); if (c && c.kind === 'slide') it('plus', 'הדבקת שקופית אחריה' + (kb ? ' (Ctrl+V)' : ''), () => { cur = i; pasteClip(); });
+    else if (c) it('plus', 'הדבקה בשקופית הזאת' + (kb ? ' (Ctrl+V)' : ''), () => { cur = i; pasteClip(); }); }
   const V = dayVis();
   it('up', row ? 'להזיז ימינה' : 'להזיז למעלה', () => moveSlide(i, i - 1), '', V[0] === D.slides[i]);
   if (row) m.lastChild.querySelector('svg').style.transform = 'rotate(90deg)';
   it('down', row ? 'להזיז שמאלה' : 'להזיז למטה', () => moveSlide(i, i + 1), '', V[V.length - 1] === D.slides[i]);
   if (row) m.lastChild.querySelector('svg').style.transform = 'rotate(90deg)';
-  it('plus', 'שקופית חדשה אחריה', () => { cur = i; openCatalogue(); });
+  it('plus', 'שקופית חדשה אחריה', () => addAfter(i));
   { const s = D.slides[i], q = seqOf(s), ws = D.slides.find(z => z.dayGo && z !== s);
     if (q) it('calendar', 'להציג בכל הימים', () => dayEvery(s));
     /* after a fixed slide the days can go on: a new slide that belongs to the day in view */
@@ -5583,7 +5791,7 @@ document.addEventListener('pointerdown', e => { const m = document.querySelector
 function drawThumbs(host){
   const w = host || document.getElementById('strip');
   if (!w) return;
-  w.innerHTML = '';
+  w.innerHTML = ''; w._html = null;
   const hd = document.createElement('div'); hd.className = 'head';
   hd.innerHTML = ic('cards') + D.slides.length + ' שקופיות' + qm('גוררים שקופית כדי לשנות את הסדר. בשלוש הנקודות: שכפול, הזזה ומחיקה.');
   w.appendChild(hd);
@@ -5598,11 +5806,7 @@ function drawThumbs(host){
     box.style.cssText = 'border:0;padding:0;font:inherit;min-width:126px;aspect-ratio:16/9';
     box.setAttribute('aria-label', 'שקופית ' + (i + 1) + ', ' + (TYPES[s.type] ? TYPES[s.type].n : s.type));
     if (i === cur) box.setAttribute('aria-current', 'true');
-    const inner = renderSlide(s, 'thumb');
-    inner.style.transform = 'scale(' + (126 / SW) + ')'; inner.style.transformOrigin = 'top right';
-    { const fit = () => { const w = box.clientWidth; if (w) inner.style.transform = 'scale(' + (w / SW) + ')'; else requestAnimationFrame(fit); }; requestAnimationFrame(fit); }
-    inner.style.position = 'absolute'; inner.style.top = '0'; inner.style.right = '0';
-    box.appendChild(inner);
+    box.appendChild(thumbNode(s, box));
     box.onclick = () => selectSlide(i);
     box.onkeydown = e => { if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveSlide(i, i + (e.key === 'ArrowUp' ? -1 : 1));
       setTimeout(() => { const b = document.querySelector('.sthumb[data-i="' + cur + '"] .box'); if (b) b.focus(); }, 30); } };
@@ -5611,7 +5815,7 @@ function drawThumbs(host){
     more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg>';
     more.onclick = e => { e.stopPropagation(); slideMenu(more, i); };
     const ins = document.createElement('button'); ins.className = 'ins'; ins.innerHTML = '<span>＋</span>'; ins.title = 'שקופית חדשה כאן';
-    ins.setAttribute('aria-label', 'שקופית חדשה אחרי שקופית ' + (i + 1)); ins.onclick = e => { e.stopPropagation(); cur = i; openCatalogue(); };
+    ins.setAttribute('aria-label', 'שקופית חדשה אחרי שקופית ' + (i + 1)); ins.onclick = e => { e.stopPropagation(); addAfter(i); };
     row.appendChild(n); row.appendChild(box); row.appendChild(more); row.appendChild(ins);
     row.dataset.i = i;
     const q = seqOf(s);
@@ -5636,11 +5840,7 @@ function drawThumbs(host){
 function selectSlide(i){
   if (i === cur && !sel) return;
   cur = i; sel = null; document.querySelectorAll('.fbar,.menu,.hintb').forEach(n => n.remove());
-  const main = document.querySelector('.main'); if (!main) return draw();
-  document.querySelectorAll('.sthumb').forEach(r => { const j = +r.dataset.i; r.classList.toggle('on', j === i);  const b = r.querySelector('.box'); if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-  const st = main.querySelector('.stage'), pn = main.querySelector('.panel');
-  const ns = stageEl(), np = panelEl();
-  st.replaceWith(ns); pn.replaceWith(np); fitStage();
+  panelAnim = panel === 'type'; draw();
 }
 /* ============================= editing right on the slide ============================= */
 function getP(o, p){ return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
@@ -5677,7 +5877,7 @@ function inlineText(n, s){
   n.classList.add('editing'); n.focus();
   const rg = document.createRange(); rg.selectNodeContents(n); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg);
   let t = null;
-  n.oninput = () => { setP(s, p, n.textContent); clearTimeout(t); t = setTimeout(() => { drawThumbs(); }, 250); };
+  n.oninput = () => { setP(s, p, n.textContent); clearTimeout(t); t = setTimeout(stripSync, 250); };
   n.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); n.blur(); } if (e.key === 'Escape') { e.stopPropagation(); setP(s, p, old); n.textContent = old; n.blur(); } };
   n.onblur = () => { n.contentEditable = 'false'; n.classList.remove('editing');
     const v = n.textContent.trim();
@@ -5784,7 +5984,7 @@ function pplFit(g, t){
 function hiPic(u){ return /static\.arasaac\.org\/pictograms\/\d+\/\d+_300\.png$/.test(u) ? u.replace(/_300\.png$/, '_500.png') : u; }
 function hiBack(u){ const h = hiPic(u); return h === u ? '' : ' onerror="this.onerror=null;this.src=\'' + u + '\'"'; }
 function picHTML(v, fb){ v = emoFix(v); if (!isPic(v)) return esc(v || fb || ''); const c = picCut(v);
-  if (!c) return '<img class="pic" src="' + hiPic(v) + '"' + hiBack(v) + ' alt="">';
+  if (!c) return '<img class="pic" decoding="sync" src="' + hiPic(v) + '"' + hiBack(v) + ' alt="">';
   const b = cutBox(c), q = n => (n * 100).toFixed(2) + '%';
   return '<span class="pic pcut" style="width:' + c.F.toFixed(3) + 'em"><img src="' + hiPic(picBase(v)) + '"' + hiBack(picBase(v)) + ' alt="" draggable="false" style="width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '"></span>'; }
 const symURL = id => 'https://static.arasaac.org/pictograms/' + id + '/' + id + '_300.png';
@@ -6867,18 +7067,6 @@ function ddPick(opts, val, onset, label){
   return b;
 }
 document.addEventListener('pointerdown', e => { const w = document.querySelector('.tpop'); if (w && !w.contains(e.target) && !w._for.contains(e.target)) w.remove(); });
-function timeFill(s, after){
-  const r = document.createElement('div'); r.className = 'tfill';
-  let t0 = s.t0 || '08:00', stp = +(s.tstep || 45);
-  const a = document.createElement('span'); a.textContent = 'מתחילים ב־';
-  const tp = tPick(t0, v => { t0 = v; }, 'שעת ההתחלה');
-  const c = document.createElement('span'); c.textContent = 'וכל פעילות';
-  const dd = ddPick([[15,'רבע שעה'],[30,'חצי שעה'],[45,'45 דקות'],[60,'שעה']], stp, v => { stp = +v; }, 'כמה זמן כל פעילות');
-  const go = document.createElement('button'); go.type = 'button'; go.className = 'b tgo'; go.innerHTML = ic('check') + 'למלא את כל השעות';
-  [a, tp, c, dd, go].forEach(n => r.appendChild(n));
-  go.onclick = () => { s.t0 = t0; s.tstep = stp; fillTimes(s, s.t0, s.tstep); after(); toast('השעות מולאו. אפשר לשנות כל שעה בנפרד.'); };
-  return r;
-}
 function optSegs(s, put, after, theme){
   (SOPTS[s.type] || []).forEach(op => {
     if (op.show && !op.show(s)) return;
@@ -6920,7 +7108,7 @@ function optSegs(s, put, after, theme){
 }
 function moreFields(s, out){
   const H = (t, q) => { const h = document.createElement('div'); h.className = 'fh'; h.innerHTML = t + (q ? qm(q) : ''); out.push(h); };
-  const ch = () => { save(); drawThumbs(); redrawStage(); };
+  const ch = () => { save(); stripSync(); redrawStage(); };
   /* what the slide says comes first; how it looks and the rarer switches each sit under one row that opens when asked for */
   const LOOK = [], MORE = [], looks = [], mores = [];
   optSegs(s, (n, op) => {
@@ -6936,7 +7124,6 @@ function moreFields(s, out){
   if (s.type === 'weather') MORE.push(dayJumps(s));
   if (MORE.length === 1 || s.type === 'weather') MORE.forEach(n => out.push(n));
   else if (MORE.length) out.push(foldSec('more', 'עוד אפשרויות', mores.map(o => o.h).join(', '), MORE, false, 'sliders'));
-  if (s.type === 'day' && s.mark === 'time') out.push(timeFill(s, () => { save(); draw(); }));
   if (s.type === 'month') out.push(monthFields(s));
   if (s.type === 'sgame') out.push(gameFields(s));
   if (s._dayOf) { const n = dayNav(s); if (n) out.unshift(n); }
@@ -7117,7 +7304,8 @@ function foldSec(key, title, now, nodes, openByDefault, icn, one){
   h.innerHTML = '<span class="fi">' + (icn === 'sliders' ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>' : ic(icn)) + '</span><span class="ft"><b>' + title + '</b><i>' + esc(now) + '</i></span><svg class="fc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const b = document.createElement('div'); b.className = 'foldb'; nodes.forEach((n, i) => { if (one && n.classList.contains('fh')) return; b.appendChild(n); });
   const paint = () => { box.classList.toggle('open', on()); h.setAttribute('aria-expanded', on()); b.hidden = !on(); };
-  h.onclick = () => { FOLD[k] = !on(); paint(); };
+  h.onclick = () => { const o = FOLD[k] = !on(); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o); if (b._ani) b._ani.cancel();
+    if (o) { b.hidden = false; slideOpen(b); } else slideShut(b, () => { b.hidden = !on(); }); };
   box.appendChild(h); box.appendChild(b); paint(); return box;
 }
 
@@ -7134,7 +7322,8 @@ function dayGame(C, s, th, live){
   const holes = list.map((it, n) => { const h = document.createElement('div'); h.className = 'dslot';
     h.innerHTML = (lab(it, n) !== '' ? '<b style="background:' + th.acc + '">' + lab(it, n) + '</b>' : '') + '<span></span>';
     h.dataset.n = n; slots.appendChild(h); return h; });
-  const order = list.map((_, n) => n).sort(() => Math.random() - .5);
+  /* mixed for the class. In the editor and in the small pictures the mix never changes, so nothing jumps around while editing */
+  const order = list.map((_, n) => n).sort(live ? () => Math.random() - .5 : (a, b) => (a * 7 + 3) % 11 - (b * 7 + 3) % 11 || a - b);
   let left = list.length;
   order.forEach(n => { const c = document.createElement('div'); c.className = 'card dcardg';
     c.innerHTML = '<div style="font-size:46px;line-height:1">' + (list[n].e || '') + '</div><div style="font-size:19px;margin-top:4px">' + esc(list[n].t || '') + '</div>';
@@ -7473,9 +7662,6 @@ draw();
 .vis.on b{color:#1673a8}
 .vis.on b:before{content:"✓ "}
 /* times for the day */
-.tfill{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#fff8e6;font-weight:700;font-size:14px}
-.tfill .inp{height:38px;width:auto;padding:0 10px}
-.tfill .tgo{height:38px;padding:0 12px;font-weight:800;display:flex;align-items:center;gap:6px}
 .walk .wkrow .tin{width:104px;flex:none}
 /* walk strip: a plus between slides */
 .walk .wkstrip{align-items:center;gap:4px}
@@ -7673,9 +7859,6 @@ draw();
 .fontseg button.ft-hand i{font-family:'Amatic SC',Rubik,sans-serif;font-weight:700;font-size:28px}
 </style>
 <style id="paste">
-.shint .pastebtn{height:32px;padding:0 12px;margin-inline-start:12px;font-size:13.5px;gap:6px;border-radius:10px;pointer-events:auto}
-.shint .pastebtn .ic{width:16px;height:16px}
-.shint .pastebtn small{font-size:11px;color:#7d909c;font-weight:700;direction:ltr}
 /* save and present: the same height, the same 3D bottom */
 .edtop #saveb{height:48px;margin-bottom:0}
 .edtop #play{height:44px;box-shadow:0 4px 0 #46a302;margin-bottom:4px}
@@ -8707,7 +8890,6 @@ body.pwide .panel{width:480px}
 .tpop .tpq .b{height:34px;padding:0;border-radius:10px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
 .tpop .tpq .b.on{background:#eef8ff;border-color:#9fd8f7;color:#1376a8}
 .tpop .tpok{width:100%;height:42px;border-radius:14px;font-weight:800}
-.tfill .tpk,.tfill .ddp{height:38px}
 .ilist{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
 .ilist .irow{margin:0}
 .irow .tpk.tin{width:auto!important;padding:0 8px;font-size:14px;gap:0}
@@ -8820,7 +9002,7 @@ body.pwide .panel{width:480px}
 .foldh .ft i{display:block;font-style:normal;font-size:12.5px;color:#5b6b75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .foldh .fc{width:18px;height:18px;color:#7d919d;transition:transform .18s;flex:none}
 .fold.open .fc{transform:rotate(180deg)}
-.foldb{padding:4px 10px 12px;animation:fadeIn .18s ease}
+.foldb{padding:4px 10px 12px}
 .foldb[hidden]{display:none}
 .foldb .swrow{padding:8px 4px;background:none;border-radius:0;margin:0}
 .foldb .swrow+.swrow{border-top:2px solid #eef3f6}
@@ -8963,6 +9145,40 @@ h1,h2,h3,p{text-wrap:pretty}
 @media(max-width:760px){.vispick.v3:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:760px){.askm .mfoot>#go+span{display:none}}
 @media(pointer:coarse){.dgar,.dgday{position:relative}.dgar::after,.dgday::after{content:"";position:absolute;inset:-10px -5px}}
+
+/* ===== nothing blinks: the editor and the windows change in place ===== */
+.main.enter{animation:fadeIn .2s ease}
+.notr,.notr *{transition:none!important}
+.fbar.still{animation:none}
+.scrim.closing.keepbg{animation:none!important}
+.scrim.bgon{animation:none}
+.scrim.wzgone{pointer-events:none}.scrim.wzgone.closing .wz-card{animation:none}
+.grid.quiet .tcard{animation:none}
+.wkbody.wkin{animation:panelIn .22s ease}
+.present .pspot{position:absolute;inset:0;pointer-events:none;transition:background .06s linear;animation:fadeIn .2s ease}
+.present .ppen{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+/* over the slide: which slide this is on the right, how large it is shown on the left */
+.sthead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;max-width:100%}
+.sthead .sbadge{padding:0;background:none;border:0;box-shadow:none;border-radius:0;min-width:0}
+.sthead .sbadge .num{background:#fff;border:2px solid var(--line);width:32px;height:32px;box-sizing:border-box;font-size:15px;flex:none}
+.sthead .sbadge .nm{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sthead .sbadge .nm small{font-size:14px;margin-inline-start:8px}
+.szm{display:flex;flex:none;background:#fff;border:2px solid var(--line);border-radius:14px;direction:ltr;overflow:hidden}
+.szm button{border:0;background:none;font:inherit;color:var(--ink);width:44px;height:40px;display:grid;place-items:center;cursor:pointer;padding:0}
+.szm button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
+.szm .szn{width:58px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.szm button:disabled{cursor:default;color:var(--mute)}.szm button:disabled svg{opacity:.4}
+.szm button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;border-radius:12px}
+@media (hover:hover){.szm button:not(:disabled):hover{background:var(--soft)}}
+.home [hidden]{display:none!important}
+/* a narrow work area: the name gets a line of its own. On a phone: one line, clear of the floating "?" button */
+@media (max-width:1100px) and (min-width:761px){.sthead{flex-wrap:wrap}.sthead .sbadge{flex:1 1 250px}.sthead .sbadge .nm small{display:none}}
+@media (max-width:760px){.sthead{padding-left:46px;box-sizing:border-box}.sthead .sbadge .nm{font-size:15px}.szm .szn{display:none}}
+.szoom{flex:none;position:relative}
+.szoom.scr{overflow:auto;border-radius:20px;scrollbar-width:thin;overscroll-behavior:contain}
+#canvasWrap{position:relative;border-radius:20px;box-shadow:0 7px 0 #c9d6de,0 0 0 2px var(--line);margin:0 auto}
+.szoom.scr #canvasWrap{box-shadow:none}
+@media (prefers-reduced-motion:reduce){.main.enter,.panel.anim,.wkbody.wkin,.present .pspot{animation:none}}
 </style>
 </body>
 
