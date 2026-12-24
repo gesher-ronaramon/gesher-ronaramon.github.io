@@ -4985,8 +4985,8 @@ function drawPresent(){
   ].forEach(([i, a, fn, on]) => { const b = document.createElement('button'); b.className = 'w' + (on ? ' on' : '');
     b.title = a; b.setAttribute('aria-label', a); b.innerHTML = ic(i) + (i === 'close' ? '' : '<span class="pl">' + ({pencil:'עיפרון', spot:'זרקור'})[i] + '</span>'); if (i === 'close') b.classList.add('px'); b.onclick = fn; top.appendChild(b); });
   if (pTool === 'pen') { const cl = document.createElement('button');
-    cl.className = 'w'; cl.style.width = 'auto'; cl.style.padding = '0 14px'; cl.style.fontWeight = '800'; cl.style.fontSize = '15px';
-    cl.textContent = '\u05dc\u05e0\u05e7\u05d5\u05ea'; cl.onclick = () => drawPresent(); top.appendChild(cl); }
+    cl.className = 'w pclean'; cl.style.width = 'auto'; cl.style.padding = '0 14px'; cl.style.fontWeight = '800'; cl.style.fontSize = '15px';
+    cl.textContent = '\u05dc\u05e0\u05e7\u05d5\u05ea'; cl.onclick = () => drawPresent(); top.insertBefore(cl, top.children[2] || null); }
   /* hands off the computer: slides move on by themselves, or from the teacher's phone */
   { const ab = document.createElement('button'); ab.className = 'w' + (pAuto ? ' on' : ''); const a = pAuto ? 'עוברים לבד כל ' + autoName(pAuto) + '. לחיצה לשינוי' : 'מעבר לבד בין השקופיות';
     ab.title = a; ab.setAttribute('aria-label', a); ab.innerHTML = ic(pAuto && autoPause ? 'pause' : 'sand') + '<span class="pl">' + (pAuto ? autoName(pAuto) : 'לבד') + '</span>'; ab.onclick = e => { e.stopPropagation(); autoMenu(ab); }; top.appendChild(ab);
@@ -5038,7 +5038,7 @@ function drawPresent(){
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !present) { const all = document.querySelectorAll('.scrim:not(.closing)'); const sc = all[all.length - 1]; if (sc) { if (sc._esc) sc._esc(); else shut(sc); return; } }
   if (!present) return;
-  if (e.key === 'Escape') { closePresent(); }
+  if (e.key === 'Escape') { const pm = document.querySelector('.pmenu'); if (pm) { pm.remove(); return; } closePresent(); }   /* an open menu closes first, the show goes on */
   if (e.key === 'PageDown' || e.key === 'ArrowDown') { pGo(1); return; }
   if (e.key === 'PageUp' || e.key === 'ArrowUp') { pGo(-1); return; }
   if (e.key === 'ArrowLeft' || e.key === ' ') { const n = pStep(1); if (n !== pIdx) { pDir = 'next'; pIdx = n; drawPresent(); } }
@@ -8805,6 +8805,12 @@ button.wheelb,button.dieb{cursor:pointer}
 .dieb i{width:36px;height:36px;border-radius:50%}.dieb i.on{background:#22323c}
 /* a phone lying on its side: the tools stand in the empty strip beside the slide, not on its title */
 @media(max-height:500px) and (orientation:landscape){.present .ptop{left:auto!important;right:10px;top:10px;bottom:10px;width:44px;flex-direction:column;align-items:center;gap:7px}.present .ptop .w.px{margin:0 0 6px}.present .ptop .dots{display:none!important}.present .ptop .pcount{margin:auto 0 0;font-size:12.5px;white-space:nowrap}}
+/* a deck's name shows in full, on two lines when it is long */
+.home .hs-track .dcard .gb b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;text-wrap:balance}
+@media(max-width:700px){.present .ptop:has(.pclean) .pcount{display:none!important}.present .ptop .w.pclean:not(.px){width:auto!important;padding:0 9px!important}}
+@media(max-height:500px) and (orientation:landscape){.present .ptop .w.pclean:not(.px){width:52px!important;padding:0!important;font-size:13px!important}.present .ptop{gap:5px}
+.pmenu{top:10px!important;bottom:auto!important;right:66px!important;left:auto!important;max-height:calc(100vh - 20px);overflow:auto;box-sizing:border-box}.pmenu button{min-height:0!important;height:40px!important;padding-block:4px!important}}
+@media(max-width:700px){.present .ptop:has(.pclean){gap:4px;left:8px;right:8px}}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
