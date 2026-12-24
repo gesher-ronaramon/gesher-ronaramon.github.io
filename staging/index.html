@@ -2728,7 +2728,7 @@ const hasFace=o=>!!(o&&(safeSrc(o.img)||o.emoji||(o.text&&String(o.text).trim())
 const hasVis=o=>!!(o&&(safeSrc(o.img)||o.emoji));
 const race=p=>Promise.race([Promise.resolve(p),new Promise((_,r)=>setTimeout(()=>r('timeout'),10000))]);
 
-const IC={folder:'M3 5h6l2.5 3H21v12H3z',smile:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01',home:'M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7',chat:'M4 3h16v13H9l-5 5V3M8 7h8M8 11h5',people:'M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',gamepad:'M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01',search:'M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',upload:'M12 16V3M7 8l5-5 5 5M4 16v5h16v-5',link:'M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2',back:'M9 5l7 7-7 7',x:'M6 6l12 12M18 6L6 18',play:'M8 5v14l11-7z',edit:'M4 20h4L19 9l-4-4L4 16v4z',more:'M5 12h.01M12 12h.01M19 12h.01',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3',snd:'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12',rst:'M3 12a9 9 0 103-6.7L3 8M3 3v5h5',shrink:'M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5',full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',up:'M6 15l6-6 6 6',dn:'M6 9l6 6 6-6',plus:'M12 5v14M5 12h14',chk:'M5 12l5 5 9-10',copy:'M8 8h12v12H8zM4 16V4h12',palette:'M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01',image:'M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01',shape:'M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',flag:'M5 21V4h11l-1.5 4L16 12H5',bmark:'M6 3h12v18l-6-4-6 4z',help:'M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01',level:'M4 20v-6M10 20V9M16 20V4',hand:'M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12',lines:'M4 6h16M4 12h10M4 18h7',dots:'M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01',desk:'M3 4h18v12H3zM8 20h8M12 16v4',tab:'M5 3h14v18H5zM11 18h2',phone:'M8 3h8v18H8zM11.5 18h1'};
+const IC={dl:'M12 3v12M7 10.5l5 5 5-5M4 18v3h16v-3',folder:'M3 5h6l2.5 3H21v12H3z',smile:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01',home:'M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7',chat:'M4 3h16v13H9l-5 5V3M8 7h8M8 11h5',people:'M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',gamepad:'M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01',search:'M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',upload:'M12 16V3M7 8l5-5 5 5M4 16v5h16v-5',link:'M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2',back:'M9 5l7 7-7 7',x:'M6 6l12 12M18 6L6 18',play:'M8 5v14l11-7z',edit:'M4 20h4L19 9l-4-4L4 16v4z',more:'M5 12h.01M12 12h.01M19 12h.01',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3',snd:'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12',rst:'M3 12a9 9 0 103-6.7L3 8M3 3v5h5',shrink:'M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5',full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',up:'M6 15l6-6 6 6',dn:'M6 9l6 6 6-6',plus:'M12 5v14M5 12h14',chk:'M5 12l5 5 9-10',copy:'M8 8h12v12H8zM4 16V4h12',palette:'M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01',image:'M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01',shape:'M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',flag:'M5 21V4h11l-1.5 4L16 12H5',bmark:'M6 3h12v18l-6-4-6 4z',help:'M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01',level:'M4 20v-6M10 20V9M16 20V4',hand:'M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12',lines:'M4 6h16M4 12h10M4 18h7',dots:'M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01',desk:'M3 4h18v12H3zM8 20h8M12 16v4',tab:'M5 3h14v18H5zM11 18h2',phone:'M8 3h8v18H8zM11.5 18h1'};
 const ic=(k,ex='')=>`<svg class="i" viewBox="0 0 24 24" ${k==='play'?'style="fill:currentColor"':''} ${k==='more'?'style="stroke-width:4.5"':''}><path d="${IC[k]}"/></svg>${ex}`;
 IC.mute='M4 10v4h4l5 4V6L8 10zM17 9l5 6M22 9l-5 6';
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
@@ -3243,7 +3243,7 @@ async function communityPrepareBoard(board,onProgress){
 function communitySelectShare(initial='game',initialScope='general'){
  if(!AUTH)return loginModal();if(!canCreate())return needAccess();let type=initial;
  const draw=()=>{const ownedGames=[...games.values()].filter(game=>game.kind!=='template'),boards=[['general','הלוח הכללי',{categories:generalView()}],...(META.students||[]).filter(name=>META.studentBoards?.[name]).map(name=>[name,'הלוח של '+name,META.studentBoards[name]])];
- modal(`<h3>שיתוף בקהילה</h3><p class="hint">שיתוף ציבורי בקהילת גשר. המקור שלכם נשאר ללא שינוי.</p><div class="community-share-types">${[['game','משחק'],['board','לוח תקשורת'],...(decksOpen()?[['deck','מצגת']]:[]),['file','קובץ']].map(([value,label])=>`<button class="${type===value?'on':''}" data-share-type="${value}" aria-pressed="${type===value}">${label}</button>`).join('')}</div>${type==='deck'?'<p>בוחרים את המצגת באזור המצגות, ושם גם כותבים לה שם ונושא.</p>':type==='game'?`<label class="fld"><span>איזה משחק לשתף?</span><select class="inp" id="share-game">${ownedGames.map(game=>`<option value="${esc(game.id)}">${esc(game.title||T[game.type].n)}</option>`).join('')}</select></label>${!ownedGames.length?'<p class="hint">עוד אין משחקים משלכם. אפשר ליצור משחק או לבחור סוג שיתוף אחר.</p>':''}`:type==='board'?`<label class="fld"><span>איזה לוח לשתף?</span><select class="inp" id="share-board">${boards.map(([value,label])=>`<option value="${esc(value)}" ${value===initialScope?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`:`<label class="fld"><span>בחירת קובץ מהמכשיר</span><input class="inp" id="share-file" type="file" accept=".pdf,.docx,.pptx,.xlsx,.txt,.csv,.zip,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mp3,.m4a"></label><p class="hint">קובצי לימוד, תמונות, סרטונים וקובצי קול — עד 20MB.</p>`}${type!=='game'&&type!=='deck'?`<label class="fld"><span>שם השיתוף</span><input class="inp" id="share-title" maxlength="100" placeholder="למשל, לוח לבקשת עזרה"></label><label class="fld"><span>נושא</span><select class="inp" id="share-topic"><option value="">בחירת נושא…</option>${[...TOPICS.map(topic=>[topic.id,topic.n]),['other','אחר']].map(([value,label])=>`<option value="${esc(value)}">${esc(label)}</option>`).join('')}</select></label><label class="fld"><span>תיאור קצר, לא חובה</span><input class="inp" id="share-description" maxlength="120"></label>`:''}<p class="hint" id="community-share-status" role="status"></p><progress id="community-share-progress" max="100" value="0" hidden style="width:100%"></progress><div class="row"><button class="btn g" data-share-publish ${type==='game'&&!ownedGames.length?'disabled':''}>${type==='game'?'המשך לשיתוף':type==='deck'?'לבחירת מצגת':'פרסום בקהילה'}</button><button class="btn w" data-close>ביטול</button></div>`,async e=>{
+ modal(`<h3>שיתוף בקהילה</h3><p class="hint">שיתוף ציבורי בקהילת גשר. המקור שלכם נשאר ללא שינוי.</p><div class="community-share-types">${[['game','משחק'],['board','לוח תקשורת'],...(decksOpen()?[['deck','מצגת']]:[]),['file','קובץ']].map(([value,label])=>`<button class="${type===value?'on':''}" data-share-type="${value}" aria-pressed="${type===value}">${label}</button>`).join('')}</div>${type==='deck'?'<p>בוחרים את המצגת באזור המצגות, ושם גם כותבים לה שם ונושא.</p>':type==='game'?`<label class="fld"><span>איזה משחק לשתף?</span><select class="inp" id="share-game">${ownedGames.map(game=>`<option value="${esc(game.id)}">${esc(game.title||T[game.type].n)}</option>`).join('')}</select></label>${!ownedGames.length?'<p class="hint">עוד אין משחקים משלכם. אפשר ליצור משחק או לבחור סוג שיתוף אחר.</p>':''}`:type==='board'?`<label class="fld"><span>איזה לוח לשתף?</span><select class="inp" id="share-board">${boards.map(([value,label])=>`<option value="${esc(value)}" ${value===initialScope?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`:`${filePick('share-file','.pdf,.docx,.pptx,.xlsx,.txt,.csv,.zip,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mp3,.m4a','בחירת קובץ מהמכשיר')}<p class="hint">קובצי לימוד, תמונות, סרטונים וקובצי קול — עד 20MB.</p>`}${type!=='game'&&type!=='deck'?`<label class="fld"><span>שם השיתוף</span><input class="inp" id="share-title" maxlength="100" placeholder="למשל, לוח לבקשת עזרה"></label><label class="fld"><span>נושא</span><select class="inp" id="share-topic"><option value="">בחירת נושא…</option>${[...TOPICS.map(topic=>[topic.id,topic.n]),['other','אחר']].map(([value,label])=>`<option value="${esc(value)}">${esc(label)}</option>`).join('')}</select></label><label class="fld"><span>תיאור קצר, לא חובה</span><input class="inp" id="share-description" maxlength="120"></label>`:''}<p class="hint" id="community-share-status" role="status"></p><progress id="community-share-progress" max="100" value="0" hidden style="width:100%"></progress><div class="row"><button class="btn g" data-share-publish ${type==='game'&&!ownedGames.length?'disabled':''}>${type==='game'?'המשך לשיתוף':type==='deck'?'לבחירת מצגת':'פרסום בקהילה'}</button><button class="btn w" data-close>ביטול</button></div>`,async e=>{
   const choice=e.target.closest('[data-share-type]');if(choice){type=choice.dataset.shareType;return draw()}
   const button=e.target.closest('[data-share-publish]');if(!button||button.disabled)return;
   if(type==='deck'){location.href='presentations/?share=1';return}
@@ -3363,10 +3363,10 @@ function refreshGate(){
  const nb=$('#gatebar');if(nb){const st=document.body.dataset.member;nb.hidden=!(st==='pending'||st==='blocked');nb.innerHTML=st==='pending'?'⏳ החשבון שלך ממתין לאישור. בינתיים אפשר לשחק בתבניות.':'החשבון הזה לא מאושר לשימוש באתר.'}}
 const accountOK=()=>!!(AUTH&&canCreate());
 function accountGateHTML(what){const pending=AUTH&&!canCreate();return `<div class="gate inline"><span class="gi">${pending?'⏳':'🔐'}</span><h3>${pending?'החשבון ממתין לאישור':'צריך להתחבר'}</h3><p>${pending?'אחרי האישור אפשר '+what+'.':'כדי '+what+' מתחברים עם חשבון Google.'}</p>${pending?'':`<button class="gbtn" data-li>${GLOGO}<span>התחברות עם Google</span></button>`}</div>`}
-function needAccount(what){if(accountOK())return false;modal(accountGateHTML(what),e=>{if(e.target.closest('[data-li]')){closeM();login(true)}});return true}
+function needAccount(what){if(accountOK())return false;if(!AUTH){loginModal('כדי '+what+' מתחברים עם חשבון Google');return true}modal(accountGateHTML(what),e=>{if(e.target.closest('[data-li]')){closeM();login(true)}});return true}
 function needAccess(){
  const st=window.FBX?(AUTH?(MEMBER||'pending'):'visitor'):'local';
- if(st==='visitor')return modal(`<div class="gate"><span class="gi">✨</span><h3>כדי ליצור משחקים צריך חשבון</h3><p>מתחברים עם Google, ואחרי שהחשבון מאושר אפשר ליצור, לשמור ולשתף משחקים.</p><button class="gbtn" data-li>${GLOGO}<span>התחברות / הרשמה עם Google</span></button><button class="btn w" data-close>אולי אחר כך</button></div>`,e=>{if(e.target.closest('[data-li]')){closeM();login(true)}});
+ if(st==='visitor')return loginModal('כדי ליצור משחקים צריך חשבון. אחרי שהחשבון מאושר אפשר ליצור, לשמור ולשתף.');
  if(st==='blocked')return modal(`<div class="gate"><span class="gi">🔒</span><h3>החשבון לא מאושר</h3><p>החשבון הזה לא אושר לשימוש באתר. לבירור אפשר לפנות למנהל האתר.</p><button class="btn w" data-close>הבנתי</button></div>`);
  modal(`<div class="gate"><span class="gi">⏳</span><h3>הבקשה שלך נשלחה</h3><p>מנהל האתר יאשר את החשבון בקרוב. אחרי האישור אפשר יהיה ליצור, לשמור ולשתף משחקים.<br>בינתיים אפשר לשחק בכל התבניות.</p><button class="btn g" data-close>מעולה</button></div>`)}
 /* admin page */
@@ -3402,7 +3402,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('#adm'))return;
 document.addEventListener('input',e=>{if(e.target.id==='admq'){ADM.q=e.target.value;const pos=e.target.selectionStart;drawAdmin();const i=$('#admq');i.focus();i.setSelectionRange(pos,pos)}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#admin'&&isAdmin())setTab('admin','top')});
 
-function backupModal(){modal(`<h3>גיבוי</h3><div class="bkc"><button class="bkb" data-bk><span>⬇️</span><b>גיבוי לקובץ</b><small>כל המשחקים בקובץ אחד</small></button><button class="bkb" data-im><span>⬆️</span><b>שחזור מקובץ</b><small>מחזירים משחקים מקובץ גיבוי</small></button></div>`,e=>{if(e.target.closest('[data-bk]')){closeM();backup()}if(e.target.closest('[data-im]')){closeM();importModal()}})}
+/* one file button, in Hebrew and in the site's look; the name of the chosen file replaces the text */
+const filePick=(id,accept,label)=>`<label class="fpk">${ic('upload')}<b data-fpk="${label}">${label}</b><input type="file" id="${id}" accept="${accept}"></label>`;
+document.addEventListener('change',e=>{const l=e.target.closest?.('.fpk');if(!l||e.target.type!=='file')return;const f=e.target.files[0],b=l.querySelector('b');b.textContent=f?f.name:b.dataset.fpk;l.classList.toggle('has',!!f)},true);
+function backupModal(){modal(`<h3>גיבוי</h3><div class="general-files"><button data-bk>${ic('dl')}<b>גיבוי לקובץ</b><small>כל המשחקים בקובץ אחד</small></button><button data-im>${ic('upload')}<b>שחזור מקובץ</b><small>מחזירים משחקים מקובץ גיבוי</small></button></div>`,e=>{if(e.target.closest('[data-bk]')){closeM();backup()}if(e.target.closest('[data-im]')){closeM();importModal()}})}
 async function sendFeedback(){const t=($('#fbtx').value||'').trim();if(t.length<3)return toast('כתבו כמה מילים');
  const doc={id:uid(),type:fbType,text:t.slice(0,3000),date:Date.now(),page:location.href.slice(0,200),ua:navigator.userAgent.slice(0,200)};
  const F=window.FBX,A=typeof AUTH!=='undefined'?AUTH:null;
@@ -3607,7 +3610,7 @@ async function cloudFree(src){
  for(const u of [base,v&&v.vid].filter(Boolean)){try{freed+=await window.FBX.st.delUrl(u)}catch(e){}}
  if(freed){META.bytes=Math.max(0,(META.bytes||0)-freed);metaPut()}
 }
-function askLink(cb,back){modal(`<h3>▶ סרטון מיוטיוב</h3><p class="hint">מעתיקים את הקישור מיוטיוב (גם סרטון "לא רשום" עובד) ומדביקים כאן. לא תופס מקום בכלל.</p><input class="inp" id="lnk" dir="ltr" placeholder="https://youtu.be/..."><div class="row"><button class="btn g" data-ok>הוספה</button><button class="btn w" data-bk>ביטול</button></div>`,e=>{if(e.target.closest('[data-ok]'))go();if(e.target.closest('[data-bk]'))back?back():closeM()});const go=()=>{const v=$('#lnk').value.trim();if(v)cb(v)};$('#lnk').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#lnk')&&$('#lnk').focus(),40)}
+function askLink(cb,back){modal(`<h3>סרטון מיוטיוב</h3><p class="hint">מעתיקים את הקישור מיוטיוב (גם סרטון "לא רשום" עובד) ומדביקים כאן. לא תופס מקום בכלל.</p><input class="inp" id="lnk" dir="ltr" placeholder="https://youtu.be/..."><div class="row"><button class="btn g" data-ok>הוספה</button><button class="btn w" data-bk>ביטול</button></div>`,e=>{if(e.target.closest('[data-ok]'))go();if(e.target.closest('[data-bk]'))back?back():closeM()});const go=()=>{const v=$('#lnk').value.trim();if(v)cb(v)};$('#lnk').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#lnk')&&$('#lnk').focus(),40)}
 function mediaBig(src){const v=videoOf(src);if(v&&v.yt)return`<iframe class="ytf" src="https://www.youtube-nocookie.com/embed/${v.yt}?rel=0&modestbranding=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;if(v&&v.vid)return`<video src="${esc(v.vid)}" poster="${esc(src.split('#')[0])}" controls playsinline></video>`;return`<img src="${esc(safeSrc(src))}" alt="">`}
 /* pressing twice on a stored file shows it large, over the window; closing goes back to the same place */
 let twiceId='',twiceAt=0;const pressedTwice=id=>{const now=Date.now(),yes=twiceId===id&&now-twiceAt<450;twiceId=yes?'':id;twiceAt=now;return yes};
@@ -3659,8 +3662,8 @@ function renderAcct(){
  if(ACST==='local'&&!AUTH)maybeWelcome();
 }
 function gbtn(label='המשך עם Google'){return`<button class="gbtn" data-li>${GLOGO}<span>${label}</span></button>`}
-function loginModal(){
- modal(`<div class="lgn"><div class="lgn-top"><span class="lgn-logo"><img class="lgmark" src="logo.svg" alt="" width="40" height="40"></span><h3>התחברות לגשר רונה רמון</h3><p>התחברו כדי לשמור את כל המשחקים והנתונים שלכם</p></div>
+function loginModal(why){why=typeof why==='string'?why:'התחברו כדי לשמור את כל המשחקים והנתונים שלכם';
+ modal(`<div class="lgn"><div class="lgn-top"><span class="lgn-logo"><img class="lgmark" src="logo.svg" alt="" width="40" height="40"></span><h3>התחברות לגשר רונה רמון</h3><p>${esc(why)}</p></div>
  ${gbtn()}<button class="lgn-skip" data-close>לא עכשיו</button></div>`,e=>{if(e.target.closest('[data-li]'))login(true)});
 }
 function maybeWelcome(){
@@ -4756,9 +4759,9 @@ function setGeneral(board,message){
  apply(board);toast(message,['ביטול',()=>{apply(before);toast('הלוח הכללי חזר למה שהיה')}]);
 }
 const freshGeneral=()=>({version:1,defaultsVersion:3,language:META.communicationBoard?.language||SLANG,categories:clone(AAC_DEFAULTS)});
-function generalBackupModal(){modal(`<h3>גיבוי הלוח הכללי</h3><p class="hint">באיזה סוג קובץ לשמור? הלוח עצמו לא משתנה.</p><div class="general-files">${[['json','קובץ גיבוי','ממנו אפשר לשחזר את הלוח כאן באתר','💾'],['obz','קובץ לתוכנות תקשורת אחרות','פורמט פתוח (OBZ), למשל ל־CoughDrop ול־Cboard','🔁'],['csv','טבלה','כל המילים והתרגומים, לאקסל או לגוגל שיטס','📊']].map(([k,t,d,icon])=>`<button data-general-file="${k}"><span aria-hidden="true">${icon}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div><div class="row"><button class="btn w" data-close>ביטול</button></div>`,e=>{const b=e.target.closest('[data-general-file]');if(b){closeM();exportGeneral(b.dataset.generalFile)}})}
+function generalBackupModal(){modal(`<h3>גיבוי הלוח הכללי</h3><p class="hint">באיזה סוג קובץ לשמור? הלוח עצמו לא משתנה.</p><div class="general-files">${[['json','קובץ גיבוי','ממנו אפשר לשחזר את הלוח כאן באתר','💾'],['obz','קובץ לתוכנות תקשורת אחרות','פורמט פתוח (OBZ), למשל ל־CoughDrop ול־Cboard','🔁'],['csv','טבלה','כל המילים והתרגומים, לאקסל או לגוגל שיטס','📊']].map(([k,t,d,icon])=>`<button data-general-file="${k}"><span aria-hidden="true">${icon}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>`,e=>{const b=e.target.closest('[data-general-file]');if(b){closeM();exportGeneral(b.dataset.generalFile)}})}
 function generalRestoreModal(){
- let found=null;modal(`<h3>שחזור הלוח הכללי</h3><p class="hint">בוחרים קובץ גיבוי של הלוח הכללי (סיומת json). הוא יחליף את הלוח שיש עכשיו. לוחות התלמידים לא משתנים.</p><label class="fld"><span>קובץ גיבוי</span><input class="inp" type="file" id="general-file" accept=".json,application/json"></label><p id="general-info" role="status"></p><div class="row"><button class="btn r" data-general-restore disabled>כן, להחליף את הלוח</button><button class="btn w" data-close>ביטול</button></div>`,e=>{
+ let found=null;modal(`<h3>שחזור הלוח הכללי</h3><p class="hint">בוחרים קובץ גיבוי של הלוח הכללי (סיומת json). הוא יחליף את הלוח שיש עכשיו. לוחות התלמידים לא משתנים.</p>${filePick('general-file','.json,application/json','בחירת קובץ גיבוי')}<p id="general-info" role="status"></p><div class="row"><button class="btn r" data-general-restore disabled>כן, להחליף את הלוח</button><button class="btn w" data-close>ביטול</button></div>`,e=>{
   if(!e.target.closest('[data-general-restore]')||!found)return;const list=found,was=aacScope;closeM();aacScope='general';
   const next=packGeneral(freshGeneral(),list);aacScope=was;setGeneral(next,'הלוח הכללי שוחזר מהגיבוי')});
  $('#general-file').onchange=async e=>{const file=e.target.files[0],info=$('#general-info'),go=$('[data-general-restore]');found=null;go.disabled=true;info.textContent='';if(!file)return;
@@ -4964,7 +4967,7 @@ function boardDisplayItems(category){if(!category.layout)return category.items;c
 function boardImportDialog(){
  if(needAccount('לייבא לוחות'))return;
  const scope=aacScope;let draft=null;
- modal(`<h3>ייבוא לוח קיים</h3><p class="hint">מוסיפים לוחות ללוח ${scope==='general'?'הכללי':'של '+esc(scope)}. הלוחות הקיימים נשארים.</p><label class="fld"><span>קובץ לוח או אוסף לוחות</span><input class="inp" id="board-import-file" type="file" accept=".ce,.c4v,.zip,.obf,.obz,.json"></label><div id="board-import-preview" role="status"></div><progress id="board-import-progress" aria-label="התקדמות ייבוא הלוח" hidden style="width:100%;accent-color:var(--b)"></progress><details class="media-filter"><summary>מאילו אפליקציות אפשר לייבא?</summary><p class="hint">קובצי OBF/OBZ, למשל מ־CoughDrop, Cboard, Board Builder, Sensory Boards, PiCom ו־SayBoard. TouchChat: בוחרים את קובץ הגיבוי (‎.ce, גם מגרסאות ישנות) שמייצאים מ־TouchChat או מ־ChatEditor. התמונות מתאימות לפי המילה ממאגר הסמלים החופשי ARASAAC (Gobierno de Aragón, רישיון CC BY-NC-SA). Grid ו־Proloquo2Go עדיין דורשים המרה נפרדת.</p><p class="hint">מילים, תמונות מקומיות וקישורים בין לוחות מועברים. הקלטות קול ופעולות מיוחדות אינן מועברות; העיצוב עשוי להשתנות.</p></details><div class="row"><button class="btn g" data-board-import-save disabled>הוספה ללוח</button><button class="btn w" data-close>ביטול</button></div>`,async e=>{
+ modal(`<h3>ייבוא לוח קיים</h3><p class="hint">מוסיפים לוחות ללוח ${scope==='general'?'הכללי':'של '+esc(scope)}. הלוחות הקיימים נשארים.</p>${filePick('board-import-file','.ce,.c4v,.zip,.obf,.obz,.json','בחירת קובץ לוח')}<div id="board-import-preview" role="status"></div><progress id="board-import-progress" aria-label="התקדמות ייבוא הלוח" hidden style="width:100%;accent-color:var(--b)"></progress><details class="media-filter"><summary>מאילו אפליקציות אפשר לייבא?</summary><p class="hint">קובצי OBF/OBZ, למשל מ־CoughDrop, Cboard, Board Builder, Sensory Boards, PiCom ו־SayBoard. TouchChat: בוחרים את קובץ הגיבוי (‎.ce, גם מגרסאות ישנות) שמייצאים מ־TouchChat או מ־ChatEditor. התמונות מתאימות לפי המילה ממאגר הסמלים החופשי ARASAAC (Gobierno de Aragón, רישיון CC BY-NC-SA). Grid ו־Proloquo2Go עדיין דורשים המרה נפרדת.</p><p class="hint">מילים, תמונות מקומיות וקישורים בין לוחות מועברים. הקלטות קול ופעולות מיוחדות אינן מועברות; העיצוב עשוי להשתנות.</p></details><div class="row"><button class="btn g" data-board-import-save disabled>הוספה ללוח</button><button class="btn w" data-close>ביטול</button></div>`,async e=>{
   const button=e.target.closest('[data-board-import-save]');if(!button||!draft||button.disabled)return;const owner=$('#modal .sheet');if(aacScope!==scope)return toast('הלוח הפעיל השתנה. פתחו את הייבוא מחדש.');button.disabled=true;const status=$('#board-import-preview'),input=$('#board-import-file'),progress=$('#board-import-progress');input.disabled=true;progress.hidden=false;progress.max=draft.buttons;progress.value=0;let prepared=0;const tick=p=>{progress.value=prepared+(p||0);status.textContent=`מכין כרטיסים: ${prepared} מתוך ${draft.buttons}`};tick();
   try{
    const categories=clone(draft.categories),imageCache=new Map();let missing=0;
@@ -5558,22 +5561,24 @@ $('#pcsv').onclick=()=>{
  saveFile('התקדמות.csv',csv);
 };
 function progressCleanup(){
- const state={student:$('#pstu').value||'',game:'',from:'',to:''};
+ const state={student:$('#pstu').value||'',game:'',when:'',from:'',to:''};
+ const WHEN=[['','כל התאריכים'],['today','רק מהיום'],['7','ישנות משבוע'],['30','ישנות מחודש'],['365','ישנות משנה'],['pick','תאריכים שאבחר']];
  const key=l=>l.gid||'legacy:'+l.type+':'+(l.title||'');
  const draw=()=>{
   const rows=[...logs.values()],students=[...new Set(rows.map(l=>l.student||'אורח'))],gameNames=new Map(rows.map(l=>[key(l),l.title||T[l.type]?.n||'משחק']));
-  modal(`<h3>ניקוי התקדמות</h3><p class="hint">בחרו אילו רשומות למחוק. המשחקים והתלמידים נשארים.</p><div class="progress-clean-fields"><label class="fld"><span>תלמיד</span><select class="inp" id="clean-student"><option value="">כל התלמידים</option>${students.map(n=>`<option value="${esc(n)}" ${state.student===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label><label class="fld"><span>משחק</span><select class="inp" id="clean-game"><option value="">כל המשחקים</option>${[...gameNames].map(([id,name])=>`<option value="${esc(id)}" ${state.game===id?'selected':''}>${esc(name)}</option>`).join('')}</select></label><div class="progress-clean-dates"><label class="fld"><span>מתאריך</span><input class="inp" id="clean-from" type="date" value="${state.from}"></label><label class="fld"><span>עד תאריך</span><input class="inp" id="clean-to" type="date" value="${state.to}"></label></div></div><p id="clean-count" class="snote" role="status"></p><div class="row"><button class="btn r" data-clean-review>המשך למחיקה</button><button class="btn w" data-close>ביטול</button></div>`,e=>{
+  modal(`<h3>ניקוי התקדמות</h3><p class="hint">בחרו אילו רשומות למחוק. המשחקים והתלמידים נשארים.</p><div class="progress-clean-fields"><label class="fld"><span>תלמיד</span><select class="inp" id="clean-student"><option value="">כל התלמידים</option>${students.map(n=>`<option value="${esc(n)}" ${state.student===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label><label class="fld"><span>משחק</span><select class="inp" id="clean-game"><option value="">כל המשחקים</option>${[...gameNames].map(([id,name])=>`<option value="${esc(id)}" ${state.game===id?'selected':''}>${esc(name)}</option>`).join('')}</select></label><label class="fld"><span>מתי</span><select class="inp" id="clean-when">${WHEN.map(([v,l])=>`<option value="${v}" ${state.when===v?'selected':''}>${l}</option>`).join('')}</select></label><div class="progress-clean-dates" ${state.when==='pick'?'':'hidden'}><label class="fld"><span>מתאריך</span><input class="inp" id="clean-from" type="date" value="${state.from}"></label><label class="fld"><span>עד תאריך</span><input class="inp" id="clean-to" type="date" value="${state.to}"></label></div></div><p id="clean-count" class="snote" role="status"></p><div class="row"><button class="btn r" data-clean-review>המשך למחיקה</button><button class="btn w" data-close>ביטול</button></div>`,e=>{
    if(!e.target.closest('[data-clean-review]'))return;
    const selected=matches();if(!selected.length)return;
-   modal(`<h3>למחוק ${selected.length} רשומות התקדמות?</h3><p class="hint">${esc([state.student||'כל התלמידים',state.game?gameNames.get(state.game):'כל המשחקים',state.from||state.to?'טווח התאריכים שבחרתם':'כל התאריכים'].join(' · '))}</p><p class="snote">לא ניתן לבטל את המחיקה.</p><div class="row"><button class="btn r" data-clean-confirm>מחיקת ${selected.length} רשומות</button><button class="btn w" data-close>חזרה</button></div><p id="clean-result" role="status"></p>`,async e=>{
+   modal(`<h3>למחוק ${selected.length} רשומות התקדמות?</h3><p class="hint">${esc([state.student||'כל התלמידים',state.game?gameNames.get(state.game):'כל המשחקים',WHEN.find(w=>w[0]===state.when)[1]].join(' · '))}</p><p class="snote">לא ניתן לבטל את המחיקה.</p><div class="row"><button class="btn r" data-clean-confirm>מחיקת ${selected.length} רשומות</button><button class="btn w" data-close>חזרה</button></div><p id="clean-result" role="status"></p>`,async e=>{
     const button=e.target.closest('[data-clean-confirm]');if(!button)return;button.disabled=true;button.textContent='מוחק…';
     const results=await Promise.allSettled(selected.map(async l=>{if(DB&&PRIV)await race(DB.doc(PRIV+'/lists/logs/'+l.id).delete());await L.del('log',l.id);logs.delete(l.id)}));
     const failed=results.filter(r=>r.status==='rejected').length;mDismiss=null;closeM();renderHome();toast(failed?'חלק מהרשומות לא נמחקו. נסו שוב עם חיבור לאינטרנט.':'נמחקו '+selected.length+' רשומות');
    });mDismiss=draw;
   });
-  const matches=()=>{if(state.from&&state.to&&state.from>state.to)return[];const start=state.from?new Date(state.from+'T00:00:00').getTime():-Infinity,end=state.to?new Date(state.to+'T23:59:59.999').getTime():Infinity;return [...logs.values()].filter(l=>(!state.student||(l.student||'אורח')===state.student)&&(!state.game||key(l)===state.game)&&l.date>=start&&l.date<=end)};
-  const update=()=>{state.student=$('#clean-student').value;state.game=$('#clean-game').value;state.from=$('#clean-from').value;state.to=$('#clean-to').value;const count=matches().length;$('#clean-count').textContent=state.from&&state.to&&state.from>state.to?'תאריך הסיום צריך להיות אחרי תאריך ההתחלה.':count+' רשומות נבחרו לניקוי';$('[data-clean-review]').disabled=!count};
-  for(const id of ['clean-student','clean-game','clean-from','clean-to'])$('#'+id).onchange=update;update();
+  const bad=()=>state.when==='pick'&&state.from&&state.to&&state.from>state.to;
+  const matches=()=>{if(bad())return[];let start=-Infinity,end=Infinity;if(state.when==='pick'){if(state.from)start=new Date(state.from+'T00:00:00').getTime();if(state.to)end=new Date(state.to+'T23:59:59.999').getTime()}else if(state.when==='today')start=new Date().setHours(0,0,0,0);else if(state.when)end=Date.now()-state.when*864e5;return [...logs.values()].filter(l=>(!state.student||(l.student||'אורח')===state.student)&&(!state.game||key(l)===state.game)&&l.date>=start&&l.date<=end)};
+  const update=()=>{state.student=$('#clean-student').value;state.game=$('#clean-game').value;state.when=$('#clean-when').value;$('.progress-clean-dates').hidden=state.when!=='pick';state.from=$('#clean-from').value;state.to=$('#clean-to').value;const count=matches().length;$('#clean-count').textContent=bad()?'תאריך הסיום צריך להיות אחרי תאריך ההתחלה.':count+' רשומות נבחרו לניקוי';$('[data-clean-review]').disabled=!count};
+  for(const id of ['clean-student','clean-game','clean-when','clean-from','clean-to'])$('#'+id).onchange=update;update();
  };draw();
 }
 $('#pclr').onclick=progressCleanup;
@@ -5724,7 +5729,7 @@ function moreMenu(g){
  modal(`<h3>${cardScroll(g.title||'משחק ללא שם')}</h3><div class="mlist game-action-list">
  ${NOCONV(g.type)?'':`<button class="btn w game-convert-action" data-m="conv">${ic('rst')}<span><b>אותו תוכן, משחק אחר</b><small>אותן תמונות ומילים, בדרך חדשה</small></span><span aria-hidden="true">${ic('back')}</span></button>`}
  ${tpl?`<button class="btn w" data-m="edit">${ic('edit')}עריכת התבנית</button>`:''}
- <button class="btn w" data-m="kiosk">${ic('upload')}שליחה לתלמידים</button><button class="btn w comm-only" data-m="comm">${ic('people')}${COMM.has(g.id)&&COMM.get(g.id).uid===(AUTH&&AUTH.uid)?'עדכון בקהילה':'שיתוף בקהילה'}</button>${FREEPLAY(g.type)?'':`<button class="btn w" data-m="print">${ic('desk')}הדפסה</button>`}<button class="btn w" data-m="dup">${ic('copy')}שכפול</button><button class="btn w" data-m="shortcut">${ic('plus')}קיצור דרך לגשר</button>
+ <button class="btn w" data-m="kiosk">${ic('upload')}שליחה לתלמידים</button><button class="btn w comm-only" data-m="comm">${ic('people')}${COMM.has(g.id)&&COMM.get(g.id).uid===(AUTH&&AUTH.uid)?'עדכון בקהילה':'שיתוף בקהילה'}</button>${FREEPLAY(g.type)?'':`<button class="btn w" data-m="print">${PRINT_IC}הדפסה</button>`}<button class="btn w" data-m="dup">${ic('copy')}שכפול</button><button class="btn w" data-m="shortcut">${ic('plus')}קיצור דרך לגשר</button>
  <details class="setting-details game-action-extra"><summary>עוד אפשרויות</summary>${tpl?'':'<button class="btn w" data-m="tpl">שמירה כתבנית</button>'}${OWNER?`<button class="btn w" data-m="pub">${g.pub?'הסרה מהספרייה המשותפת':'שיתוף בספרייה המשותפת'}</button>`:''}<button class="btn w" data-m="exp">ייצוא לגיבוי</button></details><button class="btn w" data-m="del" style="color:var(--r)">${ic('del')}מחיקת המשחק</button></div>`,e=>{
   const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;closeM();
   if(m==='shortcut')pinGame(g);
@@ -5761,7 +5766,7 @@ async function exportPlayer(g){
  toast('מכין קובץ…');
  const gi=await inlineImgs(g);gi.lockExit=false;
  const ok=await saveFile(fname(g.title)+'.html',playerHTML(gi));
- if(ok)modal(`<h3>הקובץ מוכן</h3><p>שלחו את הקובץ לתלמידים או להורים (בווטסאפ, במייל או בכונן). פותחים אותו בכל דפדפן, גם בלי אינטרנט ובלי חשבון. המשחק נפתח ישר במסך המשחק.</p><div class="row"><button class="btn" data-close>הבנתי</button></div>`);
+ if(ok)modal(`<h3>הקובץ מוכן</h3><p>שלחו את הקובץ לתלמידים או להורים (בווטסאפ, במייל או בכונן). פותחים אותו בכל דפדפן, גם בלי אינטרנט ובלי חשבון. המשחק נפתח ישר במסך המשחק.</p><div class="row"><button class="btn g" data-close>הבנתי</button></div>`);
 }
 async function importText(txt){
  let o;try{o=JSON.parse(txt)}catch(e){return toast('הקובץ לא נקרא')}
@@ -5772,7 +5777,7 @@ async function importText(txt){
   persist(g);n++}
  renderHome();toast(n?`יובאו ${n} משחקים`:'לא נמצאו משחקים בקובץ');
 }
-function importModal(){modal(`<h3>ייבוא משחקים</h3><p class="hint">בחרו קובץ גיבוי של גשר (‎.json), או הדביקו את התוכן שלו.</p><div class="row" style="margin:0 0 10px"><button class="btn g" data-file>בחירת קובץ</button></div><textarea class="inp" id="impt" rows="4" placeholder="או הדביקו כאן"></textarea><div class="row"><button class="btn" data-paste>ייבוא מהטקסט</button><button class="btn w" data-close>ביטול</button></div>`,e=>{
+function importModal(){modal(`<h3>ייבוא משחקים</h3><p class="hint">בוחרים קובץ גיבוי שנשמר מגשר. המשחקים שכבר יש לכם נשארים.</p><button class="fpk" data-file>${ic('upload')}<b>בחירת קובץ גיבוי</b></button><details class="setting-details imp-paste"><summary>הדבקת תוכן הקובץ</summary><textarea class="inp" id="impt" rows="4" aria-label="תוכן קובץ הגיבוי"></textarea><div class="row"><button class="btn g" data-paste>ייבוא</button></div></details>`,e=>{
  if(e.target.closest('[data-file]'))$('#fjson').click();
  if(e.target.closest('[data-paste]')){const v=$('#impt').value;closeM();importText(v)}
 })}
@@ -6618,11 +6623,11 @@ function quickCreate(){
  const topics=()=>[...Object.keys(LIBSRC),...mFolders().filter(f=>[...MEDIA.values()].some(m=>(m.folder||'כללי')===f)).map(f=>'📁 '+f)];
  const draw=()=>{
   const ready=st.type&&st.t1&&(!two()||st.t2);
-  modal(`<div class="mhead"><h3>⚡ משחק מהיר</h3><span class="hint" style="margin:0">3 לחיצות ומשחקים</span></div>
+  modal(`<h3>משחק מהיר</h3>
   <div class="qstep"><b><span class="qn ${st.type?'ok':''}">1</span>איזה משחק?</b><div class="qtypes">${QTYPES.map(k=>`<button class="qt2 ${st.type===k?'on':''}" data-qt="${k}" style="--c:${T[k].c}"><span class="qa">${ART[k]}</span>${T[k].n}</button>`).join('')}</div></div>
   ${st.type?`<div class="qstep"><b><span class="qn ${st.t1?'ok':''}">2</span>${two()?(st.type==='sort'?'שתי קבוצות למיון':st.type==='odd'?'מה שייך, וממה יבוא היוצא דופן?':'מה מחפשים, ומה יהיה מסביב?'):'על מה?'}</b><div class="fold">${topics().map(t=>`<button class="chip ${st.t1===t?'on':''}" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}</div>${two()&&st.t1?`<span class="hint" style="display:block;margin:8px 0 4px">${st.type==='sort'?'והקבוצה השנייה:':'ומה יהיה מסביב (מסיחים):'}</span><div class="fold">${topics().filter(t=>t!==st.t1).map(t=>`<button class="chip ${st.t2===t?'on':''}" data-q2="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div>`:''}
   ${st.type&&st.t1?`<div class="qstep"><b><span class="qn ok">3</span>כמה ${st.type==='memory'?'זוגות':'פריטים'}?</b><div class="chips">${[4,6,8,10].map(v=>`<button class="chip ${st.n===v?'on':''}" data-qn="${v}">${v}</button>`).join('')}</div></div>`:''}
-  <div class="row"><button class="btn g go2" data-qgo ${ready?'':'disabled'}>${ic('play')}לשחק עכשיו</button><button class="btn w" data-qed ${ready?'':'disabled'}>${ic('edit')}לבדוק ולערוך קודם</button><span style="flex:1"></span><button class="btn w" data-close>ביטול</button></div>`,e=>{
+  <div class="row"><button class="btn g go2" data-qgo ${ready?'':'disabled'}>${ic('play')}לשחק עכשיו</button><button class="btn w" data-qed ${ready?'':'disabled'}>${ic('edit')}לבדוק ולערוך קודם</button></div>`,e=>{
    const t=e.target.closest('[data-qt]');if(t){st.type=t.dataset.qt;if(!two())st.t2='';return draw()}
    const a=e.target.closest('[data-q1]');if(a){st.t1=a.dataset.q1;if(st.t2===st.t1)st.t2='';return draw()}
    const b=e.target.closest('[data-q2]');if(b){st.t2=b.dataset.q2;return draw()}
@@ -6653,7 +6658,7 @@ function baseOf(g){
 function convertModal(g){
  const base=baseOf(g).filter(b=>b.e||b.img||b.n);
  const ok=QTYPES.filter(t=>t!==g.type&&!problem(buildGame(t,base,{t1:'',t2:''})));
- modal(`<h3>אותו תוכן, משחק אחר</h3><p class="hint">התמונות והמילים של "${esc(g.title||T[g.type].n)}" יהפכו למשחק חדש. המשחק המקורי לא משתנה.</p><div class="qtypes">${ok.map(k=>`<button class="qt2" data-cv="${k}" style="--c:${T[k].c}"><span class="qa">${ART[k]}</span>${T[k].n}</button>`).join('')||'<p class="hint">אין מספיק תוכן כדי להפוך למשחק אחר.</p>'}</div><div class="row"><span style="flex:1"></span><button class="btn w" data-close>ביטול</button></div>`,e=>{
+ modal(`<h3>אותו תוכן, משחק אחר</h3><p class="hint">התמונות והמילים של "${esc(g.title||T[g.type].n)}" יהפכו למשחק חדש. המשחק המקורי לא משתנה.</p><div class="qtypes">${ok.map(k=>`<button class="qt2" data-cv="${k}" style="--c:${T[k].c}"><span class="qa">${ART[k]}</span>${T[k].n}</button>`).join('')||'<p class="hint">אין מספיק תוכן כדי להפוך למשחק אחר.</p>'}</div>`,e=>{
   const c=e.target.closest('[data-cv]');if(!c)return;const t=c.dataset.cv;
   const cols=g.cols||[];const ng=buildGame(t,base,{title:`${g.title||T[g.type].n} (${T[t].n})`,t1:(cols[0]||{}).title||g.title,t2:(cols[1]||{}).title||''});
   ng.theme=g.theme;ng.folder=g.folder;persist(ng);closeM();toast(`נוצר משחק ${T[t].n}`);edit(games.get(ng.id),true);
@@ -6667,40 +6672,39 @@ const PRINT_WS={spot:1,whatif:1,match:1,shadow:1,quiz:1,tf:1,count:1,spell:1,clo
 function printModal(g){
  const worksheet=PRINT_WS[g.type]!==undefined&&!['memory','flash'].includes(g.type);
  const cardsAllowed=!['math','more','spot','whatif'].includes(g.type);
- let mode=worksheet?'ws':'cards',per=3,txt=g.type!=='match',format='html',revision=0,ready=null;
+ let mode=worksheet?'ws':'cards',per=3,txt=g.type!=='match',files=false,revision=0,ready=null;
  const cache=new Map();
  const game=clone(g);
  const draw=()=>{
   const version=++revision;ready=null;
-  modal(`<h3>הדפסה וקובץ לעריכה</h3>
+  modal(`<h3>הדפסה</h3>
    <div class="print-options">${mode==='cards'&&g.type==='match'?'<p class="print-note">כולל דף כרטיסי תמונות ודף כרטיסי מילים נפרד, להתאמה ולגזירה.</p>':''}
    ${worksheet&&cardsAllowed?`<div class="chips"><button class="chip ${mode==='ws'?'on':''}" data-pm="ws" aria-pressed="${mode==='ws'}">דף עבודה</button><button class="chip ${mode==='cards'?'on':''}" data-pm="cards" aria-pressed="${mode==='cards'}">כרטיסים לגזירה</button></div>`:''}
    ${mode==='cards'&&g.type!=='puzzle'?`<div class="print-size-options"><span>גודל הכרטיסים</span><div class="chips">${[[2,'גדולים · 2 בשורה'],[3,'בינוניים · 3'],[4,'קטנים · 4']].map(([v,label])=>`<button class="chip ${per===v?'on':''}" data-pp="${v}" aria-pressed="${per===v}">${label}</button>`).join('')}</div></div>
    <label class="tg"><input type="checkbox" id="ptxt" ${txt?'checked':''}><i></i>מילים מתחת לתמונות</label>`:''}
    </div>
    <div class="print-preview" aria-busy="true"><p class="print-loading" role="status">מכין תצוגה…</p><div class="print-paper"><iframe id="print-frame" title="תצוגה מקדימה של הדפים" sandbox="allow-same-origin allow-modals"></iframe></div></div>
-   <p class="print-note">להדפסה או לשמירה כ־PDF, לחצו על ״הדפסה״ ובחרו יעד בחלון הדפדפן.</p>
-   <div class="print-export"><label for="print-format">שמירת קובץ <select class="inp" id="print-format"><option value="html" ${format==='html'?'selected':''}>דף להדפסה · HTML</option><option value="docx" ${format==='docx'?'selected':''}>מסמך Word לעריכה · DOCX</option></select></label><button class="btn w" data-print-save disabled>שמירה</button><button class="btn g" data-pgo disabled>${ic('print' in IC?'print':'desk')}הדפסה</button></div>
-   <p class="print-note" id="word-note" ${format==='docx'?'':'hidden'}>ב־Word אפשר לערוך את המילים, התמונות והטבלאות. העימוד עשוי להשתנות לפי הגופן והמכשיר.</p>`,async e=>{
+   <div class="print-files general-files" ${files?'':'hidden'}><button data-print-save="docx" disabled>${ic('edit')}<b>מסמך Word</b><small>אפשר לערוך בו מילים, תמונות וטבלאות</small></button><button data-print-save="html" disabled>${ic('copy')}<b>דף מוכן להדפסה</b><small>נפתח בכל דפדפן, גם בלי אינטרנט</small></button><button data-pgo disabled>${PRINT_IC}<b>PDF</b><small>בחלון שנפתח בוחרים PDF במקום מדפסת</small></button></div>
+   <div class="print-export"><button class="btn g" data-pgo disabled>${PRINT_IC}הדפסה</button><button class="btn w" data-print-files aria-expanded="${files}">${ic('dl')}שמירה כקובץ</button></div>`,async e=>{
     const pm=e.target.closest('[data-pm]');if(pm){mode=pm.dataset.pm;return draw()}
     const pp=e.target.closest('[data-pp]');if(pp){per=+pp.dataset.pp;return draw()}
-    if(e.target.closest('[data-pgo]')&&ready&&format!=='docx'){
+    const pf=e.target.closest('[data-print-files]');if(pf){files=!files;pf.setAttribute('aria-expanded',files);$('.print-files').hidden=!files;return}
+    if(e.target.closest('[data-pgo]')&&ready){
      const target=$('#print-frame')?.contentWindow;if(target){target.focus();target.print()}return;
     }
-    const save=e.target.closest('[data-print-save]')||(format==='docx'?e.target.closest('[data-pgo]'):null);
+    const save=e.target.closest('[data-print-save]');
     if(save&&ready){
      const result=ready;save.disabled=true;
      try{
-      if(format==='docx')await saveFile(fname(result.title)+'.docx',await printWord(result.html));
+      if(save.dataset.printSave==='docx')await saveFile(fname(result.title)+'.docx',await printWord(result.html));
       else await saveFile(fname(result.title+' להדפסה')+'.html',result.html);
      }catch(error){toast('לא הצלחנו להכין את הקובץ. אפשר לנסות שוב.')}
      finally{if(save.isConnected)save.disabled=false}
     }
    });
   const sheet=$('#modal .sheet');sheet.classList.add('print-sheet');
-  const words=$('#ptxt'),output=$('#print-format');
+  const words=$('#ptxt');
   words?.addEventListener('change',()=>{txt=words.checked;draw()});
-  const formatUI=()=>{const word=format==='docx';$('#word-note').hidden=!word;$('[data-print-save]').hidden=word;$('[data-pgo]').innerHTML=ic(word?'upload':'desk')+(word?'שמירה':'הדפסה')};output.addEventListener('change',()=>{format=output.value;formatUI()});formatUI();
   const key=[mode,per,txt].join('|');
   if(!cache.has(key))cache.set(key,buildPrint(game,mode,per,txt));
   cache.get(key).then(result=>{
@@ -7277,8 +7281,8 @@ function runGame(g,st){
  show(0);
 }
 let SAVEASK=null;
-function ownOpen(g){if(!g)return;modal(`<h3>${esc(g.title||'משחק')}</h3><p class="hint">מה תרצו לעשות?</p><div class="copick"><button class="btn g" data-cp="play"><span aria-hidden="true">▶</span> לשחק עכשיו</button><button class="btn w" data-cp="edit"><span aria-hidden="true">⚙️</span> להגדרות המשחק</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='play')play(g,'home');else edit(g)})}
-function chooseOpen(src,comm){modal(`<h3>${esc(src.title||'משחק')}</h3><p class="hint">${!comm&&tplLevel&&HTAB==='tpl'?`המשחק ייפתח ברמת קושי: <b>${DLV[tplLevel]}</b>`:'מה תרצו לעשות?'}</p><div class="copick"><button class="btn g" data-cp="play"><span aria-hidden="true">▶</span> לשחק עכשיו</button><button class="btn w" data-cp="edit"><span aria-hidden="true">⚙️</span> להגדרות המשחק</button></div><div class="row"><button class="btn w" data-close>ביטול</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='edit'){const m=$('#modal');m.classList.add('inst');setTimeout(()=>m.classList.remove('inst'),500)}if(b.dataset.cp==='play'){setTimeout(()=>{SAVEASK=src;play(src,'home')},260);return}
+function ownOpen(g){if(!g)return;modal(`<h3>${esc(g.title||'משחק')}</h3><p class="hint">מה תרצו לעשות?</p><div class="copick"><button class="btn g" data-cp="play">${ic('play')}לשחק עכשיו</button><button class="btn w" data-cp="edit">${ic('edit')}להגדרות המשחק</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='play')play(g,'home');else edit(g)})}
+function chooseOpen(src,comm){modal(`<h3>${esc(src.title||'משחק')}</h3><p class="hint">${!comm&&tplLevel&&HTAB==='tpl'?`המשחק ייפתח ברמת קושי: <b>${DLV[tplLevel]}</b>`:'מה תרצו לעשות?'}</p><div class="copick"><button class="btn g" data-cp="play">${ic('play')}לשחק עכשיו</button><button class="btn w" data-cp="edit">${ic('edit')}להגדרות המשחק</button></div><div class="row"><button class="btn w" data-close>ביטול</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='edit'){const m=$('#modal');m.classList.add('inst');setTimeout(()=>m.classList.remove('inst'),500)}if(b.dataset.cp==='play'){setTimeout(()=>{SAVEASK=src;play(src,'home')},260);return}
  const c=copyOf(src,'game');if(comm)['uid','author','ccat','cdesc','cdate','cupd'].forEach(k=>delete c[k]);persist(c);edit(games.get(c.id),true)})}
 function askSave(src){if(!src||!canCreate())return;askName('לשמור במשחקים שלי? בחרו שם',src.title||'',v=>{const c=copyOf(src,'game');['uid','author','ccat','cdesc','cdate','cupd'].forEach(k=>delete c[k]);c.title=v;persist(c);closeM();toast('נשמר במשחקים שלי');try{renderHome()}catch(e){}})}
 function exitPlay(){
@@ -9663,6 +9667,22 @@ html body .settings-links button[data-general]{background:var(--card);border:2px
 html body .settings-links button[data-general]:hover{border-color:var(--b)}
 html body .settings-links button[data-general]:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 html body .settings-links button[data-general="reset"]{border-color:#f3b6b6;box-shadow:0 3px 0 #f3b6b6;margin-top:8px}
+
+/* small windows: one file button in the site's look, choices as rows, saving a file opens only when asked */
+html body .fpk{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;margin:12px 0;padding:12px 16px;border:2px dashed #9fcbe2;border-radius:16px;background:#f2f9fd;color:var(--bd);cursor:pointer;font-size:var(--fs-body,16px)}
+html body .fpk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+html body .fpk b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .fpk .i{width:24px;height:24px;flex:none}
+html body .fpk.has{border-style:solid;border-color:var(--g);background:#f2fbe9;color:#3d7a08}
+html body .fpk:hover{background:#e6f4fb}html body .fpk:focus-visible,html body .fpk:has(input:focus-visible){outline:3px solid var(--b);outline-offset:3px}
+html body #modal .general-files button>.i{width:26px;height:26px;color:var(--bd);grid-row:1/3}
+html body #modal .general-files [hidden],html body #modal .print-files[hidden],html body #modal .progress-clean-dates[hidden]{display:none}
+html body #modal .imp-paste{margin-top:6px}html body #modal .imp-paste textarea{width:100%;margin:8px 0}
+html body #modal .print-export{padding-top:12px}html body #modal .print-files{flex-shrink:0;margin:12px 0 0;grid-template-columns:repeat(3,1fr)}
+html body #workspace-upload-status:empty,html body #general-info:empty,html body #clean-result:empty{display:none}
+html body #modal .copick .btn .i{margin-inline-end:8px}
+@media (max-width:700px){html body #modal .print-files{grid-template-columns:1fr;gap:8px}html body #modal .print-files button{padding:9px 14px}
+html body #modal .qtypes{grid-template-columns:repeat(3,1fr);gap:8px}html body #modal .print-export>.btn{flex:1 1 0;justify-content:center;padding-inline:8px}
+html body #modal .sheet:has(.qstep) .row .btn{flex:1 1 100%;justify-content:center}}
 </style>
 </body>
 </html>
