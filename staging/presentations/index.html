@@ -3617,8 +3617,6 @@ function placeBar(){
 let panelAnim = false, lastSlideId = null;
 const PNEXT = {
   layout:  ['plus', '\u05db\u05e9\u05d4\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea \u05d4\u05d6\u05d0\u05ea \u05de\u05d5\u05db\u05e0\u05d4', '\u05dc\u05d4\u05d5\u05e1\u05d9\u05e3 \u05e9\u05e7\u05d5\u05e4\u05d9\u05ea', () => openCatalogue()],
-  design:  ['play', '\u05db\u05d3\u05d0\u05d9 \u05dc\u05e8\u05d0\u05d5\u05ea \u05d0\u05d9\u05da \u05d6\u05d4 \u05e0\u05e8\u05d0\u05d4 \u05d2\u05d3\u05d5\u05dc', '\u05dc\u05d4\u05e6\u05d9\u05d2 \u05e2\u05db\u05e9\u05d9\u05d5', () => { present = true; pIdx = cur; drawPresent(); }],
-  add:     ['cursor', '\u05db\u05dc \u05d3\u05d1\u05e8 \u05e9\u05de\u05d5\u05e1\u05d9\u05e4\u05d9\u05dd \u05d0\u05e4\u05e9\u05e8 \u05dc\u05d2\u05e8\u05d5\u05e8 \u05dc\u05db\u05dc \u05de\u05e7\u05d5\u05dd', '', null],
   action:  ['cursor', '\u05d1\u05d5\u05d7\u05e8\u05d9\u05dd \u05db\u05e4\u05ea\u05d5\u05e8 \u05d0\u05d5 \u05ea\u05de\u05d5\u05e0\u05d4 \u05d1\u05e9\u05e7\u05d5\u05e4\u05d9\u05ea, \u05d5\u05d0\u05d6 \u05d1\u05d5\u05d7\u05e8\u05d9\u05dd \u05de\u05d4 \u05d9\u05e7\u05e8\u05d4', '', null]
 };
 function panelNext(p){
@@ -3750,10 +3748,10 @@ function panelElRaw(){
     const em = document.createElement('div');
     em.innerHTML = '<div style="font-size:13.5px;font-weight:800;margin:14px 0 7px">תמונות מהירות</div>';
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
+    row.style.cssText = 'display:grid;grid-template-columns:repeat(4,44px);gap:8px';
     ['🧼','👐','🚰','🍎','🥕','🎒','📚','☀️','🌧️','🎉','⭐','😀','😴','🧺','🎲','🔔'].forEach(e => {
       const b = document.createElement('button'); b.className = 'b';
-      b.style.cssText = 'width:42px;height:42px;font-size:21px;display:grid;place-items:center';
+      b.style.cssText = 'width:44px;height:44px;font-size:21px;display:grid;place-items:center';
       b.textContent = e; b.onclick = () => add('sticker', { text:e, size:30 }); row.appendChild(b); });
     em.appendChild(row); p.appendChild(em);
   }
@@ -8551,6 +8549,9 @@ body.pwide .panel{width:480px}
 @media(min-width:701px){.wz-parts:has(>:nth-child(3n+1):nth-child(even):last-child){grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin-inline:auto}}
 /* no orphan picture choice: four choices sit two and two */
 .panel .vispick.v3:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}
+/* no orphan background: when three columns would leave one tile alone, the first tile ("like the deck") takes a row of its own */
+.panel .themes:has(>.th:nth-child(3n+1):last-child)>.th:first-child{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:10px;text-align:start}
+.panel .themes:has(>.th:nth-child(3n+1):last-child)>.th:first-child i{width:31%;flex:none}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
