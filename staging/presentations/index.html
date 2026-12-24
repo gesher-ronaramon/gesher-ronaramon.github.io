@@ -8552,6 +8552,11 @@ body.pwide .panel{width:480px}
 /* no orphan background: when three columns would leave one tile alone, the first tile ("like the deck") takes a row of its own */
 .panel .themes:has(>.th:nth-child(3n+1):last-child)>.th:first-child{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:10px;text-align:start}
 .panel .themes:has(>.th:nth-child(3n+1):last-child)>.th:first-child i{width:31%;flex:none}
+/* no orphan choice: five time chips sit three and two, eight numbers four and four */
+.panel .seg:has(>button:nth-child(5):last-child) button{flex:1 0 30%}
+.numpick:has(>button:nth-child(8):last-child){display:grid;grid-template-columns:repeat(4,44px);gap:8px 12px}
+/* phone editor: the "?" sat on top of the fields, so it waits small beside the slide number */
+@media(max-width:700px){body:has(#saveb) .site-feedback{top:78px!important;bottom:auto!important;left:10px;right:auto;width:40px;height:40px;font-size:22px;animation:none;box-shadow:0 3px 0 #2a52b8}body:has(#saveb) .fb-tip{display:none!important}}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
