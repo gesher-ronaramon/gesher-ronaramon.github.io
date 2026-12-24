@@ -536,7 +536,7 @@ button{font:inherit;color:inherit}
 .slogo img{width:40px;height:40px}
 .slogo small{font-size:.62em;font-weight:700;opacity:.65;margin-inline-start:6px}
 .snav{display:flex;gap:4px;justify-self:center}
-.snav a{display:flex;align-items:center;gap:7px;min-height:44px;padding:10px 16px;border-radius:12px;color:#66808e;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;transition:background .18s,color .18s}
+.snav a{display:flex;align-items:center;gap:7px;min-height:44px;padding:10px 16px;border-radius:12px;color:#55707e;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;transition:background .18s,color .18s}
 .snav a svg{width:24px;height:24px;transition:transform .2s}
 .snav a:hover{background:#f0f6fa}.snav a:hover svg{transform:translateY(-2px)}
 .snav a.on{background:#e7f4fc;color:#146c96;font-weight:800}
@@ -894,7 +894,7 @@ button{font:inherit;color:inherit}
 .shead .slogo img{width:40px;height:40px;flex:none}
 .shead .slogo small{font-size:13.64px;font-weight:700;color:#2f3a40;opacity:1;margin:0}
 .shead .snav{display:flex;gap:4px;justify-self:center}
-.shead .snav a{display:flex;align-items:center;gap:8px;height:45px;min-height:0;padding:10px 14px;box-sizing:border-box;border-radius:12px;color:#66808e;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;background:transparent;transition:background .18s,color .18s}
+.shead .snav a{display:flex;align-items:center;gap:8px;height:45px;min-height:0;padding:10px 14px;box-sizing:border-box;border-radius:12px;color:#55707e;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;background:transparent;transition:background .18s,color .18s}
 .shead .snav a:hover{background:#f2f7fa;color:#3f5a68}
 .shead .snav a.on{background:#e7f4fc;color:#146c96;font-weight:600}
 .shead .site-nav-icon{display:grid;width:25px;height:25px}
@@ -1265,6 +1265,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <div class="app" id="app"></div>
 <script src="../site-menu.js"></script>
 <script src="../a11y.js"></script>
+<script src="../legal.js"></script>
 <script>
 /* ============================= icons ============================= */
 const IC = {
@@ -2361,6 +2362,13 @@ function say(t, asked){
   if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); });
   else sayWeb(spoken);
 }
+/* a pupil's name is read by the voice of the device. Only where there is no Hebrew voice does its first word go to the cloud voice */
+function sayName(n){
+  const t = sayClean(n); if (!t) return;
+  if (!SAY_CLOUD || !sayVoice()) return say(t.split(' ')[0]);
+  HKIT.caption(t); if (present && pMuted() || vOff()) return;
+  hushSay(); sayWeb(sayFix(t));
+}
 const isOff = () => navigator.onLine === false;
 function toast(t, act){ /* announced to a screen reader too */
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
@@ -2824,7 +2832,7 @@ function popMenu(btn, list){
 }
 function deckCard(d, i){
   const c = document.createElement('article'); c.className = 'dcard';
-  c.tabIndex = 0; c.setAttribute('role', 'button');
+  c.tabIndex = 0; c.setAttribute('role', 'group');
   c.setAttribute('aria-label', 'פתיחת המצגת ' + d.name + ', ' + d.slides.length + ' שקופיות');
   c.style.animationDelay = (i * 35) + 'ms';
   c.onkeydown = e => { if (e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDeck(d); } };
@@ -2865,7 +2873,7 @@ function tplCard(t, ti){
   b.style.setProperty('--c', TPLC[t.th] || '#1cb0f6');
   b.style.animationDelay = (ti * 45) + 'ms';
   b.setAttribute('aria-label', 'תבנית ' + t.n + ', ' + slides.length + ' שקופיות. פתיחת תצוגה מקדימה');
-  const fan = document.createElement('span'); fan.className = 'fan';
+  const fan = document.createElement('span'); fan.className = 'fan'; fan.inert = true;
   [[slides[2] || slides[1], 's0'], [slides[1] || slides[0], 's1'], [slides[0], 's2']].forEach(([sl, cls]) => {
     const box = document.createElement('span'); box.className = 's ' + cls; fan.appendChild(box); miniInto(box, sl, t.th); });
   const cnt = document.createElement('span'); cnt.className = 'cnt'; cnt.textContent = slides.length + ' שקופיות'; fan.appendChild(cnt);
@@ -4197,7 +4205,7 @@ function commAsTpl(c){
 }
 function commCardEl(c, i){
   const t = commAsTpl(c), mine = window.CU && c.uid === window.CU.uid;
-  const card = document.createElement('article'); card.className = 'dcard ccard'; card.tabIndex = 0; card.setAttribute('role', 'button');
+  const card = document.createElement('article'); card.className = 'dcard ccard'; card.tabIndex = 0; card.setAttribute('role', 'group');
   card.style.animationDelay = (i * 35) + 'ms'; card.setAttribute('aria-label', 'מצגת מהקהילה: ' + t.n);
   const slides = t.mk(); const pv = document.createElement('div'); pv.className = 'pv';
   pv.innerHTML = '<div class="gov"><span>' + slides.length + ' שקופיות</span><span class="sp"></span></div>'; card.appendChild(pv);
@@ -4209,6 +4217,11 @@ function commCardEl(c, i){
     x.onclick = e => { e.stopPropagation(); confirmBox({ title:'להסיר את "' + t.n + '" מהקהילה?', text:'המצגת שלכם נשארת אצלכם. מורים שכבר שמרו עותק ישמרו אותו.', yes:'להסיר',
       ok:async () => { try { await FBX.db.doc('community/' + c.id).delete(); COMMD = COMMD.filter(z => z !== c); draw(); toast('הוסר מהקהילה'); } catch (er) { toast('ההסרה לא הצליחה. נסו שוב'); } } }); };
     acts.appendChild(x); }
+  else if (window.SiteLegal) { const acts = document.createElement('div'); acts.className = 'dacts'; pv.appendChild(acts);
+    const f = document.createElement('button'); f.title = 'דיווח על תוכן'; f.setAttribute('aria-label', 'דיווח על ' + t.n);
+    f.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h13l-3 4.5L18 13H5"/></svg>';
+    f.onclick = e => { e.stopPropagation(); SiteLegal.report({ id:c.id, title:t.n, kind:'deck', author:c.author && c.author.name, user:window.CU, toast }); };
+    acts.appendChild(f); }
   card.appendChild(gb);
   if (slides[0]) miniInto(pv, slides[0], t.th);
   card.onclick = () => openTemplate(t);
@@ -4248,7 +4261,7 @@ function pickToShare(list){
     b.onclick = () => shut(scrim, () => shareDeck(d)); g.appendChild(b); });
   m.querySelector('#x').onclick = () => shut(scrim);
 }
-/* a shared deck: photos of people never leave this computer (the emoji that was there comes back);
+/* a shared deck: photos and names of people never leave this computer (the emoji that was there comes back, and "ילד 1" for a name);
    every other picture goes with it, uploaded once to the sharer's storage and kept there as a link */
 const PEOPLE_T = { class:1, staffin:1, kidsin:1, guest:1 }, UPKEY = 'gesher-slides-up';
 function picHash(str){ let h = 5381, g = 52711; for (let i = 0; i < str.length; i += 7) { const c = str.charCodeAt(i); h = (h * 33) ^ c; g = (g * 31) ^ c; } return (h >>> 0).toString(36) + (g >>> 0).toString(36) + str.length.toString(36); }
@@ -4257,7 +4270,9 @@ function dataBlob(u){ const m = /^data:([^;,]+)(;base64)?,(.*)$/.exec(u); if (!m
 function noPeople(o){ /* who-is-here photos and a guest's photo go back to an emoji */
   const isD = v => typeof v === 'string' && /^data:image\//.test(v);
   (o.slides || []).forEach(sl => { if (!PEOPLE_T[sl.type]) return;
-    (sl.people || []).forEach(q => { delete q.img; if (isD(q.e)) q.e = q.r === 'staff' ? '👩‍🏫' : '🙂'; });
+    let kid = 0, staff = 0;
+    if (sl.type === 'guest' && sl.sub) sl.sub = 'מי שמגיע היום';
+    (sl.people || []).forEach(q => { q.n = q.r === 'staff' ? 'צוות ' + ++staff : 'ילד ' + ++kid; delete q.img; if (isD(q.e)) q.e = q.r === 'staff' ? '👩‍🏫' : '🙂'; });
     ['emoji', 'e', 'img', 'pic'].forEach(k => { if (isD(sl[k])) sl[k] = '🙋'; }); });
   return o; }
 async function sharePics(o, onp){ /* returns { o, fail } with every remaining data picture turned into a link */
@@ -4281,22 +4296,25 @@ function shareDeck(d){
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const m = document.createElement('div'); m.className = 'modal shmod'; scrim.appendChild(m); document.body.appendChild(scrim);
   wireDialog(scrim, m, 'שיתוף בקהילת המורים'); scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
-  m.innerHTML = '<div class="mhead"><div><h2>שיתוף בקהילת המורים</h2><p>מורים אחרים יוכלו להציג אותה ולשמור עותק. המצגת שלכם לא משתנה.</p></div><span style="flex-grow:1"></span>' +
+  m.innerHTML = '<div class="mhead"><div><h2>שיתוף בקהילת המורים</h2><p>כל מי שנכנס לאתר יוכל לראות אותה, עם השם והתמונה שלכם, ולשמור עותק.</p></div><span style="flex-grow:1"></span>' +
     '<button class="b iconbtn" id="x" aria-label="סגירה">' + ic('close') + '</button></div>' +
     '<div class="shbody"><div class="shpv"></div><div class="shf">' +
     '<div class="shrow"><div><label class="fh" for="sht">שם המצגת בקהילה</label><input class="inp" id="sht" maxlength="60" value="' + esc(d.name) + '"></div>' +
     '<div><label class="fh" for="shc">נושא</label><select class="inp shsel" id="shc"><option value="">בוחרים נושא</option>' + CTOPICS.map(([k, n, e]) => '<option value="' + k + '">' + e + ' ' + n + '</option>').join('') + '</select></div></div>' +
     '<label class="fh" for="shd">כמה מילים עליה (לא חובה)</label><input class="inp" id="shd" maxlength="140" placeholder="למשל: מפגש בוקר לגן, עם שירים ומזג אוויר">' +
-    (hasPhotos ? '<p class="shnote">' + ic('person') + 'התמונות של התלמידים והצוות נשארות רק אצלכם, ובמקומן יופיע האימוג׳י שהיה שם. כל שאר התמונות יוצאות עם המצגת.</p>' : '') +
+    (hasPhotos || d.slides.some(s => PEOPLE_T[s.type]) ? '<p class="shnote">' + ic('person') + 'השמות והתמונות בשקופיות של ילדים וצוות נשארים רק אצלכם. במקומם יופיעו ״ילד 1״ ואימוג׳י. כל השאר יוצא עם המצגת, אז בודקים שאין בו שמות.</p>' : '') +
+    '<div class="swrow shoath"><span class="swl">מותר לשתף את זה<small>התוכן שלי או שיש לי רשות, ואין בו שמות, תמונות או פרטים של תלמידים</small></span><button type="button" class="sw" id="oath" role="switch" aria-checked="false" aria-label="מותר לשתף: התוכן שלי או שיש לי רשות, ואין בו פרטים של תלמידים"><i></i></button></div>' +
     '<p class="shst" role="status"></p><button class="pri" id="go">' + ic('share') + 'לשתף</button></div></div>';
   miniInto(m.querySelector('.shpv'), d.slides[0], d.theme, d.style || {});
   let topic = d.kind === 'morning' ? 'morning' : '';
   const sel = m.querySelector('#shc'); sel.value = topic; sel.onchange = () => { topic = sel.value; sel.classList.toggle('empty', !topic); }; sel.classList.toggle('empty', !topic);
+  const oath = m.querySelector('#oath'); oath.onclick = () => { const y = oath.classList.toggle('on'); oath.setAttribute('aria-checked', y); m.querySelector('.shst').textContent = ''; };
   m.querySelector('#x').onclick = () => shut(scrim);
   m.querySelector('#go').onclick = async () => {
     const st = m.querySelector('.shst'), title = m.querySelector('#sht').value.trim();
     if (!title) { st.textContent = 'כותבים שם למצגת.'; return m.querySelector('#sht').focus(); }
     if (!topic) { st.textContent = 'בוחרים נושא, כדי שמורים ימצאו אותה.'; return sel.focus(); }
+    if (!oath.classList.contains('on')) { st.textContent = 'מדליקים את האישור כדי לשתף.'; return oath.focus(); }
     const go0 = m.querySelector('#go'); go0.disabled = true;
     const base = noPeople(JSON.parse(JSON.stringify({ name:title, theme:d.theme, style:d.style || null, kind:d.kind || null, slides:d.slides })));
     const sp = await sharePics(base, (k, n) => { st.textContent = 'מעלים את התמונות של המצגת… ' + k + ' מתוך ' + n; });
@@ -6447,7 +6465,7 @@ function renderClass(C, s, th, live0, wrap){
       c.innerHTML = av(p) + '<span class="pn" style="font-size:' + (big > 90 ? 21 : 18) + 'px">' + esc(p.n || '') + '</span>';
       if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-pressed', 'false');
         c.onclick = () => { const here = c.classList.toggle('here'); c.classList.toggle('away', !here); c.setAttribute('aria-pressed', here);
-          if (here) { say(p.n || ''); const q = inSlide(wrap, c); if (s.fx !== '0') sprinkle(wrap, q.x + q.w / 2, q.y, ['💛','✨','⭐'], 6, 'a-here'); } cnt(); };
+          if (here) { sayName(p.n); const q = inSlide(wrap, c); if (s.fx !== '0') sprinkle(wrap, q.x + q.w / 2, q.y, ['💛','✨','⭐'], 6, 'a-here'); } cnt(); };
         c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
       g.querySelector('.prow').appendChild(c); });
     const lt = (s.lay || {})[C.children.length]; g.dataset.big = big; g._fit = t => pplFit(g, t);
@@ -6461,7 +6479,7 @@ function renderClass(C, s, th, live0, wrap){
         (p.img ? '<img src="' + p.img + '" alt="">' : avPic(p.e, av2) || picHTML(p.e, '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
       if (live) { r.setAttribute('role', 'checkbox'); r.tabIndex = 0; r.setAttribute('aria-checked', 'false'); r.setAttribute('aria-label', p.n || '');
         r.onclick = () => { const here = r.classList.toggle('here'); r.classList.toggle('away', !here); r.setAttribute('aria-checked', here);
-          if (here) { say(p.n || ''); const q = inSlide(wrap, r); if (s.fx !== '0') sprinkle(wrap, q.x + 30, q.y, ['💛','✨'], 4, 'a-here'); } cnt(); };
+          if (here) { sayName(p.n); const q = inSlide(wrap, r); if (s.fx !== '0') sprinkle(wrap, q.x + 30, q.y, ['💛','✨'], 4, 'a-here'); } cnt(); };
         r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r.click(); } }; }
       L.appendChild(r); });
     C.appendChild(L);
@@ -7367,7 +7385,7 @@ const SITE_NAV = "<a href=\"../#site-home\" aria-label=\"בית\" title=\"בית
 function siteHeader(){
   /* the very same header as the rest of the site: same markup, icons and sizes */
   const h = document.createElement('header'); h.className = 'shead';
-  h.innerHTML = '<div class="swrap"><a class="slogo" href="../" aria-label="גשר רונה רמון, לדף הבית"><img class="lgmark" src="../logo.svg" alt="" width="40" height="40">גשר<small class="brsub">רונה רמון</small></a>' +
+  h.innerHTML = '<div class="swrap"><a class="slogo" href="../" aria-label="גשר רונה רמון, לדף הבית"><img class="lgmark" src="../logo.svg" alt="" width="40" height="40">גשר <small class="brsub">רונה רמון</small></a>' +
     '<nav class="snav site-nav" id="site-nav" aria-label="ניווט ראשי">' + SITE_NAV + '</nav><div class="tact"></div></div>';
   /* the shared top menu; SITE_NAV above stays only as a fallback when the file is missing */
   if (window.SiteMenu) SiteMenu.mount(h.querySelector('.snav'), { root: '../', current: () => 'slides' });
@@ -7950,6 +7968,8 @@ button[aria-label="סגירה"]:hover .ic,.wz-x:hover .ic{stroke:#d64538;color:#
 /* the teacher's decks also live in their account (like the games), so they open on any computer.
    Photos of students and staff never leave this device: in the cloud copy they become a placeholder, and the local photo is kept. */
 var CU = null, CSTG = location.pathname.indexOf('/staging/') === 0, CPH = '\uD83D\uDE42\u200B', cloudWarned = false;
+/* the agreement to the terms (../legal.js) comes before the decks are copied to the account. Not on the phone that serves as a remote */
+function legalFirst(u){ return !window.SiteLegal || document.body.classList.contains('rmtpage') ? Promise.resolve(true) : SiteLegal.check(FBX, u, () => FBX.logout()); }
 function cloudPath(){ return 'data/users/' + CU.uid + '/lists/decks'; }
 function cloudStrip(o){ if (typeof o === 'string') return /^data:image\//.test(o) ? CPH : o;
   if (Array.isArray(o)) return o.map(cloudStrip);
@@ -7983,7 +8003,7 @@ async function cloudPull(){
   LIB.forEach(function (d) { if (!seen[d.id] && !d._new) cloudPush(d); });
   if (changed) { persist(); if (typeof view !== 'undefined' && view === 'home') draw(); }
 }
-window.addEventListener('fbready', function () { FBX.onUser(function (u) { CU = u || null; AUTHOK = true; if (!CU) try { localStorage.removeItem(HK + 'mk_adm'); } catch (e) {} if (CU) cloudPull(); if (signWait) { const w = signWait; signWait = null; w(); } }); });
+window.addEventListener('fbready', function () { FBX.onUser(function (u) { CU = u || null; AUTHOK = true; if (!CU) try { localStorage.removeItem(HK + 'mk_adm'); } catch (e) {} if (CU) legalFirst(u).then(yes => { if (yes && CU === u) cloudPull(); }); if (signWait) { const w = signWait; signWait = null; w(); } }); });
 /* owner's rule (Dec 23): without an account you can look at decks and present them; making or changing a deck needs signing in */
 var AUTHOK = false, signWait = null;
 function needSign(go, o){
@@ -8022,13 +8042,13 @@ function needSign(go, o){
 <script type="module" id="fbmod">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {initializeFirestore,doc,collection,getDocs,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {initializeFirestore,doc,collection,getDoc,getDocs,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {getStorage,ref as sref,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 const cfg = window.FB_CONFIG;
 if (cfg && cfg.apiKey) { try {
   const app = initializeApp(cfg), auth = getAuth(app), db = initializeFirestore(app, {});
   try { setPersistence(auth, browserLocalPersistence); } catch (e) {}
-  const A = { doc:p => ({ set:o => setDoc(doc(db, p), o), delete:() => deleteDoc(doc(db, p)) }),
+  const A = { doc:p => ({ set:o => setDoc(doc(db, p), o), merge:o => setDoc(doc(db, p), o, { merge:true }), get:async () => { const s = await getDoc(doc(db, p)); return { exists:s.exists(), data:() => s.data() }; }, delete:() => deleteDoc(doc(db, p)) }),
     collection:p => ({ get:async () => { const s = await getDocs(collection(db, p)); return { docs:s.docs.map(d => ({ id:d.id, data:() => d.data() })) }; } }) };
   const prov = () => { const pr = new GoogleAuthProvider(); pr.setCustomParameters({ prompt:'select_account' }); return pr; };
   window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb), login:() => signInWithPopup(auth, prov()), loginRedirect:() => signInWithRedirect(auth, prov()), logout:() => signOut(auth),
@@ -8053,6 +8073,7 @@ if (cfg && cfg.apiKey) { try {
 .shf{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
 .shnote{display:flex;gap:8px;align-items:center;background:#fff7e6;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;color:#7a5200;margin:4px 0 0}
 .shnote .ic{flex:none;width:18px;height:18px}
+.shoath{align-items:center;gap:12px}.shoath .swl small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#4f616c}
 .shst{min-height:18px;margin:0;font-size:13.5px;font-weight:700;color:#c0392b}
 .shf .pri{height:50px;justify-content:center;gap:8px;display:flex;align-items:center}
 .shpick{max-width:760px}.shgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 22px 22px;max-height:60vh;overflow:auto}

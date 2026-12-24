@@ -12,6 +12,8 @@
     { key: 'community', name: 'קהילת המורים', about: 'רעיונות ממורות אחרות', icon: 'people', c: '#a560e8', d: '#8443c4', href: '#community' },
     { key: 'admin', name: 'ניהול', about: 'בקשות ודיווחים', icon: 'flag', c: '#6b8392', d: '#526674', href: '#admin', only: true } /* only: shown when the page allows it */
   ];
+  /* the small line under the areas: pages of legal/index.html */
+  var LEGAL = [['privacy', 'פרטיות'], ['terms', 'תנאי שימוש'], ['access', 'נגישות'], ['credits', 'קרדיטים']];
   var ICONS = {
     home: '<path F d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2h-3.5v-6h-5v6H6a2 2 0 0 1-2-2Z"/>',
     menu: '<g class="sm-l1"><path d="M4 12h16"/></g><path class="sm-l2" d="M4 12h16"/><g class="sm-l3"><path d="M4 12h16"/></g>',
@@ -68,6 +70,7 @@
     '.sm-tile.on{border-color:var(--c);box-shadow:0 4px 0 var(--c);background:#f7fbfd}',
     '.sm-n{flex:none;min-width:24px;height:24px;box-sizing:border-box;padding:0 7px;border-radius:12px;background:#e5454c;color:#fff;font-size:13px;font-weight:800;line-height:24px;text-align:center}',
     'html.a11y-contrast .sm-tile,html.a11y-contrast .sm-panel{border-color:#111}html.a11y-contrast .sm-tx small{color:#222}',
+    '.sm-legal{display:flex;justify-content:center;flex-wrap:wrap;gap:0 18px;margin-top:10px}.sm-legal a{display:inline-flex;align-items:center;min-height:44px;color:#5b6b75;font-size:14px;text-decoration:none}.sm-legal a:hover{text-decoration:underline}.sm-legal a:focus-visible{outline:3px solid #1686b5;outline-offset:2px;border-radius:8px}',
     '.sm-back.closing{animation:sm-fade .15s ease reverse forwards}.sm-back.closing .sm-panel{animation:sm-out .15s ease forwards}.sm-back.closing .sm-tile{animation:none}',
     '@media(max-width:600px){.sm-panel{padding:12px;border-radius:26px}.sm-grid{gap:10px}.sm-tile{flex-direction:column;justify-content:flex-start;gap:12px;padding:16px 8px 12px;text-align:center}.sm-tx{flex:none;width:100%}.sm-tx b{font-size:17px}.sm-tx small{font-size:13px}.sm-n{position:absolute;top:8px;inset-inline-start:8px}}',
     /* an odd last area takes the whole row, so no tile stands alone */
@@ -118,7 +121,7 @@
       if (s.hidden || a.only && !(o.state ? s.show : wasAdmin())) return '';
       return '<a class="sm-tile' + (a.key === cur ? ' on" aria-current="page' : '') + '" data-area="' + a.key + '" href="' + o.root + a.href + '" style="--c:' + a.c + ';--d:' + a.d + '"><span class="sm-ic" aria-hidden="true">' + icon(a.icon) + '</span><span class="sm-tx"><b>' + a.name + '</b><small>' + (s.about || a.about) + '</small></span>' +
         (s.count ? '<span class="sm-n">' + s.count + '</span>' : '') + '</a>';
-    }).join('') + '</div></div>';
+    }).join('') + '</div><nav class="sm-legal" aria-label="מידע על האתר">' + LEGAL.map(function (l) { return '<a href="' + o.root + 'legal/#' + l[0] + '">' + l[1] + '</a>'; }).join('') + '</nav></div>';
     document.body.appendChild(back);
     document.documentElement.classList.add('sm-on');
     b.classList.add('sm-open'); b.setAttribute('aria-expanded', 'true');
@@ -166,7 +169,7 @@
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return close(); }
     var list = tiles(), i = list.indexOf(document.activeElement), step = { ArrowLeft: 1, ArrowRight: -1, ArrowDown: 2, ArrowUp: -2 }[e.key], n;
     if (e.key === 'Tab') { /* the tiles and the button itself, in a loop */
-      e.preventDefault(); list = list.concat(btn); i = list.indexOf(document.activeElement);
+      e.preventDefault(); list = list.concat([].slice.call(back.querySelectorAll('.sm-legal a')), btn); i = list.indexOf(document.activeElement);
       return list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length].focus();
     }
     if (step) { e.preventDefault(); n = i < 0 ? 0 : i + step; if (list[n]) list[n].focus(); }

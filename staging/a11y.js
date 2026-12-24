@@ -5,6 +5,7 @@
   'use strict';
   var root = document.documentElement, P = !window.STAGING && /^\/staging(\/|$)/.test(location.pathname) ? 'stg:' : '', KEY = P + 'mk_a11y';
   var DEF = { captions: false, bigTargets: false, scan: false, scanMs: 2500, scanSpeak: true, size: 100, contrast: false, font: false, motion: false, links: false, cursor: false, qw: true, qwSound: true, qwFab: true, endRead: true, sounds: true, voice: true };
+  var LEGAL = 'https://gesher-ronaramon.github.io/' + (window.STAGING || P ? 'staging/' : '') + 'legal/';
   var S = {}, k, subs = [];
   /* a page inside a page (a game on a slide, the editor's preview) is scanned by the page around it */
   var INNER = false; try { INNER = window.parent !== window && !!window.parent.document; } catch (e) {}
@@ -95,7 +96,7 @@
     '.ax-wd{padding:10px 12px;border:2px solid #dbe8f1;border-bottom-width:5px;border-radius:22px}.ax-wd .ax-l{margin:0;gap:14px}.ax-wd .ax-l>span:nth-child(2){flex:1}.ax-wd small{display:block;font-size:13px;font-weight:500;color:#526674}',
     '.ax-e{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:10px;border:2px solid #dbe8f1;border-bottom-width:4px;border-radius:13px;background:#fff;font-size:15px;font-weight:700}.ax-e svg{width:20px;height:20px}',
     '.ax-f{display:flex;justify-content:space-between;margin-top:10px}.ax-f button{min-height:44px;padding:0 2px;border:0;background:none;color:#146c96;font-size:15px;font-weight:700}.ax-f button:only-child,.ax-f [hidden]+button{margin:0 auto}',
-    '.ax-st p{margin:8px 0;font-size:16px;line-height:1.6}',
+    '.ax-st p{margin:8px 0;font-size:16px;line-height:1.6}.ax-st a{display:inline-flex;align-items:center;min-height:44px;color:#146c96;font-weight:700}',
     '.ax button:focus{outline:none}.ax button:focus-visible{outline:3px solid #1686b5;outline-offset:2px}',
     '@media(hover:hover){.ax-o:hover,.ax-sz button:hover,.ax-sp button:hover,.ax-e:hover{border-color:#8fc9e6}.ax-x:hover{background:#ffe3e3;color:#c22a2a}}',
     'html.a11y-contrast .ax,html.a11y-contrast .ax-o,html.a11y-contrast .ax-wd{border-color:#111}html.a11y-contrast .ax .ax-w{background:#666}html.a11y-contrast .ax .on>.ax-r .ax-w,html.a11y-contrast .ax .on>.ax-w{background:#003f5c}html.a11y-contrast .ax button.on:not(.ax-l){background:#fff;box-shadow:inset 0 0 0 2px #003f5c;border-color:#003f5c!important}html.a11y-contrast .ax-f button{color:#000}',
@@ -219,7 +220,7 @@
       '<div class="ax-f"><button type="button" data-axb="reset">חזרה למצב הרגיל</button><button type="button" data-axb="about">הצהרת נגישות</button></div>';
   }
   function about() {
-    return head('הצהרת נגישות', 1) + '<div class="ax-st"><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר.</p><p>האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר. אפשר להגדיל את הכתב, להגביר ניגודיות, לבחור גופן קריא, לעצור תנועה, לכבות צלילים והקראה, להציג כתוביות למה שמוקרא, להגדיל כפתורים, לבחור בכפתור אחד ולהשתמש במקלדת.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. אם נתקלתם בבעיה, ספרו לנו דרך כפתור סימן השאלה ונתקן.</p></div>';
+    return head('הצהרת נגישות', 1) + '<div class="ax-st"><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר.</p><p>האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר. אפשר להגדיל את הכתב, להגביר ניגודיות, לבחור גופן קריא, לעצור תנועה, לכבות צלילים והקראה, להציג כתוביות למה שמוקרא, להגדיל כפתורים, לבחור בכפתור אחד ולהשתמש במקלדת.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. נתקלתם בבעיה? כתבו לנו ונתקן.</p><p><a href="' + LEGAL + '#access" target="_blank" rel="noopener">ההצהרה המלאה</a></p><p><a href="' + LEGAL + '#contact-access" target="_blank" rel="noopener">כתיבה על בעיית נגישות</a></p></div>';
   }
   function isOn(n) { return n === 'links' ? !!(S.links || S.cursor) : n === 'qwFab' ? !!(S.qw && S.qwFab !== false) : n === 'endRead' ? !!(S.endRead && S.voice) : !!S[n]; }
   function changed() { return ['captions', 'bigTargets', 'scan', 'size', 'contrast', 'font', 'motion', 'links', 'cursor', 'endRead', 'sounds', 'voice'].some(function (n) { return S[n] !== DEF[n]; }); }
@@ -289,7 +290,7 @@
     if (!back) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return page ? show('') : close(); }
     if (e.key === 'Tab') {
-      var l = [].slice.call(back.querySelectorAll('button')).filter(function (b) { return b.offsetWidth; }), i = l.indexOf(document.activeElement);
+      var l = [].slice.call(back.querySelectorAll('button,a[href]')).filter(function (b) { return b.offsetWidth; }), i = l.indexOf(document.activeElement);
       e.preventDefault(); l[i < 0 ? (e.shiftKey ? l.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus();
     }
     e.stopPropagation();

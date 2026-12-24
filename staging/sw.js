@@ -10,7 +10,7 @@ var TEST = /\/staging\/$/.test(HERE);
 var PREFIX = TEST ? 'gesher-stg-' : 'gesher-app-';
 var PAGES = PREFIX + VERSION, PICS = 'gesher-pics';
 var FB = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-';
-var FIRST = ['./', 'site-menu.js', 'a11y.js', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
+var FIRST = ['./', 'site-menu.js', 'a11y.js', 'legal.js', 'legal/', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
