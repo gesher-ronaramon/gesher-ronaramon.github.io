@@ -2671,6 +2671,53 @@ body[data-surface=editor] #wiz{animation:none!important}
  .dw-p{width:50px;height:50px;margin:3px 0}.dw-p svg{width:38px;height:42px}.dw-b{width:44px;height:44px;margin:4px;border-radius:13px}.dw-b svg{width:23px;height:23px}
 }
 </style>
+<style id="play-types">
+/* play screens of the second half of the game types. #play[data-game] is set by runGame. Big pictures first: the child screen fills the screen */
+html body #play[data-game] #stage .tiles{gap:16px;justify-content:center;grid-template-columns:repeat(var(--tn,3),minmax(0,var(--tw,250px)))}
+.tiles.t2{--tn:2;--tw:320px}.tiles.t3{--tn:3;--tw:290px}.tiles.t4{--tn:4}.tiles.t5{--tn:5}.tiles.t6{--tn:6}
+html body #play[data-game] .tiles .opt{position:relative;min-height:calc(clamp(130px,min(28vh,24vw)/var(--az,1),250px)*var(--is))}
+html body #play[data-game] .tiles .opt .fc{gap:8px;padding:12px 8px}
+html body #play[data-game] .tiles .opt .fc .em{line-height:1.14;font-size:calc(clamp(56px,min(15vh,11vw)/var(--az,1),130px)*var(--is))}
+html body #play[data-game] .tiles .opt .fc img{max-height:calc(clamp(80px,19vh/var(--az,1),170px)*var(--is))}
+#play[data-game]:is([data-game="listen"],[data-game="odd"],[data-game="pattern"],[data-game="vanish"],[data-game="more"]) .qz{gap:28px;width:min(1120px,100%)}
+/* what did you hear: the speaker is the thing to press, and the name appears under the picture without moving it */
+#play[data-game="listen"] .bigsay{padding-block:12px;padding-inline:18px 30px;border-radius:99px}
+#play[data-game="listen"] .bigsay .i{box-sizing:border-box;width:64px;height:64px;padding:13px;border-radius:50%;background:#e3f5fe;color:#1583b5;flex:none}
+#play[data-game="listen"] .bigsay span{text-wrap:balance}
+#play[data-game] .lis .opt{position:relative}
+#play[data-game] .lis .lname{position:absolute;inset-inline:6px;bottom:8px;padding:0;text-align:center;line-height:1.1}
+/* the row of the pattern is the question, so it is at least as big as the answers' pictures */
+html body #play[data-game="pattern"] #stage .pcell{--pc1:calc(clamp(44px,min(15vh/var(--az,1),(92vw/var(--az,1) - 10px*(var(--n) - 1))/var(--n)),116px)*min(1,var(--is)*1.6));width:var(--pc1);height:var(--pc1)}
+html body #play[data-game="pattern"] #stage .pcell .fc .em{font-size:calc(var(--pc1)*.62)}
+#play[data-game="pattern"] .pseq{flex-wrap:nowrap;max-width:100%}
+html body #play[data-game="vanish"] #stage .vcell{--vc:calc(clamp(72px,min(20vh/var(--az,1),19vw/var(--az,1)),170px)*min(1,var(--is)*1.6));width:var(--vc);height:var(--vc);min-width:0;min-height:0}
+html body #play[data-game="vanish"] #stage .vcell .fc .em{font-size:calc(var(--vc)*.62)}
+.vwait{position:relative;width:100%}.vhold{visibility:hidden}
+.vwait .vcount{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:14px;min-height:0;padding:12px 28px;border-radius:99px;background:#fff;color:#22313b;border:2px solid var(--pl);font-size:40px;line-height:1;direction:rtl}
+.vwait .vcount .i{width:44px;height:44px;color:#1583b5}.vwait .vcount b{min-width:.7em;text-align:center}
+/* where is there more: the same columns on both sides, so the eye compares by rows */
+#play[data-game="more"] .cmpw{--cw:min(460px,calc((96vw/var(--az,1) - 56px)/2));width:auto;grid-template-columns:repeat(2,var(--cw));gap:20px}
+html body #play[data-game="more"] #stage .cmpb{min-height:min(var(--cw),46vh/var(--az,1));padding:16px}
+#play[data-game="more"] .cmpi{--ce:min(96px,calc((var(--cw) - 40px)/var(--n)),calc(44vh/var(--az,1)/var(--n)));display:grid;grid-template-columns:repeat(auto-fit,var(--ce));width:calc(var(--ce)*min(var(--n),var(--m)));margin:auto;letter-spacing:0;font-size:calc(var(--ce)*.78);line-height:1.25}
+.cmpi i{font-style:normal}
+@media(max-width:700px) and (orientation:portrait){
+ html body #play[data-game] #stage .tiles{gap:10px;--tw:220px}.tiles.t4{--tn:2}.tiles.t5,.tiles.t6{--tn:3}
+ html body #play[data-game] .tiles .opt{min-height:calc(132px*min(1.4,max(1,var(--is)*1.5)))}
+ html body #play[data-game] .tiles .opt .fc{padding:10px 4px}
+ html body #play[data-game] .tiles .opt .fc .em{font-size:calc(62px*min(1.4,max(1,var(--is)*1.5)))}
+ html body #play[data-game] .tiles:is(.t2,.t4) .opt{min-height:150px}html body #play[data-game] .tiles:is(.t2,.t4) .opt .fc .em{font-size:calc(78px*min(1.3,max(1,var(--is)*1.5)))}
+ html body #play[data-game] .tiles .opt .fc .tx{font-size:20px}
+ #play[data-game="listen"] .bigsay{font-size:20px;padding-block:10px;padding-inline:12px 24px;gap:10px}#play[data-game="listen"] .bigsay .i{width:56px;height:56px;padding:12px}
+ #play[data-game="pattern"] .pseq{gap:6px}
+ #play[data-game="more"] .cmpw{gap:12px}html body #play[data-game="more"] #stage .cmpb{padding:10px;min-height:calc(var(--cw)*1.15)}
+}
+@media(max-height:520px){
+ #play[data-game]:is([data-game="listen"],[data-game="odd"],[data-game="pattern"],[data-game="vanish"],[data-game="more"]) .qz{gap:12px}
+ html body #play[data-game] .tiles .opt{min-height:0;height:min(118px,33vh/var(--az,1))}html body #play[data-game] .tiles .opt .fc{padding:6px;gap:2px}html body #play[data-game] .tiles .opt .fc .em{font-size:min(56px,15vh/var(--az,1))}html body #play[data-game] .tiles .opt .fc .tx{font-size:18px}
+ #play[data-game="listen"] .bigsay{padding-block:4px;padding-inline:6px 18px;font-size:18px}#play[data-game="listen"] .bigsay .i{width:44px;height:44px;padding:9px}
+ .vwait .vcount{font-size:28px;padding:8px 20px}.vwait .vcount .i{width:32px;height:32px}
+}
+</style>
 <script src="site-menu.js"></script>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -7269,7 +7316,12 @@ function begin(lv,who,team){
 WZC.stages=['כמה סיבובים',[[1,'הכול יחד'],[2,'2'],[3,'3'],[4,'4'],[5,'5']]];WZT.shadow=['stages'];WZH.stages='התמונות מתחלקות בין הסיבובים, וכל סיבוב מציג תמונות אחרות. בכל סיבוב יש לפחות 2 תמונות.';
 const stagesOf=(g,n)=>g.type==='shadow'?Math.max(1,Math.min(+g.stages||1,Math.floor(n/2))):1;
 const stageNote=(g,tag)=>{const n=g.items.filter(hasVis).length,k=stagesOf(g,n);return (+g.stages||1)>k?`<${tag} class="${tag==='p'?'hint':'wz-lim'}">יש כרגע ${n} תמונות, ולכן ${k<2?'הן יוצגו יחד':'יהיו '+k+' סיבובים'}. כדי להוסיף סיבובים צריך עוד תמונות.</${tag}>`:''};
+/* tiles: answers that are all pictures stand side by side as big squares (CSS: #play-types). Long words keep the full-width rows */
+const tilesCls=a=>a.every(hasVis)&&!(a.length===3&&a.some(o=>/[^\s-]{9,}/.test(o.text||'')))?` tiles t${a.length}`:'';
+/* the question changes while playing: it is shown once, in the line at the top, and the speaker beside it reads it */
+function askTop(g,q){g.instr=q;const p=$('#pin');if(p)p.textContent=q}
 function runGame(g,st){
+ $('#play').dataset.game=g.type;
  S.next=null;S.off=S.all=0;const its=g.items.filter(hasVis),k=stagesOf(g,its.length);if(k<2)return ENG[g.type](g,st);
  const all=(g.shuffle?shuffle(its.slice()):its).map(it=>({...it,color:it.color||P[g.items.indexOf(it)%P.length]})),pst=$('#pst').textContent;let at=0;
  const show=i=>{const n=Math.ceil((all.length-at)/(k-i)),part={...g,items:all.slice(at,at+n)};st.style.removeProperty('--is');st.classList.remove('wfull');st.scrollTop=0;
@@ -7835,7 +7887,7 @@ const ENG={
   const show=()=>{
    const r=order[ri],s={busy:false,m:0},k=Math.min(+g.countOpts||3,its.length);
    const opts=placeRight(shuffle([r,...shuffle(its.filter(x=>x.id!==r.id)).slice(0,k-1)]),o=>o.id===r.id);
-   st.innerHTML=`<div class="qz"><button class="bigsay pc" data-sy aria-label="להשמיע שוב">${ic('snd')}<span>${esc(g.instr||T.listen.ins)}</span></button><div class="opts lis">${opts.map(o=>`<button class="opt pc" data-k="${o.id}">${face({img:o.img,emoji:o.emoji},false)}</button>`).join('')}</div></div>`;
+   st.innerHTML=`<div class="qz"><button class="bigsay pc" data-sy aria-label="להשמיע שוב">${ic('snd')}<span>${esc(g.instr||T.listen.ins)}</span></button><div class="opts lis${tilesCls(opts.map(o=>({...o,text:''})))}">${opts.map(o=>`<button class="opt pc" data-k="${o.id}">${face({img:o.img,emoji:o.emoji},false)}</button>`).join('')}</div></div>`;
    st.querySelector('[data-sy]').onclick=()=>say(r.text,true);
    setTimeout(()=>{if(S.g===g)say(r.text,true)},ri?350:1800);
    const corr=st.querySelector(`.opt[data-k="${r.id}"]`);
@@ -7852,7 +7904,7 @@ const ENG={
    const reps=Math.max(2,Math.ceil(7/kind.length)),seq=[...kind.repeat(reps)].slice(0,Math.max(6,kind.length*2+1)).map(c=>map[c]);
    const miss=g.pmiss==='any'?1+Math.floor(Math.random()*(seq.length-1)):seq.length-1,ans=seq[miss],s={busy:false,m:0};
    const opts=shuffle([...new Set([...Object.values(map),...(sy.length>Object.keys(map).length?[shuffle(sy.filter(x=>!Object.values(map).includes(x)))[0]]:[])])]);
-   st.innerHTML=`<div class="qz"><div class="pseq" dir="rtl">${seq.map((x,i)=>i===miss?`<span class="pc pcell miss" id="pmiss">?</span>`:`<span class="pc pcell">${face({img:x.img,emoji:x.emoji},false)}</span>`).join('')}</div><div class="opts">${opts.map(o=>`<button class="opt pc" data-k="${o.id}">${face({img:o.img,emoji:o.emoji,text:o.text})}</button>`).join('')}</div></div>`;
+   st.innerHTML=`<div class="qz"><div class="pseq" dir="rtl" style="--n:${seq.length}">${seq.map((x,i)=>i===miss?`<span class="pc pcell miss" id="pmiss">?</span>`:`<span class="pc pcell">${face({img:x.img,emoji:x.emoji},false)}</span>`).join('')}</div><div class="opts${tilesCls(opts)}">${opts.map(o=>`<button class="opt pc" data-k="${o.id}">${face({img:o.img,emoji:o.emoji,text:o.text})}</button>`).join('')}</div></div>`;
    const corr=st.querySelector(`.opt[data-k="${ans.id}"]`);
    const ok=(b,quiet)=>{s.busy=true;b.classList.add('good');good(b,quiet);const m=$('#pmiss');if(m){m.classList.remove('miss');m.innerHTML=face({img:ans.img,emoji:ans.emoji},false)}S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})};
    st.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||s.busy)return;if(b.dataset.k===ans.id)return ok(b);wrongPick(b,corr,s,ok,true)};
@@ -7863,7 +7915,7 @@ const ENG={
   const A=g.items.filter(i=>hasFace(i)&&+i.ok),B=g.items.filter(i=>hasFace(i)&&!+i.ok),R=Math.min(+g.rounds||5,30);S.total=R;let ri=0;const bq=shuffle(B.slice());
   const show=()=>{
    const odd=bq[ri%bq.length],cards=placeRight(shuffle([...shuffle(A.slice()).slice(0,Math.max(2,(+g.oddN||4)-1)),odd]),o=>o.id===odd.id),s={busy:false,m:0};
-   st.innerHTML=`<div class="qz"><div class="opts oddg">${cards.map(o=>`<button class="opt pc" data-k="${o.id}">${face(o)}</button>`).join('')}</div></div>`;
+   st.innerHTML=`<div class="qz"><div class="opts oddg${tilesCls(cards)}">${cards.map(o=>`<button class="opt pc" data-k="${o.id}">${face(o)}</button>`).join('')}</div></div>`;
    if(g.speak&&ri>0)say(g.instr||T.odd.ins);
    const corr=st.querySelector(`.opt[data-k="${odd.id}"]`);
    const ok=(b,quiet)=>{s.busy=true;b.classList.add('good');good(b,quiet);if(odd.text)say(odd.text);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})};
@@ -7872,14 +7924,17 @@ const ENG={
   show();
  },
  vanish(g,st){
-  const pool=g.items.filter(hasVis),R=+g.rounds||5,k=Math.min(+g.vshow||4,pool.length),secs=+g.vsec||5;S.total=R;let ri=0;
+  const pool=g.items.filter(hasVis),R=+g.rounds||5,k=Math.min(+g.vshow||4,pool.length),secs=+g.vsec||5;S.total=R;let ri=0;const look=g.instr||T.vanish.ins;
   const show=()=>{
    const shown=shuffle(pool.slice()).slice(0,k),mi=Math.floor(Math.random()*k),gone=shown[mi],s={busy:false,m:0};
    const grid=hide=>`<div class="vgrid">${shown.map((x,i)=>i===mi&&hide?`<span class="pc vcell miss">?</span>`:`<span class="pc vcell">${face({img:x.img,emoji:x.emoji},false)}</span>`).join('')}</div>`;
-   st.innerHTML=`<div class="qz">${grid(false)}<div class="vcount" id="vct"></div></div>`;
-   let t=secs;const tick=()=>{if(S.g!==g)return;const c=$('#vct');if(t>0){c&&(c.textContent=`הסתכלו טוב… ${t}`);t--;setTimeout(tick,1000);return}
-    const others=pool.filter(x=>!shown.includes(x)),pick=shuffle(others.length>=2?others:shown.filter(x=>x!==gone)).slice(0,2),opts=shuffle([gone,...pick]);
-    st.innerHTML=`<div class="qz">${grid(true)}<div class="qt">מה נעלם?</div><div class="opts">${opts.map(o=>`<button class="opt pc" data-k="${o.id}">${face(o)}</button>`).join('')}</div></div>`;
+   const others=pool.filter(x=>!shown.includes(x)),pick=shuffle(others.length>=2?others:shown.filter(x=>x!==gone)).slice(0,2),opts=shuffle([gone,...pick]);
+   /* the answers already hold their place while the child looks, so the pictures do not move when the question comes */
+   const answers=`<div class="opts${tilesCls(opts)}">${opts.map(o=>`<button class="opt pc" data-k="${o.id}">${face(o)}</button>`).join('')}</div>`;
+   askTop(g,look);st.innerHTML=`<div class="qz">${grid(false)}<div class="vwait"><div class="vcount" role="timer" aria-label="הסתכלו טוב">${ic('eye')}<b id="vct"></b></div><div class="vhold" aria-hidden="true">${answers.replace(/<button/g,'<button disabled')}</div></div></div>`;
+   let t=secs;const tick=()=>{if(S.g!==g)return;const c=$('#vct');if(t>0){c&&(c.textContent=t);t--;setTimeout(tick,1000);return}
+    askTop(g,'מה נעלם?');
+    st.innerHTML=`<div class="qz">${grid(true)}${answers}</div>`;
     if(g.speak)say('מה נעלם?');
     const corr=st.querySelector(`.opt[data-k="${gone.id}"]`);
     const ok=(b,quiet)=>{s.busy=true;b.classList.add('good');good(b,quiet);const m=st.querySelector('.vcell.miss');if(m){m.classList.remove('miss');m.innerHTML=face({img:gone.img,emoji:gone.emoji},false)}S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})};
@@ -7953,7 +8008,8 @@ const ENG={
    let a=1+Math.floor(Math.random()*mx),b;do{b=1+Math.floor(Math.random()*mx)}while(b===a);
    const q=g.cmode==='both'?(Math.random()<.5?'more':'less'):(g.cmode||'more'),em=EM[Math.floor(Math.random()*EM.length)],s={busy:false,m:0};
    let right=q==='more'?(a>b?0:1):(a<b?0:1);{const h=(S.pos=S.pos||[]);if(h.length>1&&h[h.length-1]===right&&h[h.length-2]===right){const t=a;a=b;b=t;right=1-right}h.push(right);if(h.length>8)h.shift()}
-   st.innerHTML=`<div class="qz">${g.cmode==='both'?`<div class="qt">${q==='more'?'איפה יש יותר?':'איפה יש פחות?'}</div>`:''}<div class="cmpw">${[a,b].map((n,i)=>`<button class="opt pc cmpb" data-i="${i}"><span class="cmpi">${em.repeat(n)}</span></button>`).join('')}</div></div>`;
+   if(g.cmode==='both')askTop(g,q==='more'?'איפה יש יותר?':'איפה יש פחות?');
+   st.innerHTML=`<div class="qz"><div class="cmpw" style="--n:${Math.max(a,b)<=4?2:Math.max(a,b)<=9?3:Math.max(a,b)<=20?5:Math.max(a,b)<=50?8:10}">${[a,b].map((n,i)=>`<button class="opt pc cmpb" data-i="${i}"><span class="cmpi" style="--m:${n}" aria-label="${n}">${`<i>${em}</i>`.repeat(n)}</span></button>`).join('')}</div></div>`;
    if(g.speak)setTimeout(()=>say(q==='more'?'איפה יש יותר?':'איפה יש פחות?'),ri?200:1800);
    const corr=st.querySelector(`.cmpb[data-i="${right}"]`);
    const ok=(bt,quiet)=>{s.busy=true;bt.classList.add('good');good(bt,quiet);say(`${a} ו־${b}`);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})};
