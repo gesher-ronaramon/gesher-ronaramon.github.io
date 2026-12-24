@@ -5656,10 +5656,20 @@ function mdb(){
     r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); mdb.p = null; }; res(d); };
     r.onerror = () => res(null); r.onblocked = () => res(null); } catch (e) { res(null); } });
 }
+/* AAC symbols, and card pictures an older version filed from imported boards, are not the teacher's files: they stay saved but are not shown.
+   The same rule as lib() in the site */
+function mediaOwn(all, meta){
+  const IMP = 'לוחות מיובאים', COMM = 'מהקהילה', cards = new Set(), burst = new Set(), sym = /^https:\/\/(static\.arasaac\.org|gesher-ronaramon\.github\.io\/vendor\/sym)\//;
+  [meta.communicationBoard, ...Object.values(meta.studentBoards || {})].forEach(b => ((b && b.categories) || []).forEach(c => { if (c.source) (c.items || []).forEach(i => { if (i.img) cards.add(i.img + '\n' + (i.text || 'תמונה').slice(0, 40)); }); }));
+  const filed = all.filter(m => m.folder === IMP).sort((a, b) => (a.created || 0) - (b.created || 0));
+  filed.forEach((m, i) => { const n = filed[i + 1]; if (n && m.created && n.created - m.created <= 3) { burst.add(m); burst.add(n); } });
+  return all.filter(m => !sym.test(m.img) && !burst.has(m) && !((m.folder === IMP || m.folder === COMM) && cards.has(m.img + '\n' + m.name)));
+}
 async function mediaList(){
   const d = await mdb(); if (!d || !d.objectStoreNames.contains('media')) return [];
-  return new Promise(res => { try { const q = d.transaction('media').objectStore('media').getAll();
-    q.onsuccess = () => res((q.result || []).filter(m => isPic(m.img)).sort((a, b) => (b.created || 0) - (a.created || 0))); q.onerror = () => res([]); } catch (e) { res([]); } });
+  const all = n => new Promise(res => { try { const q = d.transaction(n).objectStore(n).getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } });
+  const list = await all('media'), meta = d.objectStoreNames.contains('meta') ? (await all('meta')).find(x => x.id === 'main') || {} : {};
+  return mediaOwn(list, meta).filter(m => isPic(m.img)).sort((a, b) => (b.created || 0) - (a.created || 0));
 }
 async function mediaSave(m){
   const d = await mdb(); if (!d) return false;
