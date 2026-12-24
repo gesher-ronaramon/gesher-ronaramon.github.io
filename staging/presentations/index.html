@@ -8557,6 +8557,11 @@ body.pwide .panel{width:480px}
 .numpick:has(>button:nth-child(8):last-child){display:grid;grid-template-columns:repeat(4,44px);gap:8px 12px}
 /* phone editor: the "?" sat on top of the fields, so it waits small beside the slide number */
 @media(max-width:700px){body:has(#saveb) .site-feedback{top:78px!important;bottom:auto!important;left:10px;right:auto;width:40px;height:40px;font-size:22px;animation:none;box-shadow:0 3px 0 #2a52b8}body:has(#saveb) .fb-tip{display:none!important}}
+/* item toolbar: colour dots big enough to hit, delete set apart and tinted red, and the "?" steps aside on a phone */
+.fbar .sw{width:24px!important;height:24px!important;margin-inline:2px}
+.fbar button:is([aria-label="מחיקה"],[title="מחיקה"]){margin-inline-start:10px;background:#5b2a30}
+.fbar button:is([aria-label="מחיקה"],[title="מחיקה"]):hover{background:#7a2f36}
+@media(max-width:700px){body:has(.fbar) .site-feedback{display:none!important}}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
