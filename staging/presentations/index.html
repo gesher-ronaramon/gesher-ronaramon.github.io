@@ -6046,18 +6046,22 @@ function symRemember(v, n){ const m = /arasaac\.org\/pictograms\/(\d+)\//.exec(S
 /* the symbols the teacher starred: the same list as in the rest of the site. The site keeps it in meta/main (symFav) and syncs it;
    from here only meta/symfav is written, never the main record, and the newer of the two wins */
 let SYMFAV = { t:0, list:[] };
+let EMOFAV = { t:0, list:[] };   /* the same for emoji: {e, n}, in emoFav there and meta/emofav here */
 async function symFavLoad(){
   const d = await mdb(); if (!d || !d.objectStoreNames.contains('meta')) return;
   return new Promise(res => { try { const q = d.transaction('meta').objectStore('meta').getAll();
-    q.onsuccess = () => { const by = k => (q.result || []).find(x => x.id === k) || {}; [by('main').symFav, by('symfav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > SYMFAV.t) SYMFAV = { t:x.t, list:x.list }; }); res(); };
+    q.onsuccess = () => { const by = k => (q.result || []).find(x => x.id === k) || {}; [by('main').symFav, by('symfav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > SYMFAV.t) SYMFAV = { t:x.t, list:x.list }; });
+      [by('main').emoFav, by('emofav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > EMOFAV.t) EMOFAV = { t:x.t, list:x.list }; }); res(); };
     q.onerror = () => res(); } catch (e) { res(); } });
 }
-async function symFavPut(list){
-  SYMFAV = { t:Date.now(), list };
+function symFavPut(list){ SYMFAV = { t:Date.now(), list }; return favWrite('symfav', SYMFAV); }
+function emoFavPut(list){ EMOFAV = { t:Date.now(), list }; return favWrite('emofav', EMOFAV); }
+async function favWrite(id, F){
   const d = await mdb(); if (!d || !d.objectStoreNames.contains('meta')) return;
-  try { d.transaction('meta', 'readwrite').objectStore('meta').put({ id:'symfav', t:SYMFAV.t, list }); } catch (e) {}
+  try { d.transaction('meta', 'readwrite').objectStore('meta').put({ id, t:F.t, list:F.list }); } catch (e) {}
 }
 const symFavs = () => SYMFAV.list.filter(x => x && /^\d+$/.test(String(x.id)));   /* the site's own composite symbols are not drawn here */
+const emoFavs = () => EMOFAV.list.filter(x => x && x.e), isEmoFav = e => EMOFAV.list.some(x => x.e === e);
 const isSymFav = id => SYMFAV.list.some(x => String(x.id) === String(id));
 let picTab = 'emo', stFolder = '';
 const PTABS = [['up','האחסון שלי'],['emo','אימוג׳ים'],['sym','סמלים']];
@@ -6164,23 +6168,26 @@ function openPic(o){
       (picTab === 'sym' ? '<p class="symcredit">' + SYM_CREDIT + '</p>' : '');
     const G = B.querySelector('.picgrid'), I = B.querySelector('input');
     const sec = (n, html) => '<section><h4>' + esc(n) + '</h4><div class="pgr">' + html + '</div></section>';
-    const emoBtn = x => '<button class="pk" data-v="' + x.e + '" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + '"><span>' + x.e + '</span></button>';
+    /* on a starred emoji the star is only a mark; it can be pressed when the emoji is chosen, pointed at or focused */
+    const emoBtn = x => { const on = isEmoFav(x.e); return '<div class="symw emow"><button class="pk" data-v="' + esc(x.e) + '" data-sid="' + esc(x.e) + '" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + '"><span>' + esc(x.e) + '</span></button>' +
+      '<button type="button" class="symstar' + (on ? ' on' : '') + '" data-symfav="' + esc(x.e) + '" aria-pressed="' + on + '" aria-label="' + esc(x.n) + ', מועדפים" title="' + (on ? 'הסרה מהמועדפים' : 'שמירה במועדפים') + '">' + ic('star') + '</button></div>'; };
+    const emo = picTab === 'emo', favBtn = x => emo ? emoBtn(x) : symBtn(x), favList = () => emo ? emoFavs() : symFavs(), isFav = id => emo ? isEmoFav(id) : isSymFav(id), favPut = L => emo ? emoFavPut(L) : symFavPut(L);
     const symBtn = x => { const on = isSymFav(x.id); return '<div class="symw"><button class="pk sym" data-v="' + symURL(x.id) + '" data-sid="' + x.id + '" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + '"><img src="' + symURL(x.id) + '" alt="" loading="lazy" draggable="false" onerror="this.closest(\'.symw\').hidden=true"><small>' + esc(x.n) + '</small></button>' +
       '<button type="button" class="symstar' + (on ? ' on' : '') + '" data-symfav="' + x.id + '" aria-pressed="' + on + '" aria-label="' + esc(x.n) + ', מועדפים" title="' + (on ? 'הסרה מהמועדפים' : 'שמירה במועדפים') + '">' + ic('star') + '</button></div>'; };
-    /* favourites: always first in the symbols tab */
+    /* favourites: always first in the emoji tab and in the symbols tab */
     let favAll = false;
-    const favIn = () => { const L = symFavs(), two = Math.max(6, 2 * Math.floor((G.clientWidth + 6) / 98)), cut = !favAll && L.length > two;
-      return L.length ? sec('המועדפים שלי', (cut ? L.slice(0, two) : L).map(symBtn).join('')) + (cut ? '<button type="button" class="b symfav-all" data-favall>כל המועדפים (' + L.length + ')</button>' : '') : '<p class="symfav-tip">' + ic('star') + '<span>לוחצים על סמל ואז על הכוכב, והוא יחכה לכם כאן.</span></p>'; };
+    const favIn = () => { const L = favList(), two = Math.max(6, 2 * Math.floor((G.clientWidth + 6) / (emo ? 72 : 98))), cut = !favAll && L.length > two;
+      return L.length ? sec('המועדפים שלי', (cut ? L.slice(0, two) : L).map(favBtn).join('')) + (cut ? '<button type="button" class="b symfav-all" data-favall>כל המועדפים (' + L.length + ')</button>' : '') : '<p class="symfav-tip">' + ic('star') + '<span>לוחצים על ' + (emo ? 'אימוג׳י' : 'סמל') + ' ואז על הכוכב, והוא יחכה לכם כאן.</span></p>'; };
     const favBox = () => '<div class="symfavs">' + favIn() + '</div>';
     const favPaint = anchor => { const box = G.querySelector('.symfavs'), at = anchor && anchor.isConnected && !(box && box.contains(anchor)) ? anchor.getBoundingClientRect().top : null;
       if (box) box.innerHTML = favIn();
-      G.querySelectorAll('[data-symfav]').forEach(b => { const on = isSymFav(b.dataset.symfav); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'הסרה מהמועדפים' : 'שמירה במועדפים'; });
+      G.querySelectorAll('[data-symfav]').forEach(b => { const on = isFav(b.dataset.symfav); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'הסרה מהמועדפים' : 'שמירה במועדפים'; });
       if (at !== null) B.scrollTop += anchor.getBoundingClientRect().top - at; };
-    const favToggle = b => { const id = b.dataset.sid, n = b.getAttribute('aria-label'), was = SYMFAV.list, on = !isSymFav(id), inRow = !!b.closest('.symfavs'), foc = b.parentNode.contains(document.activeElement);
-      symFavPut(on ? [{ id:+id, n }, ...was] : was.filter(x => String(x.id) !== id)); favPaint(b);
+    const favToggle = b => { const id = b.dataset.sid, n = b.getAttribute('aria-label'), was = (emo ? EMOFAV : SYMFAV).list, on = !isFav(id), inRow = !!b.closest('.symfavs'), foc = b.parentNode.contains(document.activeElement);
+      favPut(on ? [emo ? { e:id, n } : { id:+id, n }, ...was] : was.filter(x => String(emo ? x.e : x.id) !== id)); favPaint(b);
       if (foc && inRow) { const nx = G.querySelector('.symfavs [data-symfav]') || I; nx.focus({ preventScroll:true }); }
-      toast(on ? '"' + n + '" נשמר במועדפים' : '"' + n + '" הוסר מהמועדפים', ['ביטול', () => { symFavPut(was); favPaint(); }]); };
-    /* holding a symbol stars it, without choosing it */
+      toast(on ? '"' + n + '" נשמר במועדפים' : '"' + n + '" הוסר מהמועדפים', ['ביטול', () => { favPut(was); favPaint(); }]); };
+    /* holding a symbol or an emoji stars it, without choosing it */
     let hold = 0, held = false, from = null;
     const drop = () => { clearTimeout(hold); hold = 0; const p = G.querySelector('.symw.press'); if (p) p.classList.remove('press'); };
     G.onpointerdown = e => { held = false; drop(); const b = e.target.closest('[data-sid]'); if (!b || e.button || !e.isPrimary) return; from = [e.clientX, e.clientY]; b.parentNode.classList.add('press');
@@ -6191,7 +6198,7 @@ function openPic(o){
     async function paint(){
       const t = q.trim(), my = ++seq;
       if (picTab === 'emo') {
-        if (!t) G.innerHTML = Object.keys(PIC_EMO).map(c => sec(c, PICS.filter(x => x.c === c).map(emoBtn).join(''))).join('');
+        if (!t) G.innerHTML = favBox() + Object.keys(PIC_EMO).map(c => sec(c, PICS.filter(x => x.c === c).map(emoBtn).join(''))).join('');
         else { const L = PICS.filter(x => x.n.includes(t)); G.innerHTML = L.length ? sec('תוצאות', L.map(emoBtn).join('')) : '<p class="picnone">לא נמצא. נסו מילה אחרת, או לשונית "סמלים".</p>'; }
         return;
       }
@@ -6228,7 +6235,7 @@ function openPic(o){
     I.oninput = () => { q = I.value; paint(); };
     G.onclick = e => { if (e.target.closest('[data-favall]')) { favAll = true; favPaint(); const f = G.querySelector('.symfavs [data-sid]'); if (f) f.focus({ preventScroll:true }); return; } const st = e.target.closest('[data-symfav]'); if (st) return favToggle(st.parentNode.querySelector('[data-sid]')); if (held) { held = false; return; } markClick(e); };
     G.ondblclick = e => { if (!e.target.closest('[data-symfav]')) bigView(e); };
-    paint(); if (picTab === 'sym') { const t0 = SYMFAV.t; symFavLoad().then(() => { if (SYMFAV.t !== t0 && G.isConnected) favPaint(); }); } setTimeout(() => I.focus(), 60);
+    paint(); { const F = () => (emo ? EMOFAV : SYMFAV).t, t0 = F(); symFavLoad().then(() => { if (F() !== t0 && G.isConnected) favPaint(); }); } setTimeout(() => I.focus(), 60);
   }
   body();
 }
@@ -8222,6 +8229,10 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 .symfav-tip{display:flex;align-items:center;gap:8px;margin:6px 0 12px;font-size:14px;color:var(--ink)}
 @media(max-width:700px){body:has(.picm) .toast:has(.tact){bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}}
 .toast:has(.tact){display:flex;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}.toast .tact{flex:none}.symfavs{margin-bottom:12px}.symfav-all{margin-top:8px;min-height:44px}.symfav-tip svg{flex:none;width:20px;height:20px;fill:#ffc800;stroke:#b98900;stroke-width:2;stroke-linejoin:round}
+/* emoji tiles are small: the star sits on the corner, partly outside, and on a tile that is not chosen it is only a mark */
+.pgr:has(.emow){grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.emow .pk{width:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.emow .symstar{top:-13px;inset-inline-end:-13px;z-index:1}.emow .symstar svg{width:24px;height:24px;padding:3px}.emow .symstar.on{pointer-events:none}
+.emow .symstar:focus-visible,.emow .pk.on+.symstar{opacity:1;pointer-events:auto}@media(hover:hover){.emow:hover .symstar{opacity:1;pointer-events:auto}}
 .pk.on{border-color:#58cc02!important;background:#effbe4;box-shadow:0 0 0 2px #58cc02}
 .pk.on::after{content:"";position:absolute;top:-7px;inset-inline-start:-7px;width:22px;height:22px;border-radius:50%;background:#58cc02 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.6l4.2 4.2L18.6 7.6'/%3E%3C/svg%3E") no-repeat center/14px;box-shadow:0 0 0 2px #fff;animation:popIn .2s ease both}
 .picfoot{display:flex;align-items:center;gap:10px}
