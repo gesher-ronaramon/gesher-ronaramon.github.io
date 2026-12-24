@@ -161,6 +161,10 @@ html.a11y-contrast body{background:#fff;color:#000}html.a11y-contrast button{bor
 html.a11y-font body,html.a11y-font .clock text{font-family:Arial,"Segoe UI",sans-serif}
 html.a11y-nomotion *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* button weight: mute and full screen are helper actions, so they are plain icons */
+html body #snd,html body #full{background:none;border-color:transparent;box-shadow:none}
+html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
 </style>
 </head>
 <body data-s="set">
