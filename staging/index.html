@@ -9651,6 +9651,12 @@ html body #play .ph .hpill button{color:var(--pink)}
 html body #play .ph :is(#p-l,#p-f):active{transform:none;opacity:.6}
 html body #play .ph :is(#p-l,#p-f,.hpill button):hover{background:rgba(255,255,255,.55)}
 html body #play .ph #p-r{margin-inline-end:6px}
+
+/* no paragraph ends with one word alone on its last line */
+html body p{text-wrap:pretty}
+/* button weight: refreshing the community list is a helper action, so it is a plain icon */
+html body .community-toolbar .community-refresh{background:none!important;border-color:transparent!important;box-shadow:none!important}
+html body .community-toolbar .community-refresh:hover{background:rgba(255,255,255,.7)}
 </style>
 </body>
 </html>
