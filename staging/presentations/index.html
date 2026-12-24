@@ -7725,7 +7725,7 @@ async function cloudPull(){
   LIB.forEach(function (d) { if (!seen[d.id] && !d._new) cloudPush(d); });
   if (changed) { persist(); if (typeof view !== 'undefined' && view === 'home') draw(); }
 }
-window.addEventListener('fbready', function () { FBX.onUser(function (u) { CU = u || null; AUTHOK = true; if (CU) cloudPull(); if (signWait) { const w = signWait; signWait = null; w(); } }); });
+window.addEventListener('fbready', function () { FBX.onUser(function (u) { CU = u || null; AUTHOK = true; if (!CU) try { localStorage.removeItem(HK + 'mk_adm'); } catch (e) {} if (CU) cloudPull(); if (signWait) { const w = signWait; signWait = null; w(); } }); });
 /* owner's rule (Dec 23): without an account you can look at decks and present them; making or changing a deck needs signing in */
 var AUTHOK = false, signWait = null;
 function needSign(go, o){

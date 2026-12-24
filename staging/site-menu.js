@@ -105,13 +105,17 @@
   }
   function inArea(key) { return AREAS.some(function (a) { return a.key === key; }); }
 
+  /* pages that do not check the account themselves (presentations, timer) show ניהול when the last sign-in on this device was an admin's.
+     It is only a link: the admin page checks the account again, and so does the server */
+  function wasAdmin() { try { return localStorage.getItem((!window.STAGING && /^\/staging(\/|$)/.test(location.pathname) ? 'stg:' : '') + 'mk_adm') === '1'; } catch (e) { return false; } }
+
   function open(b, o) {
     btn = b; opts = o;
     var cur = o.current();
     back = document.createElement('div'); back.className = 'sm-back';
     back.innerHTML = '<div class="sm-panel" role="dialog" aria-modal="true" aria-label="תפריט: כל האזורים באתר"><div class="sm-grid">' + AREAS.map(function (a) {
       var s = o.state && o.state(a.key) || {};
-      if (s.hidden || a.only && !s.show) return '';
+      if (s.hidden || a.only && !(o.state ? s.show : wasAdmin())) return '';
       return '<a class="sm-tile' + (a.key === cur ? ' on" aria-current="page' : '') + '" data-area="' + a.key + '" href="' + o.root + a.href + '" style="--c:' + a.c + ';--d:' + a.d + '"><span class="sm-ic" aria-hidden="true">' + icon(a.icon) + '</span><span class="sm-tx"><b>' + a.name + '</b><small>' + (s.about || a.about) + '</small></span>' +
         (s.count ? '<span class="sm-n">' + s.count + '</span>' : '') + '</a>';
     }).join('') + '</div></div>';
