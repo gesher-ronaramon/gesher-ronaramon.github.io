@@ -3731,7 +3731,7 @@ function panelElRaw(){
     const g = document.createElement('div'); g.className = 'tiles';
     const add = (kind, extra) => {
       const el = Object.assign({ id:uid(), kind, x:120, y:120, size:34, color:'#22323c', bold:true, text:'' }, extra);
-      s.els = s.els || []; s.els.push(el); sel = el.id; justAdded = el.id; save(); draw();
+      s.els = s.els || []; /* a new item never lands exactly on one that is already there: step it down and across until its spot is free */ for (let n = 0; n < 8 && s.els.some(o => Math.abs((o.x || 0) - el.x) < 12 && Math.abs((o.y || 0) - el.y) < 12); n++) { el.x += 30; el.y += 62; } s.els.push(el); sel = el.id; justAdded = el.id; save(); draw();
       if (kind === 'text' || kind === 'button') setTimeout(() => { const n = document.querySelector('#canvasWrap .el[data-id="' + el.id + '"]'); if (n) editElText(el, n); }, 260);
     };
     [['כיתוב','text',() => add('text',{text:'כיתוב חדש', size:34})],
