@@ -1495,6 +1495,43 @@ function slide(){ return D.slides[cur]; }
 /* ============================= slide rendering ============================= */
 /* one renderer for canvas, thumbnails and presenting */
 /* in the editor, the button that only works while presenting still stands in its place, so the slide looks the same */
+const BIGBTN = 'height:66px;padding:0 38px;font-size:26px';
+/* the wheel shows the names themselves; pressing it, or the button, spins it to one of them */
+const WHEELN = ['דנה','יוסי','מיכל','עומר','נועה'];
+function spinWheel(C, s, live){
+  const L = (s.names && s.names.length ? s.names : WHEELN).slice(0, 16), n = L.length, a = 360 / n;
+  const COL = ['#1cb0f6','#58cc02','#ffc800','#ff7a59','#b07cf0','#2bb5a6'], pt = d => { const r = (d - 90) * Math.PI / 180; return (150 + 140 * Math.cos(r)).toFixed(1) + ' ' + (150 + 140 * Math.sin(r)).toFixed(1); };
+  const col = i => COL[(i === n - 1 && n > 1 && i % COL.length === 0) ? 3 : i % COL.length], fs = n > 10 ? 15 : n > 7 ? 18 : 22;
+  const w = document.createElement(live ? 'button' : 'div'); w.className = 'wheelb'; if (live) { w.type = 'button'; w.setAttribute('aria-label', 'לסובב את הגלגל'); }
+  w.innerHTML = '<svg viewBox="0 0 300 300" aria-hidden="true"><g class="wg"><circle cx="150" cy="150" r="147" fill="#fff"/>' +
+    L.map((x, i) => (n === 1 ? '<circle cx="150" cy="150" r="140" fill="' + col(i) + '"/>' : '<path d="M150 150L' + pt(i * a - a / 2) + 'A140 140 0 ' + (a > 180 ? 1 : 0) + ' 1 ' + pt(i * a + a / 2) + 'Z" fill="' + col(i) + '" stroke="#fff" stroke-width="3"/>') +
+      '<g transform="rotate(' + (i * a) + ' 150 150)"><text x="150" y="66" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#22323c"' + (n > 7 ? ' transform="rotate(-90 150 66) translate(-8 6)"' : '') + '>' + esc(x.length > 9 ? x.slice(0, 8) + '…' : x) + '</text></g>').join('') +
+    '</g><circle cx="150" cy="150" r="20" fill="#fff" stroke="#e8eef2" stroke-width="4"/><path d="M136 0h28l-14 26z" fill="#22323c" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
+  C.appendChild(w);
+  if (!live) { edBtn(C, BIGBTN, 'לסובב'); return; }
+  const b = document.createElement('button'); b.className = 'pri'; b.style.cssText = BIGBTN; b.textContent = 'לסובב'; C.appendChild(b);
+  let at = 0, busy = false; const g = w.querySelector('.wg'); g.style.transformOrigin = '150px 150px';
+  const go = () => { if (busy) return; busy = true; const old = w.querySelector('.wres'); if (old) old.remove();
+    const k = Math.floor(Math.random() * n), base = at - (at % 360), to = base + 360 * 4 + (360 - k * a) % 360 + (n > 1 ? (Math.random() - .5) * a * .6 : 0);
+    const ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : 2600;
+    const an = g.animate([{ transform:'rotate(' + at + 'deg)' }, { transform:'rotate(' + to + 'deg)' }], { duration:ms, easing:'cubic-bezier(.15,.8,.25,1)', fill:'forwards' });
+    at = to; an.onfinish = () => { busy = false; if (!w.isConnected) return; const c = document.createElement('span'); c.className = 'wres'; c.setAttribute('role', 'status'); c.textContent = L[k]; w.appendChild(c); say(L[k]); b.textContent = 'לסובב שוב'; }; };
+  b.onclick = w.onclick = e => { e.stopPropagation(); go(); };
+}
+/* a real die with dots; pressing it, or the button, rolls it */
+function rollDie(C, live){
+  const PIP = { 1:[4], 2:[2,6], 3:[2,4,6], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+  const d = document.createElement(live ? 'button' : 'div'); d.className = 'dieb'; if (live) { d.type = 'button'; d.setAttribute('aria-label', 'להטיל את הקובייה'); }
+  const show = v => { d.innerHTML = [0,1,2,3,4,5,6,7,8].map(i => '<i' + (PIP[v].includes(i) ? ' class="on"' : '') + '></i>').join(''); };
+  show(5); C.appendChild(d);
+  if (!live) { edBtn(C, BIGBTN, 'להטיל'); return; }
+  const b = document.createElement('button'); b.className = 'pri'; b.style.cssText = BIGBTN; b.textContent = 'להטיל'; C.appendChild(b);
+  let busy = false; const rnd = () => 1 + Math.floor(Math.random() * 6);
+  const go = () => { if (busy) return; busy = true; const v = rnd(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let k = 0;
+    if (!calm) d.animate([{ transform:'none' }, { transform:'translateY(-46px) rotate(200deg)' }, { transform:'translateY(0) rotate(360deg)' }], { duration:900, easing:'ease-in-out' });
+    const t = setInterval(() => { if (++k < (calm ? 1 : 9)) return show(rnd()); clearInterval(t); show(v); busy = false; if (d.isConnected) { d.setAttribute('aria-label', 'יצא ' + v + '. להטיל שוב'); say(String(v)); b.textContent = 'להטיל שוב'; } }, 100); };
+  b.onclick = d.onclick = e => { e.stopPropagation(); go(); };
+}
 function edBtn(C, css, txt){ const b = document.createElement('button'); b.type = 'button'; b.className = 'pri'; b.tabIndex = -1; b.style.cssText = css; b.textContent = txt;
   b.onclick = e => { e.stopPropagation(); toast('בזמן ההצגה לוחצים על הכפתור הזה'); }; C.appendChild(b); return b; }
 function renderSlide(s, mode, thKey, stArg){
@@ -1651,20 +1688,22 @@ function renderSlide(s, mode, thKey, stArg){
     num.style.cssText = bar ? 'position:relative;height:100%;display:grid;place-items:center;font-size:56px;color:#22323c;text-shadow:0 2px 0 #fff'
       : 'width:212px;height:212px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:72px;color:#22323c';
     num.textContent = fmtT(secs); ring.appendChild(num); C.appendChild(ring);
-    if (!live) edBtn(C, 'height:58px;padding:0 28px;font-size:19px', 'להתחיל');
+    if (!live) edBtn(C, BIGBTN, 'להתחיל');
     if (live) {
       const btn = document.createElement('button');
-      btn.className = 'pri'; btn.style.cssText = 'height:58px;padding:0 28px;font-size:19px';
+      btn.className = 'pri'; btn.style.cssText = BIGBTN; ring.style.cursor = 'pointer';
       btn.textContent = 'להתחיל';
-      let t = null;
-      btn.onclick = () => {
-        if (t) return;
-        let left = secs; btn.textContent = 'רץ…';
+      let t = null, left = secs;
+      /* pressing the clock or the button starts it, stops it and goes on */
+      btn.onclick = ring.onclick = e => { e.stopPropagation();
+        if (t) { clearInterval(t); t = null; btn.textContent = 'להמשיך'; return; }
+        btn.textContent = 'לעצור';
         t = setInterval(() => {
+          if (!ring.isConnected) { clearInterval(t); t = null; return; }
           left--; num.textContent = fmtT(Math.max(left, 0));
           if (bar) fill.style.width = (Math.max(left, 0) / secs * 100) + '%';
           else ring.style.background = 'conic-gradient(var(--green) '+((secs-left)/secs)+'turn,#e8eef2 0turn)';
-          if (left <= 0) { clearInterval(t); t = null; btn.textContent = 'שוב'; num.textContent = fmtT(secs); if (bar) fill.style.width = '100%'; burst(); say('סיימנו'); }
+          if (left <= 0) { clearInterval(t); t = null; left = secs; btn.textContent = 'שוב'; num.textContent = fmtT(secs); if (bar) fill.style.width = '100%'; burst(); say('סיימנו'); }
         }, 1000);
       };
       C.appendChild(btn);
@@ -1676,14 +1715,19 @@ function renderSlide(s, mode, thKey, stArg){
     let got = s.got || 0; const total = s.total || 5;
     row.style.cssText = 'display:grid;gap:14px;grid-template-columns:repeat(' + (total > 5 ? Math.ceil(total / 2) : total) + ',92px)';
     const draw = () => { row.innerHTML = ''; for (let i = 0; i < total; i++) {
-      const st = document.createElement('div');
+      const st = document.createElement('div'); st.className = 'starc';
       st.style.cssText = 'width:92px;height:92px;border-radius:20px;background:#fff;display:grid;place-items:center;font-size:52px;box-shadow:0 4px 0 rgba(20,40,55,.12);opacity:'+(i<got?1:.35);
       st.textContent = s.icon || '⭐'; row.appendChild(st); } };
     draw(); C.appendChild(row);
-    if (!live) edBtn(C, 'height:56px;padding:0 26px;font-size:18px', ({ '💛':'לב!', '🍎':'תפוח!', '🏆':'גביע!', '😀':'חיוך!' })[s.icon] || 'כוכב!');
+    const more = ({ '💛':'עוד לב', '🍎':'עוד תפוח', '🏆':'עוד גביע', '😀':'עוד חיוך' })[s.icon] || 'עוד כוכב';
+    if (!live) edBtn(C, BIGBTN, more);
     if (live) { const b = document.createElement('button'); b.className = 'pri';
-      b.style.cssText = 'height:56px;padding:0 26px;font-size:18px'; b.textContent = ({ '💛':'לב!', '🍎':'תפוח!', '🏆':'גביע!', '😀':'חיוך!' })[s.icon] || 'כוכב!';
-      b.onclick = () => { got = Math.min(got + 1, total); draw(); if (got === total) burst(); }; C.appendChild(b); }
+      b.style.cssText = BIGBTN; const lab = () => { b.textContent = got >= total ? 'מההתחלה' : more; }; lab();
+      const set = v => { got = Math.max(0, Math.min(total, v)); draw(); lab(); if (got === total) burst(); };
+      b.onclick = e => { e.stopPropagation(); set(got >= total ? 0 : got + 1); };
+      /* pressing an empty place adds one, pressing a full one takes one back */
+      row.style.cursor = 'pointer'; row.onclick = e => { const i = [...row.children].indexOf(e.target.closest('.starc')); if (i < 0) return; e.stopPropagation(); set(i < got ? got - 1 : got + 1); };
+      C.appendChild(b); }
   }
   else if (s.type === 'weather') {
     const days = ['ראשון','שני','שלישי','רביעי','חמישי','שישי'], td = new Date().getDay();
@@ -1721,21 +1765,7 @@ function renderSlide(s, mode, thKey, stArg){
   else if (s.type === 'class' || s.type === 'staffin' || s.type === 'kidsin') renderClass(C, s, th, live, wrap);
   else if (s.type === 'wheel' || s.type === 'dice') {
     C.innerHTML = '<div style="font-size:40px">'+esc(T || (s.type==='wheel'?'מי התורן?':'מה יצא?'))+'</div>';
-    const face = document.createElement('div');
-    face.className = 'card';
-    face.style.cssText = 'padding:30px 50px;font-size:84px;min-width:260px';
-    face.textContent = s.type === 'wheel' ? '🎡' : '🎲';
-    C.appendChild(face);
-    if (!live) edBtn(C, 'height:58px;padding:0 30px;font-size:19px', s.type === 'wheel' ? 'לסובב' : 'להטיל');
-    if (live) { const b = document.createElement('button'); b.className = 'pri';
-      b.style.cssText = 'height:58px;padding:0 30px;font-size:19px';
-      b.textContent = s.type === 'wheel' ? 'לסובב' : 'להטיל';
-      const names = s.names || ['דנה','יוסי','מיכל','עומר','נועה'];
-      b.onclick = () => { face.animate([{transform:'rotate(0)'},{transform:'rotate(720deg)'}], 650);
-        setTimeout(() => { const v = s.type === 'wheel' ? names[Math.floor(Math.random()*names.length)]
-          : '⚀⚁⚂⚃⚄⚅'[Math.floor(Math.random()*6)];
-          face.style.fontSize = s.type === 'wheel' ? '46px' : '84px'; face.textContent = v; say(String(v)); }, 620); };
-      C.appendChild(b); }
+    if (s.type === 'wheel') spinWheel(C, s, live); else rollDie(C, live);
   }
   else if (s.type === 'sort') {
     C.innerHTML = '<div style="font-size:36px">'+esc(T)+'</div>';
@@ -6790,8 +6820,8 @@ function moreFields(s, out){
   }
   if (s.type === 'wheel') {
     H('השמות בגלגל', 'שם בכל שורה. בזמן ההצגה הגלגל בוחר אחד מהם.');
-    const ta = document.createElement('textarea'); ta.className = 'inp'; ta.rows = 5; ta.value = (s.names || ['דנה','יוסי','מיכל']).join('\n');
-    ta.oninput = () => { s.names = ta.value.split('\n').map(x => x.trim()).filter(Boolean); save(); }; out.push(ta);
+    const ta = document.createElement('textarea'); ta.className = 'inp'; ta.rows = 5; ta.value = (s.names || WHEELN).join('\n');
+    ta.oninput = () => { s.names = ta.value.split('\n').map(x => x.trim()).filter(Boolean); ch(); }; out.push(ta); { const fi = out.findIndex(x => x.classList.contains('fold')); if (fi >= 0) out.splice(fi, 0, ...out.splice(-2)); }
   }
   if (s.type === 'music') {
     if (!s.songs) s.songs = s.url ? [{ e:'🎵', t:'', url:s.url }] : [{ e:'🎵', t:'', url:'' }];
@@ -8764,6 +8794,17 @@ body.pwide .panel{width:480px}
 @media(max-width:760px){.walk .foldb .vispick.v3{grid-template-columns:repeat(3,1fr)}.walk .foldb .vis b{font-size:12px}}
 @media(min-width:761px){.walk .wkfields{padding-inline-end:4px}.walk .wkpv .wkbig{max-width:max(320px,calc((100vh - 360px) * 16 / 9))}}
 @media(max-width:760px){.walk .wkbody:not(.pick) .wkpv{display:contents}.walk .wkbody:not(.pick) .wkbig{order:0}.walk .wkbody:not(.pick) .wkside{order:1}.walk .wkbody:not(.pick) .wkacts{order:2;justify-content:center}.walk .wkbody>*{flex:none}}
+/* wheel and die on the slide */
+.wheelb,.dieb{border:0;padding:0;font:inherit;background:none;position:relative;display:block}
+button.wheelb,button.dieb{cursor:pointer}
+.wheelb{width:296px;height:296px;border-radius:50%;box-shadow:0 8px 0 rgba(20,40,55,.12)}
+.wheelb svg{width:100%;height:100%;display:block;overflow:visible;font-family:Rubik,sans-serif}
+.wres{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#22323c;font-size:52px;font-weight:900;line-height:1.1;padding:18px 40px;border-radius:26px;box-shadow:0 8px 0 rgba(20,40,55,.14),0 14px 40px rgba(20,40,55,.28);white-space:nowrap;animation:wresIn .32s cubic-bezier(.3,1.5,.5,1)}
+@keyframes wresIn{from{transform:translate(-50%,-50%) scale(.5);opacity:0}}
+.dieb{width:200px;height:200px;border-radius:40px;background:#fff;box-shadow:0 10px 0 rgba(20,40,55,.14);display:grid;grid-template-columns:repeat(3,1fr);place-items:center;padding:24px;box-sizing:border-box;margin:16px 0}
+.dieb i{width:36px;height:36px;border-radius:50%}.dieb i.on{background:#22323c}
+/* a phone lying on its side: the tools stand in the empty strip beside the slide, not on its title */
+@media(max-height:500px) and (orientation:landscape){.present .ptop{left:auto!important;right:10px;top:10px;bottom:10px;width:44px;flex-direction:column;align-items:center;gap:7px}.present .ptop .w.px{margin:0 0 6px}.present .ptop .dots{display:none!important}.present .ptop .pcount{margin:auto 0 0;font-size:12.5px;white-space:nowrap}}
 /* short texts never end with one word alone */
 h1,h2,h3,p{text-wrap:pretty}
 </style>
