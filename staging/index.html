@@ -9877,7 +9877,7 @@ html body #play #stage :is(.slot,.ms) .dr{width:100%;min-width:0;max-width:100%;
 html body #stage :is(.slot,.ms) .dr:not(:has(.em,img)) .tx{font-size:clamp(16px,1.2em,calc(24px*var(--big,1)))}
 @media (max-width:700px),(max-height:520px){html body #play #stage .slots:has(.sn){padding-top:9px}html body #play #stage .slot{position:relative}html body #play #stage .slot .sn{position:absolute;top:-9px;inset-inline-start:-7px;font-size:15px;z-index:2}
 html body #play #stage .slots[style*="--sh"]>.slot{padding:3px}html body #stage .mt{padding:6px}html body #play #stage .ms{padding:1px;border-width:2px}html body #play #stage :is(.slot,.ms) .dr{padding-inline:2px}html body #stage :is(.slot,.ms) .dr:not(:has(.em,img)) .tx{font-size:17px}}
-@media (max-width:700px){html body #play #stage .slots:not(.cw)>.slot{flex:0 0 calc((100vw / var(--az,1) - 72px)/3);min-width:0}html body #play #stage .slots~.tray:not(.cw)>.dr:has(.em,img){flex:0 0 auto;width:calc((100vw / var(--az,1) - 88px)/3);min-width:0;max-width:none}}
+@media (max-width:700px){html body #play #stage .slots:not(.cw)>.slot{flex:0 0 calc((100vw / var(--az,1) - 72px)/3);min-width:0}html body #play #stage .slots~.tray:not(.cw)>.dr:has(.em,img){flex:0 0 auto;width:calc((100vw / var(--az,1) - 88px)/3);min-width:0;max-width:none}html body #play #stage :is(.slots~.tray>.dr,.sb .dr):has(.em,img) .tx{font-size:min(1em,calc(4.3vw / var(--az,1)))}}
 /* a letter is as big as its place; a word of up to ten letters is never broken into two rows */
 html body #play #stage .ls,html body #play #stage .tray .dr.lt{width:calc(74px*var(--fs));height:calc(82px*var(--fs));min-width:0;min-height:0;padding:0}
 html body #play #stage .ls .dr.lt{width:100%;height:100%;padding:0}
@@ -9923,7 +9923,7 @@ html body #stage .mt{min-height:0;padding:5px;gap:4px}html body #stage .mt .mtf{
 html body #play.on-art .qz>.qt,html body #play.on-art .qz>.clab{width:fit-content;max-width:100%;padding:8px 22px;border-radius:22px;background:color-mix(in srgb,var(--pbg) 22%,rgba(255,255,255,.86))}
 html body #play .qz>.mq{flex-wrap:nowrap;white-space:nowrap;gap:0;column-gap:.25em}html body #play .mq .blank{min-width:2em}
 /* strong contrast over a drawn wallpaper: the plain icons of the bar take the colour of the title beside them */
-html body #play.t-hc .ph .pb:not(#p-x,#p-r){color:inherit}
+html body #play.t-hc .ph .pb:not(#p-x,#p-r),html body #play.t-hc .ph .hpill button{color:inherit}
 html body #play.on-art .ph{background:linear-gradient(rgba(255,255,255,.72) 60%,rgba(255,255,255,0))}
 </style>
 <style id="book">
