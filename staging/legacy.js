@@ -758,7 +758,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (back) mDismiss = back;
   }, sfx2 = function(k) {
     const g = S.g;
-    if (MUTE || g && g.sound === false) return;
+    if (QUIET() || g && g.sound === false) return;
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
       if (AC.state === "suspended") AC.resume();
@@ -791,14 +791,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, startMusic2 = function() {
     var _a2;
     stopMusic2();
-    if (MUTE || !((_a2 = S.g) == null ? void 0 : _a2.music) || S.g.sound === false || document.hidden) return;
+    if (QUIET() || !((_a2 = S.g) == null ? void 0 : _a2.music) || S.g.sound === false || document.hidden) return;
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
       if (AC.state === "suspended") AC.resume();
       let step = 0;
       const notes = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23, 261.63, 329.63, 392, 523.25, 293.66, 349.23, 392, 329.63];
       const tick = () => {
-        if (MUTE || !S.g || S.won || document.hidden) return stopMusic2();
+        if (QUIET() || !S.g || S.won || document.hidden) return stopMusic2();
         const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
         o.type = "sine";
         o.frequency.value = notes[step++ % notes.length];
@@ -997,6 +997,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       captionShow3(t);
     } catch (e) {
     }
+    if (A11Y.voice === false && !ASKED) return;
     if (CLOUD) return cloudSay(t, raw);
     if (!raw && SLANG !== "he") {
       const sequence = ++CSEQ, language = SLANG;
@@ -7618,7 +7619,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     s.start(AC.currentTime + t);
   }, wfx2 = function(k, n = 0) {
     const g = S.g;
-    if (MUTE || g && g.sound === false) return;
+    if (QUIET() || g && g.sound === false) return;
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
       if (AC.state === "suspended") AC.resume();
@@ -8035,7 +8036,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (!first && g.speak) say2(t);
     };
     const tone = (...a) => {
-      if (MUTE || g.sound === false) return;
+      if (QUIET() || g.sound === false) return;
       try {
         AC = AC || new (window.AudioContext || window.webkitAudioContext)();
         if (AC.state === "suspended") AC.resume();
@@ -8436,7 +8437,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       wake();
     };
     const tone = (...a) => tcTone(...a), hiss = (t, l, v, f) => {
-      if (MUTE || g.sound === false) return;
+      if (QUIET() || g.sound === false) return;
       try {
         wrustle2(t, l, v, f);
       } catch (e) {
@@ -10059,6 +10060,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (e.key === "Escape" && !$("#modal").hidden) closeM2();
   });
   let AC, MUTE = false;
+  const QUIET = () => MUTE || A11Y.sounds === false;
+  let ASKED = false;
+  document.addEventListener("click", (e) => {
+    ASKED = !!(e.target.closest && e.target.closest('#p-s,[data-si],[data-sw],[data-sy],.optsay,[data-a="sayi"],[data-qwf]'));
+    if (ASKED) setTimeout(() => ASKED = false, 0);
+  }, true);
   let musicTimer = null, musicNodes = [], musicResume = false;
   let MSAMP = 0;
   document.addEventListener("keydown", (e) => {
@@ -10509,6 +10516,21 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return [...l.filter((e) => !late(e)), ...l.filter(late)];
     }
   });
+  {
+    let snd = A11Y.sounds, v = A11Y.voice;
+    A11Y_KIT.on((s) => {
+      if (s.voice !== v) {
+        v = s.voice;
+        if (v === false && view !== "aac") hush2();
+      }
+      if (s.sounds !== snd) {
+        snd = s.sounds;
+        const pl = $("#play");
+        if (snd === false) stopMusic2();
+        else if (S.g && !S.won && pl && !pl.hidden && $("#pinw") && !$("#pinw").hidden) startMusic2();
+      }
+    });
+  }
   {
     const k = (s) => !!s.contrast + "|" + !!s.bigTargets;
     let was = k(A11Y);
@@ -16856,7 +16878,7 @@ ${printCSS}</style>
  <h3 class="wz-sub">\u05D4\u05E8\u05E7\u05E2</h3><div class="${WZ ? "wz-chips" : "chips"}">${[[0, "\u05DB\u05D4\u05D4, \u05D4\u05DE\u05D2\u05E2 \u05D1\u05D5\u05DC\u05D8"], [1, "\u05D1\u05D4\u05D9\u05E8"]].map(([v, l]) => `<button class="${WZ ? "wz-chip" : "chip"} ${+E.tcDay === v ? "on" : ""}" data-n4="set" data-k="tcDay" data-v="${v}">${l}</button>`).join("")}</div>`;
   const tcTone = (...a) => {
     const g = S.g;
-    if (MUTE || !g || g.sound === false) return;
+    if (QUIET() || !g || g.sound === false) return;
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
       if (AC.state === "suspended") AC.resume();

@@ -264,7 +264,10 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
 
   var MAX = 99 * 60 + 59, LEN = 2 * Math.PI * 118;
   var time = +get('mk_timer'); if (!(time > 0 && time <= MAX)) time = 300;  /* what the teacher chose */
-  var sound = get('mk_timer_sound') !== '0';
+  /* sounds switched off for the whole site silence the timer too. Its own speaker can still bring them back here ('only') */
+  var sound = false;
+  function sounds() { var v = get('mk_timer_sound'), all = !window.A11yKit || A11yKit.S.sounds !== false; if (all && v === 'only') put('mk_timer_sound', v = '1'); sound = v === 'only' || v !== '0' && all; }
+  sounds();
   var state = 'set', full = time, left = time, end = 0, shown = -1;         /* full: what a whole ring means */
 
   function two(n) { return ('0' + n).slice(-2); }
@@ -339,7 +342,7 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
     M.style.paddingBottom = parseFloat(getComputedStyle(M).paddingBottom) + up + 'px';
     putH = S.clientHeight; putW = S.clientWidth;
   }
-  if (KIT) KIT.on(function () { if (wide) measure(); });
+  if (KIT) KIT.on(function () { if (wide) measure(); var w = sound; sounds(); if (w !== sound) { sndIcon(); if (!sound) hush(); } });
   if (window.ResizeObserver) new ResizeObserver(function () {
     var S = document.querySelector('.stage');
     if (wide && (S.clientHeight !== putH || S.clientWidth !== putW)) resized();
@@ -494,7 +497,7 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
   Array.prototype.forEach.call(document.querySelectorAll('[data-add]'), stepper);
 
   function sndIcon() { $('snd').innerHTML = sound ? I.on : I.off; $('snd').title = sound ? 'השתקה' : 'הפעלת צליל'; $('snd').setAttribute('aria-label', $('snd').title); }
-  $('snd').onclick = function () { sound = !sound; put('mk_timer_sound', sound ? '1' : '0'); sndIcon(); if (!sound) hush(); else { audio(); if (ac) strike(1245, ac.currentTime + 0.05, 0.9); } };
+  $('snd').onclick = function () { sound = !sound; put('mk_timer_sound', !sound ? '0' : KIT && KIT.S.sounds === false ? 'only' : '1'); sndIcon(); if (!sound) hush(); else { audio(); if (ac) strike(1245, ac.currentTime + 0.05, 0.9); } };
   sndIcon();
 
   var canFull = root.requestFullscreen || root.webkitRequestFullscreen;

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var root = document.documentElement, P = !window.STAGING && /^\/staging(\/|$)/.test(location.pathname) ? 'stg:' : '', KEY = P + 'mk_a11y';
-  var DEF = { captions: false, bigTargets: false, scan: false, scanMs: 2500, scanSpeak: true, size: 100, contrast: false, font: false, motion: false, links: false, cursor: false, qw: true, qwSound: true, qwFab: true, endRead: true };
+  var DEF = { captions: false, bigTargets: false, scan: false, scanMs: 2500, scanSpeak: true, size: 100, contrast: false, font: false, motion: false, links: false, cursor: false, qw: true, qwSound: true, qwFab: true, endRead: true, sounds: true, voice: true };
   var S = {}, k, subs = [];
   /* a page inside a page (a game on a slide, the editor's preview) is scanned by the page around it */
   var INNER = false; try { INNER = window.parent !== window && !!window.parent.document; } catch (e) {}
@@ -196,6 +196,8 @@
     font: svg('<text x="36" y="33" font-size="26" letter-spacing="3" style="font-family:Arial,sans-serif!important" font-weight="700" fill="#22313b"' + TX + '>אבג</text>'),
     motion: svg('<path d="m36 8 4.6 9.6 10.4 1.4-7.6 7.3 1.9 10.4L36 31.700l-9.300 5 1.900-10.400-7.600-7.300 10.400-1.400Z" fill="#ffc83d" stroke="#e5a91a" stroke-width="2" stroke-linejoin="round"/><g><circle cx="55" cy="35" r="10" fill="#22313b"/><path d="M52 31v8M58 31v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>'),
     links: svg('<rect x="9" y="11" width="40" height="22" rx="7" fill="#fff" stroke="#ff9600" stroke-width="4"/><path d="M18 22h22" stroke="#22313b" stroke-width="4" stroke-linecap="round"/><path d="m41 20 21 9-9 3-4 9Z" fill="#000" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/>'),
+    sounds: svg('<path d="M27 33V13l22-5v20" fill="none" stroke="#1686b5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 19l22-5" stroke="#1686b5" stroke-width="4"/><ellipse cx="21.500" cy="34" rx="6.500" ry="5.200" fill="#1cb0f6"/><ellipse cx="43.500" cy="29" rx="6.500" ry="5.200" fill="#1cb0f6"/><path d="M59 12v8M55 16h8" stroke="#ffc83d" stroke-width="3" stroke-linecap="round"/>'),
+    voice: svg('<circle cx="22" cy="21" r="13" fill="#ffd9b8" stroke="#e0a878" stroke-width="2"/><circle cx="18" cy="18" r="1.900" fill="#22313b"/><circle cx="27" cy="18" r="1.900" fill="#22313b"/><ellipse cx="23" cy="26.500" rx="4.200" ry="3.400" fill="#b3372f"/><path d="M43 14a12 12 0 0 1 0 15M50 9a20 20 0 0 1 0 25" fill="none" stroke="#1686b5" stroke-width="3.400" stroke-linecap="round"/><path d="M8 44a14 10 0 0 1 28 0Z" fill="#58cc02"/>'),
     captions: svg('<rect x="8" y="5" width="56" height="38" rx="8" fill="#9fd8f5"/><circle cx="36" cy="17" r="7" fill="#fff"/><path d="M33.500 18.500q2.500 2.500 5 0" fill="none" stroke="#22313b" stroke-width="1.800" stroke-linecap="round"/><rect x="13" y="29" width="46" height="10" rx="4" fill="#111"/><path d="M18 34h10M32 34h7M43 34h11" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>'),
     endRead: svg('<g fill="#fff" stroke="#9fb8c6" stroke-width="2"><rect x="6" y="28" width="17" height="13" rx="4"/><rect x="27.500" y="28" width="17" height="13" rx="4"/><rect x="49" y="28" width="17" height="13" rx="4"/></g><path d="M27 11v7h5l7 5.500v-18L32 11Z" fill="#1686b5"/><path d="M43.500 10.500a5.500 5.500 0 0 1 0 8M47.500 7a10.500 10.500 0 0 1 0 15" fill="none" stroke="#1686b5" stroke-width="2.600" stroke-linecap="round"/>'),
     big: svg('<rect x="52" y="18" width="14" height="12" rx="4" fill="#b9dd9d"/><path d="M48 24h-5m2.500-3-3 3 3 3" fill="none" stroke="#7b919e" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="9" width="32" height="28" rx="8" fill="#58cc02"/><path d="M10 38.500h24" stroke="#46a302" stroke-width="4" stroke-linecap="round"/>'),
@@ -210,17 +212,17 @@
     return head('נגישות') +
       '<div class="ax-sz" role="group" aria-label="גודל הכתב">' + [[100, 'רגיל', 18], [115, 'גדול', 23], [130, 'גדול מאוד', 28], [150, 'ענק', 34]].map(function (z) { return '<button type="button" data-axz="' + z[0] + '" aria-label="כתב ' + z[1] + '" title="' + z[1] + '" style="font-size:' + z[2] + 'px">א</button>'; }).join('') + '</div>' +
       '<h3 class="ax-t">לראות</h3><div class="ax-g">' + opt('contrast', '', 'ניגודיות גבוהה', 'שחור על לבן') + opt('font', '', 'אותיות ברורות', 'גופן פשוט ומרווח') + opt('links', '', 'סימון בולט', 'רואים על מה לוחצים') + opt('motion', '', 'בלי תנועה', 'המסך נשאר רגוע') + '</div>' +
-      '<h3 class="ax-t">לשמוע</h3><div class="ax-g">' + opt('captions', '', 'כתוביות', 'מה שנשמע גם נכתב') + opt('endRead', '', 'הקראה בסיום', 'במשחק הרכבת משפט') + '</div>' +
+      '<h3 class="ax-t">לשמוע</h3><div class="ax-g">' + opt('sounds', '', 'צלילים', 'מוזיקה ואפקטים') + opt('voice', '', 'הקראה', 'מילים והוראות בקול') + opt('captions', '', 'כתוביות', 'מה שנשמע גם נכתב') + opt('endRead', '', 'הקראה בסיום', 'במשחק הרכבת משפט') + '</div>' +
       '<h3 class="ax-t">ללחוץ</h3><div class="ax-g">' + opt('bigTargets', 'big', 'כפתורים גדולים', 'קל יותר לפגוע') + opt('scan', '', 'בחירה בכפתור אחד', 'ההדגשה עוברת לבד') + '</div>' +
       '<div class="ax-m" data-axm><div class="ax-sp" role="group" aria-label="מהירות ההדגשה">' + [[4000, 'לאט'], [2500, 'בינוני'], [1500, 'מהר']].map(function (m) { return '<button type="button" data-axs="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div><button type="button" class="ax-l" role="switch" data-ax="scanSpeak"><span>להשמיע כל כפתור</span>' + sw() + '</button></div>' +
       (A.host.words ? '<h3 class="ax-t">לדבר</h3><div class="ax-wd"><button type="button" class="ax-l" role="switch" data-ax="qwFab"><span class="ax-a">' + ART.words + '</span><span>מילים קבועות<small>כפתור בראש המסך</small></span>' + sw() + '</button><button type="button" class="ax-e" data-axb="words">' + ico('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.500 6.500 4 4"/>') + 'עריכת המילים</button></div>' : '') +
       '<div class="ax-f"><button type="button" data-axb="reset">חזרה למצב הרגיל</button><button type="button" data-axb="about">הצהרת נגישות</button></div>';
   }
   function about() {
-    return head('הצהרת נגישות', 1) + '<div class="ax-st"><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר.</p><p>האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר. אפשר להגדיל את הכתב, להגביר ניגודיות, לבחור גופן קריא, לעצור תנועה, להציג כתוביות למה שמוקרא, להגדיל כפתורים, לבחור בכפתור אחד ולהשתמש במקלדת.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. אם נתקלתם בבעיה, ספרו לנו דרך כפתור סימן השאלה ונתקן.</p></div>';
+    return head('הצהרת נגישות', 1) + '<div class="ax-st"><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר.</p><p>האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר. אפשר להגדיל את הכתב, להגביר ניגודיות, לבחור גופן קריא, לעצור תנועה, לכבות צלילים והקראה, להציג כתוביות למה שמוקרא, להגדיל כפתורים, לבחור בכפתור אחד ולהשתמש במקלדת.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. אם נתקלתם בבעיה, ספרו לנו דרך כפתור סימן השאלה ונתקן.</p></div>';
   }
-  function isOn(n) { return n === 'links' ? !!(S.links || S.cursor) : n === 'qwFab' ? !!(S.qw && S.qwFab !== false) : !!S[n]; }
-  function changed() { return ['captions', 'bigTargets', 'scan', 'size', 'contrast', 'font', 'motion', 'links', 'cursor', 'endRead'].some(function (n) { return S[n] !== DEF[n]; }); }
+  function isOn(n) { return n === 'links' ? !!(S.links || S.cursor) : n === 'qwFab' ? !!(S.qw && S.qwFab !== false) : n === 'endRead' ? !!(S.endRead && S.voice) : !!S[n]; }
+  function changed() { return ['captions', 'bigTargets', 'scan', 'size', 'contrast', 'font', 'motion', 'links', 'cursor', 'endRead', 'sounds', 'voice'].some(function (n) { return S[n] !== DEF[n]; }); }
   /* only what changed is redrawn: the window does not jump, and the keyboard stays on the switch */
   function draw() {
     if (!back || page) return;
@@ -266,6 +268,8 @@
     if ((n = b.getAttribute('data-ax'))) {
       o[n] = !isOn(n); was = null;
       if (n === 'links') o.cursor = o.links; if (n === 'qwFab') o.qw = o.qwFab;
+      /* reading at the end is part of reading: switching it on brings the voice back */
+      if (n === 'endRead' && o.endRead) o.voice = true;
       set(o); return draw();
     }
     if ((n = b.getAttribute('data-axz'))) { was = null; set({ size: +n }); draw(); return b.scrollIntoView({ block: 'nearest' }); }

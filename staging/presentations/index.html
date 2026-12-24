@@ -2163,8 +2163,11 @@ function editElText(el, d){
   tgt.onpointerdown = e => e.stopPropagation(); tgt.onclick = e => e.stopPropagation();
 }
 /* a short happy sound, made in the browser */
+/* the site-wide switches in the accessibility window: sounds, and reading by itself */
+const sOff = () => HKIT.S.sounds === false, vOff = () => HKIT.S.voice === false;
+let spkNow = null;
 function pMuted(){ try { return localStorage.getItem('gesher-slides-mute') === '1'; } catch(e){ return false; } }
-function chime(){ if (present && pMuted()) return; try { const A = chime.a = chime.a || new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
+function chime(){ if (sOff() || present && pMuted()) return; try { const A = chime.a = chime.a || new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
   [523, 659, 784, 1047].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.type = 'triangle'; o.frequency.value = f;
     g.gain.setValueAtTime(0, t + i * .09); g.gain.linearRampToValueAtTime(.16, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.001, t + i * .09 + .35);
     o.connect(g); g.connect(A.destination); o.start(t + i * .09); o.stop(t + i * .09 + .4); }); } catch(_) {} }
@@ -2195,7 +2198,7 @@ function showMsg(wrap, el){
 }
 function runAction(el, wrap, test){
   const a = el.action || 'say';
-  if (a === 'say') say(el.sayT || el.text || elName(el));
+  if (a === 'say') say(el.sayT || el.text || elName(el), true);
   else if (a === 'msg') showMsg(wrap, el);
   else if (a === 'reveal') {
     const t = wrap && el.target && wrap.querySelector('.el[data-id="' + el.target + '"]');
@@ -2337,9 +2340,10 @@ async function sayCloud(t, my){
   if (sayAud) sayAud.pause(); sayAud = new Audio(url); await sayAud.play();
 }
 function hushSay(){ saySeq++; try { sayAud && sayAud.pause(); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} }
-function say(t){
+/* asked: a button made for listening was pressed. It speaks even when reading by itself is off */
+function say(t, asked){
   const clean = sayClean(t).slice(0, 400); if (clean) HKIT.caption(clean);
-  if (present && pMuted()) return;
+  if (present && pMuted() || vOff() && !asked) return;
   if (!clean || !/[\p{L}\p{N}]/u.test(clean)) return;
   hushSay(); const my = saySeq, spoken = sayFix(clean);
   if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); });
@@ -3666,7 +3670,7 @@ function placeBar(){
         b.onclick = e => { e.stopPropagation(); fbarOpen = null; fn(); }; more.appendChild(b); };
       M('cursor', 'מה קורה בלחיצה', () => { panel = 'action'; panelAnim = true; draw(); });
       if (el.kind === 'text' || el.kind === 'button') M('pencil', 'לשנות מה כתוב', () => { placeBar(); editElText(el, node); });
-      if (el.kind !== 'sticker' && el.kind !== 'video') M('sound', 'להשמיע', () => { placeBar(); say(el.text); });
+      if (el.kind !== 'sticker' && el.kind !== 'video') M('sound', 'להשמיע', () => { placeBar(); say(el.text, true); });
       M('copy', 'שכפול כאן', () => { const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 26; c.y += 26; slide().els.push(c); sel = c.id; up(); });
       M('goto', 'העתקה לשקופית אחרת', () => { copyEl(el); draw(); }); }
   }
@@ -5073,12 +5077,12 @@ function drawPresent(){
       const c = getComputedStyle(n).cursor; if (c === 'pointer' || c === 'grab' || c === 'move') return; }
     go(1); });
   const spk = document.createElement('button'); spk.className = 'w pmute';
-  const spkSet = () => { const m = pMuted(); spk.classList.toggle('on', m); spk.innerHTML = ic(m ? 'mute' : 'sound');
+  const allOff = () => sOff() && vOff(), spkSet = () => { const m = pMuted() || allOff(); spk.classList.toggle('on', m); spk.innerHTML = ic(m ? 'mute' : 'sound');
     const a = m ? 'הצלילים מושתקים. לחיצה מחזירה אותם' : 'השתקת הצלילים במצגת'; spk.title = a; spk.setAttribute('aria-label', a); spk.setAttribute('aria-pressed', String(m)); };
   spkSet();
-  spk.onclick = () => { const m = !pMuted(); try { localStorage.setItem('gesher-slides-mute', m ? '1' : ''); } catch(e){}
+  spk.onclick = () => { const m = !(pMuted() || allOff()); if (!m && allOff()) HKIT.set({ sounds:true, voice:true }); try { localStorage.setItem('gesher-slides-mute', m ? '1' : ''); } catch(e){}
     if (m) { try { hushSay(); } catch(e){} } spkSet(); toast(m ? 'הצלילים במצגת מושתקים' : 'הצלילים חזרו'); };
-  top.insertBefore(spk, top.children[1]);
+  spkNow = spkSet; top.insertBefore(spk, top.children[1]);
 
   document.body.appendChild(p);
   if (oldSl && oldR && oldR.width) { oldSl.className = 'pslide pgone'; Object.assign(oldSl.style, { position:'fixed', left:oldR.left + 'px', top:oldR.top + 'px', margin:0, zIndex:0, pointerEvents:'none' });
@@ -7072,6 +7076,7 @@ function hQSet(q){ try { localStorage.setItem(HK + 'mk_qw', JSON.stringify(q)); 
 function hQwShow(){ const a = hA(); document.documentElement.classList.toggle('no-qw', !(a.qw && a.qwFab !== false)); }
 hQwShow();
 HKIT.on(hQwShow);
+{ let v = vOff(); HKIT.on(() => { if (vOff() !== v) { v = vOff(); if (v) hushSay(); } if (spkNow) spkNow(); }); }
 
 function hdrTools(t){
   if (!t) return;
@@ -7144,7 +7149,7 @@ function hQwDraw(){
   sh.onclick = e => {
     e.stopPropagation();
     const f = e.target.closest('[data-qwf]');
-    if (f && !hQwEdit) { const w = hQ()[+f.dataset.qwf]; if (w) { if (hA().qwSound) say(w.t); else toast(w.t); f.classList.add('said'); setTimeout(() => f.classList.remove('said'), 500); } return; }
+    if (f && !hQwEdit) { const w = hQ()[+f.dataset.qwf]; if (w) { if (hA().qwSound) say(w.t, true); else toast(w.t); f.classList.add('said'); setTimeout(() => f.classList.remove('said'), 500); } return; }
     if (e.target.closest('[data-qwclose]')) return hQwClose(true);
     if (e.target.closest('[data-qwsnd]')) { hASet({ qwSound:!hA().qwSound }); return hQwDraw(); }
     if (e.target.closest('[data-qwreset]')) { if (hQwOld) { hQSet(hQwOld); hQwOld = null; } else { hQwOld = hQ(); hQSet(HQ_DEF.slice()); } return hQwDraw(); }
